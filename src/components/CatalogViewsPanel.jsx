@@ -213,7 +213,7 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
     }).catch(() => null);
     if (!result) return;
     // One message for one press (the same id, so a double tap never shows it twice); a refusal is said once.
-    if (result?.made?.length) {
+    if (result?.made?.length && !result.waiting) {
       toast.success(kind === 'SHOTS'
         ? 'We are making the 3 product photos. You can carry on -- we will tell you when they are ready.'
         : 'We are making them. You can carry on -- we will tell you when they are ready.', { id: `photos-${productId}-${name}` });

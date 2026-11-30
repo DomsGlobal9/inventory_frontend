@@ -492,7 +492,10 @@ export default function ProductPreview() {
         try {
           const result = await startPhotoJobs({ productId, kind: 'VIEWS', colours: askFor });
           const started = result?.made?.length ?? 0;
-          if (started > 0) {
+          // A limit reached: queued, and they WAIT -- made by themselves once it is raised (30 Nov 2026).
+          if (started > 0 && result?.waiting) {
+            toast(`The catalog views are waiting: ${result.waiting}`, { duration: 10000 });
+          } else if (started > 0) {
             toast.success(
               started === 1
                 ? 'We are making the catalog views now. We will tell you when they are ready.'

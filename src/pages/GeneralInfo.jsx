@@ -1,3 +1,4 @@
+import ServiceHelp from '../components/products/ServiceHelp';
 import GstChoice from '../components/products/GstChoice';
 import React from 'react';
 import TickWarning from '../components/common/TickWarning';
@@ -254,6 +255,7 @@ export default function GeneralInfo() {
           {isFabric ? (
             <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-secondary)' }}>Fabric is usually 5% GST. Cotton and silk fabric HSN codes start with 52 and 50.</p>
           ) : <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
             <input
                 type="checkbox"
@@ -262,6 +264,8 @@ export default function GeneralInfo() {
               />
               This is a service (no stock)
             </label>
+            <ServiceHelp />
+            </div>
             <TickWarning show={!!productData.isService}>
               {productData.dressType ? <><b>{productData.dressType}</b> is a product you sell from stock, so this is probably not what you want. </> : null}
               This product will keep no stock: it will not show in Inventory, and any stock you add is not recorded. Use this only for work you charge for, like fall &amp; pico or stitching. A saree, or anything you keep on a shelf, is not a service.

@@ -71,8 +71,8 @@ function GstHelpDialog({ onClose }) {
 
           <p style={h}>2. Which GST</p>
           <div style={row}><span>Saree, fabric, dress material</span><b>5% at any price</b></div>
-          <div style={row}><span>Stitched piece (kurti, blouse, lehenga, kids wear) or footwear, priced ₹2,625 or less</span><b>5%</b></div>
-          <div style={{ ...row, borderBottom: 'none' }}><span>Stitched piece or footwear priced above ₹2,625</span><b>18%</b></div>
+          <div style={row}><span>Stitched piece (kurti, blouse, lehenga, kids wear) priced ₹2,625 or less</span><b>5%</b></div>
+          <div style={{ ...row, borderBottom: 'none' }}><span>Stitched piece priced above ₹2,625</span><b>18%</b></div>
           <p style={para}>The bill checks <b>each piece</b>, after any discount: three kurtis at ₹2,000 are 5% each. A set sold as one item (lehenga + choli + dupatta) counts as one piece.</p>
 
           <p style={h}>3. Try a price</p>

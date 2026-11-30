@@ -141,6 +141,12 @@ export default function Products() {
         if (r.made) setSelected(new Set());
         return;
       }
+      // A limit reached (30 Nov 2026): queued and waiting -- made by themselves once it is raised.
+      if (r?.waiting && r?.made) {
+        toast(`Product photos for ${r.made} ${r.made === 1 ? 'colour are' : 'colours are'} waiting: ${r.waiting}`, { id: 'product-shots', duration: 9000 });
+        setSelected(new Set());
+        return;
+      }
       const notMade = (r?.results ?? []).filter(x => x.made === 0);
       // One message for the whole press, never one per saree.
       const made = r?.made ?? 0;

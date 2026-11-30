@@ -72,6 +72,8 @@ export const useStartPhotoJobs = (productId) => {
       // which problem, which is the only part the shop can do anything about.
       // An id per colour and reason: a double tap, or the same answer twice, never stacks a second message.
       for (const r of result?.refused ?? []) toast.error(`${r.colour}: ${r.why}`, { id: `photo-refused-${productId}-${r.colour}-${r.why}` });
+      // A limit reached (30 Nov 2026): the photos are queued and WAIT -- said once, plainly, never "we are making them".
+      if (result?.waiting && result?.made?.length) toast(`Photos are waiting: ${result.waiting}`, { id: `photo-waiting-${productId}`, duration: 9000 });
     },
     onError: (error) => toast.error(error?.message || 'Those photographs could not be started.', { id: `photo-start-failed-${productId}` })
   });

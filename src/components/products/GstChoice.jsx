@@ -6,7 +6,7 @@ import GstHelp from './GstHelp';
  * A product's GST, asked as "what is it?" (30 Nov 2026, owner: "do the GST correct thing, fix all scenarios").
  *
  *   Saree or fabric                5% at any price (a ₹40,000 kanchipuram is still 5%)
- *   Stitched garment or footwear   5% when ONE piece is ₹2,500 or less before GST, 18% above -- worked out on every
+ *   Stitched garment               5% when ONE piece is ₹2,500 or less before GST, 18% above -- worked out on every
  *                                  bill after discounts (stored as taxSlabbed; the bill decides, pricing/tax.ts)
  *   Other                          the rate the shop picks (imitation jewellery 3%, a service 5% or 18%, ...)
  *
@@ -48,7 +48,7 @@ export default function GstChoice({ value, onChange, fabricLike, name = 'gst-kin
   const rates = OLD[rate] ? [...RATES, { label: OLD[rate], value: rate }] : RATES;
   const options = [
     ...(fabricLike ? [{ key: 'FABRIC', label: 'Saree or fabric', hint: '5% at any price.' }] : []),
-    ...(!fabricLike ? [{ key: 'STITCHED', label: 'Stitched garment or footwear', hint: '5% when one piece is ₹2,500 or less, 18% above. Worked out on every bill, after discounts.' }] : []),
+    ...(!fabricLike ? [{ key: 'STITCHED', label: 'Stitched garment', hint: '5% when one piece is ₹2,500 or less, 18% above. Worked out on every bill, after discounts.' }] : []),
     { key: 'OTHER', label: 'Other', hint: 'You choose the rate (jewellery, a service, anything else).' }
   ];
   const pick = (k) => {

@@ -1,3 +1,4 @@
+import ServiceHelp from './products/ServiceHelp';
 import { gstPriceTrap } from './products/GstHelp';
 import GstChoice from './products/GstChoice';
 import React, { useEffect, useState } from 'react';
@@ -150,7 +151,10 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
           />
         </div>
         <div>
-          <label className="input-label">Service</label>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <label className="input-label" style={{ margin: 0 }}>Service</label>
+            <ServiceHelp />
+          </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
             <input type="checkbox" checked={form.isService}
               onChange={(e) => setForm((f) => ({ ...f, isService: e.target.checked }))} />

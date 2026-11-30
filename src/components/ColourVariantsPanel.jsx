@@ -86,7 +86,7 @@ export default function ColourVariantsPanel({ productId, dressType, variants, im
       // order they were asked for rather than a race, and nothing here has to sit and wait.
       colours: targets.map(t => t.name)
     });
-    if (result?.made?.length) {
+    if (result?.made?.length && !result.waiting) {
       toast.success(result.made.length === 1
         ? 'We are making it. You can carry on -- we will tell you when it is ready.'
         : `We are making ${result.made.length} colours. You can carry on -- we will tell you when they are ready.`);

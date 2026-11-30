@@ -1,3 +1,4 @@
+import PageHelp from '../components/common/PageHelp';
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -7,6 +8,7 @@ import {
 import toast from 'react-hot-toast';
 import { useReorderSuggestions, useCreateReorderDrafts } from '../hooks/useReorder';
 import { usePermission } from '../hooks/usePermission';
+import CountUp from '../components/common/CountUp';
 
 /**
  * What is running out, grouped by who we would buy it from, and one action to turn that into
@@ -144,9 +146,12 @@ export default function ReorderSuggestions() {
     return (
       <div style={{ padding: '120px 32px', textAlign: 'center', color: 'var(--text-muted)' }}>
         <PackageCheck size={56} style={{ opacity: 0.2, marginBottom: '24px' }} />
-        <h3 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: '0 0 12px' }}>
-          {healthy ? 'Inventory is Healthy' : 'Nothing to order right now'}
-        </h3>
+        <div className="page-title-row" style={{ justifyContent: 'center', marginBottom: '12px' }}>
+          <h3 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0 }}>
+            {healthy ? 'Inventory is Healthy' : 'Nothing to order right now'}
+          </h3>
+          <PageHelp id="reorder" />
+        </div>
         <p style={{ fontSize: '15px', margin: 0, lineHeight: 1.6, maxWidth: '400px', marginInline: 'auto' }}>
           {healthy
             ? <>Every tracked item{storeName ? ` at ${storeName}` : ''} is above its reorder level.<br />Enjoy the peace of mind.</>
@@ -193,7 +198,10 @@ export default function ReorderSuggestions() {
         gap: '24px', flexWrap: 'wrap', marginBottom: '32px'
       }}>
         <div>
-          <h2 style={{ fontSize: '24px', fontWeight: '600', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: '0 0 8px' }}>Action Required{storeName ? ` · ${storeName}` : ''}</h2>
+          <div className="page-title-row" style={{ marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: '600', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0 }}>Action Required{storeName ? ` · ${storeName}` : ''}</h2>
+            <PageHelp id="reorder" />
+          </div>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)' }}>
             {data.summary.lineCount} item{data.summary.lineCount === 1 ? '' : 's'} {data.summary.lineCount === 1 ? 'is' : 'are'} critically low{storeName ? ` at ${storeName}` : ''}
             {suppliers.length > 0 ? ` across ${suppliers.length} supplier${suppliers.length === 1 ? '' : 's'}.` : '.'}
@@ -203,7 +211,7 @@ export default function ReorderSuggestions() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: '1.2' }}>{money(selectedTotal)}</div>
+            <div style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: '1.2' }}><CountUp value={Number(selectedTotal || 0)} format={money} /></div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{selectedCount} item{selectedCount === 1 ? '' : 's'} selected</div>
           </div>
           {canOrder && (

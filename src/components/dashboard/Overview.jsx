@@ -1,3 +1,5 @@
+import PageHelp from '../common/PageHelp';
+import CountUp from '../common/CountUp';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -40,19 +42,7 @@ const short = (n) => (n >= 1e5 ? `₹${(n / 1e5).toFixed(2).replace(/\.?0+$/, ''
 const isOnline = (channel) => channel === 'ONLINE' || channel === 'MARKETPLACE';
 const rise = (i) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay: i * 0.07, ease: [0.2, 0.8, 0.2, 1] } });
 
-/** A number that counts up to its value once, on arrival. */
-function CountUp({ value, format = (v) => Math.round(v).toLocaleString('en-IN') }) {
-  const still = useReducedMotion();
-  const [shown, setShown] = useState(still ? value : 0);
-  useEffect(() => {
-    if (still) { setShown(value); return undefined; }
-    let raf; const t0 = performance.now();
-    const step = (t) => { const k = Math.min(1, (t - t0) / 1100); setShown(value * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step); };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [value, still]);
-  return <>{format(shown)}</>;
-}
+// CountUp now lives in components/common/CountUp.jsx, shared with every page's number cards (30 Nov 2026).
 
 /**
  * A small line of a series of numbers (one per day). `fromZero` scales from 0 (sales); otherwise from the
@@ -273,7 +263,12 @@ export default function Overview({ actions, summary }) {
       {/* As many columns as cards this person gets; with none, the welcome band takes the row. */}
       <section className="ov-row1" style={isLoading ? { '--ov-n': 3 } : cards.length ? { '--ov-n': cards.length } : { gridTemplateColumns: 'minmax(0, 1fr)' }}>
         <motion.div className="ov-hello" {...rise(0)}>
-          <span className="ov-chip"><span className="ov-live" aria-hidden="true" />{when}</span>
+          {/* "How it works" on the top line, beside today's date: the welcome column is too narrow for it beside
+              the big title, where it dropped under it (30 Nov 2026). */}
+          <div className="page-title-row" style={{ justifyContent: 'space-between' }}>
+            <span className="ov-chip"><span className="ov-live" aria-hidden="true" />{when}</span>
+            <PageHelp id="dashboard" />
+          </div>
           <h1>Welcome back{name ? `, ${name}` : ''}!</h1>
           {isLoading ? <span className="ov-skel" style={{ height: 18, width: 'min(420px, 90%)' }} aria-label="Loading today's figures" /> : <p>{sentence}</p>}
           {actions && <div className="ov-acts">{actions}</div>}

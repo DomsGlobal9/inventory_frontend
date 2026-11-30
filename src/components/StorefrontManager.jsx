@@ -11,6 +11,7 @@ import {
 import { useLocationContext } from '../contexts/LocationContext';
 import ConfirmModal from './ConfirmModal';
 import ShopifyPanel from './ShopifyPanel';
+import PageHelp from './common/PageHelp';
 
 /**
  * Connecting a website to the shop.
@@ -94,7 +95,10 @@ export default function StorefrontManager() {
   return (
     <div>
       <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ fontSize: '20px', margin: '0 0 6px', color: 'var(--text-primary)' }}>Connected websites</h2>
+        <div className="page-title-row" style={{ marginBottom: '6px' }}>
+          <h2 style={{ fontSize: '20px', color: 'var(--text-primary)', margin: 0 }}>Connected websites</h2>
+          <PageHelp id="settings-websites" />
+        </div>
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
           Connect your website and it stays up to date on its own — products, prices, photos and
           stock. There is nothing to export and nothing to press afterwards.

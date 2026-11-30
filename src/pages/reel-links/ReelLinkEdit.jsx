@@ -12,6 +12,7 @@ import PageLoader from '../../components/PageLoader';
 import ConfirmModal from '../../components/ConfirmModal';
 import Select from '../../components/common/Select';
 import { RL_CSS, Thumb, ReelSwitch, QrDialog, ReelVideoDialog, instagramPlayer, copy, priceText, stockText } from './shared';
+import PageHelp from '../../components/common/PageHelp';
 
 const MAX = 12;
 const FILTERS = [{ key: null, label: 'All' }, { key: 'new', label: 'New this week' }, { key: 'instock', label: 'In stock' }];
@@ -245,7 +246,10 @@ function ReelLinkEdit() {
       <header className="rl-head">
         <div>
           <Link to="/reel-links" onClick={(e) => { e.preventDefault(); leave('/reel-links'); }} className="rl-crumb"><ArrowLeft size={14} /> Reel links</Link>
-          <h1>{isNew ? 'New reel link' : link.title}</h1>
+          <div className="page-title-row">
+            <h1>{isNew ? 'New reel link' : link.title}</h1>
+            <PageHelp id="reel-links" />
+          </div>
         </div>
         {manage && (
           <div className="rl-row-actions">

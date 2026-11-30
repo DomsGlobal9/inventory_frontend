@@ -12,6 +12,7 @@ import OfferShopifyPanel, { ShopifyChip } from '../components/OfferShopifyPanel'
 import OfferStatusPill, { OFFER_TONE } from '../components/OfferStatusPill';
 import { describeOffer, offerSummaryInput } from '../utils/offerSummary';
 import { rowLink } from '../components/common/rowLink';
+import PageHelp from '../components/common/PageHelp';
 
 /**
  * Every discount this shop runs, in one place.
@@ -178,7 +179,10 @@ export default function Offers() {
     <div style={{ maxWidth: '1400px', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%' }}>
       <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ fontSize: '32px', margin: 0, color: 'var(--text-primary)' }}>Offers</h1>
+          <div className="page-title-row">
+            <h1 style={{ fontSize: '32px', margin: 0, color: 'var(--text-primary)' }}>Offers</h1>
+            <PageHelp id="offers" />
+          </div>
           <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)' }}>
             Write a discount once. It applies wherever you sell.
           </p>

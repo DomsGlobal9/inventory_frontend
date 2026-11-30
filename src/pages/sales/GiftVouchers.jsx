@@ -7,6 +7,8 @@ import { usePermission } from '../../hooks/usePermission';
 import LoadFailed from '../../components/LoadFailed';
 import Select from '../../components/common/Select';
 import { useGoBack } from '../../hooks/useGoBack';
+import PageHelp from '../../components/common/PageHelp';
+import CountUp from '../../components/common/CountUp';
 
 /**
  * Gift vouchers sold at the till: what the shop still owes, each voucher's balance and history.
@@ -14,6 +16,8 @@ import { useGoBack } from '../../hooks/useGoBack';
  */
 
 const rupees = (p) => `₹${(p / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+/** For a <CountUp> to rupees(p): whole rupees all the way when the end figure is whole, so no paise flicker. */
+const countRupees = (p) => (v) => rupees(p % 100 === 0 ? Math.round(v / 100) * 100 : Number.isInteger(p) ? Math.round(v) : v);
 const day = (at) => at ? new Date(at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const STATES = { OPEN: 'Open', USED_UP: 'Used up', EXPIRED: 'Expired', BLOCKED: 'Blocked' };
 const STATE_COLOUR = { OPEN: 'var(--accent-success)', USED_UP: 'var(--text-secondary)', EXPIRED: 'var(--accent-warning)', BLOCKED: 'var(--accent-danger)' };
@@ -35,7 +39,10 @@ export default function GiftVouchers() {
       <button type="button" onClick={goBack} className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '16px' }}>
         <ArrowLeft size={14} /> Customers
       </button>
-      <h1 style={{ fontSize: '28px', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: '10px' }}><Gift size={24} /> Gift vouchers</h1>
+      <div className="page-title-row" style={{ marginBottom: '6px' }}>
+        <h1 style={{ fontSize: '28px', display: 'flex', alignItems: 'center', gap: '10px', margin: 0 }}><Gift size={24} /> Gift vouchers</h1>
+        <PageHelp id="gift-vouchers" />
+      </div>
       <p style={{ color: 'var(--text-secondary)', margin: '0 0 20px' }}>
         Sold and used at the POS till. Rules are in <Link to="/settings?section=GIFT_VOUCHERS">Settings → Gift vouchers</Link>.
       </p>
@@ -43,9 +50,9 @@ export default function GiftVouchers() {
       {q.isError ? <LoadFailed onRetry={q.refetch} /> : (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-            <Metric label="Still owed to customers" value={q.data ? rupees(q.data.summary.owedPaise) : '…'} sub={q.data ? `${q.data.summary.openVouchers} open vouchers` : ''} />
-            <Metric label="Sold this month" value={q.data ? rupees(q.data.summary.soldThisMonthPaise) : '…'} sub={q.data ? `${q.data.summary.soldThisMonth} vouchers` : ''} />
-            <Metric label="Expiring in 30 days" value={q.data ? String(q.data.summary.expiringIn30Days) : '…'} sub="still have money on them" />
+            <Metric label="Still owed to customers" value={q.data ? <CountUp value={Number(q.data.summary.owedPaise)} format={countRupees(Number(q.data.summary.owedPaise))} /> : '…'} sub={q.data ? `${q.data.summary.openVouchers} open vouchers` : ''} />
+            <Metric label="Sold this month" value={q.data ? <CountUp value={Number(q.data.summary.soldThisMonthPaise)} format={countRupees(Number(q.data.summary.soldThisMonthPaise))} /> : '…'} sub={q.data ? `${q.data.summary.soldThisMonth} vouchers` : ''} />
+            <Metric label="Expiring in 30 days" value={q.data ? <CountUp value={q.data.summary.expiringIn30Days} format={(v) => String(Math.round(v))} /> : '…'} sub="still have money on them" />
           </div>
 
           <form onSubmit={(e) => { e.preventDefault(); setSearch(typed.trim()); }} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>

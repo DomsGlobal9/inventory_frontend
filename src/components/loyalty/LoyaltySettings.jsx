@@ -4,6 +4,7 @@ import { Gift, Hourglass, MessageCircle } from 'lucide-react';
 import { useLoyaltySettings, useSaveLoyaltySettings } from '../../hooks/useLoyalty';
 import PageLoader from '../PageLoader';
 import TickWarning from '../common/TickWarning';
+import PageHelp from '../common/PageHelp';
 
 /**
  * Settings → Loyalty points: how customers earn and spend points, the birthday gift, and the two
@@ -87,7 +88,10 @@ export default function LoyaltySettings() {
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '760px' }}>
       <div>
-        <h2 style={{ fontSize: '24px', margin: '0 0 8px', color: 'var(--text-primary)' }}>Loyalty points</h2>
+        <div className="page-title-row" style={{ marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Loyalty points</h2>
+          <PageHelp id="settings-loyalty" />
+        </div>
         <p style={{ margin: 0, color: 'var(--text-secondary)' }}>Reward customers who come back.</p>
       </div>
 

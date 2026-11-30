@@ -10,6 +10,7 @@ import Select from '../../components/common/Select';
 import ConfirmModal from '../../components/ConfirmModal';
 import TickWarning from '../../components/common/TickWarning';
 import { typedPhone } from '../../utils/phone';
+import PageHelp from '../../components/common/PageHelp';
 
 
 export default function StockLocationsPage() {
@@ -165,12 +166,15 @@ export default function StockLocationsPage() {
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h2 style={{ fontSize: '24px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ background: 'var(--bg-input)', padding: '8px', borderRadius: '8px', display: 'flex', color: 'var(--primary-color)' }}>
-              <MapPin size={20} />
-            </div>
-            Stock locations
-          </h2>
+          <div className="page-title-row" style={{ marginBottom: '8px' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '12px', margin: 0 }}>
+              <div style={{ background: 'var(--bg-input)', padding: '8px', borderRadius: '8px', display: 'flex', color: 'var(--primary-color)' }}>
+                <MapPin size={20} />
+              </div>
+              Stock locations
+            </h2>
+            <PageHelp id="settings-locations" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', maxWidth: '600px' }}>
             Manage your physical stores, warehouses, and virtual fulfillment centers.
             Ensure codes are unique across your enterprise.

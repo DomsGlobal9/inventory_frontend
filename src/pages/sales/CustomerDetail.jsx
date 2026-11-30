@@ -23,6 +23,7 @@ import { useGoBack } from '../../hooks/useGoBack';
 import { useCrm } from '../../hooks/useCrm';
 import DeleteCustomer from '../../components/sales/DeleteCustomer';
 import NotHere from '../../components/common/NotHere';
+import PageHelp from '../../components/common/PageHelp';
 
 export default function CustomerDetail() {
   const { id } = useParams();
@@ -141,9 +142,10 @@ export default function CustomerDetail() {
           <ArrowLeft size={24} />
         </button>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '32px', margin: 0, color: 'var(--text-primary)' }}>{customer.name}</h1>
             <StatusPill map={CUSTOMER_STATUS} value={customer.status} />
+            <PageHelp id="customer" />
           </div>
           <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)' }}>{customer.customerCode}</p>
         </div>

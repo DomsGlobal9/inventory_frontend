@@ -13,6 +13,7 @@ import { usePermission } from '../hooks/usePermission';
 import { useGoBack } from '../hooks/useGoBack';
 import { isMeasured, toBase, fromBase, qtyShown, unitOf } from '../lib/units';
 import NotHere from '../components/common/NotHere';
+import PageHelp from '../components/common/PageHelp';
 
 // Fabric is counted in its unit (metres), stored in its base (cm). Pieces stay whole numbers, as before.
 const soldByOf = (item) => item?.variant?.product?.soldBy ?? 'PIECE';
@@ -248,7 +249,10 @@ export default function ActiveAudit() {
             <ArrowLeft size={16} />
           </button>
           <div>
-            <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>{audit.name}</h1>
+            <div className="page-title-row">
+              <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>{audit.name}</h1>
+              <PageHelp id="stock-count" />
+            </div>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '4px' }}>
               <StatusPill status={audit.status} small />
               <span style={{ color: 'var(--text-secondary)', fontSize: '13px', whiteSpace: 'nowrap' }}>

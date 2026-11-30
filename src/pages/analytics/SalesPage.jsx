@@ -4,7 +4,7 @@ import { TrendingUp, TrendingDown } from 'lucide-react';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { qtyShown } from '../../lib/units';
 import DateField from '../../components/common/DateField';
-import { AN_CSS, PageHead, StorePick, Seg, Stat, Bar, Loading, Problem, Money, useAnalytics, useFilters, useIsPhone, rupees, shortRupees, share } from './shared';
+import { AN_CSS, PageHead, StorePick, Seg, Stat, Bar, Loading, Problem, CountMoney, CountNum, useAnalytics, useFilters, useIsPhone, rupees, shortRupees, share } from './shared';
 
 /**
  * Sales: the dashboard's sales cards, opened up. A period (7 days, the card's 30 days, this month, 12 months, or a
@@ -106,7 +106,7 @@ export default function SalesPage() {
   return (
     <div className="an">
       <style>{AN_CSS}</style>
-      <PageHead title="Sales" subtitle={range}>
+      <PageHead title="Sales" subtitle={range} helpId="analytics-sales">
         <Seg label="Period" options={PERIODS} value={period} onChange={(v) => set({ period: v, ...(v !== 'custom' ? { from: '', to: '' } : {}) })} />
         <StorePick stores={locations} value={store} onChange={(v) => set({ store: v })} />
       </PageHead>
@@ -129,13 +129,13 @@ export default function SalesPage() {
             : (
               <div className="an" style={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity .15s' }}>
                 <div className="an-grid4">
-                  <Stat label="Total sales" value={<Money value={t.sales} compact={phone} />}
+                  <Stat label="Total sales" value={<CountMoney value={t.sales} compact={phone} />}
                     note={t.change != null
                       ? <span className={t.change >= 0 ? 'an-up' : 'an-down'}>{t.change >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {t.change >= 0 ? '+' : ''}{Math.abs(t.change) >= 100 ? Math.round(t.change).toLocaleString('en-IN') : t.change}% vs previous period</span>
                       : 'No sales in the previous period'} />
-                  <Stat label="Invoices" value={t.bills.toLocaleString('en-IN')} note={`${t.tillBills} in store · ${t.onlineBills} online`} />
-                  <Stat label="Average invoice" value={t.average != null ? rupees(t.average) : '—'} note={t.previousBills ? `${rupees(t.previous / t.previousBills)} previous period` : 'No previous period to compare'} />
-                  <Stat label="Returns" value={<Money value={t.returns} compact={phone} />} note={t.returnCount ? `${t.returnCount} return${t.returnCount === 1 ? '' : 's'} · ${t.returnShare}% of sales` : 'No returns'} />
+                  <Stat label="Invoices" value={<CountNum value={t.bills} grouped />} note={`${t.tillBills} in store · ${t.onlineBills} online`} />
+                  <Stat label="Average invoice" value={t.average != null ? <CountMoney value={t.average} /> : '—'} note={t.previousBills ? `${rupees(t.previous / t.previousBills)} previous period` : 'No previous period to compare'} />
+                  <Stat label="Returns" value={<CountMoney value={t.returns} compact={phone} />} note={t.returnCount ? `${t.returnCount} return${t.returnCount === 1 ? '' : 's'} · ${t.returnShare}% of sales` : 'No returns'} />
                 </div>
 
                 <section className="ov-card">

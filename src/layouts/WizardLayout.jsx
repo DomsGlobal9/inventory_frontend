@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { RotateCcw, X } from 'lucide-react';
 import { useProduct } from '../context/ProductContext';
+import PageHelp from '../components/common/PageHelp';
 
 const STEPS = [
   { id: 'general', num: 1, label: 'General Information' },
@@ -47,6 +48,7 @@ export default function WizardLayout({ title, subtitle }) {
         On a phone it is the same bar, pinned, naming only the step you are on.
       */}
       <style>{`
+        .wizard-help-phone { display: none; }
         .wizard-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
           padding: 4px 0 14px; border-bottom: 1px solid var(--border-light); flex-shrink: 0; }
         .wizard-steps { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -67,6 +69,7 @@ export default function WizardLayout({ title, subtitle }) {
         @media (max-width: 768px) {
           .wizard-top { position: sticky; top: 0; z-index: 10; background: var(--bg-card); margin-top: -16px; padding: 12px 0 10px; }
           .wizard-header-title { display: none; }
+          .wizard-help-phone { display: inline-flex !important; order: 2; }
           .wizard-step:not([data-state="now"]) .wizard-step-label { display: none; }
           .wizard-step-line { width: 16px; height: 1px; }
           .wizard-content { padding-top: 16px !important; }
@@ -74,9 +77,14 @@ export default function WizardLayout({ title, subtitle }) {
       `}</style>
       <div className="wizard-top">
         <header className="wizard-header-title" style={{ minWidth: 0 }}>
-          <h1 style={{ fontSize: '20px', margin: 0 }}>{title}</h1>
+          {/* "How it works" level with the title on a computer; phones hide this header, so they get the copy below. */}
+          <div className="page-title-row">
+            <h1 style={{ fontSize: '20px', margin: 0 }}>{title}</h1>
+            <PageHelp id="add-product" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '2px 0 0' }}>{subtitle}</p>
         </header>
+        <span className="wizard-help-phone"><PageHelp id="add-product" /></span>
         <ol className="wizard-steps" aria-label="Steps">
           {STEPS.map((step, idx) => {
             const isActive = step.num === currentStep;

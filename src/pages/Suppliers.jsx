@@ -1,3 +1,4 @@
+import PageHelp from '../components/common/PageHelp';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../lib/formGuard';
@@ -63,10 +64,13 @@ export default function Suppliers() {
       {/* Header */}
       <motion.div variants={itemVariants} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
-          <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Truck size={24} style={{ color: 'var(--text-secondary)' }} />
-            Suppliers
-          </h1>
+          <div className="page-title-row">
+            <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Truck size={24} style={{ color: 'var(--text-secondary)' }} />
+              Suppliers
+            </h1>
+            <PageHelp id="suppliers" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Manage vendors and purchase order destinations</p>
         </div>
 

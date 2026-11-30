@@ -6,6 +6,8 @@ import { api } from '../../lib/api';
 import Select from '../../components/common/Select';
 import { useGoBack } from '../../hooks/useGoBack';
 import { qtyShown } from '../../lib/units';
+import PageHelp from '../../components/common/PageHelp';
+import CountUp from '../../components/common/CountUp';
 
 /**
  * Shared by the four full pages behind the dashboard cards (Sales, Stock value, Stock on hand, Running low).
@@ -46,6 +48,27 @@ export function Money({ value, compact }) {
   return compact && Math.abs(value) >= 1e7 ? <span title={full}>{shortRupees(value)}</span> : <>{full}</>;
 }
 
+/**
+ * <Money> for a stat card: counts up to the amount (30 Nov 2026, as the Dashboard's cards do) and ends on exactly
+ * the text <Money> shows. Lists and rows keep <Money>, which does not move.
+ */
+export function CountMoney({ value, compact }) {
+  const n = Number(value) || 0;
+  return compact && Math.abs(value) >= 1e7
+    ? <span title={rupees(value)}><CountUp value={n} format={shortRupees} /></span>
+    : <CountUp value={n} format={rupees} />;
+}
+
+/** A stat card's count: plain number (no grouping), or Indian grouping with `grouped`, whole while it counts. */
+export function CountNum({ value, grouped }) {
+  return <CountUp value={value} format={grouped ? undefined : (v) => String(Math.round(v))} />;
+}
+
+/** Metres (or kilograms) on a stat card, counting up to what qtyShown shows. */
+export function CountQty({ base, soldBy }) {
+  return <CountUp value={Number(base ?? 0)} format={(v) => qtyShown(v, soldBy)} />;
+}
+
 /** Pieces, metres and kilograms of one row, as one short phrase: "768 pieces · 112.00 m". */
 export function amountText({ pieces = 0, fabricCm = 0, weightG = 0 }) {
   const bits = [];
@@ -77,7 +100,7 @@ export function useFilters(defaults) {
 }
 
 /** Back, the breadcrumb and the title; the page's filters sit in a toolbar beside it (below it on a phone). */
-export function PageHead({ title, subtitle, children }) {
+export function PageHead({ title, subtitle, helpId, children }) {
   const goBack = useGoBack('/');
   return (
     <header className="an-head">
@@ -86,7 +109,13 @@ export function PageHead({ title, subtitle, children }) {
           <button type="button" className="an-back" onClick={goBack} aria-label="Back"><ArrowLeft size={16} /></button>
           <Link to="/">Dashboard</Link><span aria-hidden="true">/</span><span aria-current="page">{title}</span>
         </nav>
-        <h1>{title}</h1>
+        {/* helpId (optional): the page's "How it works" (help/pageHelp), beside the title. */}
+        {helpId ? (
+          <div className="page-title-row">
+            <h1>{title}</h1>
+            <PageHelp id={helpId} />
+          </div>
+        ) : <h1>{title}</h1>}
         {subtitle && <p className="an-sub">{subtitle}</p>}
       </div>
       {children && <div className="an-tools" role="toolbar" aria-label="Filters">{children}</div>}

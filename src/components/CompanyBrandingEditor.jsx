@@ -5,6 +5,7 @@ import { useBranding, useSetBusinessName, useUploadLogo, useRemoveLogo, useSetBr
 import { isImageFile } from '../utils/imageFile';
 import ConfirmModal from './ConfirmModal';
 import Select from './common/Select';
+import PageHelp from './common/PageHelp';
 import { GST_STATES, stateFromGstin } from '../utils/gstStates';
 
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -164,7 +165,10 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
       {!embedded && <div className="gi-head">
         <div className="gi-head-icon"><Building2 size={18} /></div>
         <div>
-          <h2 id="gi-shop-title">Shop details</h2>
+          <div className="page-title-row">
+            <h2 id="gi-shop-title">Shop details</h2>
+            <PageHelp id="settings-shop-details" />
+          </div>
           <p>Your shop's name, logo and letterhead. Your team sees them; only you can change them.</p>
         </div>
       </div>}

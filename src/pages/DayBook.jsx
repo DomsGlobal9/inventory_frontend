@@ -13,6 +13,8 @@ import DayBookPDF from '../components/DayBookPDF';
 import DayBookSendButton from '../components/whatsapp/DayBookSendButton';
 import Select from '../components/common/Select';
 import DateField from '../components/common/DateField';
+import PageHelp from '../components/common/PageHelp';
+import CountUp from '../components/common/CountUp';
 
 /**
  * One business day, closed off the way a shop owner closes a till.
@@ -35,6 +37,12 @@ const qty = (units, sp) => !hasLengths(sp) ? num(units) : [
   sp.metres > 0 ? `${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
   sp.kilograms > 0 ? `${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
 ].filter(Boolean).join(' · ');
+// The figures on the cards count up to their value (30 Nov 2026), whole all the way when the end figure is whole,
+// and end on exactly the text money / num / qty give. Cloth in metres stays as it is: it is more than one number.
+const wholeOr = (target, f) => (v) => f(Number.isInteger(Number(target || 0)) ? Math.round(v) : v);
+const countMoney = (v) => <CountUp value={Number(v || 0) || 0} format={wholeOr(v, money)} />;
+const countNum = (v) => <CountUp value={Number(v || 0) || 0} format={wholeOr(v, num)} />;
+const countQty = (units, sp) => (hasLengths(sp) ? qty(units, sp) : countNum(units));
 
 /** Yesterday, as a YYYY-MM-DD key, without dragging in a date library. */
 const shiftKey = (key, days) => {
@@ -200,9 +208,12 @@ export default function DayBook() {
       {/* ── Header: date, location, share ───────────────────────────────── */}
       <div ref={topRef} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '20px', flexWrap: 'wrap', marginBottom: '24px', scrollMarginTop: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '26px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: '0 0 6px' }}>
-            Day Book
-          </h1>
+          <div className="page-title-row" style={{ marginBottom: '6px' }}>
+            <h1 style={{ fontSize: '26px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0 }}>
+              Day Book
+            </h1>
+            <PageHelp id="daybook" />
+          </div>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)' }}>
             {heading}
             {d?.inProgress && (
@@ -364,16 +375,16 @@ export default function DayBook() {
       {(d?.sales?.dispatchCount > 0 || d?.sales?.returns?.count > 0) && (
         <Panel title="Sales dispatched" subtitle="Counted when the goods actually left, not when the order was written.">
           <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap', padding: '18px 20px' }}>
-            <Stat label="Dispatches" value={num(d.sales.dispatchCount)} />
-            <Stat label={hasLengths(d.sales.dispatchedSplit) ? 'Sent' : 'Units sent'} value={qty(d.sales.unitsDispatched, d.sales.dispatchedSplit)} />
-            <Stat label="Billed" value={money(d.sales.revenue)} />
+            <Stat label="Dispatches" value={countNum(d.sales.dispatchCount)} />
+            <Stat label={hasLengths(d.sales.dispatchedSplit) ? 'Sent' : 'Units sent'} value={countQty(d.sales.unitsDispatched, d.sales.dispatchedSplit)} />
+            <Stat label="Billed" value={countMoney(d.sales.revenue)} />
             {/* Shown only where they exist: a shop that charges no GST and had nothing come back
                 sees the same three figures it always did. */}
-            {d.sales.gstCollected > 0 && <Stat label="GST in it" value={money(d.sales.gstCollected)} />}
-            {d.sales.returns?.value > 0 && <Stat label={`Returned (${num(d.sales.returns.units)})`} value={`−${money(d.sales.returns.value)}`} />}
-            {(d.sales.gstCollected > 0 || d.sales.returns?.value > 0) && <Stat label="Sales you keep" value={money(d.sales.netSales)} />}
-            <Stat label="What it cost you" value={money(d.sales.netCost ?? d.sales.costOfGoods)} />
-            <Stat label="Profit" value={money(d.sales.grossProfit)}
+            {d.sales.gstCollected > 0 && <Stat label="GST in it" value={countMoney(d.sales.gstCollected)} />}
+            {d.sales.returns?.value > 0 && <Stat label={`Returned (${num(d.sales.returns.units)})`} value={<>−{countMoney(d.sales.returns.value)}</>} />}
+            {(d.sales.gstCollected > 0 || d.sales.returns?.value > 0) && <Stat label="Sales you keep" value={countMoney(d.sales.netSales)} />}
+            <Stat label="What it cost you" value={countMoney(d.sales.netCost ?? d.sales.costOfGoods)} />
+            <Stat label="Profit" value={countMoney(d.sales.grossProfit)}
               tone={d.sales.grossProfit >= 0 ? 'good' : 'bad'} />
           </div>
           {/* How the profit was reached, in one sentence, whenever it is not simply billed less cost. */}
@@ -414,7 +425,7 @@ export default function DayBook() {
       {d?.money && (Object.keys(d.money.taken).length > 0 || Object.keys(d.money.paidBack).length > 0 || d.giftVouchers?.soldBy?.CASH > 0) && (
         <Panel title="Money at the counter" subtitle="Taken on sales and paid back on returns, by how. Points, store credit and gift vouchers are not cash in the drawer; cash paid for new gift vouchers is.">
           <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap', padding: '18px 20px' }}>
-            <Stat label="Cash in the drawer from these" value={money(d.money.cashInDrawer)} tone={d.money.cashInDrawer >= 0 ? 'good' : 'bad'} />
+            <Stat label="Cash in the drawer from these" value={countMoney(d.money.cashInDrawer)} tone={d.money.cashInDrawer >= 0 ? 'good' : 'bad'} />
           </div>
           <SimpleTable
             head={['How', 'Taken', 'Paid back']}
@@ -431,10 +442,10 @@ export default function DayBook() {
       {d?.giftVouchers && (
         <Panel title="Gift vouchers" subtitle="Selling a voucher is not a sale: the goods are counted when it is used. What is still owed is for every store, today.">
           <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap', padding: '18px 20px' }}>
-            <Stat label={`Sold (${num(d.giftVouchers.soldCount)})`} value={money(d.giftVouchers.sold)} />
-            <Stat label="Used on bills" value={money(d.giftVouchers.used)} />
-            <Stat label="Returned onto vouchers" value={money(d.giftVouchers.returnedOnto)} />
-            <Stat label="Still owed to customers" value={money(d.giftVouchers.owedNow)} />
+            <Stat label={`Sold (${num(d.giftVouchers.soldCount)})`} value={countMoney(d.giftVouchers.sold)} />
+            <Stat label="Used on bills" value={countMoney(d.giftVouchers.used)} />
+            <Stat label="Returned onto vouchers" value={countMoney(d.giftVouchers.returnedOnto)} />
+            <Stat label="Still owed to customers" value={countMoney(d.giftVouchers.owedNow)} />
           </div>
           {Object.keys(d.giftVouchers.soldBy).length > 0 && (
             <SimpleTable head={['Vouchers paid by', 'Amount']} rows={Object.entries(d.giftVouchers.soldBy).map(([m, a]) => [{ CASH: 'Cash', UPI: 'UPI', CARD: 'Card' }[m] || m, money(a)])} />
@@ -526,9 +537,9 @@ export default function DayBook() {
       {d?.alsoToday && (
         <Panel title={isRange ? 'Also in these days' : 'Also on this day'}>
           <div style={{ display: 'flex', gap: '32px', flexWrap: 'wrap', padding: '18px 20px' }}>
-            <Stat label="Purchase orders raised" value={num(d.alsoToday.purchaseOrdersRaised)} />
-            <Stat label="Purchase orders received" value={num(d.alsoToday.purchaseOrdersReceived)} />
-            <Stat label="New items added" value={num(d.alsoToday.newVariantsAdded)} />
+            <Stat label="Purchase orders raised" value={countNum(d.alsoToday.purchaseOrdersRaised)} />
+            <Stat label="Purchase orders received" value={countNum(d.alsoToday.purchaseOrdersReceived)} />
+            <Stat label="New items added" value={countNum(d.alsoToday.newVariantsAdded)} />
           </div>
         </Panel>
       )}
@@ -548,7 +559,7 @@ function Figure({ label, units, split, value, note, strong, tone }) {
         {label}
       </div>
       <div style={{ fontSize: strong ? '26px' : '22px', fontWeight: strong ? 700 : 600, color, lineHeight: 1.1 }}>
-        {tone === 'in' ? '+' : tone === 'out' ? '−' : ''}{qty(units, split)}
+        {tone === 'in' ? '+' : tone === 'out' ? '−' : ''}{countQty(units, split)}
       </div>
       <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>{money(value)}</div>
       {note && <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>{note}</div>}

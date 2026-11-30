@@ -7,6 +7,7 @@ import { usePermission } from '../../hooks/usePermission';
 import PageLoader from '../PageLoader';
 import LoadFailed from '../LoadFailed';
 import TickWarning from '../common/TickWarning';
+import PageHelp from '../common/PageHelp';
 
 /**
  * Settings → Gift vouchers: on or off, how long a voucher lasts, and the smallest and largest.
@@ -42,7 +43,10 @@ export default function GiftVoucherSettings() {
   return (
     <form onSubmit={submit} noValidate style={{ display: 'grid', gap: '20px', maxWidth: '640px' }}>
       <div>
-        <h2 style={{ fontSize: '22px', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: '8px' }}><Gift size={20} /> Gift vouchers</h2>
+        <div className="page-title-row" style={{ marginBottom: '6px' }}>
+          <h2 style={{ fontSize: '22px', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}><Gift size={20} /> Gift vouchers</h2>
+          <PageHelp id="gift-vouchers" />
+        </div>
         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '14px' }}>
           Sold and used at your POS tills. One balance for every till. No GST when sold: GST is charged on the goods when a voucher is used.
         </p>

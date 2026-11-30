@@ -10,6 +10,7 @@ import { usePermission } from '../../hooks/usePermission';
 import { useAuth } from '../../context/AuthContext';
 import { holdsEverything } from '../../lib/authority';
 import UpiSetup from './UpiSetup';
+import PageHelp from '../common/PageHelp';
 
 /**
  * Settings -> Online shop -> Payments: the shop connects its OWN Razorpay account
@@ -173,7 +174,10 @@ export default function ShopPayments() {
 
   return (
     <div className="card" style={card}>
-      <h3 style={h3}><CreditCard size={16} /> Payments</h3>
+      <div className="page-title-row" style={{ marginBottom: '4px' }}>
+        <h3 style={{ ...h3, margin: 0 }}><CreditCard size={16} /> Payments</h3>
+        <PageHelp id="settings-payments" />
+      </div>
       <p style={hint}>
         Take money online through <strong>your own Razorpay account</strong>. Customers pay you
         directly; ScaleEzy never holds the money. Razorpay's fees are between you and Razorpay —{' '}

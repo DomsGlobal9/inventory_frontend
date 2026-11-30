@@ -10,6 +10,7 @@ import { RETURN_STATUS, StatusPill, returnReasonLabel } from '../../components/s
 import PageLoader from '../../components/PageLoader';
 import OrdersTabs from '../../components/sales/OrdersTabs';
 import { rowLink } from '../../components/common/rowLink';
+import PageHelp from '../../components/common/PageHelp';
 
 export default function ReturnsList() {
   const { can } = usePermission();
@@ -40,7 +41,10 @@ export default function ReturnsList() {
       {/* Header section */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', marginBottom: '32px' }}>
         <div>
-          <h1 style={{ fontSize: '32px', marginBottom: '8px', color: 'var(--text-primary)' }}>Customer Returns</h1>
+          <div className="page-title-row" style={{ marginBottom: '8px' }}>
+            <h1 style={{ fontSize: '32px', color: 'var(--text-primary)', margin: 0 }}>Customer Returns</h1>
+            <PageHelp id="returns" />
+          </div>
           <p style={{ color: 'var(--text-secondary)' }}>Take back what customers bring to the counter, and check returned parcels.</p>
         </div>
         {canTakeReturn(can) && (

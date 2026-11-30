@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLocationContext } from '../../contexts/LocationContext';
 import Select from '../../components/common/Select';
-import { AN_CSS, PageHead, Stat, Tag, Loading, Problem, useAnalytics, useFilters, useIsPhone, amountText } from './shared';
+import { AN_CSS, PageHead, Stat, Tag, Loading, Problem, CountNum, CountQty, useAnalytics, useFilters, useIsPhone, amountText } from './shared';
 import { qtyShown } from '../../lib/units';
 
 /**
@@ -47,7 +47,7 @@ export default function StockOnHandPage() {
   return (
     <div className="an">
       <style>{AN_CSS}</style>
-      <PageHead title="Stock on hand" subtitle="All stores">
+      <PageHead title="Stock on hand" subtitle="All stores" helpId="analytics-stock">
         <Select className="an-select" aria-label="Category" value={group} onChange={(e) => set({ group: e.target.value })}>
           <option value="">All categories</option>
           {(data?.groups ?? (group ? [group] : [])).map(g => <option key={g} value={g}>{g}</option>)}
@@ -57,10 +57,10 @@ export default function StockOnHandPage() {
       {error ? <Problem error={error} onRetry={refetch} /> : isLoading || !data ? <Loading /> : (
         <div className="an" style={{ opacity: isFetching ? 0.6 : 1 }}>
           <div className="an-grid4">
-            <Stat label="Pieces" value={t.pieces.toLocaleString('en-IN')} note={group || 'All categories'} />
-            <Stat label="Fabric" value={t.fabricCm ? qtyShown(t.fabricCm, 'METRE') : '—'} note={t.weightG ? `and ${qtyShown(t.weightG, 'KILOGRAM')} by weight` : 'Sold by the metre'} />
-            <Stat label="Low stock" value={t.low} tone={t.low ? 'warn' : undefined} note={`Variants, of ${t.colours.toLocaleString('en-IN')}`} />
-            <Stat label="Out of stock" value={t.out} tone={t.out ? 'bad' : undefined} note="Active variants, all stores" />
+            <Stat label="Pieces" value={<CountNum value={t.pieces} grouped />} note={group || 'All categories'} />
+            <Stat label="Fabric" value={t.fabricCm ? <CountQty base={t.fabricCm} soldBy="METRE" /> : '—'} note={t.weightG ? `and ${qtyShown(t.weightG, 'KILOGRAM')} by weight` : 'Sold by the metre'} />
+            <Stat label="Low stock" value={<CountNum value={t.low} />} tone={t.low ? 'warn' : undefined} note={`Variants, of ${t.colours.toLocaleString('en-IN')}`} />
+            <Stat label="Out of stock" value={<CountNum value={t.out} />} tone={t.out ? 'bad' : undefined} note="Active variants, all stores" />
           </div>
 
           <section className="ov-card">

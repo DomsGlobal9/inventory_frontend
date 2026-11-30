@@ -6,6 +6,8 @@ import { usePermission } from '../../hooks/usePermission';
 import PageLoader from '../../components/PageLoader';
 import ConfirmModal from '../../components/ConfirmModal';
 import { RL_CSS, ReelSwitch, QrDialog, ReelVideoDialog, instagramPlayer, copy, reelParts } from './shared';
+import PageHelp from '../../components/common/PageHelp';
+import CountUp from '../../components/common/CountUp';
 
 /**
  * Reel links (PLAN-reel-links.md; redesign 16 Nov, option A): a wall of reel cards across the whole page, each one a
@@ -58,7 +60,10 @@ export default function ReelLinks() {
       <style>{RL_CSS}</style>
       <header className="rl-head">
         <div>
-          <h1>Reel links</h1>
+          <div className="page-title-row">
+            <h1>Reel links</h1>
+            <PageHelp id="reel-links" />
+          </div>
           <p>Each reel gets one link with only the pieces it shows. Shoppers open it, see your logo and those pieces, and buy them in your online shop.</p>
         </div>
         <div className="rl-row-actions">
@@ -89,9 +94,9 @@ export default function ReelLinks() {
 
           {rows.length > 0 && (
             <div className="rl-stats">
-              <div className="rl-card rl-stat"><div className="k">Opened in the last 7 days</div><div className="v">{numbers.week.toLocaleString('en-IN')}</div></div>
-              <div className="rl-card rl-stat"><div className="k">Reels live</div><div className="v">{numbers.live} <small>of {rows.length}</small></div></div>
-              <div className="rl-card rl-stat"><div className="k">Pieces sold out in live reels</div><div className="v" style={numbers.soldOut ? { color: 'var(--accent-warning)' } : undefined}>{numbers.soldOut}</div></div>
+              <div className="rl-card rl-stat"><div className="k">Opened in the last 7 days</div><div className="v"><CountUp value={numbers.week} /></div></div>
+              <div className="rl-card rl-stat"><div className="k">Reels live</div><div className="v"><CountUp value={numbers.live} format={(v) => String(Math.round(v))} /> <small>of {rows.length}</small></div></div>
+              <div className="rl-card rl-stat"><div className="k">Pieces sold out in live reels</div><div className="v" style={numbers.soldOut ? { color: 'var(--accent-warning)' } : undefined}><CountUp value={numbers.soldOut} format={(v) => String(Math.round(v))} /></div></div>
               <div className="rl-card rl-stat"><div className="k">Opened most in the last 7 days</div>
                 {numbers.best ? <><div className="rl-title" style={{ marginTop: 4 }}>{numbers.best.title}</div><div className="rl-sub">{numbers.best.openedWeek.toLocaleString('en-IN')} {numbers.best.openedWeek === 1 ? 'person' : 'people'}</div></>
                   : <div className="rl-sub" style={{ marginTop: 6 }}>No opens yet this week</div>}

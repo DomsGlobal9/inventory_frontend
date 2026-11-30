@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { useBranding } from '../../hooks/useBranding';
 import { holdsEverything } from '../../lib/authority';
+import PageHelp from '../common/PageHelp';
 
 /**
  * The front page of Settings: who you are, then every setting sorted into a handful of cards,
@@ -127,7 +128,10 @@ export default function SettingsHub({ open, canOpen }) {
     <div>
       <style>{CSS}</style>
 
-      <p className="hub-eyebrow">Your profile</p>
+      <div className="page-title-row" style={{ marginBottom: '10px' }}>
+        <p className="hub-eyebrow" style={{ margin: 0 }}>Your profile</p>
+        <PageHelp id="settings" />
+      </div>
       <section className="hub-profile" aria-label="Your profile">
         <div className="hub-who">
           <div className="hub-avatar" aria-hidden="true">

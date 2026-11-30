@@ -13,6 +13,7 @@ import { rowLink } from '../../components/common/rowLink';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import CustomerFilters, { ActiveCustomerFilters } from '../../components/sales/CustomerFilters';
+import PageHelp from '../../components/common/PageHelp';
 
 const PAGE = 10;
 const FILTER_KEYS = ['group', 'bought', 'source', 'phone', 'offers', 'added', 'sort'];
@@ -106,7 +107,10 @@ export default function Customers() {
       {/* Header section */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap', marginBottom: '32px' }}>
         <div>
-          <h1 style={{ fontSize: '32px', marginBottom: '8px', color: 'var(--text-primary)' }}>Customers</h1>
+          <div className="page-title-row" style={{ marginBottom: '8px' }}>
+            <h1 style={{ fontSize: '32px', color: 'var(--text-primary)', margin: 0 }}>Customers</h1>
+            <PageHelp id="customers" />
+          </div>
           <p style={{ color: 'var(--text-secondary)' }}>Manage your customer database and view order history.</p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>

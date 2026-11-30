@@ -2,6 +2,7 @@ import React from 'react';
 import { Loader2, Sparkles, ShieldCheck, QrCode } from 'lucide-react';
 import { useMyServices, useMyTryOnUsage } from '../hooks/useTeam';
 import CatalogUsageTiles from './tryon/CatalogUsageTiles';
+import PageHelp from './common/PageHelp';
 
 /**
  * Settings -> APIs & Services, as a merchant sees it.
@@ -115,7 +116,10 @@ export default function ServicesPanel() {
   return (
     <div>
       <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ fontSize: '20px', margin: '0 0 6px', color: 'var(--text-primary)' }}>APIs and services</h2>
+        <div className="page-title-row" style={{ marginBottom: '6px' }}>
+          <h2 style={{ fontSize: '20px', color: 'var(--text-primary)', margin: 0 }}>APIs and services</h2>
+          <PageHelp id="settings-services" />
+        </div>
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
           Platform services switched on for this workspace. These are set up and looked after by
           Scaleezy — there is nothing to configure here.

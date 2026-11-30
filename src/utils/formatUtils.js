@@ -33,6 +33,16 @@ export function formatINRExact(value) {
   }).format(value);
 }
 
+/**
+ * The format a <CountUp> uses to count up to formatINRExact(target): whole rupees all the way when the
+ * end figure is whole, so paise do not flicker in and out while it counts. Ends on exactly the same text.
+ */
+export function countINRExact(target) {
+  const t = Number(target) || 0;
+  const whole = Math.abs(t - Math.round(t)) < 0.005;
+  return (v) => formatINRExact(whole ? Math.round(v) : v);
+}
+
 export function formatNumber(value) {
   if (value === null || value === undefined || isNaN(value)) {
     return '0';

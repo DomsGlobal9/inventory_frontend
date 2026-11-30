@@ -8,6 +8,7 @@ import PageLoader from '../components/PageLoader';
 import dayjs from 'dayjs';
 import { useGoBack } from '../hooks/useGoBack';
 import { qtyShown } from '../lib/units';
+import PageHelp from '../components/common/PageHelp';
 
 export default function InventoryLedger() {
   const navigate = useNavigate();
@@ -67,7 +68,10 @@ export default function InventoryLedger() {
             <ArrowLeft size={16} />
             Back
           </button>
-          <h1 style={{ fontSize: '28px', marginBottom: '4px', color: 'var(--text-primary)' }}>Inventory Ledger</h1>
+          <div className="page-title-row" style={{ marginBottom: '4px' }}>
+            <h1 style={{ fontSize: '28px', color: 'var(--text-primary)', margin: 0 }}>Inventory Ledger</h1>
+            <PageHelp id="stock-history" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Immutable history of all stock movements.</p>
         </div>
       </div>

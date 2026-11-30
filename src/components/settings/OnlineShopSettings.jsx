@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import ShopBanners from './ShopBanners';
 import ShopIcon from './ShopIcon';
 import TickWarning from '../common/TickWarning';
+import PageHelp from '../common/PageHelp';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { useWhatsAppOverview } from '../../hooks/useWhatsApp';
 import { useLoyaltySettings } from '../../hooks/useLoyalty';
@@ -141,7 +142,10 @@ export default function OnlineShopSettings() {
     <div>
       {/* ── The address ─────────────────────────────────────────────────────────────── */}
       <div className="card" style={card}>
-        <h3 style={h3}><Globe size={16} /> Your shop's web address</h3>
+        <div className="page-title-row">
+          <h3 style={h3}><Globe size={16} /> Your shop's web address</h3>
+          <PageHelp id="settings-online-shop" />
+        </div>
         <p style={hint}>
           {shop.isLive
             ? 'Your shop is open at this address. It cannot be changed while the shop is open, because customers may have saved it or scanned it from a poster.'

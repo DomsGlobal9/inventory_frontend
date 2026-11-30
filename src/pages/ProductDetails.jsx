@@ -2,7 +2,8 @@ import { moreDetailsOf } from '../components/products/MoreDetails';
 import { gstWords } from '../components/products/GstChoice';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { formatRupees } from '../utils/money';
+import { formatRupees, countable } from '../utils/money';
+import CountUp from '../components/common/CountUp';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Package, Box, History, Image as ImageIcon, ImageOff, Copy, CheckCircle2, Shirt, Pencil, Printer } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -31,6 +32,10 @@ import { usePermission } from '../hooks/usePermission';
 import { useGoBack } from '../hooks/useGoBack';
 import { isMeasured, formatQty, formatPrice } from '../lib/units';
 import NotHere from '../components/common/NotHere';
+import PageHelp from '../components/common/PageHelp';
+
+/** A count shown as the plain number it always was (no grouping), whole while it counts up. */
+const whole = (v) => String(Math.round(v));
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -256,7 +261,7 @@ export default function ProductDetails() {
             <ArrowLeft size={16} />
           </button>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <h1 style={{ fontSize: '24px', margin: 0 }}>{product.title}</h1>
               <span style={{ 
                 padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', textTransform: 'uppercase',
@@ -293,6 +298,7 @@ export default function ProductDetails() {
                   {product.variantSummary.variantsWithoutImages === 1 ? ' variant has' : ' variants have'} no image
                 </button>
               )}
+              <PageHelp id="product" />
             </div>
             <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{product.productCode} • {product.category}</span>
           </div>
@@ -373,23 +379,27 @@ export default function ProductDetails() {
       <motion.div variants={item} className="mobile-2-col-grid mobile-stat-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', flexShrink: 0 }}>
         <div className="glass-panel" style={{ padding: '20px' }}>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{isMeasured(product.soldBy) ? 'Price per metre' : 'Base Price'}</p>
-          <h2 style={{ fontSize: '24px', margin: '8px 0 0' }}>{isMeasured(product.soldBy) ? formatPrice(product.basePrice, product.soldBy) : formatRupees(product.basePrice)}</h2>
+          <h2 style={{ fontSize: '24px', margin: '8px 0 0' }}>{isMeasured(product.soldBy)
+            ? <CountUp value={Number(product.basePrice ?? 0)} format={(v) => formatPrice(v, product.soldBy)} />
+            : <CountUp value={countable(product.basePrice)} format={formatRupees} />}</h2>
           {product.sellInShop === false && (
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>A material: counted and used, not sold in your shops.</p>
           )}
         </div>
         <div className="glass-panel" style={{ padding: '20px' }}>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Total Variants</p>
-          <h2 style={{ fontSize: '24px', margin: '8px 0 0' }}>{product.variantSummary?.variantCount || 0}</h2>
+          <h2 style={{ fontSize: '24px', margin: '8px 0 0' }}><CountUp value={product.variantSummary?.variantCount || 0} format={whole} /></h2>
         </div>
         <div className="glass-panel" style={{ padding: '20px' }}>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{isMeasured(product.soldBy) ? 'Total stock' : 'Total Stock Units'}</p>
-          <h2 style={{ fontSize: '24px', margin: '8px 0 0' }}>{isMeasured(product.soldBy) ? formatQty(product.variantSummary?.totalUnits || 0, product.soldBy) : (product.variantSummary?.totalUnits || 0)}</h2>
+          <h2 style={{ fontSize: '24px', margin: '8px 0 0' }}>{isMeasured(product.soldBy)
+            ? <CountUp value={product.variantSummary?.totalUnits || 0} format={(v) => formatQty(v, product.soldBy)} />
+            : <CountUp value={product.variantSummary?.totalUnits || 0} format={whole} />}</h2>
         </div>
         <div className="glass-panel" style={{ padding: '20px', border: product.variantSummary?.lowStockVariants > 0 ? '1px solid var(--accent-danger)' : '' }}>
           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Low Stock Variants</p>
           <h2 style={{ fontSize: '24px', margin: '8px 0 0', color: product.variantSummary?.lowStockVariants > 0 ? 'var(--accent-danger)' : 'inherit' }}>
-            {product.variantSummary?.lowStockVariants || 0}
+            <CountUp value={product.variantSummary?.lowStockVariants || 0} format={whole} />
           </h2>
         </div>
       </motion.div>

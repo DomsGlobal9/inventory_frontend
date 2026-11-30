@@ -8,6 +8,7 @@ import { exportToCSV } from '../utils/csvUtils';
 import { usePermission } from '../hooks/usePermission';
 import { useGoBack } from '../hooks/useGoBack';
 import { qtyShown, isMeasured } from '../lib/units';
+import PageHelp from '../components/common/PageHelp';
 
 export default function AlertCenter() {
   const navigate = useNavigate();
@@ -73,7 +74,10 @@ export default function AlertCenter() {
             <ArrowLeft size={16} />
           </button>
           <div>
-            <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Inventory Alerts</h1>
+            <div className="page-title-row">
+              <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Inventory Alerts</h1>
+              <PageHelp id="stock-alerts" />
+            </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Review items that need immediate attention.</p>
           </div>
         </div>

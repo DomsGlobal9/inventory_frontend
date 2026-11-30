@@ -34,6 +34,11 @@ import { rowLink } from '../components/common/rowLink';
 import { usePermission } from '../hooks/usePermission';
 import { useGoBack } from '../hooks/useGoBack';
 import NotHere from '../components/common/NotHere';
+import PageHelp from '../components/common/PageHelp';
+import CountUp from '../components/common/CountUp';
+
+/** A count shown as the plain number it always was (no grouping), whole while it counts up. */
+const whole = (v) => String(Math.round(v));
 
 export default function SupplierDetails() {
   const { id } = useParams();
@@ -204,7 +209,7 @@ export default function SupplierDetails() {
           </div>
 
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="page-title-row">
               <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
                 {supplier.name}
               </h1>
@@ -235,6 +240,7 @@ export default function SupplierDetails() {
                 />
                 {supplier.isActive ? 'ACTIVE' : 'INACTIVE'}
               </span>
+              <PageHelp id="supplier" />
             </div>
 
             {/* Supplier Code Chip with Copy Action */}
@@ -403,7 +409,7 @@ export default function SupplierDetails() {
                 <FileText size={14} style={{ color: 'var(--text-muted)' }} /> Total Orders
               </div>
               <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                {metrics.totalOrders || 0}
+                <CountUp value={metrics.totalOrders || 0} format={whole} />
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                 POs placed to date
@@ -416,7 +422,7 @@ export default function SupplierDetails() {
                 <Package size={14} style={{ color: metrics.openOrders > 0 ? 'var(--accent-gold)' : 'var(--text-muted)' }} /> Open Orders
               </div>
               <div style={{ fontSize: '26px', fontWeight: 700, color: metrics.openOrders > 0 ? 'var(--accent-gold)' : 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                {metrics.openOrders || 0}
+                <CountUp value={metrics.openOrders || 0} format={whole} />
               </div>
               <div style={{ fontSize: '11px', color: metrics.openOrders > 0 ? 'var(--accent-gold)' : 'var(--accent-success)', marginTop: '4px', fontWeight: 500 }}>
                 {metrics.openOrders > 0 ? 'Active in pipeline' : 'All fulfilled'}
@@ -429,7 +435,7 @@ export default function SupplierDetails() {
                 <IndianRupee size={14} style={{ color: 'var(--text-muted)' }} /> Total Spend
               </div>
               <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                ₹{Number(metrics.totalSpend || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                <CountUp value={Number(metrics.totalSpend || 0)} format={(v) => `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                 Procurement volume

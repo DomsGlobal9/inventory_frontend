@@ -15,6 +15,7 @@ import { useTillLocations } from '../../hooks/useTillLocations';
 import { useUpiClaims } from '../../hooks/useOnlineShop';
 import OrdersTabs from '../../components/sales/OrdersTabs';
 import BillsAtPosNote from '../../components/sales/BillsAtPosNote';
+import PageHelp from '../../components/common/PageHelp';
 
 const PAYMENT = {
   PAID: { label: 'Paid', color: '16, 185, 129' },
@@ -188,7 +189,10 @@ export default function SalesOrders() {
       <div style={{ paddingTop: 24, flexShrink: 0 }}><OrdersTabs /></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', flexShrink: 0 }}>
         <div>
-          <h1 style={{ fontSize: 32, marginBottom: 8, color: 'var(--text-primary)' }}>Sales Orders</h1>
+          <div className="page-title-row" style={{ marginBottom: '8px' }}>
+            <h1 style={{ fontSize: 32, color: 'var(--text-primary)', margin: 0 }}>Sales Orders</h1>
+            <PageHelp id="orders" />
+          </div>
           <p style={{ color: 'var(--text-secondary)' }}>Sales at the counter, online and from Shopify, and what was paid.</p>
         </div>
         {/* Walk-in bills are made on the POS till (New sale left Inventory on 6 Oct 2026). The note

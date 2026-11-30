@@ -23,6 +23,7 @@ import Select from '../components/common/Select';
 import { usePermission } from '../hooks/usePermission';
 import { PutAwayNotice } from '../components/shelves/ShelfLinks';
 import { useGoBack } from '../hooks/useGoBack';
+import PageHelp from '../components/common/PageHelp';
 
 /** Money to the paisa, grouped the Indian way: ₹1,23,456.50. A purchase order is a bill. */
 const rupees = (v) => `₹${(Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -574,9 +575,12 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
             reveal them. */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h1 style={{ fontSize: '28px', margin: 0, color: 'var(--text-primary)' }}>
-              {isNew ? 'Create Purchase Order' : po.poNumber}
-            </h1>
+            <div className="page-title-row">
+              <h1 style={{ fontSize: '28px', margin: 0, color: 'var(--text-primary)' }}>
+                {isNew ? 'Create Purchase Order' : po.poNumber}
+              </h1>
+              <PageHelp id={isNew ? 'purchase-orders' : 'purchase-order'} />
+            </div>
             {!isNew && (
               <div style={{ marginTop: '8px', fontSize: '14px', color: 'var(--text-secondary)' }}>
                 Created on {new Date(po.createdAt).toLocaleDateString()}

@@ -354,6 +354,7 @@ export default function ImageGallery({ productId, dressType }) {
               apart meaning opposite things is how somebody unpublishes a photograph they only
               wanted a closer look at. */}
           <button
+            className="photo-view-btn"
             onClick={() => setViewer({ list, index })}
             style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex' }}
             title="View larger"
@@ -428,7 +429,10 @@ export default function ImageGallery({ productId, dressType }) {
         .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
         .photo-actions { padding: 6px !important; gap: 4px !important; }
         .photo-buttons { gap: 4px !important; }
-        /* 30px on a phone: the MAIN badge and three buttons in one row on a half-width photo. */
+        /* 30px on a phone, and at most four on a photo so they stay in ONE row on a half-width photo (owner, 30 Nov:
+           "buttons are not in good alignment" -- five wrapped to two rows). "View larger" goes: on a phone the photo
+           itself is tapped to see it bigger, and still is. */
+        .photo-actions .photo-view-btn { display: none !important; }
         .photo-actions button { min-height: 30px !important; min-width: 30px !important; width: 30px; height: 30px; }
         .photo-badge { padding: 3px 6px; }
       }`}</style>

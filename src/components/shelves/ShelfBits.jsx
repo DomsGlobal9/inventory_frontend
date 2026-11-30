@@ -1,10 +1,11 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { ScanLine, Loader2, X, Minus, Plus, MapPin, Search, PackagePlus, ArrowRightLeft, TriangleAlert, Settings2, ClipboardList, ClipboardCheck, Boxes, Map as MapIcon, Camera, Store } from 'lucide-react';
 import BarcodeScanner, { scanningSupported } from '../BarcodeScanner';
 import { usePermission } from '../../hooks/usePermission';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { useShelfIssues } from '../../hooks/useShelves';
+import PageHelp from '../common/PageHelp';
 
 /**
  * The pieces every shelves screen shares: the header with its tabs, the scan box, the address chip,
@@ -75,30 +76,36 @@ export function ShelfStyles() {
  * read like Put away and stood second, so people opened it to put stock away (26 Oct).
  */
 const TABS = [
-  { to: '/shelves', label: 'Where is it?', icon: Search, permission: 'shelf:view', end: true },
-  { to: '/shelves/put-away', label: 'Put away', icon: PackagePlus, permission: 'shelf:putaway' },
-  { to: '/shelves/refill', label: 'Refill floor', icon: Store, permission: 'shelf:putaway' },
-  { to: '/shelves/pick', label: 'Pick orders', icon: ClipboardList, permission: 'shelf:putaway' },
-  { to: '/shelves/move', label: 'Move', icon: ArrowRightLeft, permission: 'shelf:putaway' },
-  { to: '/shelves/count', label: 'Count', icon: ClipboardCheck, permission: 'shelf:putaway' },
-  { to: '/shelves/fill', label: 'Record shelves', icon: Boxes, permission: 'shelf:putaway' },
-  { to: '/shelves/map', label: 'Map', icon: MapIcon, permission: 'shelf:view' },
-  { to: '/shelves/issues', label: 'Problems', icon: TriangleAlert, permission: 'shelf:view', badge: true },
-  { to: '/shelves/setup', label: 'Set up racks', icon: Settings2, permission: 'shelf:manage' }
+  { to: '/shelves', label: 'Where is it?', icon: Search, permission: 'shelf:view', end: true, help: 'shelves-find' },
+  { to: '/shelves/put-away', label: 'Put away', icon: PackagePlus, permission: 'shelf:putaway', help: 'shelves-put-away' },
+  { to: '/shelves/refill', label: 'Refill floor', icon: Store, permission: 'shelf:putaway', help: 'shelves-refill' },
+  { to: '/shelves/pick', label: 'Pick orders', icon: ClipboardList, permission: 'shelf:putaway', help: 'shelves-pick' },
+  { to: '/shelves/move', label: 'Move', icon: ArrowRightLeft, permission: 'shelf:putaway', help: 'shelves-move' },
+  { to: '/shelves/count', label: 'Count', icon: ClipboardCheck, permission: 'shelf:putaway', help: 'shelves-count' },
+  { to: '/shelves/fill', label: 'Record shelves', icon: Boxes, permission: 'shelf:putaway', help: 'shelves-fill' },
+  { to: '/shelves/map', label: 'Map', icon: MapIcon, permission: 'shelf:view', help: 'shelves-map' },
+  { to: '/shelves/issues', label: 'Problems', icon: TriangleAlert, permission: 'shelf:view', badge: true, help: 'shelves-issues' },
+  { to: '/shelves/setup', label: 'Set up racks', icon: Settings2, permission: 'shelf:manage', help: 'shelves-setup' }
 ];
 
-/** Header, current location and tabs for every shelves screen. */
+/** Header, current location and tabs for every shelves screen. The "How it works" button is the current tab's. */
 export function ShelvesLayout({ title, subtitle, icon: Icon, actions, children, needsLocation = true }) {
   const { can } = usePermission();
   const { currentLocation } = useLocationContext();
+  const { pathname } = useLocation();
   const issues = useShelfIssues('OPEN', currentLocation?.id, 1);
   const open = issues.data?.open ?? 0;
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const helpId = TABS.find(t => t.to === path)?.help;
   return (
     <div className="sh-page">
       <ShelfStyles />
       <div className="sh-head">
         <div style={{ minWidth: 0 }}>
-          <h1>{Icon && <Icon size={26} />} {title}</h1>
+          <div className="page-title-row">
+            <h1>{Icon && <Icon size={26} />} {title}</h1>
+            {helpId && <span className="sh-noprint"><PageHelp id={helpId} /></span>}
+          </div>
           {subtitle && <p>{subtitle}</p>}
         </div>
         <div className="sh-row" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>

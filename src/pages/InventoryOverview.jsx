@@ -13,6 +13,7 @@ import MoveStockModal from '../components/inventory/MoveStockModal';
 import { usePermission } from '../hooks/usePermission';
 import Select from '../components/common/Select';
 import { formatRupees } from '../utils/money';
+import PageHelp from '../components/common/PageHelp';
 
 /** A small, quiet mark. The figure beside it is a selling price standing in for a cost. */
 const Est = () => (
@@ -105,7 +106,10 @@ export default function InventoryOverview() {
     <div className="mobile-no-scroll page-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '24px', height: '100%' }}>
       <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0, gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: '600', letterSpacing: '-0.03em', marginBottom: '8px', color: 'var(--text-primary)' }}>Inventory Overview</h1>
+          <div className="page-title-row" style={{ marginBottom: '8px' }}>
+            <h1 style={{ fontSize: '32px', fontWeight: '600', letterSpacing: '-0.03em', color: 'var(--text-primary)', margin: 0 }}>Inventory Overview</h1>
+            <PageHelp id="inventory" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>Manage stock levels, valuations, and adjustments.</p>
         </div>
         <div className="mobile-col" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>

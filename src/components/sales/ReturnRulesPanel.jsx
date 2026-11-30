@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useReturnRules, useSaveReturnRules } from '../../hooks/useCounterReturn';
 import PageLoader from '../PageLoader';
+import PageHelp from '../common/PageHelp';
 
 /**
  * Settings → Returns & exchanges: how long after a sale the counter takes things back, and the most
@@ -31,7 +32,10 @@ export default function ReturnRulesPanel() {
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '640px' }}>
       <div>
-        <h2 style={{ fontSize: '24px', margin: '0 0 8px', color: 'var(--text-primary)' }}>Returns and exchanges</h2>
+        <div className="page-title-row" style={{ marginBottom: '8px' }}>
+          <h2 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Returns and exchanges</h2>
+          <PageHelp id="settings-returns" />
+        </div>
         <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
           Salespeople take returns at the counter from <strong>Returns → Take a return</strong>. Past these limits, a manager takes the return instead. Leave a box empty for no limit.
         </p>

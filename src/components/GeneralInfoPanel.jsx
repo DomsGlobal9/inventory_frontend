@@ -8,6 +8,7 @@ import { useBranding } from '../hooks/useBranding';
 import { useUpdateMyProfile } from '../hooks/useTeam';
 import { useAuth } from '../context/AuthContext';
 import { holdsEverything } from '../lib/authority';
+import PageHelp from './common/PageHelp';
 
 /**
  * Settings -> General Info: who is signed in, and -- for the owner -- the shop's identity and their
@@ -199,7 +200,10 @@ export default function GeneralInfoPanel() {
                 {/* The business above the person: whose account this is, then who is on it.
                     Left out, not shown blank, when no shop name is set. */}
                 {branding?.businessName && <div className="gi-eyebrow">{branding.businessName}</div>}
-                <h2 id="gi-account-title" className="gi-name">{user?.name || 'Unknown user'}</h2>
+                <div className="page-title-row">
+                  <h2 id="gi-account-title" className="gi-name">{user?.name || 'Unknown user'}</h2>
+                  <PageHelp id="settings-profile" />
+                </div>
               </>
             )}
           </div>

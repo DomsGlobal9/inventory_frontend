@@ -3,7 +3,8 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Play, Pause, Archive, CalendarClock, Store, Pencil, AlertTriangle, CopyPlus } from 'lucide-react';
 import { useOffer, useUpdateOffer, useSetOfferStatus, useDuplicateOffer } from '../hooks/useOffers';
 import { usePermission } from '../hooks/usePermission';
-import { formatINRExact } from '../utils/formatUtils';
+import { formatINRExact, countINRExact } from '../utils/formatUtils';
+import CountUp from '../components/common/CountUp';
 import { describeOffer, offerSummaryInput, schedulePhrase } from '../utils/offerSummary';
 import OfferCodesPanel from '../components/OfferCodesPanel';
 import PageLoader from '../components/PageLoader';
@@ -12,6 +13,7 @@ import OfferEditor from '../components/OfferEditor';
 import OfferStatusPill from '../components/OfferStatusPill';
 import OfferShopifyPanel, { ShopifyChip } from '../components/OfferShopifyPanel';
 import { useGoBack } from '../hooks/useGoBack';
+import PageHelp from '../components/common/PageHelp';
 
 /**
  * One offer: what it does, whether it worked, who used it, and every change made to it.
@@ -21,6 +23,9 @@ import { useGoBack } from '../hooks/useGoBack';
  * A use given back by a cancelled order is shown as given back, not quietly subtracted, so the
  * count here and the allowance on the list can always be reconciled by eye.
  */
+
+/** A count shown as the plain number it always was (no grouping), whole while it counts up. */
+const whole = (v) => String(Math.round(v));
 
 const dateTime = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 const dateOnly = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -108,10 +113,11 @@ export default function OfferDetail() {
             <ArrowLeft size={24} />
           </button>
           <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="page-title-row">
               <h1 style={{ fontSize: '28px', margin: 0, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{offer.name}</h1>
               <OfferStatusPill status={offer.effectiveStatus} />
               {offer.shopify && <ShopifyChip status={offer.shopify.status} problem={offer.shopify.problem} />}
+              <PageHelp id="offer" />
             </div>
             <div style={{ marginTop: '6px', fontSize: '13px', color: 'var(--text-secondary)' }}>
               {offer.offerCode}
@@ -237,11 +243,11 @@ export default function OfferDetail() {
       {/* Two across on a phone rather than four stacked: four cards of one number each would push the
           orders, which are what somebody opened this page to see, a whole screen down. */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '16px' }}>
-        <Stat label="Times used" value={`${stats.timesUsed ?? 0}${offer.usageLimit ? ` / ${offer.usageLimit}` : ''}`}
+        <Stat label="Times used" value={<><CountUp value={stats.timesUsed ?? 0} format={whole} />{offer.usageLimit ? ` / ${offer.usageLimit}` : ''}</>}
           note={stats.givenBack ? `${stats.givenBack} given back by cancelled or deleted orders` : (stats.usesLeft != null ? `${stats.usesLeft} left` : null)} />
-        <Stat label="Discount given" value={formatINRExact(Number(stats.totalDiscounted ?? 0))} />
-        <Stat label="Sales with this offer" value={formatINRExact(Number(stats.salesMade ?? 0))} note="Bill totals, after discount" />
-        <Stat label="Customers" value={stats.customers ?? 0} />
+        <Stat label="Discount given" value={<CountUp value={Number(stats.totalDiscounted ?? 0) || 0} format={countINRExact(stats.totalDiscounted ?? 0)} />} />
+        <Stat label="Sales with this offer" value={<CountUp value={Number(stats.salesMade ?? 0) || 0} format={countINRExact(stats.salesMade ?? 0)} />} note="Bill totals, after discount" />
+        <Stat label="Customers" value={<CountUp value={stats.customers ?? 0} format={whole} />} />
       </div>
 
       {/* Only for somebody who may change offers: unspent codes are money, and the server says the same. */}

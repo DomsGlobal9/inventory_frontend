@@ -5,6 +5,7 @@ import {
 } from '../hooks/useRoles';
 import ConfirmModal from './ConfirmModal';
 import TickWarning from './common/TickWarning';
+import PageHelp from './common/PageHelp';
 
 /**
  * Deciding what a job is allowed to do.
@@ -108,7 +109,10 @@ export default function RoleManager() {
       <div>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 20 }}>
           <div>
-            <h3 style={{ fontSize: 18, margin: 0, color: 'var(--text-primary)' }}>Roles</h3>
+            <div className="page-title-row">
+              <h3 style={{ fontSize: 18, margin: 0, color: 'var(--text-primary)' }}>Roles</h3>
+              <PageHelp id="settings-roles" />
+            </div>
             <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-secondary)', maxWidth: 620 }}>
               A role decides what someone can do. Change it here and it changes for everyone
               who has that role.

@@ -9,6 +9,7 @@ import ShopifyLocationPairing from './ShopifyLocationPairing';
 import ShopifyProductMatching from './ShopifyProductMatching';
 import ShopifyOrderInbox from './ShopifyOrderInbox';
 import ShopifyPrivacyRequests from './ShopifyPrivacyRequests';
+import PageHelp from './common/PageHelp';
 
 /**
  * Connecting a Shopify store, from the merchant's side.
@@ -86,7 +87,7 @@ export default function ShopifyPanel() {
   if (status) {
     return (
       <div style={card}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
           <Store size={18} />
           <strong style={{ fontSize: '15px' }}>{status.shopDomain}</strong>
           <span style={{
@@ -95,6 +96,7 @@ export default function ShopifyPanel() {
           }}>
             {status.tokenValid ? 'CONNECTED' : 'NEEDS RECONNECTING'}
           </span>
+          <PageHelp id="settings-shopify" />
         </div>
 
         {/* This used to promise that products and stock "will follow this inventory once the
@@ -128,9 +130,10 @@ export default function ShopifyPanel() {
 
   return (
     <div style={card}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
         <Store size={18} />
         <strong style={{ fontSize: '15px' }}>Shopify</strong>
+        <PageHelp id="settings-shopify" />
       </div>
       <p style={{ margin: '0 0 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
         Connect your Shopify store and it follows this inventory automatically. You will be taken

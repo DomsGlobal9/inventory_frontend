@@ -9,6 +9,7 @@ import Suppliers from './Suppliers';
 import ReorderSuggestions from './ReorderSuggestions';
 import { usePermission } from '../hooks/usePermission';
 import { rowLink } from '../components/common/rowLink';
+import PageHelp from '../components/common/PageHelp';
 
 export default function PurchaseOrders() {
   const location = useLocation();
@@ -22,7 +23,7 @@ export default function PurchaseOrders() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', height: '100%', minHeight: 0 }}>
-      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
+      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0, flexWrap: 'wrap' }}>
         <button
           onClick={() => navigate('/inventory/purchase-orders')}
           className="btn-tab"
@@ -149,10 +150,13 @@ function PurchaseOrdersList() {
       {/* Header */}
       <motion.div variants={itemVariants} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
-          <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <FileText size={24} style={{ color: 'var(--text-secondary)' }} />
-            Purchase Orders
-          </h1>
+          <div className="page-title-row">
+            <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FileText size={24} style={{ color: 'var(--text-secondary)' }} />
+              Purchase Orders
+            </h1>
+            <PageHelp id="purchase-orders" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Manage inbound inventory from suppliers</p>
         </div>
 

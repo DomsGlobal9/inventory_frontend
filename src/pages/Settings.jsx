@@ -19,6 +19,7 @@ import PosTills, { usePosState } from '../components/settings/PosTills';
 import SettingsHub, { groupOf } from '../components/settings/SettingsHub';
 import ReturnRulesPanel from '../components/sales/ReturnRulesPanel';
 import FabricsPanel from '../components/settings/FabricsPanel';
+import PageHelp from '../components/common/PageHelp';
 import BoutiquePanel, { useBoutiqueLink } from '../components/settings/BoutiquePanel';
 import BoxSizesPanel from '../components/logistics/BoxSizesPanel';
 import LogisticsSwitch from '../components/logistics/LogisticsSwitch';
@@ -221,7 +222,10 @@ export default function Settings() {
               {/* Catalog Manager Instance */}
               <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
                 <div style={{ marginBottom: '24px' }}>
-                  <h2 style={{ fontSize: '24px', marginBottom: '8px', color: 'var(--text-primary)' }}>{activeCatalogInfo?.label}</h2>
+                  <div className="page-title-row" style={{ marginBottom: '8px' }}>
+                    <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>{activeCatalogInfo?.label}</h2>
+                    <PageHelp id="settings-catalog" />
+                  </div>
                   <p style={{ color: 'var(--text-secondary)' }}>{activeCatalogInfo?.description}</p>
                 </div>
                 
@@ -252,7 +256,10 @@ export default function Settings() {
           {activeDomain === 'WHATSAPP' && (
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
               <div style={{ marginBottom: '20px' }}>
-                <h2 style={{ fontSize: '24px', marginBottom: '8px', color: 'var(--text-primary)' }}>WhatsApp</h2>
+                <div className="page-title-row" style={{ marginBottom: '8px' }}>
+                  <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>WhatsApp</h2>
+                  <PageHelp id="settings-whatsapp" />
+                </div>
               </div>
               <WhatsAppSettings />
             </div>
@@ -322,7 +329,10 @@ export default function Settings() {
           {activeDomain === 'USERS' && (
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
               <div style={{ marginBottom: '24px' }}>
-                <h2 style={{ fontSize: '24px', marginBottom: '8px', color: 'var(--text-primary)' }}>Team members</h2>
+                <div className="page-title-row" style={{ marginBottom: '8px' }}>
+                  <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>Team members</h2>
+                  <PageHelp id="settings-team" />
+                </div>
               </div>
               {canManageTeam ? (
                 <TeamManager />
@@ -351,7 +361,10 @@ export default function Settings() {
           {activeDomain === 'SUPPORT' && (
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
               <div style={{ marginBottom: '24px' }}>
-                <h2 style={{ fontSize: '24px', marginBottom: '8px', color: 'var(--text-primary)' }}>Help and support</h2>
+                <div className="page-title-row" style={{ marginBottom: '8px' }}>
+                  <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>Help and support</h2>
+                  <PageHelp id="settings-support" />
+                </div>
               </div>
               <SupportPanel />
             </div>

@@ -38,6 +38,7 @@ import { logoAsPng } from '../../components/pdf/pdfLogo';
 import { useGoBack } from '../../hooks/useGoBack';
 import NotHere from '../../components/common/NotHere';
 import UpiCheck from '../../components/sales/UpiCheck';
+import PageHelp from '../../components/common/PageHelp';
 
 export default function SalesOrderDetail() {
   const { id } = useParams();
@@ -332,9 +333,10 @@ export default function SalesOrderDetail() {
           <ArrowLeft size={24} />
         </button>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '32px', margin: 0, color: 'var(--text-primary)' }}>Order {order.orderNumber}</h1>
             <StatusPill map={ORDER_STATUS} value={order.status} />
+            <PageHelp id="order" />
           </div>
           <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)' }}>
             {/* From the bill straight to whose bill it is, for anyone allowed to see customers. A deleted

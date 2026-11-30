@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Monitor } from 'lucide-react';
 import { api } from '../../lib/api';
+import PageHelp from '../common/PageHelp';
 
 /**
  * Settings → POS (billing counter), shown only to a shop that has POS (25 Nov 2026).
@@ -48,7 +49,10 @@ export default function PosTills() {
 
   return (
     <div>
-      <h2 style={{ fontSize: '24px', margin: '0 0 8px', color: 'var(--text-primary)' }}>POS (billing counter)</h2>
+      <div className="page-title-row" style={{ marginBottom: '8px' }}>
+        <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>POS (billing counter)</h2>
+        <PageHelp id="settings-pos" />
+      </div>
       <p style={{ color: 'var(--text-secondary)', margin: '0 0 18px', lineHeight: 1.6, maxWidth: '60ch' }}>
         Bills made at your counter on ScaleEzy POS take the stock out here and reach the Day Book on their own.
       </p>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { useLocationContext } from '../../contexts/LocationContext';
-import { AN_CSS, PageHead, Seg, Stat, Bar, Tag, Loading, Problem, Money, useAnalytics, useFilters, useIsPhone, rupees, shortRupees, share, amountText } from './shared';
+import { AN_CSS, PageHead, Seg, Stat, Bar, Tag, Loading, Problem, Money, CountMoney, CountNum, CountQty, useAnalytics, useFilters, useIsPhone, rupees, shortRupees, share, amountText } from './shared';
 import { qtyShown } from '../../lib/units';
 
 /**
@@ -33,17 +33,17 @@ export default function StockValuePage() {
   return (
     <div className="an">
       <style>{AN_CSS}</style>
-      <PageHead title="Stock value" subtitle="All stores">
+      <PageHead title="Stock value" subtitle="All stores" helpId="analytics-stock-value">
         <Seg label="Valuation basis" options={[{ value: 'cost', label: 'At cost' }, { value: 'price', label: 'At selling price' }]} value={basis} onChange={(v) => set({ basis: v })} />
       </PageHead>
 
       {error ? <Problem error={error} onRetry={refetch} /> : isLoading || !data ? <Loading /> : (
         <div className="an" style={{ opacity: isFetching ? 0.6 : 1 }}>
           <div className="an-grid4">
-            <Stat label="Value at cost" value={<Money value={t.atCost} compact={phone} />} note={trend.length > 1 && trend[0].value > 0 ? `${shortRupees(trend[0].value)} in ${new Date(`${trend[0].month}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long' })}` : 'All stores'} />
-            <Stat label="Value at selling price" value={<Money value={t.atPrice} compact={phone} />} note={t.atPrice > t.atCost ? `${shortRupees(t.atPrice - t.atCost)} above cost` : 'All stores'} />
-            <Stat label="Pieces" value={t.pieces.toLocaleString('en-IN')} note={`In ${data.stores.length} store${data.stores.length === 1 ? '' : 's'}`} />
-            <Stat label="Fabric" value={t.fabricCm ? qtyShown(t.fabricCm, 'METRE') : '—'} note={t.weightG ? `and ${qtyShown(t.weightG, 'KILOGRAM')} by weight` : 'Sold by the metre'} />
+            <Stat label="Value at cost" value={<CountMoney value={t.atCost} compact={phone} />} note={trend.length > 1 && trend[0].value > 0 ? `${shortRupees(trend[0].value)} in ${new Date(`${trend[0].month}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long' })}` : 'All stores'} />
+            <Stat label="Value at selling price" value={<CountMoney value={t.atPrice} compact={phone} />} note={t.atPrice > t.atCost ? `${shortRupees(t.atPrice - t.atCost)} above cost` : 'All stores'} />
+            <Stat label="Pieces" value={<CountNum value={t.pieces} grouped />} note={`In ${data.stores.length} store${data.stores.length === 1 ? '' : 's'}`} />
+            <Stat label="Fabric" value={t.fabricCm ? <CountQty base={t.fabricCm} soldBy="METRE" /> : '—'} note={t.weightG ? `and ${qtyShown(t.weightG, 'KILOGRAM')} by weight` : 'Sold by the metre'} />
           </div>
 
           <section className="ov-card">

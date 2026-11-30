@@ -20,6 +20,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { formatRupees } from '../utils/money';
 import ProductGrid from '../components/ProductGrid';
 import { usePermission } from '../hooks/usePermission';
+import PageHelp from '../components/common/PageHelp';
 
 
 export default function Products() {
@@ -292,7 +293,10 @@ export default function Products() {
     <div className="mobile-no-scroll products-page" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
       <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0, gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '28px', marginBottom: '4px', color: 'var(--text-primary)' }}>Products</h1>
+          <div className="page-title-row" style={{ marginBottom: '4px' }}>
+            <h1 style={{ fontSize: '28px', color: 'var(--text-primary)', margin: 0 }}>Products</h1>
+            <PageHelp id="products" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Manage your catalog, variants, and base pricing.</p>
         </div>
         <div className="mobile-col" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>

@@ -24,6 +24,7 @@ import { logoAsPng } from '../../components/pdf/pdfLogo';
 import { buildWhatsAppUrl } from '../../utils/whatsappUtils';
 import { useGoBack } from '../../hooks/useGoBack';
 import NotHere from '../../components/common/NotHere';
+import PageHelp from '../../components/common/PageHelp';
 
 /**
  * A moment, written the way this app writes every other one: "22 Sep 2026, 11:21 am".
@@ -210,9 +211,10 @@ export default function ReturnDetail() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '28px', margin: 0 }}>{ret.returnNumber}</h1>
             <StatusPill map={RETURN_STATUS} value={ret.status} size="large" />
+            <PageHelp id="return" />
           </div>
           <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
             Order {ret.salesOrder?.orderNumber} • Customer: {ret.salesOrder?.customer?.name}

@@ -1,3 +1,4 @@
+import CountUp from '../common/CountUp';
 import React, { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -182,7 +183,7 @@ export function CustomerPointsCard({ customerId }) {
   return (
     <div className="card" style={card}>
       <h3 style={h3}><Gift size={16} /> Loyalty points</h3>
-      <div style={{ fontSize: '28px', fontWeight: 600, color: data.points < 0 ? 'rgb(185,28,28)' : 'var(--text-primary)' }}>{data.points.toLocaleString('en-IN')}</div>
+      <div style={{ fontSize: '28px', fontWeight: 600, color: data.points < 0 ? 'rgb(185,28,28)' : 'var(--text-primary)' }}><CountUp value={data.points} format={(v) => Math.round(v).toLocaleString('en-IN')} /></div>
       <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
         points, worth ₹{data.value.toLocaleString('en-IN')}{data.lapsesOn ? ` · lapse ${dateOf(data.lapsesOn)} unless they visit` : ''}
       </div>

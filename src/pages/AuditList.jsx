@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import StatusPill from '../components/StockCountStatus';
 import { rowLink } from '../components/common/rowLink';
 import { usePermission } from '../hooks/usePermission';
+import PageHelp from '../components/common/PageHelp';
 
 export default function AuditList() {
   const navigate = useNavigate();
@@ -55,7 +56,10 @@ export default function AuditList() {
       {/* Header */}
       <motion.div variants={item} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Inventory Audits</h1>
+          <div className="page-title-row">
+            <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Inventory Audits</h1>
+            <PageHelp id="stock-counts" />
+          </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Reconcile system inventory with physical stock.</p>
         </div>
         {can('stock_count:create') && <button 

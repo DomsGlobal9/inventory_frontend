@@ -10,6 +10,15 @@ export function hasPartPaise(value) {
   return Math.abs(n * 100 - Math.round(n * 100)) >= 1e-6;
 }
 
+/**
+ * What a <CountUp> counts to for a money figure: the number, or the text formatRupees shows for a missing
+ * amount ('—'), so the card reads exactly as it did before it counted.
+ */
+export function countable(value) {
+  const n = Number(value);
+  return value === null || value === undefined || value === '' || !Number.isFinite(n) ? '—' : n;
+}
+
 /** Rupees with Indian grouping and two decimals: ₹9,99,99,999.99. */
 export function formatRupees(value) {
   const n = Number(value);

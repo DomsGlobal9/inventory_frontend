@@ -83,7 +83,7 @@ export default function RunningLowPage() {
         @media (max-width: 640px) { .an-selbar { margin: 12px -14px -14px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-radius: 0 0 16px 16px; } }
         @media (max-width: 640px) { .an-row .an-step { width: 100%; min-height: 44px; font-size: 14px !important; } }
       `}</style>
-      <PageHead title="Running low" subtitle={data ? `${data.store ? data.store.name : 'All stores'} · ${data.counts.low + data.counts.out} item${data.counts.low + data.counts.out === 1 ? '' : 's'} need attention` : null}>
+      <PageHead title="Running low" helpId="analytics-running-low" subtitle={data ? `${data.store ? data.store.name : 'All stores'} · ${data.counts.low + data.counts.out} item${data.counts.low + data.counts.out === 1 ? '' : 's'} need attention` : null}>
         <Seg label="Show" options={[{ value: 'all', label: `All${data ? ` (${data.counts.low + data.counts.out})` : ''}` }, { value: 'low', label: `Low stock${data ? ` (${data.counts.low})` : ''}` }, { value: 'out', label: `Out of stock${data ? ` (${data.counts.out})` : ''}` }]} value={state} onChange={(v) => set({ state: v })} />
         <StorePick stores={locations} value={store} onChange={(v) => { setTicked({}); set({ store: v }); }} />
         <Select className="an-select" aria-label="Sort" value={sort} onChange={(e) => set({ sort: e.target.value })}>

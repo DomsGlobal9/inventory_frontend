@@ -33,6 +33,7 @@ import { useGoBack } from '../hooks/useGoBack';
 import { isMeasured, formatQty, formatPrice } from '../lib/units';
 import NotHere from '../components/common/NotHere';
 import PageHelp from '../components/common/PageHelp';
+import GoogleBox from '../components/products/GoogleBox';
 
 /** A count shown as the plain number it always was (no grouping), whole while it counts up. */
 const whole = (v) => String(Math.round(v));
@@ -675,6 +676,8 @@ export default function ProductDetails() {
                     </div>
                   </div>
                 </div>
+                {/* On Google (PLAN-seo.md part 2): last and quiet -- most shops never need it. */}
+                <GoogleBox productId={product.id} canEdit={canEdit} />
               </div>
             )}
             

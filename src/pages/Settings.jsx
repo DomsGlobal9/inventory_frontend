@@ -77,8 +77,14 @@ const CATALOG_TABS = [
   { id: 'SIZE', label: 'Sizes', icon: Scissors, description: 'Manage available sizes across your products' },
   { id: 'COLOR', label: 'Colours', icon: Palette, description: 'Define the colour palette used in your boutique' },
   { id: 'DRESS_TYPE', label: 'Dress types', icon: Tag, description: 'Manage dress styles (e.g., Saree, Gown)' },
-  { id: 'MATERIAL', label: 'Materials', icon: Layers, description: 'List the fabrics and materials you offer' },
-  { id: 'DESIGN_TYPE', label: 'Design types', icon: Hexagon, description: 'Manage design styles and patterns' },
+  // Named as Add product asks (30 Nov 2026): "Fabric" and "Craft / work", not "Materials" and "Design types".
+  { id: 'MATERIAL', label: 'Fabrics', icon: Layers, description: 'The fabrics you sell (Pure silk, Cotton...): Fabric on a product' },
+  { id: 'DESIGN_TYPE', label: 'Craft / work', icon: Hexagon, description: 'The work on a piece (Zari, Embroidery...): Craft / work on a product' },
+  { id: 'OCCASION', label: 'Occasions', icon: Tag, description: 'What a piece is for (Wedding, Festive...): a product can have several' },
+  { id: 'WEAVE', label: 'Saree types', icon: Layers, description: 'The saree names buyers ask for (Kanchipuram, Banarasi, Gadwal...). Not fabric, not work' },
+  { id: 'PATTERN', label: 'Patterns', icon: Hexagon, description: 'Floral, Paisley, Butta, Checks...' },
+  { id: 'BORDER', label: 'Borders', icon: Grid, description: 'Saree borders (Zari, Temple, Contrast...)' },
+  { id: 'BLOUSE', label: 'Blouse', icon: Tag, description: 'Whether a saree comes with a blouse piece or a stitched blouse' },
   { id: 'CATEGORY', label: 'Categories', icon: Grid, description: 'High-level product categories (e.g., WOMEN)' },
   { id: 'PRODUCT_TYPE', label: 'Product types', icon: ShoppingBag, description: 'Types of products (e.g., READY_TO_WEAR)' },
 ];

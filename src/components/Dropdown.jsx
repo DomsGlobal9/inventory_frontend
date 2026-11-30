@@ -44,7 +44,7 @@ export default function Dropdown({ value, onChange, options, placeholder, classN
           color: value ? 'var(--text-primary)' : 'var(--text-secondary)'
         }}
       >
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span title={typeof displayLabel === 'string' ? displayLabel : undefined} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {displayLabel}
         </span>
         <motion.div

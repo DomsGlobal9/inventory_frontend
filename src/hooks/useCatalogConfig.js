@@ -55,6 +55,13 @@ export function useCatalogData() {
 
   const designTypes = data?.DESIGN_TYPE?.map(d => d.label) ?? [];
 
+  // More about a product (30 Nov 2026): Settings -> Catalogue lists.
+  const occasions = data?.OCCASION?.map(d => d.label) ?? [];
+  const weaves = data?.WEAVE?.map(d => d.label) ?? [];
+  const patterns = data?.PATTERN?.map(d => d.label) ?? [];
+  const borders = data?.BORDER?.map(d => d.label) ?? [];
+  const blouses = data?.BLOUSE?.map(d => d.label) ?? [];
+
   const productTypes = data?.PRODUCT_TYPE?.map(p => ({
     value: p.value,
     label: p.label,
@@ -77,7 +84,7 @@ export function useCatalogData() {
     sizesFor,
     colors,
     materials,
-    designTypes,
+    designTypes, occasions, weaves, patterns, borders, blouses,
     productTypes,
     categories,
     dressByCategory,

@@ -49,6 +49,12 @@ export const ProductProvider = ({ children }) => {
     fabric: '',
     craft: '',
     brand: '',
+    // More about it (30 Nov 2026).
+    occasions: [],
+    weave: null,
+    pattern: null,
+    border: null,
+    blouse: null,
 
     /*
      * GST, asked for while the product is being added rather than only when editing it later.

@@ -40,110 +40,61 @@ export default function WizardLayout({ title, subtitle }) {
   };
 
   return (
-    <div className="mobile-col mobile-no-scroll" style={{ display: 'flex', flexDirection: 'row', gap: '32px', maxWidth: '1400px', margin: '0 auto', width: '100%', flex: 1, overflow: 'hidden' }}>
-      
-      {/* Left Sidebar Wizard Progress */}
-      <div className="wizard-sidebar" style={{ 
-        flexShrink: 0,
-        display: 'flex', 
-        flexDirection: 'column', 
-        gap: '48px', 
-        borderRight: '1px solid var(--border-light)', 
-        paddingRight: '24px', 
-        paddingTop: '16px'
-      }}>
-        <style>{`
-          .wizard-sidebar { width: 250px; }
-          .wizard-stepper-horizontal { display: none; }
-          @media (max-width: 768px) {
-            .wizard-sidebar { 
-              width: 100%; 
-              border-right: none; 
-              border-bottom: 1px solid var(--border-light); 
-              padding-bottom: 12px; 
-              gap: 16px;
-              position: sticky;
-              top: 0;
-              background: var(--bg-card);
-              z-index: 10;
-              margin-top: -16px;
-              padding-top: 16px;
-            }
-            .wizard-stepper-vertical { display: none !important; }
-            .wizard-stepper-horizontal { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-right: -12px; padding-right: 12px; }
-            .wizard-header-title { display: none; }
-            .wizard-content { padding-top: 16px !important; }
-          }
-        `}</style>
-        <header className="wizard-header-title">
-          <h1 style={{ fontSize: '24px', marginBottom: '8px' }}>{title}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: '1.5' }}>{subtitle}</p>
+    <div className="mobile-no-scroll" style={{ display: 'flex', flexDirection: 'column', maxWidth: '1400px', margin: '0 auto', width: '100%', flex: 1, overflow: 'hidden' }}>
+      {/*
+        The steps sit in one bar across the TOP (30 Nov 2026, owner: "that progress bar can move to top, then we get
+        more space"). They used to take a 250px column on the left, which squeezed every step's form into the rest.
+        On a phone it is the same bar, pinned, naming only the step you are on.
+      */}
+      <style>{`
+        .wizard-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+          padding: 4px 0 14px; border-bottom: 1px solid var(--border-light); flex-shrink: 0; }
+        .wizard-steps { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; list-style: none; }
+        .wizard-step { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 2px;
+          font: inherit; color: var(--text-secondary); white-space: nowrap; }
+        .wizard-step[data-clickable="true"] { cursor: pointer; }
+        .wizard-step[data-clickable="false"] { cursor: default; opacity: .55; }
+        .wizard-step:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; border-radius: 6px; }
+        .wizard-step-dot { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+          font-size: 12px; font-weight: 600; flex-shrink: 0; border: 2px solid var(--border-light); background: var(--bg-card); color: var(--text-secondary); }
+        .wizard-step[data-state="done"] .wizard-step-dot, .wizard-step[data-state="now"] .wizard-step-dot {
+          background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-dark); }
+        .wizard-step[data-state="now"], .wizard-step[data-state="done"] { color: var(--text-primary); }
+        .wizard-step[data-state="now"] .wizard-step-label { font-weight: 600; }
+        .wizard-step-label { font-size: 14px; }
+        .wizard-step-line { width: 36px; height: 2px; background: var(--border-light); flex-shrink: 0; }
+        .wizard-step-line[data-done="true"] { background: var(--text-primary); }
+        @media (max-width: 768px) {
+          .wizard-top { position: sticky; top: 0; z-index: 10; background: var(--bg-card); margin-top: -16px; padding: 12px 0 10px; }
+          .wizard-header-title { display: none; }
+          .wizard-step:not([data-state="now"]) .wizard-step-label { display: none; }
+          .wizard-step-line { width: 16px; height: 1px; }
+          .wizard-content { padding-top: 16px !important; }
+        }
+      `}</style>
+      <div className="wizard-top">
+        <header className="wizard-header-title" style={{ minWidth: 0 }}>
+          <h1 style={{ fontSize: '20px', margin: 0 }}>{title}</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '13px', margin: '2px 0 0' }}>{subtitle}</p>
         </header>
-
-        {/* Vertical Stepper (Desktop) */}
-        <div className="wizard-stepper-vertical" style={{ display: 'flex', flexDirection: 'column', gap: '32px', position: 'relative' }}>
-          <div style={{
-            position: 'absolute', top: '20px', bottom: '20px', left: '19px', width: '2px', backgroundColor: 'var(--border-light)', zIndex: 0
-          }} />
-          {STEPS.map(step => {
-            const isActive = step.num === currentStep;
-            const isPast = step.num < currentStep;
-            const isClickable = isPast || isActive;
-
-            return (
-              <div
-                key={step.id}
-                onClick={() => isClickable && navigate(`/add/${step.id}`)}
-                style={{ display: 'flex', alignItems: 'center', gap: '16px', position: 'relative', zIndex: 1, cursor: isClickable ? 'pointer' : 'default' }}
-              >
-                <div style={{
-                  width: '40px', height: '40px', borderRadius: '50%',
-                  backgroundColor: isActive || isPast ? 'var(--text-primary)' : 'var(--bg-card)',
-                  color: isActive || isPast ? 'var(--bg-dark)' : 'var(--text-secondary)',
-                  border: `2px solid ${isActive || isPast ? 'var(--text-primary)' : 'var(--border-light)'}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500', fontSize: '16px', flexShrink: 0
-                }}>
-                  {isPast ? '✓' : step.num}
-                </div>
-                <span style={{ fontSize: '15px', fontWeight: isActive ? '500' : '400', color: isActive || isPast ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
-                  {step.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Horizontal Stepper (Mobile) */}
-        <div className="wizard-stepper-horizontal">
+        <ol className="wizard-steps" aria-label="Steps">
           {STEPS.map((step, idx) => {
             const isActive = step.num === currentStep;
             const isPast = step.num < currentStep;
             const isClickable = isPast || isActive;
-
             return (
-              <div key={step.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isClickable ? 'pointer' : 'default', opacity: isClickable ? 1 : 0.5 }} onClick={() => isClickable && navigate(`/add/${step.id}`)}>
-                <div style={{
-                  width: '28px', height: '28px', borderRadius: '50%',
-                  backgroundColor: isActive || isPast ? 'var(--text-primary)' : 'var(--bg-card)',
-                  color: isActive || isPast ? 'var(--bg-dark)' : 'var(--text-secondary)',
-                  border: `2px solid ${isActive || isPast ? 'var(--text-primary)' : 'var(--border-light)'}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '600', fontSize: '12px', flexShrink: 0
-                }}>
-                  {isPast ? '✓' : step.num}
-                </div>
-                {/* Only the current step is named on a phone: three names do not fit on one line. */}
-                {isActive && (
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-                    {step.label}
-                  </span>
-                )}
-                {idx < STEPS.length - 1 && (
-                  <div style={{ width: '16px', height: '1px', backgroundColor: 'var(--border-light)' }} />
-                )}
-              </div>
+              <li key={step.id} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button type="button" className="wizard-step" data-state={isActive ? 'now' : isPast ? 'done' : 'later'}
+                  data-clickable={isClickable ? 'true' : 'false'} aria-current={isActive ? 'step' : undefined} disabled={!isClickable}
+                  onClick={() => isClickable && navigate(`/add/${step.id}`)}>
+                  <span className="wizard-step-dot" aria-hidden="true">{isPast ? '✓' : step.num}</span>
+                  <span className="wizard-step-label">{step.label}</span>
+                </button>
+                {idx < STEPS.length - 1 && <span className="wizard-step-line" data-done={isPast ? 'true' : 'false'} aria-hidden="true" />}
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
 
       {/* Right Content Area */}

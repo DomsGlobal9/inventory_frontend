@@ -1,3 +1,6 @@
+import MoreDetails from './products/MoreDetails';
+import Dropdown from './Dropdown';
+import { useCatalogData } from '../hooks/useCatalogConfig';
 import ServiceHelp from './products/ServiceHelp';
 import { gstPriceTrap } from './products/GstHelp';
 import GstChoice from './products/GstChoice';
@@ -26,6 +29,8 @@ const TYPES = ['READY_TO_WEAR', 'UNSTITCHED', 'ACCESSORY'];
 
 
 export default function ProductOverviewEditor({ product, saving, onCancel, onSave }) {
+  // The shop's own lists (Settings -> Catalogue), as on Add product (30 Nov 2026: one name, one list for each).
+  const { materials, designTypes } = useCatalogData();
   const [form, setForm] = useState({
     title: product.title ?? '',
     description: product.description ?? '',
@@ -35,6 +40,11 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
     dressType: product.dressType ?? '',
     fabric: product.fabric ?? '',
     craft: product.craft ?? '',
+    occasions: product.occasions ?? [],
+    weave: product.weave ?? null,
+    pattern: product.pattern ?? null,
+    border: product.border ?? null,
+    blouse: product.blouse ?? null,
     hsnCode: product.hsnCode ?? '',
     taxRateBps: product.taxRateBps == null ? '' : String(product.taxRateBps),
     taxSlabbed: Boolean(product.taxSlabbed),
@@ -82,6 +92,11 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
       dressType: form.dressType.trim(),
       fabric: form.fabric.trim(),
       craft: form.craft.trim(),
+      occasions: form.occasions,
+      weave: form.weave || null,
+      pattern: form.pattern || null,
+      border: form.border || null,
+      blouse: form.blouse || null,
       // An emptied box means "not set". The server turns '' into null for exactly this reason.
       hsnCode: form.hsnCode.trim(),
       taxSlabbed: form.taxSlabbed,
@@ -135,8 +150,22 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
           </Select>
         </div>
         {field('Dress style', 'dressType')}
-        {field('Fabric', 'fabric')}
-        {field('Craft / work', 'craft')}
+        <div>
+          <label className="input-label">Fabric</label>
+          <Dropdown value={form.fabric} placeholder="e.g. Pure silk" options={materials} onChange={(v) => setForm((f) => ({ ...f, fabric: v }))} />
+        </div>
+        <div>
+          <label className="input-label">Craft / work</label>
+          <Dropdown value={form.craft} placeholder="e.g. Zari work" options={designTypes} onChange={(v) => setForm((f) => ({ ...f, craft: v }))} />
+        </div>
+        <div style={{ gridColumn: '1 / -1' }}>
+          <MoreDetails
+            isSaree={/^saree$/i.test(String(form.dressType ?? '').trim())}
+            isFabric={!!product.soldBy && product.soldBy !== 'PIECE'}
+            value={form}
+            onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+          />
+        </div>
       </div>
 
       <h4 style={{ margin: '28px 0 12px', fontSize: '14px', color: 'var(--text-secondary)' }}>Tax</h4>

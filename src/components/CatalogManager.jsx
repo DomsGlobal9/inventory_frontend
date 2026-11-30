@@ -222,6 +222,11 @@ export default function CatalogManager({ type }) {
       case 'DRESS_TYPE': return { label: 'e.g. Lehenga', value: 'e.g. LEHENGA' };
       case 'MATERIAL': return { label: 'e.g. Pure Silk', value: 'e.g. PURE_SILK' };
       case 'DESIGN_TYPE': return { label: 'e.g. Zari Work', value: 'e.g. ZARI' };
+      case 'OCCASION': return { label: 'e.g. Sangeet', value: 'e.g. SANGEET' };
+      case 'WEAVE': return { label: 'e.g. Bomkai', value: 'e.g. BOMKAI' };
+      case 'PATTERN': return { label: 'e.g. Peacock', value: 'e.g. PEACOCK' };
+      case 'BORDER': return { label: 'e.g. Korvai border', value: 'e.g. KORVAI_BORDER' };
+      case 'BLOUSE': return { label: 'e.g. Readymade blouse', value: 'e.g. READYMADE_BLOUSE' };
       case 'CATEGORY': return { label: 'e.g. Teens', value: 'e.g. TEENS' };
       case 'PRODUCT_TYPE': return { label: 'e.g. Custom Made', value: 'e.g. CUSTOM' };
       default: return { label: 'Label', value: 'Value' };
@@ -234,8 +239,13 @@ export default function CatalogManager({ type }) {
       case 'SIZE': return 'Size';
       case 'COLOR': return 'Color';
       case 'DRESS_TYPE': return 'Dress Type';
-      case 'MATERIAL': return 'Material';
-      case 'DESIGN_TYPE': return 'Design Type';
+      case 'MATERIAL': return 'Fabric';
+      case 'DESIGN_TYPE': return 'Craft / work';
+      case 'OCCASION': return 'Occasion';
+      case 'WEAVE': return 'Saree type';
+      case 'PATTERN': return 'Pattern';
+      case 'BORDER': return 'Border';
+      case 'BLOUSE': return 'Blouse option';
       case 'CATEGORY': return 'Category';
       case 'PRODUCT_TYPE': return 'Product Type';
       default: return 'Item';

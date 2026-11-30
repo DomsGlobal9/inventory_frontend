@@ -1,3 +1,4 @@
+import MoreDetails from '../components/products/MoreDetails';
 import ServiceHelp from '../components/products/ServiceHelp';
 import GstChoice from '../components/products/GstChoice';
 import React from 'react';
@@ -141,25 +142,33 @@ export default function GeneralInfo() {
 
           <div className="mobile-col" style={{ display: 'flex', gap: '24px' }}>
             <div style={{ flex: 1 }}>
-              <label className="input-label">Design / Craft</label>
+              <label className="input-label">Craft / work</label>
               <Dropdown 
                 value={productData.craft}
-                placeholder="Select Craft"
+                placeholder="e.g. Zari work"
                 options={designTypes}
                 onChange={(val) => updateProductData('craft', val)}
               />
             </div>
 
             <div style={{ flex: 1 }}>
-              <label className="input-label">Material / Fabric</label>
+              <label className="input-label">Fabric</label>
               <Dropdown
                 value={productData.fabric}
-                placeholder="Select Fabric"
+                placeholder="e.g. Pure silk"
                 options={materials}
                 onChange={(val) => updateProductData('fabric', val)}
               />
             </div>
           </div>
+
+          {/* More about it (30 Nov 2026): occasion, weave, pattern, border, blouse -- optional. */}
+          <MoreDetails
+            isSaree={/^saree$/i.test(String(productData.dressType ?? '').trim())}
+            isFabric={isFabric}
+            value={{ occasions: productData.occasions ?? [], weave: productData.weave, pattern: productData.pattern, border: productData.border, blouse: productData.blouse }}
+            onChange={(patch) => Object.entries(patch).forEach(([k, v]) => updateProductData(k, v))}
+          />
 
           {/*
             * Under the craft and the fabric, which is what it is describing.

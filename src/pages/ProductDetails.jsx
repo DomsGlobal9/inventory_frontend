@@ -1,3 +1,4 @@
+import { moreDetailsOf } from '../components/products/MoreDetails';
 import { gstWords } from '../components/products/GstChoice';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -535,10 +536,17 @@ export default function ProductDetails() {
                       )}
                       {product.craft && (
                         <div>
-                          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Craft/Work</p>
+                          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Craft / work</p>
                           <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{product.craft}</p>
                         </div>
                       )}
+                      {/* More about it (30 Nov 2026): occasion, weave, pattern, border, blouse -- only those set. */}
+                      {moreDetailsOf(product).map(([label, v]) => (
+                        <div key={label} data-more-detail>
+                          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{label}</p>
+                          <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{v}</p>
+                        </div>
+                      ))}
                       {product.gender && (
                         <div>
                           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Target Gender</p>

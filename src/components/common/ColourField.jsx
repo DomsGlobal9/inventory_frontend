@@ -44,6 +44,25 @@ export function hsvToHex({ h, s, v }) {
   return `#${to(r)}${to(g)}${to(b)}`.toUpperCase();
 }
 
+/**
+ * The shades of a colour, light to deep (30 Nov 2026, owner: "suggest the shades after selecting a colour"): the same
+ * hue, paler and lighter, then darker and deeper. The middle one is the colour itself. Named for Settings -> Colours.
+ */
+export const SHADE_STEPS = [
+  { name: 'Very light', s: 0.25, v: 1.6 }, { name: 'Light', s: 0.55, v: 1.3 }, { name: 'Medium', s: 1, v: 1 },
+  { name: 'Dark', s: 1.05, v: 0.75 }, { name: 'Deep', s: 1.1, v: 0.55 }, { name: 'Darkest', s: 1.1, v: 0.38 }
+];
+export function shadesOf(hex) {
+  if (!HEX.test(String(hex || ''))) return [];
+  const base = hexToHsv(hex);
+  // A grey, white or black has no colour to keep: its shades are greys from light to dark.
+  const grey = base.s < 0.08;
+  return SHADE_STEPS.map(st => ({
+    name: st.name,
+    hex: hsvToHex({ h: base.h, s: grey ? 0 : clamp(base.s * st.s, 0, 1), v: clamp(grey ? [0.95, 0.8, base.v, 0.45, 0.3, 0.18][SHADE_STEPS.indexOf(st)] : base.v * st.v, 0.05, 1) })
+  }));
+}
+
 /** Drag on an element: calls onAt(x 0-1, y 0-1) on press and while moving, with the pointer captured. */
 function useDrag(onAt) {
   const ref = useRef(null);
@@ -122,6 +141,14 @@ export default function ColourField({ value, onChange, size = 48, label = 'Pick 
           {GARMENT_COLOURS.map(([name, h]) => (
             <button key={h} type="button" className={`cf-dot${h.toLowerCase() === String(value || '').toLowerCase() ? ' cf-on' : ''}`}
               style={{ background: h }} title={name} aria-label={name} onClick={() => pick(h)} />
+          ))}
+        </div>
+        {/* The shades of the colour chosen: one tap each, and the pop-up stays open to pick on. */}
+        <p className="cf-label">Shades of this colour</p>
+        <div className="cf-shades" data-shade-suggestions>
+          {shadesOf(hex).map(sh => (
+            <button key={sh.name} type="button" className={`cf-dot${sh.hex.toLowerCase() === String(value || '').toLowerCase() ? ' cf-on' : ''}`}
+              style={{ background: sh.hex }} title={`${sh.name} ${sh.hex}`} aria-label={`${sh.name} shade ${sh.hex}`} onClick={() => onChange?.(sh.hex)} />
           ))}
         </div>
         <p className="cf-label">Or find the exact shade</p>

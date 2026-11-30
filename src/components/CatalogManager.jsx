@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Plus, Edit2, Trash2, Check, X, Loader2, Save, RotateCcw, Lock, ChevronDown, Search } from 'lucide-react';
 import { useCatalogItems, useAddCatalogItem, useUpdateCatalogItem, useDeleteCatalogItem } from '../hooks/useCatalogSettings';
 import ConfirmModal from './ConfirmModal';
-import ColourField from './common/ColourField';
+import ColourField, { shadesOf } from './common/ColourField';
 import { useAuth } from '../context/AuthContext';
 
 export default function CatalogManager({ type }) {
@@ -106,6 +106,17 @@ export default function CatalogManager({ type }) {
     // that colour, and a row of black squares is harder to correct than a row of near-misses.
     shades: [...prev.shades, { hex: prev.hex, name: '' }]
   }));
+
+  // Named shades of the colour in one tap (30 Nov 2026): Light pink, Pink, Dark pink... each still editable.
+  const suggestShades = () => setFormData(prev => {
+    const base = prev.label.trim() || 'Colour';
+    const have = new Set(prev.shades.map(s => s.name.trim().toLowerCase()));
+    const add = shadesOf(prev.hex)
+      .filter(sh => sh.name !== 'Medium')
+      .map(sh => ({ hex: sh.hex, name: `${sh.name} ${base.toLowerCase()}`.replace(/^./, c => c.toUpperCase()) }))
+      .filter(sh => !have.has(sh.name.toLowerCase()));
+    return { ...prev, shades: [...prev.shades, ...add] };
+  });
 
   const removeShade = (index) => setFormData(prev => ({
     ...prev,
@@ -426,6 +437,7 @@ export default function CatalogManager({ type }) {
                     <label style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                       Shades {formData.shades.length > 0 && `(${formData.shades.length})`}
                     </label>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button
                       type="button"
                       onClick={addShade}
@@ -433,6 +445,15 @@ export default function CatalogManager({ type }) {
                     >
                       <Plus size={14} /> Add shade
                     </button>
+                    <button
+                      type="button"
+                      onClick={suggestShades}
+                      data-suggest-shades
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'transparent', border: '1px solid var(--border-light)', color: 'var(--text-primary)', padding: '6px 12px', borderRadius: '8px', fontSize: '13px', cursor: 'pointer', minHeight: '36px' }}
+                    >
+                      Use suggested shades
+                    </button>
+                    </div>
                   </div>
 
                   {formData.shades.length === 0 ? (

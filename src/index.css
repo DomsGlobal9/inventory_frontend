@@ -1585,6 +1585,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* The colour wheel inside the swatch pop-up (30 Nov 2026): a shade square and a colour strip, drawn by the app. */
 .cf-label { margin: 12px 0 6px; font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 .cf-shade { display: flex; flex-direction: column; gap: 10px; }
+.cf-shades { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .cf-square { position: relative; width: 100%; height: 140px; border-radius: 8px; cursor: crosshair; touch-action: none; outline: none; }
 .cf-square:focus-visible, .cf-strip:focus-visible { box-shadow: 0 0 0 2px var(--accent-primary); }
 .cf-square-white, .cf-square-black { position: absolute; inset: 0; border-radius: 8px; pointer-events: none; }

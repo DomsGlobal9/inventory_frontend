@@ -1,9 +1,10 @@
-import React, { useRef, useState, useMemo } from 'react';
+import HowItWorks from './common/HowItWorks';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import LoadFailed from './LoadFailed';
-import { Upload, X, Star, Loader2, ImageOff, EyeOff, Eye, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Upload, X, Star, Loader2, ImageOff, EyeOff, Eye, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useImages, useUploadImage, useDeleteImage, useUpdateImage } from '../hooks/useImages';
+import { useImages, useUploadImage, useDeleteImage, useUpdateImage, useRotateImage } from '../hooks/useImages';
 import { useVariants } from '../hooks/useVariants';
 import toast from 'react-hot-toast';
 import ConfirmModal from './ConfirmModal';
@@ -43,6 +44,35 @@ export default function ImageGallery({ productId, dressType }) {
   const uploadMutation = useUploadImage(productId);
   const deleteMutation = useDeleteImage(productId);
   const updateMutation = useUpdateImage(productId);
+  const rotateMutation = useRotateImage(productId);
+
+  /*
+   * Turning a photo (30 Nov 2026). Each tap turns the picture on screen at once; taps made within a moment of each
+   * other are sent as ONE turn (three taps = three quarters), so tapping round to the right angle is one save, not
+   * three. While the server turns the file the photo shows "Turning…"; then the list is read again and the turned
+   * file replaces it. turning: { [imageId]: quarter turns shown but not yet saved }.
+   */
+  const [turning, setTurning] = useState({});
+  const [savingTurn, setSavingTurn] = useState(null);
+  const turnTimers = useRef({});
+  const taps = useRef({});
+  const turnPhoto = (imageId) => {
+    if (savingTurn === imageId) return;
+    taps.current[imageId] = (taps.current[imageId] ?? 0) + 1;
+    setTurning(t => ({ ...t, [imageId]: taps.current[imageId] }));
+    clearTimeout(turnTimers.current[imageId]);
+    turnTimers.current[imageId] = setTimeout(() => {
+      const turns = (taps.current[imageId] ?? 0) % 4;
+      const done = () => {
+        delete taps.current[imageId];
+        setTurning(t => { const { [imageId]: _, ...rest } = t; return rest; });
+      };
+      if (turns === 0) { done(); return; } // turned all the way round: nothing to save
+      setSavingTurn(imageId);
+      rotateMutation.mutateAsync({ imageId, turns }).catch(() => undefined).finally(() => { setSavingTurn(null); done(); });
+    }, 700);
+  };
+  useEffect(() => () => Object.values(turnTimers.current).forEach(clearTimeout), []);
 
   const images = data || [];
   const variants = variantData?.data || variantData || [];
@@ -252,15 +282,25 @@ export default function ImageGallery({ productId, dressType }) {
       {/* The picture itself opens it. Tapping a photograph to see it bigger is the gesture
           people already have; the button beside it is for anyone who does not try that. */}
       <img
+        key={image.url}
         src={image.url}
         alt={image.altText || 'Product image'}
         onClick={() => setViewer({ list, index })}
         style={{
           width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in',
           // Dimmed, so which ones a customer actually sees is obvious at a glance.
-          opacity: isReference(image) ? 0.55 : 1
+          opacity: isReference(image) ? 0.55 : 1,
+          // Turned on screen at once while the server turns the file.
+          transform: turning[image.id] ? `rotate(${turning[image.id] * 90}deg)` : undefined,
+          transition: 'transform 200ms ease-out'
         }}
       />
+      {savingTurn === image.id && (
+        <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+          background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: '12px', fontWeight: 600 }}>
+          <Loader2 size={16} className="animate-spin" /> Turning…
+        </div>
+      )}
 
       {isReference(image) && (
         <div style={{
@@ -285,18 +325,18 @@ export default function ImageGallery({ productId, dressType }) {
           </button>}
         </div>
       )}
-      <div style={{
+      <div className="photo-actions" style={{
         position: 'absolute', top: 0, left: 0, right: 0,
-        padding: '8px', display: 'flex', justifyContent: 'space-between', gap: '8px',
+        padding: '8px', display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap',
         background: 'linear-gradient(to bottom, rgba(0,0,0,0.5), transparent)'
       }}>
         {image.isPrimary ? (
-          <span style={{
+          <span className="photo-badge" title="The main photo: shown first, in your shop too" style={{
             background: 'var(--accent-gold)', color: '#000',
-            padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 'bold',
+            borderRadius: '4px', fontWeight: 'bold',
             alignSelf: 'center'
           }}>
-            PRIMARY
+            MAIN
           </span>
         ) : canEdit ? (
           <button
@@ -308,7 +348,7 @@ export default function ImageGallery({ productId, dressType }) {
             <Star size={14} />
           </button>
         ) : <span />}
-        <div style={{ display: 'flex', gap: '6px', alignSelf: 'flex-start' }}>
+        <div className="photo-buttons" style={{ display: 'flex', gap: '6px', alignSelf: 'flex-start', flexWrap: 'wrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
           {/* Deliberately worded "View larger", because the crossed-out eye beside it means
               something else entirely -- hide this from the shop -- and two eyes a few pixels
               apart meaning opposite things is how somebody unpublishes a photograph they only
@@ -331,6 +371,19 @@ export default function ImageGallery({ productId, dressType }) {
               title="Keep this as a flat-lay reference, out of your shop"
             >
               <EyeOff size={14} />
+            </button>
+          )}
+          {/* The shop's own photos only: the studio's are made upright. */}
+          {canEdit && !image.generated && (
+            <button
+              type="button"
+              onClick={() => turnPhoto(image.id)}
+              disabled={savingTurn === image.id}
+              style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex', cursor: 'pointer' }}
+              title="Turn right (tap again to keep turning). Turns it in your shop too."
+              aria-label="Turn this photo to the right"
+            >
+              <RotateCw size={14} />
             </button>
           )}
           {canEdit && <button
@@ -362,10 +415,44 @@ export default function ImageGallery({ productId, dressType }) {
    * needed it most. It grows now, and the page scrolls, at every width.
    */
   return (
-    <div className="glass-panel" style={{ padding: '32px', display: 'flex', flexDirection: 'column' }}>
+    <div className="glass-panel photo-panel" style={{ padding: '32px', display: 'flex', flexDirection: 'column' }}>
+      {/* Two photos a row on a phone (30 Nov 2026, owner: "make those images two per row"): one filled the width. */}
+      <style>{`
+      /* The buttons on a photo: 32px squares (owner, 30 Nov: "the buttons are too big"). The phone rule that makes
+         every button 44px (index.css) made four of them cover a half-width photo. */
+      .photo-actions button { min-height: 32px !important; min-width: 32px !important; width: 32px; height: 32px;
+        padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 6px !important; }
+      .photo-badge { font-size: 10px; padding: 3px 7px; line-height: 1; }
+      @media (max-width: 600px) {
+        .photo-panel { padding: 16px !important; }
+        .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+        .photo-actions { padding: 6px !important; gap: 4px !important; }
+        .photo-buttons { gap: 4px !important; }
+        /* 30px on a phone: the MAIN badge and three buttons in one row on a half-width photo. */
+        .photo-actions button { min-height: 30px !important; min-width: 30px !important; width: 30px; height: 30px; }
+        .photo-badge { padding: 3px 6px; }
+      }`}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap', marginBottom: '24px' }}>
         <div>
-          <h3 style={{ margin: 0 }}>Product Images</h3>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <h3 style={{ margin: 0 }}>Product Images</h3>
+            <HowItWorks title="Your product photos" id="photos">
+              <HowItWorks.H>1. The buttons on a photo</HowItWorks.H>
+              <HowItWorks.Row k="★ Star" v="Make it the main photo (shown first)" />
+              <HowItWorks.Row k="Eye" v="See it bigger" />
+              <HowItWorks.Row k="Eye crossed out" v="Keep it as a reference, out of your shop" />
+              <HowItWorks.Row k="↻ Turn" v="Turn it to the right" />
+              <HowItWorks.Row k="× (red)" v="Delete it" last />
+              <HowItWorks.H>2. Turning a photo that came out sideways</HowItWorks.H>
+              <HowItWorks.P>Tap <b>↻</b> once to turn it a quarter to the right. Tap again to keep turning: two taps turn it upside down, three taps turn it to the left. It turns on the screen straight away, and is saved a moment after your last tap.</HowItWorks.P>
+              <HowItWorks.P>The photo itself is turned, so it shows turned <b>everywhere</b>: here, in your online shop, on Shopify and at the till. Nothing else to do.</HowItWorks.P>
+              <HowItWorks.P>Only your own photos can be turned. The photos the studio makes are already upright, so they have no ↻ button.</HowItWorks.P>
+              <HowItWorks.H>3. Which photos customers see</HowItWorks.H>
+              <HowItWorks.P>Every photo except the faded ones marked <b>NOT IN YOUR SHOP</b>. Those are flat-lays kept for the studio to work from. Tap <b>Show it</b> on one to put it in your shop too.</HowItWorks.P>
+              <HowItWorks.H>4. A photo for each colour</HowItWorks.H>
+              <HowItWorks.P>Add photos under the colour they show, so a customer who picks Red sees the red one. Photos under "Not tied to a colour" show for every colour.</HowItWorks.P>
+            </HowItWorks>
+          </div>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
             {/* The count, not just a list. A shop with twelve colours cannot see at a glance
                 which ones are missing by scrolling; this says so in one line. */}
@@ -475,7 +562,7 @@ export default function ImageGallery({ productId, dressType }) {
                 No photo of {group.title} yet. A customer choosing it would see another colour.
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: '16px' }}>
+              <div className="photo-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: '16px' }}>
                 <AnimatePresence>
                   {group.images.map((img, i) => renderImage(img, group.images, i))}
                 </AnimatePresence>

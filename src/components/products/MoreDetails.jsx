@@ -1,3 +1,4 @@
+import HowItWorks from '../common/HowItWorks';
 import React, { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import Dropdown from '../Dropdown';
@@ -74,7 +75,26 @@ export default function MoreDetails({ value, onChange, isSaree, isFabric }) {
               </div>
             ))}
           </div>
-          <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>To add to these lists, go to Settings → Catalogue.</p>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>To add to these lists, go to Settings → Catalogue.</p>
+            <HowItWorks title="Describing a product" id="more-details">
+              <HowItWorks.H>1. Three things that sound alike, but are not</HowItWorks.H>
+              <HowItWorks.Row k="Fabric" v="What it is made of: Pure silk, Cotton, Georgette" />
+              <HowItWorks.Row k="Craft / work" v="What was done to the cloth: Zari, Embroidery, Block print" />
+              <HowItWorks.Row k="Saree type" v="The famous name a buyer asks for: Kanchipuram, Banarasi, Gadwal" last />
+              <HowItWorks.P>Example: a <b>Kanchipuram</b> saree (saree type) in <b>pure silk</b> (fabric) with <b>zari work</b> (craft).</HowItWorks.P>
+              <HowItWorks.H>2. Occasion: choose all that fit</HowItWorks.H>
+              <HowItWorks.P>A bridal silk saree can be <b>Wedding</b>, <b>Bridal</b> and <b>Festive</b> at once. Tap each one that fits; tap again to take it off.</HowItWorks.P>
+              <HowItWorks.H>3. Pattern, border and blouse</HowItWorks.H>
+              <HowItWorks.Row k="Pattern" v="The design on it: Floral, Paisley, Butta, Checks" />
+              <HowItWorks.Row k="Border (sarees)" v="Zari border, Temple border, Contrast border" />
+              <HowItWorks.Row k="Blouse (sarees)" v="Blouse piece, stitched blouse, or none" last />
+              <HowItWorks.H>4. All of it is optional</HowItWorks.H>
+              <HowItWorks.P>Leave anything you do not know. You can fill it in later from the product's <b>Edit details</b>.</HowItWorks.P>
+              <HowItWorks.H>5. Something missing from a list?</HowItWorks.H>
+              <HowItWorks.P>Go to <b>Settings → Catalogue</b> and add it under Occasions, Saree types, Patterns, Borders or Blouse. It shows here straight away, at the end of the list.</HowItWorks.P>
+            </HowItWorks>
+          </div>
         </div>
       )}
     </div>

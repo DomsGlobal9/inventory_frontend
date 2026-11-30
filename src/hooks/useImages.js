@@ -85,6 +85,27 @@ export function useUpdateImage(productId) {
   });
 }
 
+/**
+ * Turn the shop's own photo a quarter to the right, `turns` times (30 Nov 2026). The server turns the FILE, so the
+ * online shop and Shopify show it turned too; the list is read again once that is done, with the photo's new address.
+ */
+export function useRotateImage(productId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ imageId, turns }) => {
+      const response = await api.post(`/products/images/${imageId}/rotate`, { turns });
+      return response.data;
+    },
+    onSuccess: () => {
+      invalidateProductPhotoCounts(queryClient, productId);
+      return queryClient.invalidateQueries({ queryKey: ['images', productId] });
+    },
+    onError: (err) => {
+      toast.error(err?.response?.data?.message || 'The photo could not be turned just now. Please try again.');
+    }
+  });
+}
+
 // DELETE image
 export function useDeleteImage(productId) {
   const queryClient = useQueryClient();

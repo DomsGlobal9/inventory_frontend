@@ -1,3 +1,4 @@
+import { resolveTryOnCategory } from '../lib/photoSets';
 import React, { useState, useMemo, useEffect } from 'react';
 import TickWarning from '../components/common/TickWarning';
 import { useNavigate } from 'react-router-dom';
@@ -297,7 +298,9 @@ export default function ProductPreview() {
           // Ticked on the photos step. The views are not made there any more -- see
           // GarmentPhotoshootUploader -- so this is the wish, and it is acted on below once the
           // product and its variants exist for the photographs to belong to.
-          wantViews: set.wantViews === true
+          wantViews: set.wantViews === true,
+          // Never decided on the photos step: on by default (30 Nov 2026), acted on only where a photo was saved.
+          wantViewsByDefault: set.wantViews === undefined
         };
       })
     };
@@ -469,7 +472,11 @@ export default function ProductPreview() {
        */
       // can(): a tick saved in a draft by someone who could make them must not fire for someone who cannot.
       const asked = can('tryon:generate') ? photoPayload.colours.filter(c => c.wantViews && c.code) : [];
-      const askFor = asked.filter(c => photographed.has(c.code)).map(c => c.name);
+      // By default (nothing chosen) for a dress type the studio makes: started wherever a photo was saved, silently skipped
+      // where none was (that is not something the shop asked for).
+      const byDefault = can('tryon:generate') && resolveTryOnCategory(productData.dressType)
+        ? photoPayload.colours.filter(c => c.wantViewsByDefault && c.code && photographed.has(c.code)) : [];
+      const askFor = [...asked.filter(c => photographed.has(c.code)), ...byDefault].map(c => c.name);
 
       /*
        * Asked for, and not started. The safety net, and it exists because the silent version
@@ -657,7 +664,9 @@ export default function ProductPreview() {
   };
 
   const isPending = isSubmitting || createMutation.isPending || updateMutation.isPending;
-  const wantsViews = can('tryon:generate') && Object.values(productData.variantPhotos || {}).some(v => v?.wantViews === true);
+  // Ticked, or never decided (on by default since 30 Nov 2026) for a dress type the studio makes.
+  const wantsViews = can('tryon:generate') && Object.values(productData.variantPhotos || {})
+    .some(v => v?.wantViews === true || (v?.wantViews === undefined && !!resolveTryOnCategory(productData.dressType)));
   // Closing or reloading the tab while the product or its photos are saving: the browser asks first.
   useEffect(() => {
     if (!isPending) return undefined;

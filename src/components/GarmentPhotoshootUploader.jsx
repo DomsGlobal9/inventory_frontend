@@ -194,7 +194,13 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
    * Kept per colour in the wizard's own draft, so it survives a refresh like everything else
    * here, and read again by ProductPreview once the product and its variants really exist.
    */
-  const wantViews = mine.wantViews === true;
+  // 30 Nov 2026 (owner: "nothing manual -- I add products and the photos do not start"): ON by default once the
+  // photo the views are made from is there, for a dress type the studio makes and a person who may make photos. An
+  // explicit choice -- ticked or unticked -- always wins, and is kept in the draft.
+  const sourceMissingNow = fields.find(f => f.required && !files[f.key]) ?? null;
+  const wantViews = mine.wantViews === undefined
+    ? (tryOnEligible && can('tryon:generate') && !sourceMissingNow)
+    : mine.wantViews === true;
 
   /*
    * There is no longer anything to abort on the way out.

@@ -1,3 +1,4 @@
+import { gstWords } from '../components/products/GstChoice';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { formatRupees } from '../utils/money';
@@ -523,8 +524,7 @@ export default function ProductDetails() {
                       <div>
                         <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>GST rate</p>
                         <p style={{ fontWeight: '500', margin: '4px 0 0' }}>
-                          {product.taxRateBps == null ? 'Not set' : `${product.taxRateBps / 100}%`}
-                          {product.taxSlabbed ? ' up to ₹2,500, 18% above' : ''}
+                          {gstWords(product)}
                         </p>
                       </div>
                       {product.fabric && (

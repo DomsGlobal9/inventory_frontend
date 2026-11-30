@@ -1,3 +1,4 @@
+import GstChoice from './products/GstChoice';
 import React, { useEffect, useState } from 'react';
 import TickWarning from './common/TickWarning';
 import { api } from '../lib/api';
@@ -21,15 +22,6 @@ import Select from './common/Select';
 const CATEGORIES = ['WOMEN', 'MEN', 'KIDS', 'UNISEX'];
 const TYPES = ['READY_TO_WEAR', 'UNSTITCHED', 'ACCESSORY'];
 
-/** Rates a saree shop actually meets. Free text would invite 5 to be typed for 5%, meaning 0.05%. */
-const RATES = [
-  { label: 'Not set', value: '' },
-  { label: 'Exempt (0%)', value: '0' },
-  { label: '5%', value: '500' },
-  { label: '12%', value: '1200' },
-  { label: '18%', value: '1800' },
-  { label: '28%', value: '2800' }
-];
 
 export default function ProductOverviewEditor({ product, saving, onCancel, onSave }) {
   const [form, setForm] = useState({
@@ -93,7 +85,9 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
       taxSlabbed: form.taxSlabbed,
       isService: form.isService
     };
+    // "Not set" clears a rate the product had; a stitched garment keeps 5% as its base (its bills choose 5% or 18%).
     if (form.taxRateBps !== '') out.taxRateBps = Number(form.taxRateBps);
+    else if (product.taxRateBps != null) out.taxRateBps = null;
     if (form.basePrice !== '') out.basePrice = Number(form.basePrice);
     onSave(out);
   };
@@ -146,20 +140,13 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
       <h4 style={{ margin: '28px 0 12px', fontSize: '14px', color: 'var(--text-secondary)' }}>Tax</h4>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
         {field('HSN code', 'hsnCode', { placeholder: '4, 6 or 8 digits', inputMode: 'numeric' })}
-        <div>
-          <label className="input-label">GST rate</label>
-          <Select className="input-field" aria-label="GST rate" value={form.taxRateBps} onChange={set('taxRateBps')}>
-            {RATES.map((r) => <option key={r.label} value={r.value}>{r.label}</option>)}
-          </Select>
-        </div>
-        <div>
-          <label className="input-label">Priced by the piece</label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            <input type="checkbox" checked={form.taxSlabbed}
-              onChange={(e) => setForm((f) => ({ ...f, taxSlabbed: e.target.checked }))} />
-            5% up to ₹2,500, 18% above
-          </label>
-          <TickWarning show={!!form.taxSlabbed && !product.taxSlabbed}>GST will be worked out per piece: 5% when one piece sells for ₹2,500 or less, 18% above. Use it only for ready-made garments sold by the piece.</TickWarning>
+        <div style={{ gridColumn: '1 / -1' }}>
+          <GstChoice
+            name="gst-kind-edit"
+            fabricLike={(product.soldBy && product.soldBy !== 'PIECE') || /^saree$/i.test(String(form.dressType ?? '').trim()) || /unstitched/i.test(String(form.productType ?? ''))}
+            value={{ taxRateBps: form.taxRateBps, taxSlabbed: form.taxSlabbed }}
+            onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+          />
         </div>
         <div>
           <label className="input-label">Service</label>

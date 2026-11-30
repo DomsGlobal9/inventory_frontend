@@ -1582,6 +1582,24 @@ input[type="radio"]:disabled { opacity: 0.45; cursor: not-allowed; }
 /* The touch-size rule for empty buttons (44px) would push six swatches a row off the box: they get a wider box instead. */
 button.cf-dot:empty { min-width: 0; min-height: 0; }
 @media (pointer: coarse) { .cf-pop { width: min(300px, calc(100vw - 16px)); } }
+/* The colour wheel inside the swatch pop-up (30 Nov 2026): a shade square and a colour strip, drawn by the app. */
+.cf-label { margin: 12px 0 6px; font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.cf-shade { display: flex; flex-direction: column; gap: 10px; }
+.cf-square { position: relative; width: 100%; height: 140px; border-radius: 8px; cursor: crosshair; touch-action: none; outline: none; }
+.cf-square:focus-visible, .cf-strip:focus-visible { box-shadow: 0 0 0 2px var(--accent-primary); }
+.cf-square-white, .cf-square-black { position: absolute; inset: 0; border-radius: 8px; pointer-events: none; }
+.cf-square-white { background: linear-gradient(to right, #fff, rgba(255,255,255,0)); }
+.cf-square-black { background: linear-gradient(to top, #000, rgba(0,0,0,0)); }
+.cf-strip { position: relative; height: 16px; border-radius: 999px; cursor: pointer; touch-action: none; outline: none;
+  background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%); }
+.cf-knob { position: absolute; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45);
+  transform: translate(-50%, -50%); pointer-events: none; }
+.cf-knob-strip { top: 50%; }
+.cf-now { display: flex; align-items: center; gap: 8px; font: 600 13px ui-monospace, Menlo, monospace; color: var(--text-primary); }
+.cf-now span { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border-focus); }
+.cf-done { margin-top: 10px; width: 100%; min-height: 38px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-card);
+  color: var(--text-primary); font-weight: 600; cursor: pointer; }
+@media (pointer: coarse) { .cf-square { height: 170px; } .cf-strip { height: 22px; } .cf-knob { width: 22px; height: 22px; } }
 /* A date box inside a filter menu: as compact as the rupee boxes beside it. */
 .pf-prices .df-field.pf-date { padding: 7px 9px; min-height: 0; border-radius: 8px; font-size: 13px; }
 

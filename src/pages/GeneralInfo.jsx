@@ -1,3 +1,4 @@
+import GstChoice from '../components/products/GstChoice';
 import React from 'react';
 import TickWarning from '../components/common/TickWarning';
 import { useNavigate } from 'react-router-dom';
@@ -12,15 +13,6 @@ import Select from '../components/common/Select';
 import WhatAreYouAdding, { whatOf, asksWhat } from '../components/products/WhatAreYouAdding';
 import { useFabrics } from '../hooks/useFabrics';
 
-/** Basis points, the same list the edit screen offers. 500 = 5%. */
-const GST_RATES = [
-  { label: 'Not set', value: '' },
-  { label: 'Exempt (0%)', value: '0' },
-  { label: '5%', value: '500' },
-  { label: '12%', value: '1200' },
-  { label: '18%', value: '1800' },
-  { label: '28%', value: '2800' }
-];
 
 export default function GeneralInfo() {
   const navigate = useNavigate();
@@ -38,6 +30,11 @@ export default function GeneralInfo() {
   const selling = productData.selling ?? { soldBy: 'PIECE' };
   const what = whatOf(selling, fabrics);
   const isFabric = what === 'FABRIC';
+  // A saree is fabric for GST (5% at any price), whatever it is called in the shop: the piece rule never applies to it.
+  const gstFabricLike = isFabric || /^saree$/i.test(String(productData.dressType ?? '').trim()) || /unstitched/i.test(String(productData.productType ?? ''));
+  React.useEffect(() => {
+    if (gstFabricLike && productData.taxSlabbed) { updateProductData('taxSlabbed', false); updateProductData('taxRateBps', '500'); }
+  }, [gstFabricLike]); // eslint-disable-line react-hooks/exhaustive-deps
   // Fabric is not a garment: no dress type, no stitching choice, no clothing tax slab, not a service.
   React.useEffect(() => {
     if (!isFabric) return;
@@ -245,29 +242,14 @@ export default function GeneralInfo() {
                 onChange={(e) => updateProductData('hsnCode', e.target.value)}
               />
             </div>
-            <div style={{ flex: 1 }}>
-              <label className="input-label">GST rate</label>
-              <Select aria-label="GST rate"
-                className="input-field"
-                value={productData.taxRateBps}
-                onChange={(e) => updateProductData('taxRateBps', e.target.value)}
-              >
-                {GST_RATES.map(r => <option key={r.label} value={r.value}>{r.label}</option>)}
-              </Select>
-            </div>
           </div>
-
-          {!isFabric && <div>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              <input
-                type="checkbox"
-                checked={productData.taxSlabbed}
-                onChange={(e) => updateProductData('taxSlabbed', e.target.checked)}
-              />
-              Priced by the piece: 5% up to ₹2,500, 18% above
-            </label>
-            <TickWarning show={!!productData.taxSlabbed}>GST will be worked out per piece: 5% when one piece sells for ₹2,500 or less, 18% above. Use it only for ready-made garments sold by the piece.</TickWarning>
-          </div>}
+          {/* GST as "what is it?" (30 Nov 2026): saree or fabric 5%; stitched garment 5% or 18% by the piece, on every bill. */}
+          <GstChoice
+            name="gst-kind-add"
+            fabricLike={gstFabricLike}
+            value={{ taxRateBps: productData.taxRateBps, taxSlabbed: productData.taxSlabbed }}
+            onChange={(patch) => Object.entries(patch).forEach(([k, v]) => updateProductData(k, v))}
+          />
 
           {isFabric ? (
             <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-secondary)' }}>Fabric is usually 5% GST. Cotton and silk fabric HSN codes start with 52 and 50.</p>

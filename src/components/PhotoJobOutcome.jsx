@@ -32,7 +32,13 @@ export default function PhotoJobOutcome({ jobs, kind, doneText }) {
   );
 
   const done = recent.filter(j => j.status === 'DONE');
-  const problems = recent.filter(j => j.status !== 'DONE');
+  /*
+   * A failure that a newer job of the same colour has replaced is not a problem any more (30 Nov 2026: two old red
+   * "Lime Green -- try again" lines sat under the line saying Lime Green was waiting to try again by itself).
+   */
+  const sameColour = (a, b) => a.kind === b.kind && (a.colourKey ?? a.colourName) === (b.colourKey ?? b.colourName);
+  const replaced = (j) => (jobs ?? []).some(o => o !== j && sameColour(o, j) && new Date(o.createdAt).getTime() > new Date(j.createdAt).getTime());
+  const problems = recent.filter(j => j.status !== 'DONE' && !replaced(j));
 
   // A job carries its own message only when something is worth saying -- a partial set, mostly.
   // That sentence beats any summary we could write here, so it wins when there is one.

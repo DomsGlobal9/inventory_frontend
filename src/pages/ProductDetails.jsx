@@ -661,7 +661,7 @@ export default function ProductDetails() {
             )}
             
             {activeTab === 'variants' && (
-              <VariantTable productId={product.id} productName={product.title} productCode={product.productCode} productCategory={product.category} productDressType={product.dressType} productBasePrice={product.basePrice} highlightVariantId={scannedVariantId} productSoldBy={product.soldBy ?? 'PIECE'} priceFromBoutique={product.priceOwner === 'BOUTIQUE'} />
+              <VariantTable productId={product.id} productName={product.title} productCode={product.productCode} productCategory={product.category} productDressType={product.dressType} productBasePrice={product.basePrice} highlightVariantId={scannedVariantId} productSoldBy={product.soldBy ?? 'PIECE'} priceFromBoutique={product.priceOwner === 'BOUTIQUE'} stitchedGst={!!product.taxSlabbed} />
             )}
 
             {activeTab === 'images' && (

@@ -1,3 +1,4 @@
+import { gstPriceTrap } from './products/GstHelp';
 import React, { useState, useRef, useEffect } from 'react';
 import TickWarning from './common/TickWarning';
 import { isMeasured, formatQty, pricePerUnit, storedPrice, priceProblem } from '../lib/units';
@@ -53,7 +54,7 @@ const sourceLabel = (source) => ({ SHOPIFY: 'Shopify', POS: 'Till', ONLINE_SHOP:
 /** The one size a saree comes in, spelled as the wizard spells it. */
 const FREE_SIZE = 'Free Size';
 
-export default function VariantTable({ productId, productName, productCode, productCategory, productDressType, productBasePrice, highlightVariantId, productSoldBy = 'PIECE', priceFromBoutique = false }) {
+export default function VariantTable({ productId, productName, productCode, productCategory, productDressType, productBasePrice, highlightVariantId, productSoldBy = 'PIECE', priceFromBoutique = false, stitchedGst = false }) {
   // Cloth by the metre (PLAN-fabrics.md): prices are stored per cm and shown/typed per metre; stock is cm, shown in m.
   const measured = isMeasured(productSoldBy);
   const shownMoney = (stored) => (measured ? pricePerUnit(stored, productSoldBy) : Number(stored));
@@ -1226,6 +1227,12 @@ export default function VariantTable({ productId, productName, productCode, prod
                               }}
                               title="What this exact size/color sells for everywhere, unless a location overrides it. Press Enter to save, Esc to cancel. Leave blank to use the product's normal price."
                             />
+                            {stitchedGst && gstPriceTrap(shownValue, true) && (
+                              <span role="note" data-gst-trap title={gstPriceTrap(shownValue, true)}
+                                style={{ fontSize: '11px', color: '#b7791f', maxWidth: '150px', lineHeight: 1.3 }}>
+                                18% GST: you keep less than at ₹2,625
+                              </span>
+                            )}
                             {dirty && (
                               <>
                                 <button

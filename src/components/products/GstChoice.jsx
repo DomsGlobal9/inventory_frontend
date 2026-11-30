@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Select from '../common/Select';
+import GstHelp from './GstHelp';
 
 /**
  * A product's GST, asked as "what is it?" (30 Nov 2026, owner: "do the GST correct thing, fix all scenarios").
@@ -58,7 +59,10 @@ export default function GstChoice({ value, onChange, fabricLike, name = 'gst-kin
   };
   return (
     <div data-gst-choice>
-      <label className="input-label">GST</label>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
+        <label className="input-label" style={{ margin: 0 }}>GST</label>
+        <GstHelp />
+      </div>
       <div role="radiogroup" aria-label="GST for this product" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
         {options.map(o => {
           const on = kind === o.key;

@@ -1,3 +1,4 @@
+import { gstPriceTrap } from '../components/products/GstHelp';
 import React, { useState, useEffect } from 'react';
 import TickWarning from '../components/common/TickWarning';
 import { createPortal } from 'react-dom';
@@ -270,6 +271,8 @@ export default function Measurements() {
               onChange={(e) => updateProductData('price', e.target.value)} 
               aria-invalid={hasPartPaise(productData.price) || undefined}
             />
+            {/* A stitched piece priced where 18% leaves the shop less than a lower price would (30 Nov 2026). */}
+            <TickWarning show={!!gstPriceTrap(productData.price, productData.taxSlabbed)} style={{ width: 'min(420px, 80vw)' }}>{gstPriceTrap(productData.price, productData.taxSlabbed)}</TickWarning>
             {measured && productData.price !== '' && productData.price != null && priceProblem(productData.price, selling.soldBy) ? (
               <div role="alert" style={{ fontSize: '11px', color: 'var(--accent-danger)', marginTop: '4px' }}>{priceProblem(productData.price, selling.soldBy)}</div>
             ) : hasPartPaise(productData.price) && (

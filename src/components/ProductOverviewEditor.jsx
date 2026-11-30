@@ -1,3 +1,4 @@
+import { gstPriceTrap } from './products/GstHelp';
 import GstChoice from './products/GstChoice';
 import React, { useEffect, useState } from 'react';
 import TickWarning from './common/TickWarning';
@@ -167,7 +168,10 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
 
       <h4 style={{ margin: '28px 0 12px', fontSize: '14px', color: 'var(--text-secondary)' }}>Price</h4>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
-        {field('Global price (₹)', 'basePrice', { inputMode: 'decimal' })}
+        <div>
+          {field('Global price (₹)', 'basePrice', { inputMode: 'decimal' })}
+          <TickWarning show={!!gstPriceTrap(form.basePrice, form.taxSlabbed)}>{gstPriceTrap(form.basePrice, form.taxSlabbed)}</TickWarning>
+        </div>
       </div>
 
       {/*

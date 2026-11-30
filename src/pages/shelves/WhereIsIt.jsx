@@ -8,6 +8,7 @@ import { useDebounced } from '../../hooks/useCounterSale';
 import { useShelfFind, isLabelScan, looksLikeAddress, resolveSpot } from '../../hooks/useShelves';
 import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, itemDetail, pieces } from '../../components/shelves/ShelfBits';
 import SpotContents from '../../components/shelves/SpotContents';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 /**
  * "Where is it?" -- for anyone on the floor with a customer waiting. Scan the tag, type a name, or scan a
@@ -15,6 +16,8 @@ import SpotContents from '../../components/shelves/SpotContents';
  * in the order you walk the shop.
  */
 export default function WhereIsIt() {
+  // The box's full hint is what the Help guides name it by; a phone gets a short one that fits (30 Nov 2026).
+  const narrow = useMediaQuery('(max-width: 600px)');
   const { currentLocation } = useLocationContext();
   const { can } = usePermission();
   const navigate = useNavigate();
@@ -56,7 +59,7 @@ export default function WhereIsIt() {
           onChange={(v) => { setText(v); if (v) setSpot(null); }}
           onSubmit={submit}
           busy={find.isFetching || resolving}
-          placeholder="Scan a tag or shelf label, or type saree, SKU, colour…"
+          placeholder={narrow ? 'Scan, or type a name or SKU' : 'Scan a tag or shelf label, or type saree, SKU, colour…'}
         />
         <label className="sh-row sh-muted" style={{ gap: 8, cursor: 'pointer', width: 'fit-content' }}>
           <input type="checkbox" checked={allLocations} onChange={(e) => setAllLocations(e.target.checked)} />

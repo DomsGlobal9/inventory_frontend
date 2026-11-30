@@ -290,7 +290,7 @@ export default function Overview({ actions, summary }) {
             <div className="ov-foot">
               {valueChange != null
                 ? <span className={`ov-delta ${valueChange >= 0 ? 'up' : 'down'}`}>{valueChange >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}{valueChange >= 0 ? '+' : ''}{valueChange.toFixed(1)}%</span>
-                : <span className="ov-muted">At cost</span>}
+                : <span aria-hidden="true" />}{/* "At cost" is said on the line below; it showed twice here (30 Nov 2026). */}
               <Sparkline values={trend.map(t => t.value)} fromZero={false} />
             </div>
             <div className="ov-muted">At cost{trend.length > 1 ? ` · ${rupees(trend[0].value)} 30 days ago` : ''}{summary?.companyWideValue != null ? ` · ${rupees(summary.companyWideValue)} across all stores` : ''}</div>

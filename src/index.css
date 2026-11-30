@@ -1627,8 +1627,12 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
    Text inside something centred or right-aligned keeps that alignment -- the empty states, the drop zones, the
    numbers -- because `p {}` would otherwise beat the alignment it inherits.
    The grey explanation lines written as a div (a section's hint, a card's note) are lined up the same way. */
-p, :where(div, li)[style*="color: var(--text-muted)"], :where(div, li)[style*="color: var(--text-secondary)"] {
-  text-align: justify; text-justify: inter-word;
+/* Phones (owner, 30 Nov: "no alignment, see" -- a justified line of five long words opened big holes): on a narrow
+   screen every line starts at the same left edge with normal spacing; justified only where a line holds enough words. */
+@media (min-width: 601px) {
+  p, :where(div, li)[style*="color: var(--text-muted)"], :where(div, li)[style*="color: var(--text-secondary)"] {
+    text-align: justify; text-justify: inter-word;
+  }
 }
 /* Only the elements justified above are put back; anything else keeps whatever it had. */
 /* Centred by an inline style, or by one of the app's own centring classes (every `text-align: center` rule in the

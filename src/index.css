@@ -1769,3 +1769,23 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .gbox-chip button { display: inline-flex; background: transparent; border: none; cursor: pointer; color: var(--text-secondary); padding: 2px; border-radius: 50%; }
 .gbox-save { display: flex; justify-content: flex-end; gap: 8px; }
 .gbox-primary { padding: 6px 16px !important; }
+
+/* The sidebar closed to a strip of icons on a computer (components/Sidebar.jsx, 30 Nov 2026). Phones and tablets
+   (1024px and below) keep the slide-out menu, so none of this applies there and the button is hidden. */
+.sidebar-head { height: 80px; display: flex; align-items: center; justify-content: center; gap: 4px; border-bottom: 1px solid var(--border-light); padding: 0 10px; flex-shrink: 0; }
+.sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; flex-shrink: 0; }
+.sidebar-toggle:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+@media (max-width: 1024px) { .sidebar-toggle { display: none; } }
+@media (min-width: 1025px) {
+  .sidebar-head { justify-content: space-between; }
+  .sidebar.closed { width: 72px; }
+  .sidebar.closed .sidebar-head { justify-content: center; padding: 0; }
+  .sidebar.closed .sidebar-brand { display: none !important; }
+  .sidebar.closed .nav-link { justify-content: center; padding: 10px 0; margin: 2px 12px; }
+  .sidebar.closed .nav-text { display: none; }
+  .sidebar.closed .sidebar-account { padding: 12px 8px !important; }
+  .sidebar.closed .sidebar-account-card { flex-direction: column; gap: 6px !important; padding: 6px 0 !important; border: none !important; }
+  .sidebar.closed .sidebar-account-text { display: none; }
+}
+

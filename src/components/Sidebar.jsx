@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, FileText, LogOut, User, Tag, MapPinned, Clapperboard } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, FileText, LogOut, User, Tag, MapPinned, Clapperboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useAuth } from '../context/AuthContext';
 import BrandLockup from './BrandLockup';
@@ -31,8 +31,22 @@ const NAV_ITEMS = [
   { name: 'Settings', path: '/settings', icon: Settings, permission: null },
 ];
 
+/*
+ * Closed to a strip of icons on a computer (30 Nov 2026, owner: "make the sidebar close and open on desktop too";
+ * chose "icons only"). Remembered per browser. Phones and tablets keep their slide-out menu: there the closed state
+ * does nothing (index.css scopes it to wider screens).
+ */
+const KEY = 'scaleezy_sidebar_closed';
+const readClosed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
+
 export default function Sidebar({ isOpen }) {
   const location = useLocation();
+  const [closed, setClosed] = useState(readClosed);
+  const toggle = () => setClosed(c => {
+    const next = !c;
+    try { localStorage.setItem(KEY, next ? '1' : '0'); } catch { /* private window: just for now */ }
+    return next;
+  });
 
   const { can } = usePermission();
   const { user, logout } = useAuth();
@@ -77,13 +91,17 @@ export default function Sidebar({ isOpen }) {
     : undefined;
 
   return (
-    <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
-      {/* Brand */}
-      <div style={{ height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderBottom: '1px solid var(--border-light)' }}>
+    <aside className={`sidebar ${isOpen ? 'open' : ''} ${closed ? 'closed' : ''}`} data-sidebar-closed={closed ? 'true' : 'false'}>
+      {/* Brand, and the button that closes / opens the menu on a computer */}
+      <div className="sidebar-head">
         {/* The real logo, as on the landing page. */}
         <Link to="/dashboard" aria-label="Scaleezy Inventory, go to dashboard" className="sidebar-brand" style={{ textDecoration: 'none', display: 'block', transition: 'opacity 0.2s' }} onMouseOver={(e) => e.currentTarget.style.opacity = '0.85'} onMouseOut={(e) => e.currentTarget.style.opacity = '1'}>
           <BrandLockup width={168} />
         </Link>
+        <button type="button" className="sidebar-toggle" onClick={toggle} aria-expanded={!closed}
+          aria-label={closed ? 'Open the menu' : 'Close the menu'} title={closed ? 'Open the menu' : 'Close the menu'}>
+          {closed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        </button>
       </div>
 
       {/* Navigation */}
@@ -116,17 +134,20 @@ export default function Sidebar({ isOpen }) {
               end
               to={item.path}
               className={`nav-link ${isActive ? 'active' : ''}`}
+              // Closed to icons: the name shows on hover, and is read out.
+              title={closed ? item.name : undefined}
+              aria-label={closed ? item.name : undefined}
             >
-              <Icon size={20} />
-              {item.name}
+              <Icon size={20} style={{ flexShrink: 0 }} />
+              <span className="nav-text">{item.name}</span>
             </NavLink>
           );
         })}
       </nav>
 
       {/* Footer / User short info */}
-      <div data-tour="account" style={{ padding: '16px', borderTop: '1px solid var(--border-light)', flexShrink: 0 }}>
-        <div style={{ 
+      <div data-tour="account" className="sidebar-account" style={{ padding: '16px', borderTop: '1px solid var(--border-light)', flexShrink: 0 }}>
+        <div className="sidebar-account-card" title={closed ? `${user?.name || 'User'}${user?.email ? ` · ${user.email}` : ''}` : undefined} style={{ 
           display: 'flex', alignItems: 'center', gap: '10px', 
           padding: '8px', borderRadius: '12px',
           backgroundColor: 'var(--bg-card)', 
@@ -141,7 +162,7 @@ export default function Sidebar({ isOpen }) {
              <User size={18} />
            </div>
            
-           <div style={{ flex: 1, overflow: 'hidden' }}>
+           <div className="sidebar-account-text" style={{ flex: 1, overflow: 'hidden' }}>
              <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                {user?.name || 'User'}
              </div>

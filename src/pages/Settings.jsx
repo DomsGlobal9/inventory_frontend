@@ -1,3 +1,4 @@
+import Dropdown from '../components/Dropdown';
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tag, Palette, Scissors, Layers, Hexagon, Grid, ShoppingBag, Store, Users, Key, Shield, MapPin, LifeBuoy, BookOpen, Globe, MessageCircle, Gift, Undo2, CreditCard, Monitor, ArrowLeft, Truck } from 'lucide-react';
@@ -88,6 +89,13 @@ const CATALOG_TABS = [
   { id: 'BLOUSE', label: 'Blouse', icon: Tag, description: 'Whether a saree comes with a blouse piece or a stitched blouse' },
   { id: 'CATEGORY', label: 'Categories', icon: Grid, description: 'High-level product categories (e.g., WOMEN)' },
   { id: 'PRODUCT_TYPE', label: 'Product types', icon: ShoppingBag, description: 'Types of products (e.g., READY_TO_WEAR)' },
+];
+
+/** The Catalogue page's column: the lists in three groups (the Settings home links to each group's first list). */
+const CATALOG_GROUPS = [
+  { label: 'Sizes and colours', ids: ['SIZE', 'COLOR'] },
+  { label: 'Describing products', ids: ['DRESS_TYPE', 'MATERIAL', 'DESIGN_TYPE', 'OCCASION', 'WEAVE', 'PATTERN', 'BORDER', 'BLOUSE'] },
+  { label: 'Categories', ids: ['CATEGORY', 'PRODUCT_TYPE'] }
 ];
 
 export default function Settings() {
@@ -182,54 +190,66 @@ export default function Settings() {
           {activeDomain === 'CATALOG' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
               
-              {/* Horizontal Tabs for Catalog */}
-              <div style={{ 
-                display: 'flex', 
-                flexWrap: 'wrap',
-                gap: '8px', 
-                paddingBottom: '16px',
-                borderBottom: '1px solid var(--border-light)'
-              }}>
-                {CATALOG_TABS.map(tab => {
-                  const isActive = activeCatalogTab === tab.id;
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => open('CATALOG', tab.id)}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: '8px',
-                        padding: '10px 16px', border: 'none',
-                        background: isActive ? 'var(--primary-color)' : 'var(--bg-card)',
-                        // --primary-color is an alias for --text-primary, so it INVERTS:
-                        // white in dark mode, near-black in light. '#fff' here made the
-                        // selected tab white-on-white in dark mode -- the one tab you could
-                        // not read was the one you were on. --bg-card inverts with it.
-                        color: isActive ? 'var(--bg-card)' : 'var(--text-secondary)',
-                        borderRadius: '24px', cursor: 'pointer',
-                        fontWeight: 500, fontSize: '14px', whiteSpace: 'nowrap',
-                        transition: 'all 0.2s ease',
-                        border: isActive ? '1px solid transparent' : '1px solid var(--border-light)'
-                      }}
-                    >
-                      <Icon size={16} />
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Catalog Manager Instance */}
-              <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
-                <div style={{ marginBottom: '24px' }}>
-                  <div className="page-title-row" style={{ marginBottom: '8px' }}>
-                    <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>{activeCatalogInfo?.label}</h2>
-                    <PageHelp id="settings-catalog" />
-                  </div>
-                  <p style={{ color: 'var(--text-secondary)' }}>{activeCatalogInfo?.description}</p>
+              {/*
+                The lists in one grouped column (30 Nov 2026, owner: "too-long boxes"; option A approved): twelve pills
+                in two rows became three short groups. On a phone the column is one "Choose a list" picker.
+              */}
+              <style>{`
+                .cat-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+                .cat-nav { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 12px; position: sticky; top: 0; }
+                .cat-group { margin: 10px 8px 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-align: left; }
+                .cat-nav > div:first-child .cat-group { margin-top: 2px; }
+                .cat-nav > div + div { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border-light); }
+                .cat-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
+                  color: var(--text-primary); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+                .cat-item:hover { background: var(--bg-hover); }
+                .cat-item[aria-current="page"] { background: var(--brand-solid); color: var(--brand-on-solid); font-weight: 600; }
+                .cat-item:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+                .cat-pick { display: none; }
+                @media (max-width: 760px) {
+                  .cat-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+                  .cat-nav { display: none; }
+                  .cat-pick { display: block; }
+                }
+              `}</style>
+              <div className="cat-layout">
+                <nav className="cat-nav" aria-label="Catalogue lists">
+                  {CATALOG_GROUPS.map(g => (
+                    <div key={g.label}>
+                      <p className="cat-group">{g.label}</p>
+                      {g.ids.map(id => {
+                        const tab = CATALOG_TABS.find(t => t.id === id);
+                        if (!tab) return null;
+                        const Icon = tab.icon;
+                        return (
+                          <button key={id} type="button" className="cat-item" aria-current={activeCatalogTab === id ? 'page' : undefined}
+                            onClick={() => open('CATALOG', id)}>
+                            <Icon size={16} aria-hidden="true" /> {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </nav>
+                <div className="cat-pick">
+                  <label className="input-label">Choose a list</label>
+                  <Dropdown value={activeCatalogTab} onChange={(id) => id && open('CATALOG', id)}
+                    options={CATALOG_GROUPS.flatMap(g => g.ids).map(id => ({ value: id, label: CATALOG_TABS.find(t => t.id === id)?.label ?? id }))} />
                 </div>
+                <div style={{ minWidth: 0 }}>
+                {/* Catalog Manager Instance */}
+                <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+                  <div style={{ marginBottom: '24px' }}>
+                    <div className="page-title-row" style={{ marginBottom: '8px' }}>
+                      <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>{activeCatalogInfo?.label}</h2>
+                      <PageHelp id="settings-catalog" />
+                    </div>
+                    <p style={{ color: 'var(--text-secondary)' }}>{activeCatalogInfo?.description}</p>
+                  </div>
                 
-                <CatalogManager type={activeCatalogTab} />
+                  <CatalogManager type={activeCatalogTab} />
+                </div>
+                </div>
               </div>
 
             </div>

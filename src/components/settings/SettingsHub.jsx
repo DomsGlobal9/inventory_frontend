@@ -30,33 +30,22 @@ export const GROUPS = [
     { label: 'Team members', section: 'USERS' },
     { label: 'Roles and permissions', section: 'ROLES' }
   ] },
+  // Grouped (30 Nov 2026, owner: "because of the patterns and all, the settings page is too-long boxes"): 13 links made
+  // this card -- and every card in its row -- twice as tall as the rest. Each group opens the Catalogue page, where
+  // the lists sit in a grouped column (Settings.jsx CATALOG_GROUPS).
   { id: 'CATALOG', label: 'Catalogue', icon: Grid, links: [
-    { label: 'Sizes', section: 'CATALOG', part: 'SIZE' },
-    { label: 'Colours', section: 'CATALOG', part: 'COLOR' },
-    { label: 'Dress types', section: 'CATALOG', part: 'DRESS_TYPE' },
-    { label: 'Fabrics', section: 'CATALOG', part: 'MATERIAL' },
-    { label: 'Craft / work', section: 'CATALOG', part: 'DESIGN_TYPE' },
-    { label: 'Occasions', section: 'CATALOG', part: 'OCCASION' },
-    { label: 'Saree types', section: 'CATALOG', part: 'WEAVE' },
-    { label: 'Patterns', section: 'CATALOG', part: 'PATTERN' },
-    { label: 'Borders', section: 'CATALOG', part: 'BORDER' },
-    { label: 'Blouse', section: 'CATALOG', part: 'BLOUSE' },
-    { label: 'Categories', section: 'CATALOG', part: 'CATEGORY' },
-    { label: 'Product types', section: 'CATALOG', part: 'PRODUCT_TYPE' },
+    { label: 'Sizes and colours', section: 'CATALOG', part: 'SIZE' },
+    { label: 'Describing products', section: 'CATALOG', part: 'DRESS_TYPE', hint: 'Fabrics, craft, occasions, saree types and more' },
+    { label: 'Categories and product types', section: 'CATALOG', part: 'CATEGORY' },
     { label: 'Fabrics (sell by the metre)', section: 'FABRICS', part: 'fabric-options' }
   ] },
   { id: 'ONLINE', label: 'Selling online', icon: Globe, links: [
-    { label: 'Online shop', section: 'ONLINE_SHOP' },
-    { label: 'Orders and delivery', section: 'ONLINE_SHOP', part: 'os-orders' },
-    { label: 'Customer accounts and wishlist', section: 'ONLINE_SHOP', part: 'os-accounts' },
-    { label: 'Banners', section: 'ONLINE_SHOP', part: 'os-banners' },
-    { label: 'Share your shop', section: 'ONLINE_SHOP', part: 'os-share' },
+    { label: 'Online shop', section: 'ONLINE_SHOP', hint: 'Orders and delivery, customer accounts, banners, sharing' },
     { label: 'Shipping with ScaleEzy Logistics', section: 'COURIERS' },
     { label: 'Connected websites', section: 'STOREFRONT' }
   ] },
   { id: 'MONEY', label: 'Money', icon: IndianRupee, links: [
-    { label: 'Razorpay account', section: 'PAYMENTS' },
-    { label: 'Online payments and refunds', section: 'PAYMENTS', part: 'pay-activity' },
+    { label: 'Payments', section: 'PAYMENTS', hint: 'Razorpay account, online payments and refunds' },
     { label: 'Returns and exchanges', section: 'RETURNS' },
     { label: 'Day Book', section: 'DAYBOOK' },
     { label: 'POS (billing counter)', section: 'POS' }
@@ -94,6 +83,7 @@ const CSS = `
   .hub-ic { width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--brand) 28%, var(--bg-card)); color: var(--brand-ink); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .hub-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
   .hub-card li .hub-link { font-size: 14px; font-weight: 600; }
+  .hub-hint { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--text-secondary); text-align: left; }
   .hub-eyebrow { font-size: 13px; color: var(--text-secondary); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .hub-help { position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-light); background: var(--brand-deep); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
   .hub-help:hover { filter: brightness(1.08); }
@@ -195,6 +185,7 @@ export default function SettingsHub({ open, canOpen }) {
                 {g.links.map(l => (
                   <li key={l.label}>
                     <button type="button" className="hub-link" onClick={() => open(l.section, l.part)}>{l.label}</button>
+                    {l.hint && <span className="hub-hint">{l.hint}</span>}
                   </li>
                 ))}
               </ul>

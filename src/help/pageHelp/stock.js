@@ -182,6 +182,44 @@ export default {
     guide: '/help/purchase-orders/suppliers'
   },
 
+  /* ---- Suppliers on credit, sale or return (30 Nov 2026). No Help Center guide yet, so no `guide`. ---- */
+
+  'credit-deliveries': {
+    title: 'How credit deliveries work',
+    icon: 'Truck',
+    summary: 'Pieces a supplier gives you unpaid. You pay only for what sells, and give the rest back by the due date.',
+    steps: [
+      { b: 'Set the supplier to On credit.', t: 'On their page, under Buying terms, with their usual credit period in days.' },
+      { b: 'Press Receive on credit.', t: 'Choose the supplier, the due date, and each item with how many came and the agreed price each.' },
+      { b: 'Sell as usual.', t: 'Each piece sold is owed to the supplier at the agreed price, whatever you sold it for.' },
+      { b: 'Open a delivery when it is due.', t: 'Give back what is left or buy it out, pay what you owe, and print the return note.' }
+    ],
+    good: [
+      'Pieces on credit stay the supplier\'s until they sell. They are not counted in your stock value.',
+      'After the due date, the pieces left are kept off sale until you give them back, buy them out or extend the date.',
+      'Each supplier\'s credit pieces need their own item. An item that holds your own stock, or another supplier\'s, is refused.',
+      'Open shows everything not finished: with you, due, or still to pay.'
+    ]
+  },
+
+  'credit-delivery': {
+    title: 'How a credit delivery works',
+    icon: 'Wallet',
+    summary: 'One delivery on credit: what came, sold, was lost and is left, what you owe, and settling up.',
+    steps: [
+      { b: 'Check Sold and Left for each item.', t: 'Who bought shows under the item, with the order code.' },
+      { b: 'Type Give back and Buy out.', t: 'Together they cannot be more than Left. The amount you owe changes as you type.' },
+      { b: 'Press Settle and print return note.', t: 'Pieces given back leave your stock, and the note downloads for the supplier to sign.' },
+      { b: 'Press Record payment', t: 'whenever you pay. Part payments are fine, but never more than is owed so far.' }
+    ],
+    good: [
+      'You owe the agreed price for pieces sold, lost, damaged or bought out. Pieces given back cost nothing.',
+      'Lost or damaged pieces are yours to pay for. Record them with Record lost/damaged.',
+      'Past the due date the pieces left are kept off sale. Extend only when the supplier has agreed to more time.',
+      'Cancel delivery is only for one entered by mistake, before anything was sold, lost, given back or paid.'
+    ]
+  },
+
   /* ---- Shelves (one entry per tab; ShelvesLayout picks it from the route) ---- */
 
   'shelves-find': {

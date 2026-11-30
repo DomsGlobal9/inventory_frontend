@@ -52,6 +52,7 @@ import ActiveAudit from './pages/ActiveAudit';
 import SupplierDetails from './pages/SupplierDetails';
 import PurchaseOrders from './pages/PurchaseOrders';
 import PurchaseOrderDetails from './pages/PurchaseOrderDetails';
+import CreditDelivery from './pages/CreditDelivery';
 import Customers from './pages/sales/Customers';
 import CustomerDetail from './pages/sales/CustomerDetail';
 import GiftVouchers from './pages/sales/GiftVouchers';
@@ -194,6 +195,9 @@ function App() {
           <Route path="/inventory/audits/:id" element={<Guard permission="stock_count:view" what="work with stock counts"><ActiveAudit /></Guard>} />
           <Route path="/inventory/suppliers" element={<Guard permission="supplier:view"><PurchaseOrders /></Guard>} />
           <Route path="/inventory/suppliers/:id" element={<Guard permission="supplier:view"><SupplierDetails /></Guard>} />
+          {/* Suppliers on credit (sale or return): the list is a tab of PurchaseOrders, like /inventory/suppliers. */}
+          <Route path="/inventory/credit-deliveries" element={<Guard permission="supplier:view"><PurchaseOrders /></Guard>} />
+          <Route path="/inventory/credit-deliveries/:id" element={<Guard permission="supplier:view"><CreditDelivery /></Guard>} />
           <Route path="/inventory/purchase-orders" element={<Guard permission="purchase_order:view"><PurchaseOrders /></Guard>} />
           {/* Rendered by PurchaseOrders, which picks its tab from the path -- same pattern
               as /inventory/suppliers. */}

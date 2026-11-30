@@ -21,8 +21,10 @@ import {
   Check,
   TrendingUp,
   Plus,
-  ChevronRight
+  ChevronRight,
+  Handshake
 } from 'lucide-react';
+import BuyingTerms from '../components/supplierCredit/BuyingTerms';
 import { typedPhone } from '../utils/phone';
 import { useQuery } from '@tanstack/react-query';
 import { useUpdateSupplier } from '../hooks/useSuppliers';
@@ -457,6 +459,16 @@ export default function SupplierDetails() {
           </div>
         </motion.div>
       </div>
+
+      {/* Buying terms: Prepaid, or On credit (sale or return) -- 30 Nov 2026 */}
+      <motion.div variants={item} className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ borderBottom: '1px solid var(--border-light)', paddingBottom: '14px', marginBottom: '18px' }}>
+          <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Handshake size={16} style={{ color: 'var(--accent-primary)' }} /> Buying terms
+          </h3>
+        </div>
+        <BuyingTerms supplierId={supplier.id} supplierName={supplier.name} supplierIsActive={supplier.isActive !== false} />
+      </motion.div>
 
       {/* Items We Buy Here Section */}
       <motion.div variants={item}>

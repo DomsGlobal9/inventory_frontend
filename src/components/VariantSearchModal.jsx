@@ -16,7 +16,7 @@ function useDebounce(value, delay) {
   return debouncedValue;
 }
 
-export default function VariantSearchModal({ isOpen, onClose, onSelect, supplierId, supplierName }) {
+export default function VariantSearchModal({ isOpen, onClose, onSelect, supplierId, supplierName, title = 'Add Item to PO' }) {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query, 300);
   const [results, setResults] = useState([]);
@@ -151,7 +151,7 @@ export default function VariantSearchModal({ isOpen, onClose, onSelect, supplier
               <X size={20} />
             </button>
             
-            <h2 style={{ fontSize: '20px', fontWeight: '600', marginBottom: supplierName ? '4px' : '16px' }}>Add Item to PO</h2>
+            <h2 style={{ fontSize: '20px', fontWeight: '600', marginBottom: supplierName ? '4px' : '16px' }}>{title}</h2>
             {supplierName && (
               <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 16px' }}>
                 {showingCatalogue

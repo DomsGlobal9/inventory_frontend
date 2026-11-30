@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, Plus, Search, ChevronRight, Building2, Calendar, Package, Truck, RefreshCw } from 'lucide-react';
+import { FileText, Plus, Search, ChevronRight, Building2, Calendar, Package, Truck, RefreshCw, Handshake } from 'lucide-react';
 import Select from '../components/common/Select';
 import { usePurchaseOrders } from '../hooks/usePurchaseOrders';
 import PageLoader from '../components/PageLoader';
 import Suppliers from './Suppliers';
 import ReorderSuggestions from './ReorderSuggestions';
+import CreditDeliveries from './CreditDeliveries';
 import { usePermission } from '../hooks/usePermission';
 import { rowLink } from '../components/common/rowLink';
 import PageHelp from '../components/common/PageHelp';
@@ -18,6 +19,7 @@ export default function PurchaseOrders() {
   const activeTab =
     location.pathname.startsWith('/inventory/suppliers') ? 'suppliers'
     : location.pathname.startsWith('/inventory/reorder') ? 'reorder'
+    : location.pathname.startsWith('/inventory/credit-deliveries') ? 'credit'
     : 'orders';
   const canSeeSuppliers = can('supplier:view');
 
@@ -73,10 +75,29 @@ export default function PurchaseOrders() {
           <RefreshCw size={16} />
           Reorder
         </button>
+        {/* Suppliers on credit (sale or return), 30 Nov 2026: pieces a supplier gave unpaid. */}
+        {canSeeSuppliers && (
+          <button
+            onClick={() => navigate('/inventory/credit-deliveries')}
+            className="btn-tab"
+            style={{
+              display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
+              border: 'none', background: 'none', cursor: 'pointer',
+              fontSize: '14px', fontWeight: activeTab === 'credit' ? '600' : '500',
+              color: activeTab === 'credit' ? 'var(--text-primary)' : 'var(--text-secondary)',
+              borderBottom: activeTab === 'credit' ? '2px solid var(--accent-gold)' : '2px solid transparent',
+              marginBottom: '-1px'
+            }}
+          >
+            <Handshake size={16} />
+            Credit deliveries
+          </button>
+        )}
       </div>
 
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
         {activeTab === 'reorder' ? <ReorderSuggestions />
+          : activeTab === 'credit' && canSeeSuppliers ? <CreditDeliveries />
           : activeTab === 'suppliers' && canSeeSuppliers ? <Suppliers />
           : <PurchaseOrdersList />}
       </div>

@@ -41,7 +41,7 @@ export default function WizardLayout({ title, subtitle }) {
   };
 
   return (
-    <div className="mobile-no-scroll" style={{ display: 'flex', flexDirection: 'column', maxWidth: '1400px', margin: '0 auto', width: '100%', flex: 1, overflow: 'hidden' }}>
+    <div className="mobile-no-scroll" style={{ display: 'flex', flexDirection: 'column', maxWidth: 'none', margin: '0 auto', width: '100%', flex: 1, overflow: 'hidden' }}>
       {/*
         The steps sit in one bar across the TOP (30 Nov 2026, owner: "that progress bar can move to top, then we get
         more space"). They used to take a 250px column on the left, which squeezed every step's form into the rest.

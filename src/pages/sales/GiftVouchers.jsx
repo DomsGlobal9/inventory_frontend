@@ -35,7 +35,7 @@ export default function GiftVouchers() {
   const q = useGiftVouchers({ search: search || undefined, status: status || undefined });
 
   return (
-    <div className="animate-fade-in" style={{ maxWidth: '960px' }}>
+    <div className="animate-fade-in" style={{ width: '100%' }}>
       <button type="button" onClick={goBack} className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '16px' }}>
         <ArrowLeft size={14} /> Customers
       </button>

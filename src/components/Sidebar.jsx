@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, FileText, LogOut, User, Tag, MapPinned, Clapperboard, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, FileText, LogOut, User, Tag, MapPinned, Clapperboard, PanelLeftClose } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useAuth } from '../context/AuthContext';
 import BrandLockup from './BrandLockup';
@@ -47,6 +47,15 @@ export default function Sidebar({ isOpen }) {
     try { localStorage.setItem(KEY, next ? '1' : '0'); } catch { /* private window: just for now */ }
     return next;
   });
+  // Closed: a name tag slides out beside the icon under the pointer (owner, 1 Dec: "be creative"). Fixed, so the
+  // strip's clipping does not cut it off; the strip has no transform on a computer, so fixed is the window's.
+  const [tag, setTag] = useState(null);
+  useEffect(() => { if (!closed) setTag(null); }, [closed]);
+  const showTag = (name) => (e) => {
+    if (!closed) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setTag({ name, top: r.top + r.height / 2, left: (e.currentTarget.closest('aside')?.getBoundingClientRect().right ?? r.right) + 10 });
+  };
 
   const { can } = usePermission();
   const { user, logout } = useAuth();
@@ -98,9 +107,11 @@ export default function Sidebar({ isOpen }) {
         <Link to="/dashboard" aria-label="Scaleezy Inventory, go to dashboard" className="sidebar-brand" style={{ textDecoration: 'none', display: 'block', transition: 'opacity 0.2s' }} onMouseOver={(e) => e.currentTarget.style.opacity = '0.85'} onMouseOut={(e) => e.currentTarget.style.opacity = '1'}>
           <BrandLockup width={168} />
         </Link>
+        {/* Closed, the top keeps the brand: an "S" badge that turns into the open button under the pointer. */}
         <button type="button" className="sidebar-toggle" onClick={toggle} aria-expanded={!closed}
           aria-label={closed ? 'Open the menu' : 'Close the menu'} title={closed ? 'Open the menu' : 'Close the menu'}>
-          {closed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          <span className="sidebar-mono" aria-hidden="true">S</span>
+          <PanelLeftClose size={18} className="sidebar-toggle-icon" aria-hidden="true" />
         </button>
       </div>
 
@@ -117,7 +128,7 @@ export default function Sidebar({ isOpen }) {
         // matter: scrolled down to reach Reports, Dashboard is hidden above just as silently.
         maskImage: navMask
       }}>
-        {navItems.map((item) => {
+        {navItems.map((item, i) => {
           const Icon = item.icon;
           // Only the most specific match lights up. A plain startsWith would highlight
           // "Reports" as well as "Day Book" while sitting on /reports/daybook, since one
@@ -134,9 +145,12 @@ export default function Sidebar({ isOpen }) {
               end
               to={item.path}
               className={`nav-link ${isActive ? 'active' : ''}`}
-              // Closed to icons: the name shows on hover, and is read out.
-              title={closed ? item.name : undefined}
+              // Closed to icons: the name slides out on hover (the tag below), and is read out.
               aria-label={closed ? item.name : undefined}
+              // The names leave and come back one after another, top first.
+              style={{ '--i': i }}
+              onMouseEnter={showTag(item.name)} onMouseLeave={() => setTag(null)}
+              onFocus={showTag(item.name)} onBlur={() => setTag(null)}
             >
               <Icon size={20} style={{ flexShrink: 0 }} />
               <span className="nav-text">{item.name}</span>
@@ -144,6 +158,9 @@ export default function Sidebar({ isOpen }) {
           );
         })}
       </nav>
+      {closed && tag && (
+        <span className="sidebar-tag" role="tooltip" style={{ top: tag.top, left: tag.left }} key={tag.name}>{tag.name}</span>
+      )}
 
       {/* Footer / User short info */}
       <div data-tour="account" className="sidebar-account" style={{ padding: '16px', borderTop: '1px solid var(--border-light)', flexShrink: 0 }}>

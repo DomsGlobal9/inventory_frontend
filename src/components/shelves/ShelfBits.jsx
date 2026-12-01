@@ -14,7 +14,7 @@ import PageHelp from '../common/PageHelp';
  */
 
 export const SHELF_CSS = `
-  .sh-page { width: 100%; box-sizing: border-box; padding: clamp(12px, 3.5vw, 28px) 0; max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; align-content: start; }
+  .sh-page { width: 100%; box-sizing: border-box; padding: clamp(12px, 3.5vw, 28px) 0; max-width: none; margin: 0 auto; display: grid; gap: 18px; align-content: start; }
   .sh-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .sh-head h1 { font-size: clamp(22px, 3vw, 28px); margin: 0; display: flex; align-items: center; gap: 10px; }
   .sh-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }

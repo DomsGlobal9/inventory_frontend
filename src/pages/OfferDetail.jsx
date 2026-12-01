@@ -104,7 +104,7 @@ export default function OfferDetail() {
   ].filter(Boolean);
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%' }}>
+    <div style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%' }}>
       {/* Header */}
       <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', gap: '12px', minWidth: 0 }}>

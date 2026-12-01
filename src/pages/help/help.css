@@ -193,7 +193,7 @@ html[data-theme='dark'] .hp-box-warning .hp-box-title { color: #fcd34d; }
 .hp-try .hp-cta { height: 34px; font-size: 13px; padding: 0 12px; }
 
 /* home */
-.hp-home { padding: 56px 40px 96px; max-width: 1080px; margin: 0 auto; }
+.hp-home { padding: 56px 40px 96px; max-width: none; margin: 0 auto; } /* fills the screen (1 Dec 2026); the articles keep a readable width */
 .hp-hero { text-align: center; margin-bottom: 48px; }
 .hp-hero h1 { font-size: 42px; letter-spacing: -0.03em; margin: 0 0 12px; line-height: 1.1; }
 .hp-hero p { font-size: 18px; color: var(--text-secondary); margin: 0 auto 28px; max-width: 560px; line-height: 1.55; }

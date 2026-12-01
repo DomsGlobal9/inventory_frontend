@@ -156,7 +156,7 @@ export default function Settings() {
   const activeCatalogInfo = CATALOG_TABS.find(t => t.id === activeCatalogTab);
 
   return (
-    <div className="mobile-no-scroll" style={{ width: '100%', maxWidth: '1400px', margin: '0 auto', paddingTop: '24px', flex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className="mobile-no-scroll" style={{ width: '100%', maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <style>{`
         @media (max-width: 768px) {
           .settings-header { margin-bottom: 16px !important; }

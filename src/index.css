@@ -1778,14 +1778,46 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .sidebar-toggle:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 @media (max-width: 1024px) { .sidebar-toggle { display: none; } }
 @media (min-width: 1025px) {
+  /* Closing and opening slide (owner, 1 Dec 2026: "add animation"): 200ms, easing out; the names fade and fold away
+     while the strip narrows, so the icons stay where they are. Nothing moves for people who asked for less motion. */
+  .sidebar { transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1); overflow: hidden; }
+  .sidebar .nav-link { white-space: nowrap; transition: gap 200ms cubic-bezier(0.2, 0.8, 0.2, 1), padding 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* The names ripple: each waits 18ms more than the one above it, sliding in from the left as it fades in. */
+  .sidebar .nav-text { display: inline-block; max-width: 180px; overflow: hidden; opacity: 1; transform: none;
+    transition: opacity 160ms ease-out, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 18ms); }
+  .sidebar .sidebar-account-text { transition: opacity 150ms ease-out; }
   .sidebar-head { justify-content: space-between; }
   .sidebar.closed { width: 72px; }
   .sidebar.closed .sidebar-head { justify-content: center; padding: 0; }
   .sidebar.closed .sidebar-brand { display: none !important; }
-  .sidebar.closed .nav-link { justify-content: center; padding: 10px 0; margin: 2px 12px; }
-  .sidebar.closed .nav-text { display: none; }
+  .sidebar.closed .nav-link { padding: 10px 14px; margin: 2px 12px; gap: 0; }
+  .sidebar.closed .nav-text { max-width: 0; opacity: 0; transform: translateX(-8px); }
   .sidebar.closed .sidebar-account { padding: 12px 8px !important; }
   .sidebar.closed .sidebar-account-card { flex-direction: column; gap: 6px !important; padding: 6px 0 !important; border: none !important; }
   .sidebar.closed .sidebar-account-text { display: none; }
+}
+/* The toggle: open, a "close" icon; closed, the "S" badge in the brand's colours, turning into the open icon (turned
+   round) under the pointer. */
+.sidebar-mono { display: none; width: 32px; height: 32px; border-radius: 9px; background: var(--brand-deep); color: var(--brand);
+  font-weight: 800; font-size: 17px; line-height: 32px; text-align: center; font-family: inherit; }
+.sidebar-toggle-icon { transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (min-width: 1025px) {
+  .sidebar.closed .sidebar-toggle { width: 40px; height: 40px; position: relative; }
+  .sidebar.closed .sidebar-mono { display: block; transition: opacity 150ms ease-out, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sidebar.closed .sidebar-toggle-icon { position: absolute; inset: 0; margin: auto; opacity: 0; transform: rotate(180deg) scale(0.7); transition: opacity 150ms ease-out, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .sidebar.closed .sidebar-toggle:hover .sidebar-mono, .sidebar.closed .sidebar-toggle:focus-visible .sidebar-mono { opacity: 0; transform: scale(0.7) rotate(-90deg); }
+  .sidebar.closed .sidebar-toggle:hover .sidebar-toggle-icon, .sidebar.closed .sidebar-toggle:focus-visible .sidebar-toggle-icon { opacity: 1; transform: rotate(180deg) scale(1); }
+}
+/* The name tag beside an icon when closed: brand green, slides out from the icon. */
+.sidebar-tag { position: fixed; z-index: 1100; transform: translateY(-50%); pointer-events: none; white-space: nowrap;
+  background: var(--brand-deep); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18); animation: sidebar-tag-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sidebar-tag::before { content: ''; position: absolute; left: -5px; top: 50%; width: 10px; height: 10px; background: inherit; border-radius: 2px; transform: translateY(-50%) rotate(45deg); }
+@keyframes sidebar-tag-in { from { opacity: 0; transform: translate(-6px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+@media (max-width: 1024px) { .sidebar-tag { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar .nav-link, .sidebar .nav-text, .sidebar .sidebar-account-text, .sidebar-mono, .sidebar-toggle-icon { transition: none !important; }
+  .sidebar-tag { animation: none; }
 }
 

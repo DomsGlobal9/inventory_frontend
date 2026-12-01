@@ -34,7 +34,7 @@ export default function ReturnsList() {
   const th = { padding: '16px 24px', fontWeight: '500', color: 'var(--text-secondary)', fontSize: '13px' };
 
   return (
-    <div style={{ maxWidth: '1400px', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%', display: 'flex', flexDirection: 'column' }}>
 
       <div style={{ marginBottom: 20 }}><OrdersTabs /></div>
 

@@ -107,10 +107,9 @@ export default function Sidebar({ isOpen }) {
         <Link to="/dashboard" aria-label="Scaleezy Inventory, go to dashboard" className="sidebar-brand" style={{ textDecoration: 'none', display: 'block', transition: 'opacity 0.2s' }} onMouseOver={(e) => e.currentTarget.style.opacity = '0.85'} onMouseOut={(e) => e.currentTarget.style.opacity = '1'}>
           <BrandLockup width={168} />
         </Link>
-        {/* Closed, the top keeps the brand: an "S" badge that turns into the open button under the pointer. */}
+        {/* Open: "close the menu". Closed: the same icon turned round, "open the menu" (no badge, owner 1 Dec). */}
         <button type="button" className="sidebar-toggle" onClick={toggle} aria-expanded={!closed}
           aria-label={closed ? 'Open the menu' : 'Close the menu'} title={closed ? 'Open the menu' : 'Close the menu'}>
-          <span className="sidebar-mono" aria-hidden="true">S</span>
           <PanelLeftClose size={18} className="sidebar-toggle-icon" aria-hidden="true" />
         </button>
       </div>

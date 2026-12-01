@@ -1797,17 +1797,11 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .sidebar.closed .sidebar-account-card { flex-direction: column; gap: 6px !important; padding: 6px 0 !important; border: none !important; }
   .sidebar.closed .sidebar-account-text { display: none; }
 }
-/* The toggle: open, a "close" icon; closed, the "S" badge in the brand's colours, turning into the open icon (turned
-   round) under the pointer. */
-.sidebar-mono { display: none; width: 32px; height: 32px; border-radius: 9px; background: var(--brand-deep); color: var(--brand);
-  font-weight: 800; font-size: 17px; line-height: 32px; text-align: center; font-family: inherit; }
+/* The toggle: open, a "close the menu" icon; closed, the same icon turned round to "open the menu" (it turns as the
+   sidebar slides). */
 .sidebar-toggle-icon { transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (min-width: 1025px) {
-  .sidebar.closed .sidebar-toggle { width: 40px; height: 40px; position: relative; }
-  .sidebar.closed .sidebar-mono { display: block; transition: opacity 150ms ease-out, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .sidebar.closed .sidebar-toggle-icon { position: absolute; inset: 0; margin: auto; opacity: 0; transform: rotate(180deg) scale(0.7); transition: opacity 150ms ease-out, transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .sidebar.closed .sidebar-toggle:hover .sidebar-mono, .sidebar.closed .sidebar-toggle:focus-visible .sidebar-mono { opacity: 0; transform: scale(0.7) rotate(-90deg); }
-  .sidebar.closed .sidebar-toggle:hover .sidebar-toggle-icon, .sidebar.closed .sidebar-toggle:focus-visible .sidebar-toggle-icon { opacity: 1; transform: rotate(180deg) scale(1); }
+  .sidebar.closed .sidebar-toggle-icon { transform: rotate(180deg); }
 }
 /* The name tag beside an icon when closed: brand green, slides out from the icon. */
 .sidebar-tag { position: fixed; z-index: 1100; transform: translateY(-50%); pointer-events: none; white-space: nowrap;
@@ -1817,7 +1811,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 @keyframes sidebar-tag-in { from { opacity: 0; transform: translate(-6px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
 @media (max-width: 1024px) { .sidebar-tag { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .sidebar .nav-link, .sidebar .nav-text, .sidebar .sidebar-account-text, .sidebar-mono, .sidebar-toggle-icon { transition: none !important; }
+  .sidebar, .sidebar .nav-link, .sidebar .nav-text, .sidebar .sidebar-account-text, .sidebar-toggle-icon { transition: none !important; }
   .sidebar-tag { animation: none; }
 }
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import TopNav from '../components/TopNav';
 import Sidebar from '../components/Sidebar';
 import ImpersonationBanner from '../components/ImpersonationBanner';
@@ -68,16 +67,15 @@ export default function MainLayout() {
               Nothing here withholds a page any more: the new one mounts immediately and
               fades in on its own. That also takes 200ms off every navigation in the app,
               which was the price being paid for the fade that is now gone.
+
+              1 Dec: the fade is plain CSS now (index.css, "Changing pages"), opacity only. Every page used
+              to slide up 10px, flash "LOADING...", then drop its rows in one by one; owner: "animation is
+              not good" when changing pages. Now whatever lands here fades in once -- the page, and again
+              the real page when it replaces its loader -- and the loader itself waits before showing.
             */}
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="content-container"
-            >
+            <div key={location.pathname} className="content-container">
               <Outlet />
-            </motion.div>
+            </div>
           </main>
         </div>
       </div>

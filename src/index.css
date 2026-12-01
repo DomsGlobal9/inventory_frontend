@@ -407,6 +407,18 @@ button {
   min-height: 0;
 }
 
+/* Changing pages (1 Dec): one quiet fade for every page, nothing sliding, nothing cascading. Opacity only:
+   a transform here would turn every position:fixed bar and pop-up inside the page into one pinned to the
+   page instead of the window. A page that shows its loader first fades in again when the real page
+   replaces it, because that is a new element here too. */
+.content-container > * { animation: page-in 160ms ease-out both; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+/* The loader stays invisible for its first 300ms, so a quick page goes straight from old to new. */
+.page-loader, .content-container > .page-loader { animation: page-in 200ms ease-out 300ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .content-container > *, .page-loader, .content-container > .page-loader { animation: none; }
+}
+
 /* Custom Table for Eagle View */
 .table-container {
   flex: 1;

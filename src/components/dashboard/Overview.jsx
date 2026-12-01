@@ -40,7 +40,8 @@ const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 /** Short money for an axis: ₹1.5L, ₹50k, ₹800. */
 const short = (n) => (n >= 1e5 ? `₹${(n / 1e5).toFixed(2).replace(/\.?0+$/, '')}L` : n >= 1e3 ? `₹${Math.round(n / 1e3)}k` : `₹${Math.round(n)}`);
 const isOnline = (channel) => channel === 'ONLINE' || channel === 'MARKETPLACE';
-const rise = (i) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay: i * 0.07, ease: [0.2, 0.8, 0.2, 1] } });
+// Cards used to rise in one after another; since 1 Dec the whole page fades in once, as one (index.css).
+const rise = () => ({ initial: false });
 
 // CountUp now lives in components/common/CountUp.jsx, shared with every page's number cards (30 Nov 2026).
 

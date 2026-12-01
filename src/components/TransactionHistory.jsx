@@ -144,7 +144,7 @@ export default function TransactionHistory({ productId, onNewTransaction }) {
           {/* Timeline connecting line */}
           <div style={{ position: 'absolute', left: '32px', top: '16px', bottom: '16px', width: '2px', backgroundColor: 'var(--border-light)', zIndex: 0 }} />
           
-          <motion.div initial="hidden" animate="show" variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }}>
+          <motion.div initial="hidden" animate="show" variants={{ hidden: { opacity: 1 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } }}>
             {transactions.map(t => {
               const diff = t.balanceAfter - t.balanceBefore;
               const isPositive = diff > 0;
@@ -155,7 +155,7 @@ export default function TransactionHistory({ productId, onNewTransaction }) {
               const Icon = isPositive ? ArrowUpRight : isNeutral ? Activity : ArrowDownRight;
 
               return (
-                <motion.div variants={{ hidden: { opacity: 0, x: -10 }, show: { opacity: 1, x: 0 } }} key={t.id} style={{ display: 'flex', gap: '24px', marginBottom: '32px', position: 'relative', zIndex: 1 }}>
+                <motion.div variants={{ hidden: { opacity: 1, x: 0 }, show: { opacity: 1, x: 0 } }} key={t.id} style={{ display: 'flex', gap: '24px', marginBottom: '32px', position: 'relative', zIndex: 1 }}>
                   {/* Icon Node */}
                   <div style={{ 
                     width: '36px', height: '36px', borderRadius: '50%', backgroundColor: bgColor, color: color, 

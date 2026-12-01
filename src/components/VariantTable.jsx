@@ -973,7 +973,7 @@ export default function VariantTable({ productId, productName, productCode, prod
         </div>
       ) : (
         <div className="table-container" ref={scrollRef} style={{ overflowX: 'auto' }}>
-          <motion.table initial="hidden" animate="show" variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } }} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
+          <motion.table initial="hidden" animate="show" variants={{ hidden: { opacity: 1 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } }} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
             <thead>
               <tr>
                 <th style={{ width: '40px', paddingLeft: '16px' }}>
@@ -1007,7 +1007,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                 return (
                   <React.Fragment key={v.id}>
                   <motion.tr
-                    variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
+                    variants={{ hidden: { opacity: 1, y: 0 }, show: { opacity: 1, y: 0 } }}
                     ref={isScanned ? scannedRowRef : undefined}
                     data-highlighted={isScanned || undefined}
                     style={{

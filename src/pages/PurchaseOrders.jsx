@@ -155,12 +155,12 @@ function PurchaseOrdersList() {
   };
 
   const containerVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },   // no entrance of its own: the page fades in once, as one (1 Dec)
     show: { opacity: 1, transition: { staggerChildren: 0.05 } }
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
+    hidden: { opacity: 1, y: 0 },
     show: { opacity: 1, y: 0 }
   };
 

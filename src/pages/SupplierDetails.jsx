@@ -118,12 +118,12 @@ export default function SupplierDetails() {
     .toUpperCase();
 
   const container = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 1 },   // no entrance of its own: the page fades in once, as one (1 Dec)
     show: { opacity: 1, transition: { staggerChildren: 0.08 } }
   };
 
   const item = {
-    hidden: { opacity: 0, y: 12 },
+    hidden: { opacity: 1, y: 0 },
     show: { opacity: 1, y: 0, transition: { duration: 0.25 } }
   };
 

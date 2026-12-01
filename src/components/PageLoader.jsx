@@ -42,8 +42,10 @@ export default function PageLoader({ text = 'LOADING...', fullScreen = false }) 
     minHeight: '150px'
   };
 
+  // .page-loader waits 300ms before it shows (index.css): most pages load faster than that, and a
+  // loader that flashes for a blink reads as a flicker, not as "loading".
   return (
-    <div style={containerStyle}>
+    <div className="page-loader" style={containerStyle}>
       <motion.div 
         variants={containerVariants} 
         initial="initial" 

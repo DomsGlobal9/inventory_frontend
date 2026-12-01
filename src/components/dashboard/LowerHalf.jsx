@@ -24,7 +24,8 @@ import { qtyShown } from '../../lib/units';
  * a card with nothing to say is not drawn.
  */
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
-const rise = (i) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay: 0.1 + i * 0.06, ease: [0.2, 0.8, 0.2, 1] } });
+// Cards used to rise in one after another; since 1 Dec the whole page fades in once, as one (index.css).
+const rise = () => ({ initial: false });
 const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 function Waiting() {

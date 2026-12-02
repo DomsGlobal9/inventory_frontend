@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { api } from '../lib/api';
+import { usePermission } from '../hooks/usePermission';
 import { Loader2, Sparkles, ShieldCheck, QrCode } from 'lucide-react';
 import { useMyServices, useMyTryOnUsage } from '../hooks/useTeam';
 import CatalogUsageTiles from './tryon/CatalogUsageTiles';
@@ -93,6 +97,45 @@ function UsageBar({ usage, unit = UNIT_FOR.CATALOG_TRYON }) {
         {usage.failed > 0 ? ` · ${usage.failed} run${usage.failed === 1 ? '' : 's'} failed` : ''}
         {!unit.split && usage.cancelled > 0 ? ` · ${usage.cancelled} cancelled (not counted)` : ''}
       </p>
+    </div>
+  );
+}
+
+/*
+ * Shop-floor try-on kiosk (2 Dec 2026). Shown only when ScaleEzy switched it on for this shop (Platform Console).
+ * The owner or an admin opens a one-time link on TryOn2Buy (10 minutes) that proves the kiosk is this shop's.
+ */
+function KioskLink() {
+  const { can } = usePermission();
+  const { data: k } = useQuery({ queryKey: ['services', 'tryon-kiosk'], queryFn: async () => (await api.get('/services/tryon-kiosk')).data, retry: false, staleTime: 30_000, meta: { quiet: true } });
+  const [busy, setBusy] = useState(false);
+  if (!k?.on) return null;
+  const open = async () => {
+    // Opened at once and filled in after, so the browser does not block it as a pop-up.
+    const tab = window.open('about:blank', '_blank');
+    setBusy(true);
+    try {
+      const r = await api.post('/services/tryon-kiosk/link');
+      const url = (r?.data ?? r)?.url;
+      if (tab && url) { tab.opener = null; tab.location.href = url; } else if (url) window.location.href = url;
+    } catch (e) {
+      tab?.close();
+      toast.error(e?.message || 'The kiosk link could not be made just now. Try again.');
+    } finally { setBusy(false); }
+  };
+  return (
+    <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border-light)', display: 'flex', gap: '12px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }} data-testid="tryon-kiosk">
+      <div style={{ minWidth: 0 }}>
+        <strong style={{ fontSize: '14px' }}>Shop-floor kiosk</strong>
+        <p style={{ margin: '2px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+          {k.linked ? 'A kiosk is linked to your shop. Customers try on your pieces on the big screen.' : 'A big screen in your shop where customers try on your pieces. Link it once from here.'}
+        </p>
+      </div>
+      {can('admin:users') && (
+        <button type="button" className="btn-secondary" onClick={open} disabled={busy} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+          {busy ? <Loader2 size={14} className="animate-spin" /> : null}{k.linked ? 'Link another kiosk' : 'Link a kiosk'}
+        </button>
+      )}
     </div>
   );
 }
@@ -207,6 +250,7 @@ export default function ServicesPanel() {
               )}
 
               {svc.active && <UsageBar usage={usageFor[svc.id]} unit={UNIT_FOR[svc.id]} />}
+              {svc.id === 'SHOPPER_TRYON' && <KioskLink />}
             </div>
           );
         })

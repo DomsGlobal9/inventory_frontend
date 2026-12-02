@@ -7,6 +7,7 @@ import ClientDangerZone from '../../components/admin/ClientDangerZone';
 import ClientServiceKeys from '../../components/admin/ClientServiceKeys';
 import ClientModules from '../../components/admin/ClientModules';
 import ClientSells from '../../components/admin/ClientSells';
+import ClientTryOnKiosk from '../../components/admin/ClientTryOnKiosk';
 import UserPasswordManager from '../../components/admin/UserPasswordManager';
 import { formatINR } from '../../utils/formatUtils';
 import { useGoBack } from '../../hooks/useGoBack';
@@ -307,6 +308,8 @@ export default function ClientOverviewPage() {
       <ClientModules clientId={clientId} />
       {/* What they sell (27 Nov 2026): ScaleEzy's to set; the owner sees it and cannot change it. */}
       <ClientSells clientId={clientId} />
+      {/* Shop-floor try-on kiosk (2 Dec 2026): off until switched on here; then the owner links one. */}
+      <ClientTryOnKiosk clientId={clientId} />
 
       <ClientDangerZone clientId={clientId} suspended={data?.userCount > 0 && data?.activeUserCount === 0} />
 

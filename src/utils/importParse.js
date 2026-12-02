@@ -61,7 +61,8 @@ function toRow(raw, index) {
   const row = { rowNumber: index + 2 }; // +2: one for the header, one because people count from 1
   for (const [key, value] of Object.entries(raw)) {
     const head = normaliseHeader(key);
-    const v = typeof value === 'string' ? value.trim() : value;
+    // A leading ' is how a downloaded sheet keeps "=..." or "+..." from running as a formula (csvCell): dropped again here.
+    const v = typeof value === 'string' ? value.trim().replace(/^'(?=[=+\-@])/, '') : value;
     if (PHOTO_LIST.has(head) || PHOTO_ONE.test(head)) {
       if (v !== '' && v !== null && v !== undefined) row.photos = [...(row.photos || []), ...splitLinks(v)];
       continue;
@@ -143,12 +144,25 @@ export const TEMPLATE_COLUMNS = [
  * different product. Somebody who has never seen this file learns the ProductKey idea from
  * looking at it, which no amount of help text achieves.
  */
+/*
+ * A CSV cell, safe (2 Dec 2026): quoted when it holds a comma, a quote or a new line (a title like "Saree, red border"
+ * broke its row), and a value that starts like a formula (= + - @) prefixed with ' so a spreadsheet shows it rather
+ * than running it. Numbers are left as numbers.
+ */
+export const csvCell = (v) => {
+  let s = v === null || v === undefined ? '' : String(v);
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+/** Rows (objects) to a CSV Excel opens correctly: a byte-order mark so Indian text and the rupee sign show. */
+export const toCsv = (columns, rows) => '\uFEFF' + [columns.map(csvCell).join(','), ...rows.map(r => columns.map(c => csvCell(r[c])).join(','))].join('\r\n');
+
 export function buildTemplateCsv() {
   const example = [
-    // Photos is optional: a public https link (or several, separated by spaces). Leave it blank and add photos from a folder after.
-    ['', 'kanchi-silk', 'Kanchipuram Silk Saree', 'WOMEN', 'Saree', 'Silk', '', '12500', '', 'Free Size', 'Red', '4', '8000', '', '5', ''],
-    ['', 'kanchi-silk', '', '', '', '', '', '', '', 'Free Size', 'Blue', '3', '8000', '', '5', ''],
+    // Photos is optional: the photos' file names (drop the folder with the sheet), or web links (https://...).
+    ['', 'kanchi-silk', 'Kanchipuram Silk Saree', 'WOMEN', 'Saree', 'Silk', '', '12500', '', 'Free Size', 'Red', '4', '8000', '', '5', 'kanchi-red-1.jpg, kanchi-red-2.jpg'],
+    ['', 'kanchi-silk', '', '', '', '', '', '', '', 'Free Size', 'Blue', '3', '8000', '', '5', 'kanchi-blue-1.jpg'],
     ['', 'mysore-crepe', 'Mysore Crepe Saree', 'WOMEN', 'Saree', 'Crepe', '', '6500', '', 'Free Size', 'Green', '6', '4200', '', '5', '']
   ];
-  return [TEMPLATE_COLUMNS.join(','), ...example.map(r => r.join(','))].join('\n');
+  return toCsv(TEMPLATE_COLUMNS, example.map(r => Object.fromEntries(TEMPLATE_COLUMNS.map((c, i) => [c, r[i]]))));
 }

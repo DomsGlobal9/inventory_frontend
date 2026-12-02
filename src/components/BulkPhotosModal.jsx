@@ -136,11 +136,13 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
         const file = sheetFiles?.get(String(name).toLowerCase());
         if (!file) { missing.push(name); return; }
         const tooBig = file.size > MAX_BYTES;
+        // Already on the product (the same sheet and photos imported again): shown, not uploaded a second time.
+        const already = (s.already || []).some(x => String(x).toLowerCase() === String(name).toLowerCase());
         fileRows.push({
-          file, status: 'waiting', include: !tooBig,
+          file, status: 'waiting', include: !tooBig && !already,
           problem: tooBig ? `Bigger than 15 MB (${(file.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` : null,
           match: { status: 'MATCHED', productId: s.productId, productTitle: s.productTitle, productCode: '', productStatus: s.productStatus,
-            colour: s.colour, variantIds: s.variantIds || [], position: (s.urls?.length || 0) + i + 1, hasPhotos: !!s.hasPhotos }
+            colour: s.colour, variantIds: s.variantIds || [], position: (s.urls?.length || 0) + i + 1, hasPhotos: !!s.hasPhotos, already }
         });
       });
     }
@@ -364,7 +366,8 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
                 {counts.already > 0 && <span>{counts.already} already added</span>}
               </>}
               {phase !== 'review' && <>
-                <span className="ok">{counts.done} of {chosen.length} uploaded</span>
+                {chosen.length > 0 && <span className="ok">{counts.done} of {chosen.length} uploaded</span>}
+                {counts.already > 0 && <span>{counts.already} already added</span>}
                 {counts.failed > 0 && <span className="bad">{counts.failed} failed</span>}
               </>}
             </div>
@@ -379,7 +382,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
                     {r.match.status === 'MATCHED' && !r.problem
                       ? <div className="bp-to"><b>{r.match.productTitle}</b> <span>{[r.match.productCode, where(r.match)].filter(Boolean).join(' · ')}</span></div>
                       : <div className="bp-problem">{r.problem || r.match.reason}</div>}
-                    {r.match.already && phase === 'review' && <div className="bp-muted">This product already has a photo with this name.</div>}
+                    {r.match.already && <div className="bp-muted">Already added: this product has a photo with this name.</div>}
                     {r.status === 'failed' && <div className="bp-problem">{r.error}</div>}
                     {picking === i && <PickProduct onPick={(p, c, v) => pick(i, p, c, v)} onCancel={() => setPicking(null)} />}
                   </div>

@@ -62,20 +62,93 @@ export interface ImageOpts {
  */
 const SHRINK_ABOVE = 1.5 * 1024 * 1024;
 const MAX_SIDE = 3000;
-export async function shrinkForUpload(file: File): Promise<File> {
-  if (!file?.type?.startsWith('image/') || file.type === 'image/gif' || file.size <= SHRINK_ABOVE) return file;
+
+/*
+ * A JPEG's "turn me" note (EXIF orientation, 2 Dec 2026). A phone camera often stores the picture sideways and adds a
+ * note saying how to turn it; browsers obey the note, so it LOOKS upright on every screen -- but anything reading the
+ * pixels did not: the catalogue's studio saw a tall saree as wide, took it for a strip of poses and cut it. 1 = upright
+ * (or no note), 2-8 = turned/mirrored. Read from the file's first bytes only; anything unreadable counts as 1.
+ */
+export async function jpegOrientation(file: Blob): Promise<number> {
   try {
-    const bitmap = await createImageBitmap(file);
+    const b = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (b.byteLength < 4 || b.getUint16(0) !== 0xFFD8) return 1;
+    let at = 2;
+    while (at + 4 <= b.byteLength) {
+      const marker = b.getUint16(at), size = b.getUint16(at + 2);
+      if ((marker & 0xFF00) !== 0xFF00 || size < 2) return 1;
+      if (marker === 0xFFE1 && at + 10 <= b.byteLength && b.getUint32(at + 4) === 0x45786966) {   // "Exif"
+        const tiff = at + 10;
+        const little = b.getUint16(tiff) === 0x4949;
+        const ifd = tiff + b.getUint32(tiff + 4, little);
+        if (ifd + 2 > b.byteLength) return 1;
+        const n = b.getUint16(ifd, little);
+        for (let i = 0; i < n; i++) {
+          const e = ifd + 2 + i * 12;
+          if (e + 12 > b.byteLength) return 1;
+          if (b.getUint16(e, little) === 0x0112) { const v = b.getUint16(e + 8, little); return v >= 1 && v <= 8 ? v : 1; }
+        }
+        return 1;
+      }
+      if (marker === 0xFFDA) return 1;   // the picture itself starts: no note before it
+      at += 2 + size;
+    }
+    return 1;
+  } catch { return 1; }
+}
+
+/*
+ * Before upload: a big photo made smaller (27 Nov), and (2 Dec) a JPEG with a "turn me" note redrawn the right way up
+ * whatever its size, so the STORED pixels are upright for everything that reads them (the studio, the till, Shopify).
+ * createImageBitmap obeys the note; the redrawn file carries none. A turned JPEG stays a JPEG unless it is also big.
+ */
+/*
+ * iPhone HEIC photos (2 Dec 2026). Most browsers cannot show HEIC, so one stored as it is would be a broken photo in the
+ * shop. Where this browser CAN read it (Safari on an iPhone), it is turned into a JPEG here, upright; where it cannot
+ * (Chrome, Android), it is refused in words with what to do -- never uploaded as HEIC.
+ */
+export const isHeic = (f: { type?: string; name?: string }) => /hei[cf]/i.test(f?.type || '') || /\.(heic|heif)$/i.test(f?.name || '');
+export const HEIC_WORDS = 'is an iPhone HEIC photo, which this browser cannot open. Share it as a JPEG (on the iPhone: Settings > Camera > Formats > Most Compatible), then add it again.';
+export async function asJpegIfHeic(file: File): Promise<File> {
+  if (!isHeic(file)) return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' } as any);
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close?.();
+    const blob: Blob | null = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+    canvas.width = 0; canvas.height = 0;
+    if (!blob || blob.type !== 'image/jpeg' || blob.size < 100) throw new Error('not converted');
+    return new File([blob], (file.name || 'photo').replace(/\.[a-z0-9]+$/i, '') + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+  } catch {
+    throw new Error(`"${file.name || 'This photo'}" ${HEIC_WORDS}`);
+  }
+}
+
+export async function shrinkForUpload(file: File): Promise<File> {
+  // A HEIC becomes a JPEG here or is refused in words (never stored as HEIC).
+  if (isHeic(file)) return shrinkForUpload(await asJpegIfHeic(file));
+  if (!file?.type?.startsWith('image/') || file.type === 'image/gif') return file;
+  const turned = /jpe?g/i.test(file.type) && (await jpegOrientation(file)) > 1;
+  if (!turned && file.size <= SHRINK_ABOVE) return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' } as any);
     const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    const blob: Blob | null = await new Promise(r => canvas.toBlob(r, 'image/webp', 0.9));
+    const big = file.size > SHRINK_ABOVE;
+    const type = big ? 'image/webp' : 'image/jpeg';
+    const blob: Blob | null = await new Promise(r => canvas.toBlob(r, type, big ? 0.9 : 0.92));
     canvas.width = 0; canvas.height = 0;
-    if (!blob || blob.type !== 'image/webp' || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + '.webp', { type: 'image/webp', lastModified: Date.now() });
+    if (!blob || blob.type !== type) return file;
+    // A shrink that saved nothing is not worth it -- unless the photo had to be turned upright.
+    if (!turned && blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + (big ? '.webp' : '.jpg'), { type, lastModified: Date.now() });
   } catch {
     return file;
   }

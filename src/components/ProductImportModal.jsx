@@ -5,7 +5,7 @@ import { invalidateDerivedViews } from '../lib/invalidate';
 import { X, Upload, Download, Loader2, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
-import { parseImportFile, buildTemplateCsv, isPhotoFile } from '../utils/importParse';
+import { parseImportFile, buildTemplateCsv, isPhotoFile, toCsv } from '../utils/importParse';
 import { filesFromDrop } from './BulkPhotosModal';
 import { FolderOpen } from 'lucide-react';
 
@@ -76,6 +76,8 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
    */
   const [photoFiles, setPhotoFiles] = useState(() => new Map());
   const folderRef = useRef(null), photosRef = useRef(null);
+  // With the other hooks, above `if (!isOpen) return null` -- a hook below it crashed the window on opening.
+  const [downloading, setDownloading] = useState(false);
 
   if (!isOpen) return null;
 
@@ -101,13 +103,33 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
 
   const close = () => { reset(); onClose(); };
 
-  const downloadTemplate = () => {
-    const blob = new Blob([buildTemplateCsv()], { type: 'text/csv;charset=utf-8;' });
+  const save = (text, name) => {
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'product-import-template.csv';
+    a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const downloadTemplate = () => save(buildTemplateCsv(), 'product-import-template.csv');
+  /*
+   * The shop's own products in this window's layout (2 Dec 2026), to edit and bring back: the Products page's Export
+   * is a list for reading and could not be imported again. One row per size and colour, ProductCode and SKU filled.
+   */
+  const downloadMine = async () => {
+    setDownloading(true);
+    try {
+      const res = await api.get('/products/import/export');
+      const d = res.data;
+      if (!d?.rows?.length) { toast('There are no products to download yet.'); return; }
+      const cols = ['ProductCode', 'ProductKey', 'Title', 'Category', 'DressType', 'Fabric', 'Craft', 'Brand', 'BasePrice', 'SKU', 'Size', 'Color', 'CostPrice', 'SellingPrice', 'ReorderLevel', 'Photos'];
+      save(toCsv(cols, d.rows), `my-products-${new Date().toISOString().slice(0, 10)}.csv`);
+      toast.success(d.leftOut ? `Downloaded ${d.rows.length} rows. ${d.leftOut} more did not fit: a file takes up to ${d.rows.length}.` : `Downloaded ${d.rows.length} rows. Edit them and import the file back.`);
+    } catch (err) {
+      toast.error(err?.message || 'Your products could not be downloaded just now.');
+    } finally {
+      setDownloading(false);
+    }
   };
 
   // Read, then immediately ask the server what it would do. Two steps for the code, one
@@ -178,9 +200,14 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
         <div style={{ padding: '24px' }}>
           {!plan && (
             <>
-              <button className="btn-secondary" onClick={downloadTemplate} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-                <Download size={15} /> Download template
-              </button>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                <button className="btn-secondary" onClick={downloadTemplate} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Download size={15} /> Download template
+                </button>
+                <button className="btn-secondary" onClick={downloadMine} disabled={downloading} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {downloading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} Download your products to edit
+                </button>
+              </div>
 
               <div
                 onClick={() => inputRef.current?.click()}
@@ -210,8 +237,9 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
 
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '14px', lineHeight: 1.6 }}>
                 Rows of the same new product share a <strong>ProductKey</strong> you invent — it just groups
-                them and is never saved. To update products you already have, export them first: the file
-                comes back with <strong>ProductCode</strong> filled in. An empty cell never erases anything.
+                them and is never saved. To update products you already have, use <strong>Download your products to edit</strong>:
+                the file comes back with <strong>ProductCode</strong> and <strong>SKU</strong> filled in. An empty cell never erases anything.
+                Cloth sold by the metre shows its price per metre.
                 In the <strong>Photos</strong> column put the photos' file names (like <strong>KS-104-1.jpg, KS-104-2.jpg</strong>)
                 and drop the folder with the sheet, or put web links to photos already online.
               </p>

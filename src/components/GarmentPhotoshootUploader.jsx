@@ -7,6 +7,18 @@ import ImageLightbox from "./ImageLightbox";
 import { resolveTryOnCategory } from '../lib/photoSets';
 import { usePermission } from '../hooks/usePermission';
 import { CameraButton } from './PhotoCamera';
+import { asJpegIfHeic, isHeic } from '../services/image.service';
+
+/** iPhone HEIC photos made JPEGs as they are added (or refused in words), so the preview and the shop can show them. */
+async function settleHeic(list, onRefused) {
+  const out = [], refused = [];
+  for (const f of list) {
+    if (!isHeic(f)) { out.push(f); continue; }
+    try { out.push(await asJpegIfHeic(f)); } catch (e) { refused.push(e?.message); }
+  }
+  if (refused.length) onRefused(refused.length === 1 ? refused[0] : `${refused.length} photos are iPhone HEIC photos, which this browser cannot open. Share them as JPEGs (on the iPhone: Settings > Camera > Formats > Most Compatible), then add them again.`);
+  return out;
+}
 
 /**
  * A grid of photographs with one box on the end that adds more.
@@ -259,10 +271,10 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, tryOnEligible]);
 
-  const addPlainPhotos = (fileList) => {
+  const addPlainPhotos = async (fileList) => {
     // NOT f.type.startsWith('image/'): a camera capture on iOS arrives as
     // application/octet-stream or with no type at all, and this box silently dropped it.
-    const imagesOnly = imageFilesFrom(fileList);
+    const imagesOnly = await settleHeic(imageFilesFrom(fileList), setError);
     if (imagesOnly.length === 0) return;
     setPlainPhotos((prev) => [...prev, ...imagesOnly]);
   };
@@ -292,10 +304,10 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [extraPhotos, tryOnEligible]);
 
-  const addExtraPhotos = (fileList) => {
+  const addExtraPhotos = async (fileList) => {
     // imageFilesFrom, not type.startsWith('image/'): an iOS camera capture arrives as
     // application/octet-stream or with no type at all and would be dropped silently.
-    const imagesOnly = imageFilesFrom(fileList);
+    const imagesOnly = await settleHeic(imageFilesFrom(fileList), setError);
     if (imagesOnly.length === 0) return;
     setExtraPhotos(prev => [...prev, ...imagesOnly]);
   };
@@ -333,7 +345,9 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, fields, tryOnEligible]);
 
-  const handleFileChange = (key, file) => {
+  const handleFileChange = async (key, picked) => {
+    if (!picked) return;
+    const [file] = await settleHeic([picked], setError);
     if (!file) return;
     setFiles((prev) => ({ ...prev, [key]: file }));
     setError(null);
@@ -417,6 +431,10 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
           addLabel="Add photos"
           hint="Several at once is fine"
         />
+
+        {/* This screen showed no message at all: a refused photo (an iPhone HEIC this browser cannot open) just did
+            not appear. Said now, under the photos (2 Dec 2026). */}
+        {error && <p role="alert" style={{ color: 'var(--accent-danger)', fontSize: '14px', margin: 0, lineHeight: 1.5 }}>{error}</p>}
 
         <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
       </div>

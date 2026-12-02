@@ -121,7 +121,8 @@ export default function AddMany() {
   const [dragOver, setDragOver] = useState(false);
 
   // Leaving with typed rows that are not added yet asks first.
-  const dirty = rows.length > 0 && !added;
+  // Also while the photos are still going up after Add: leaving then would lose them.
+  const dirty = (rows.length > 0 && !added) || !!photosFor;
   useEffect(() => {
     if (!dirty) return;
     const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
@@ -164,6 +165,14 @@ export default function AddMany() {
       if (!(await looksLikePhoto(f))) { no.push({ name: f.name, why: 'Empty, damaged or not really a photo. Open it to check, then add it again.' }); continue; }
       ok.push(f);
     }
+    // The same photo dropped twice (the folder again, or a photo already in a group) is kept once.
+    const seen = new Set(allPhotos.map(f => `${f.name}|${f.size}|${f.lastModified}`));
+    const twice = [];
+    for (let i = ok.length - 1; i >= 0; i--) {
+      const k = `${ok[i].name}|${ok[i].size}|${ok[i].lastModified}`;
+      if (seen.has(k)) { twice.push(ok[i].name); ok.splice(i, 1); } else seen.add(k);
+    }
+    if (twice.length) no.push({ name: twice.length === 1 ? twice[0] : `${twice.length} photos`, why: 'Already added, so not added twice.' });
     const room = MAX_PHOTOS - allPhotos.length;
     if (ok.length > room) { no.push({ name: `${ok.length - room} more`, why: `Up to ${MAX_PHOTOS} photos at a time.` }); ok.length = Math.max(0, room); }
     const groups = groupPhotos(ok);
@@ -202,6 +211,10 @@ export default function AddMany() {
     if (!/[\n\t]/.test(text.trim())) return;   // one value: an ordinary paste
     e.preventDefault();
     const p = readPasted(text);
+    const lines = (p.grid || p.items).length;
+    const start = rows.findIndex(r => r.id === id);
+    const fits = Math.max(0, MAX_ROWS - start);
+    if (lines > fits) toast.error(`Only ${fits} of the ${lines} lines fit: up to ${MAX_ROWS} products at a time. Add these, then paste the rest.`, { duration: 8000 });
     setRows(rs => {
       const out = [...rs]; let i = out.findIndex(r => r.id === id);
       const ensure = (k) => { while (out.length <= k && out.length < MAX_ROWS) out.push(blankRow()); return k < out.length; };
@@ -213,12 +226,13 @@ export default function AddMany() {
       }
       return out;
     });
-    toast.success('Pasted into the table.');
+    if (lines <= fits) toast.success('Pasted into the table.');
   };
 
   const problemsOf = (r) => {
     const p = [];
     if (!r.name.trim()) p.push('a name');
+    else if (r.name.trim().length > 200) p.push(`a shorter name (${r.name.trim().length} letters, up to 200)`);
     const n = money(r.price); if (!(n > 0)) p.push('a price');
     if (r.stock !== '' && !(Number.isInteger(Number(r.stock)) && Number(r.stock) >= 0)) p.push('stock as a whole number');
     return p;
@@ -274,9 +288,13 @@ export default function AddMany() {
     } finally { setChecking(false); }
   };
 
+  // One add at a time: a quick second press (before the button greys out) must not make every product twice.
+  const addingNow = useRef(false);
   const add = async () => {
+    if (addingNow.current || added) return;
     const keep = rows.filter(r => !skip.has(r.id));
     if (!keep.length) { toast.error('Every product is left out. Choose "Add anyway" on one, or go back.'); return; }
+    addingNow.current = true;
     setAdding(true);
     try {
       const { out, files } = buildImport(keep);
@@ -292,7 +310,7 @@ export default function AddMany() {
       else if (publishNow && d.productIds?.length) toast('Products with no photo stay as drafts: a customer needs a photo to buy.', { duration: 7000 });
     } catch (e) {
       toast.error(e?.message || 'The products could not be added just now. Try again.');
-    } finally { setAdding(false); }
+    } finally { setAdding(false); addingNow.current = false; }
   };
 
   // "Change" on a preview card: back to that row of the table, its name box ready.
@@ -302,11 +320,17 @@ export default function AddMany() {
   };
 
   /* ---------------- screens ---------------- */
+  // The import speaks of sheet rows and SKUs; here it is a product's sizes and colours.
+  const say = (msg) => {
+    const twice = /already has a "(.+?)" row in this file/.exec(msg);
+    if (twice) return `${twice[1].replace(/\s*\/\s*/g, ', ')} is typed twice in Sizes. Type each size once.`;
+    return msg.replace(/ProductKey/g, 'name').replace(/this file/g, 'this table');
+  };
   const errorsByRow = useMemo(() => {
     const m = new Map();
-    for (const e of plan?.errors || []) { const id = plan.rowOf.get(e.rowNumber); if (id) m.set(id, [...(m.get(id) || []), e.message]); }
+    for (const e of plan?.errors || []) { const id = plan.rowOf.get(e.rowNumber); if (id) m.set(id, [...new Set([...(m.get(id) || []), say(e.message)])]); }
     return m;
-  }, [plan]);
+  }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const head = (
     <div className="am-head">
@@ -512,12 +536,16 @@ export default function AddMany() {
                   {rows.map(r => {
                     const isDupe = dupes.includes(r), skipped = skip.has(r.id);
                     const errs = errorsByRow.get(r.id) || [];
+                    // The server's warnings, in this page's words (it speaks of sheets and ProductKeys).
+                    const twin = (plan.warnings || []).some(w => plan.rowOf.get(w.rowNumber) === r.id && /is created twice by this file/.test(w.message))
+                      || rows.some(x => x.id !== r.id && x.name.trim().toLowerCase() === r.name.trim().toLowerCase() && r.name.trim());
                     const sizes = r.sizes.split(/[,;/]+/).map(s => s.trim()).filter(Boolean);
                     const studio = !!resolveTryOnCategory(r.type);
                     const notes = [];
                     if (skipped) notes.push(['warn', 'Skipped: you already have a product with this name.']);
                     else {
                       for (const e of errs) notes.push(['bad', e]);
+                      if (twin) notes.push(['warn', 'Another product here has the same name. They will be two separate products: rename one if they are different.']);
                       if (r.photos.length) notes.push(publishNow ? ['ok', `Goes on sale with ${r.photos.length} ${r.photos.length === 1 ? 'photo' : 'photos'}.`] : ['info', `Saved as a draft with ${r.photos.length} ${r.photos.length === 1 ? 'photo' : 'photos'}.`]);
                       else notes.push(['warn', publishNow ? 'Stays a draft: it has no photo yet.' : 'No photo yet. Add one before you publish it.']);
                       if (studio && r.colour && r.photos.length && canViews) notes.push(['ok', `The 3 catalog views of the ${r.colour} one will be made.`]);

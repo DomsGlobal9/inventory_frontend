@@ -46,7 +46,16 @@ const NUMERIC = new Set(['basePrice', 'quantity', 'costPrice', 'sellingPrice', '
  */
 const PHOTO_LIST = new Set(['photos', 'photo', 'photolinks', 'photolink', 'images', 'image', 'imagelinks', 'imageurls', 'photourls']);
 const PHOTO_ONE = /^(photo|image|picture)\d{1,2}$/;
-const splitLinks = (v) => String(v).split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+/*
+ * A cell of photos: web links, or (2 Dec 2026) the file names of photos dropped in with the sheet. Split on commas,
+ * semicolons and new lines; a part holding links is split on spaces too, but a file name keeps its spaces
+ * ("IMG 2041.jpg" is one photo). A name keeps only its last part: a folder path is the computer's, not the photo's.
+ */
+const splitLinks = (v) => String(v).split(/[,;\n\r]+/).map(x => x.trim()).filter(Boolean)
+  .flatMap(part => (/:\/\//.test(part) ? part.split(/\s+/) : [part.split(/[\\/]/).pop().trim()]))
+  .filter(Boolean);
+/** A photo's file name, not a link (the server checks the same). */
+export const isPhotoFile = (s) => /\.(jpe?g|png|webp)$/i.test(s) && !/^https?:/i.test(s);
 
 function toRow(raw, index) {
   const row = { rowNumber: index + 2 }; // +2: one for the header, one because people count from 1

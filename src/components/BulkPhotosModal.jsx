@@ -28,7 +28,7 @@ const AT_ONCE = 3;
 /** System files a folder carries that nobody means as photos. */
 const JUNK = /^(\.|thumbs\.db$|desktop\.ini$)/i;
 
-async function filesFromDrop(dt) {
+export async function filesFromDrop(dt) {
   const entries = [...(dt.items || [])].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
   if (!entries.length) return [...(dt.files || [])];
   const out = [];
@@ -78,7 +78,7 @@ function PickProduct({ onPick, onCancel }) {
       <div className="bp-pick">
         <div className="bp-pick-head">Which colour is in this photo? <button className="bp-link" onClick={() => setChosen(null)}>Change product</button></div>
         <div className="bp-chips">
-          <button className="bp-chip" onClick={() => onPick(chosen, null, [])}>Whole piece</button>
+          <button className="bp-chip" onClick={() => onPick(chosen, null, chosen.wholeVariantIds || [])}>Whole piece</button>
           {chosen.colours.map(c => (
             <button key={c.colour} className="bp-chip" onClick={() => onPick(chosen, c.colour, c.variantIds)}>{c.colour}</button>
           ))}
@@ -94,7 +94,7 @@ function PickProduct({ onPick, onCancel }) {
       </label>
       {found && !found.length && <div className="bp-muted">Nothing by that name.</div>}
       {found?.map(p => (
-        <button key={p.id} className="bp-result" onClick={() => p.colours.length ? setChosen(p) : onPick(p, null, [])}>
+        <button key={p.id} className="bp-result" onClick={() => p.colours.length ? setChosen(p) : onPick(p, null, p.wholeVariantIds || [])}>
           <b>{p.title}</b><span>{p.productCode}</span>
         </button>
       ))}
@@ -103,7 +103,7 @@ function PickProduct({ onPick, onCancel }) {
   );
 }
 
-export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = [] }) {
+export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = [], sheetFiles = null }) {
   const queryClient = useQueryClient();
   const [rows, setRows] = useState([]);          // one per chosen file
   const [without, setWithout] = useState([]);    // drafts with no photo and nothing here for them
@@ -115,13 +115,37 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
   const [batch, setBatch] = useState(0);         // a new choice of photos, for the thumbnails
   const folderRef = useRef(null), filesRef = useRef(null);
   const ran = useRef(false);
+  // The sheet's photo files (2 Dec 2026): named in the sheet, dropped in with it, uploaded at once like its links.
+  const [sheetNote, setSheetNote] = useState(null);   // { missing: [names], leftOut: n }
+  const [autoGo, setAutoGo] = useState(false);
+  const uploadRef = useRef(null);
 
   // The sheet's links start at once: the person already chose them, in the sheet.
   useEffect(() => {
     if (!isOpen || ran.current || !photoLinks.length) return;
     ran.current = true;
-    const jobs = photoLinks.flatMap(s => s.urls.map((url, i) => ({ productId: s.productId, colour: s.colour, url, position: i + 1, status: 'waiting' })));
+    const jobs = photoLinks.flatMap(s => (s.urls || []).map((url, i) => ({ productId: s.productId, colour: s.colour, url, position: i + 1, status: 'waiting' })));
     setLinks(jobs);
+    // The photos named in the sheet by file name, matched to the files dropped in with it: already placed (the sheet
+    // said which product and colour), so they go straight up -- one stored file on every size of the colour.
+    const fileRows = [], missing = [];
+    let leftOut = 0;
+    for (const s of photoLinks) {
+      leftOut += s.leftOut || 0;
+      (s.files || []).forEach((name, i) => {
+        const file = sheetFiles?.get(String(name).toLowerCase());
+        if (!file) { missing.push(name); return; }
+        const tooBig = file.size > MAX_BYTES;
+        fileRows.push({
+          file, status: 'waiting', include: !tooBig,
+          problem: tooBig ? `Bigger than 15 MB (${(file.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` : null,
+          match: { status: 'MATCHED', productId: s.productId, productTitle: s.productTitle, productCode: '', productStatus: s.productStatus,
+            colour: s.colour, variantIds: s.variantIds || [], position: (s.urls?.length || 0) + i + 1, hasPhotos: !!s.hasPhotos }
+        });
+      });
+    }
+    if (missing.length || leftOut) setSheetNote({ missing, leftOut });
+    if (fileRows.length) { setRows(fileRows); setBatch(b => b + 1); setPhase('review'); setAutoGo(true); }
     (async () => {
       await pool(jobs, 2, async (job, i) => {
         setLinks(l => l.map((j, k) => k === i ? { ...j, status: 'working' } : j));
@@ -134,7 +158,11 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
         }
       });
     })();
-  }, [isOpen, photoLinks]);
+  }, [isOpen, photoLinks, sheetFiles]);
+  // Started as soon as the rows are on screen (the owner already chose them, in the sheet).
+  useEffect(() => {
+    if (autoGo && phase === 'review') { setAutoGo(false); uploadRef.current?.(); }
+  }, [autoGo, phase]);
 
   // Thumbnails, released when the list changes or the window closes.
   const previews = useMemo(() => rows.map(r => r.file.type.startsWith('image/') && r.file.size < MAX_BYTES ? URL.createObjectURL(r.file) : null), [batch]); // made again for each new choice of photos, not on every status change
@@ -145,7 +173,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
   const busy = phase === 'reading' || phase === 'uploading' || publishing || links.some(j => j.status === 'waiting' || j.status === 'working');
   const close = () => {
     if (busy) return;
-    setRows([]); setWithout([]); setPhase('choose'); setLinks([]); ran.current = false;
+    setRows([]); setWithout([]); setPhase('choose'); setLinks([]); setSheetNote(null); ran.current = false;
     onClose();
   };
 
@@ -227,6 +255,8 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
     setPhase('done');
   };
 
+  uploadRef.current = upload;
+
   // Drafts that now have at least one photo: the ones it makes sense to put on sale.
   const readyDrafts = (() => {
     const ids = new Map();
@@ -295,6 +325,16 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
           </section>
         )}
 
+        {sheetNote && (
+          <div className="bp-sheetnote" role="status">
+            {sheetNote.missing.length > 0 && (
+              <div><b>{plural(sheetNote.missing.length, 'photo')} named in your sheet {sheetNote.missing.length === 1 ? 'was' : 'were'} not in the photos you added:</b>{' '}
+                {sheetNote.missing.slice(0, 8).join(', ')}{sheetNote.missing.length > 8 ? `, and ${sheetNote.missing.length - 8} more` : ''}. Add {sheetNote.missing.length === 1 ? 'it' : 'them'} below, or from the product later.</div>
+            )}
+            {sheetNote.leftOut > 0 && <div><b>{plural(sheetNote.leftOut, 'photo')} left out:</b> at most 20 photos are kept for one colour of a product.</div>}
+          </div>
+        )}
+
         {(phase === 'choose' || phase === 'reading') && (
           <div
             className={`bp-drop${dragOver ? ' over' : ''}`}
@@ -337,7 +377,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
                   <div className="bp-what">
                     <div className="bp-name" title={r.file.name}>{r.file.name}</div>
                     {r.match.status === 'MATCHED' && !r.problem
-                      ? <div className="bp-to"><b>{r.match.productTitle}</b> <span>{r.match.productCode} · {where(r.match)}</span></div>
+                      ? <div className="bp-to"><b>{r.match.productTitle}</b> <span>{[r.match.productCode, where(r.match)].filter(Boolean).join(' · ')}</span></div>
                       : <div className="bp-problem">{r.problem || r.match.reason}</div>}
                     {r.match.already && phase === 'review' && <div className="bp-muted">This product already has a photo with this name.</div>}
                     {r.status === 'failed' && <div className="bp-problem">{r.error}</div>}

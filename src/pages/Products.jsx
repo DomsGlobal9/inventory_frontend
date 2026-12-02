@@ -105,6 +105,8 @@ export default function Products() {
   const [isImportOpen, setIsImportOpen] = React.useState(false);
   // null: closed. An array: open, with the sheet's photo links (empty when opened from the button).
   const [photosFor, setPhotosFor] = React.useState(null);
+  // The photos dropped in with an imported sheet, named in its Photos column (2 Dec 2026).
+  const [sheetFiles, setSheetFiles] = React.useState(null);
   const [selected, setSelected] = React.useState(() => new Set());
   const [reelOpen, setReelOpen] = React.useState(false);
   const [confirmState, setConfirmState] = React.useState({ isOpen: false });
@@ -616,7 +618,7 @@ export default function Products() {
         isOpen={isImportOpen}
         onClose={() => setIsImportOpen(false)}
         onImported={() => refetch?.()}
-        onAddPhotos={canEdit ? (links) => { setIsImportOpen(false); setPhotosFor(links || []); } : undefined}
+        onAddPhotos={canEdit ? (links, files) => { setIsImportOpen(false); setSheetFiles(files || null); setPhotosFor(links || []); } : undefined}
       />
 
       <AddToReelDialog
@@ -629,7 +631,8 @@ export default function Products() {
       <BulkPhotosModal
         isOpen={photosFor !== null}
         photoLinks={photosFor || []}
-        onClose={() => { setPhotosFor(null); refetch?.(); }}
+        sheetFiles={sheetFiles}
+        onClose={() => { setPhotosFor(null); setSheetFiles(null); refetch?.(); }}
         onDone={() => refetch?.()}
       />
     </div>

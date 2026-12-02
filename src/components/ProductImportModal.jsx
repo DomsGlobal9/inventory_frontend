@@ -5,7 +5,12 @@ import { invalidateDerivedViews } from '../lib/invalidate';
 import { X, Upload, Download, Loader2, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
-import { parseImportFile, buildTemplateCsv } from '../utils/importParse';
+import { parseImportFile, buildTemplateCsv, isPhotoFile } from '../utils/importParse';
+import { filesFromDrop } from './BulkPhotosModal';
+import { FolderOpen } from 'lucide-react';
+
+const SHEET = /\.(csv|xlsx|xls|xlsm)$/i;
+const PHOTO = /\.(jpe?g|png|webp)$/i;
 
 /**
  * Bringing a whole catalogue in from one file.
@@ -64,10 +69,35 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
   /** What the import did, kept on screen so the next step (photos) can be offered. */
   const [done, setDone] = useState(null);
   const inputRef = useRef(null);
+  /*
+   * The photos that go with the sheet (2 Dec 2026, owner: "importing products and images should be done together").
+   * The sheet's Photos column names them (KS-104-1.jpg); they are dropped in with the sheet, or added with the button,
+   * and uploaded onto their product and colour straight after the import. File name (lower case) -> the photo.
+   */
+  const [photoFiles, setPhotoFiles] = useState(() => new Map());
+  const folderRef = useRef(null), photosRef = useRef(null);
 
   if (!isOpen) return null;
 
-  const reset = () => { setFile(null); setRows(null); setPlan(null); setAcceptWarnings(false); setDone(null); };
+  const reset = () => { setFile(null); setRows(null); setPlan(null); setAcceptWarnings(false); setDone(null); setPhotoFiles(new Map()); };
+  const addPhotos = (list) => setPhotoFiles(m => {
+    const next = new Map(m);
+    for (const f of list) if (PHOTO.test(f.name)) next.set(f.name.toLowerCase(), f);
+    return next;
+  });
+  /** Whatever was dropped or chosen: a sheet is read, photos are kept for after the import. */
+  const take = (list) => {
+    const all = [...(list || [])];
+    const photos = all.filter(f => PHOTO.test(f.name));
+    const sheet = all.find(f => SHEET.test(f.name));
+    if (sheet) accept(sheet).then(() => addPhotos(photos));
+    else if (photos.length) addPhotos(photos);
+    else if (all.length) toast.error('That is not a sheet (.xlsx or .csv) or photos (JPG, PNG, WebP).');
+  };
+  // The photos the sheet names, and which of them are here.
+  const named = (rows || []).flatMap(r => (r.photos || []).filter(isPhotoFile));
+  const namedSet = [...new Set(named.map(n => n.toLowerCase()))];
+  const missing = namedSet.filter(n => !photoFiles.has(n));
 
   const close = () => { reset(); onClose(); };
 
@@ -113,7 +143,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
       onImported?.();
       // The sheet had photo links: straight on to adding them, with progress. Otherwise new drafts
       // are offered their photos; an update-only file just closes as before.
-      if (onAddPhotos && d.photoLinks?.length) { reset(); onAddPhotos(d.photoLinks); return; }
+      if (onAddPhotos && d.photoLinks?.length) { const files = photoFiles; reset(); onAddPhotos(d.photoLinks, files); return; }
       if (onAddPhotos && d.createdProducts > 0) { setDone(d); return; }
       close();
     } catch (err) {
@@ -156,7 +186,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 onClick={() => inputRef.current?.click()}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => { e.preventDefault(); setDragOver(false); accept(e.dataTransfer.files?.[0]); }}
+                onDrop={async (e) => { e.preventDefault(); setDragOver(false); take(await filesFromDrop(e.dataTransfer)); }}
                 style={{
                   border: dragOver ? '2px solid var(--accent-gold)' : '1px dashed var(--border-focus)',
                   background: dragOver ? 'rgba(212,175,55,0.08)' : 'var(--bg-input)',
@@ -169,7 +199,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                   {busy ? 'Reading your file…' : (file ? file.name : 'Choose a file, or drop one here')}
                 </div>
                 <div style={{ marginTop: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                  .xlsx or .csv · one row per variant
+                  .xlsx or .csv · one row per variant · drop the photo folder with it to add the photos too
                 </div>
                 <input
                   ref={inputRef} type="file" accept=".csv,.xlsx,.xls,.xlsm"
@@ -182,6 +212,8 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 Rows of the same new product share a <strong>ProductKey</strong> you invent — it just groups
                 them and is never saved. To update products you already have, export them first: the file
                 comes back with <strong>ProductCode</strong> filled in. An empty cell never erases anything.
+                In the <strong>Photos</strong> column put the photos' file names (like <strong>KS-104-1.jpg, KS-104-2.jpg</strong>)
+                and drop the folder with the sheet, or put web links to photos already online.
               </p>
             </>
           )}
@@ -208,6 +240,25 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 <Stat label="Update" products={s.updatedProducts} variants={s.updatedVariants} tone="var(--accent-gold)" />
                 <Stat label="Unchanged" products={null} variants={s.unchangedVariants} />
               </div>
+
+              {namedSet.length > 0 && (
+                <div style={{ marginTop: '16px', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--border-light)', background: 'var(--bg-input)', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <span style={{ color: missing.length ? 'var(--accent-warning)' : 'var(--accent-success)', fontWeight: 600 }}>
+                      {missing.length === 0
+                        ? `All ${namedSet.length} photos named in your sheet are here. They upload straight after the import.`
+                        : `${namedSet.length - missing.length} of ${namedSet.length} photos named in your sheet are here.`}
+                    </span>
+                    <span style={{ display: 'flex', gap: '8px' }}>
+                      <button className="btn-secondary" onClick={() => folderRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', padding: '6px 10px' }}><FolderOpen size={14} /> Add the photo folder</button>
+                      <button className="btn-secondary" onClick={() => photosRef.current?.click()} style={{ fontSize: '12px', padding: '6px 10px' }}>Choose photos</button>
+                    </span>
+                  </div>
+                  {missing.length > 0 && <div style={{ marginTop: '6px' }}>Missing: {missing.slice(0, 6).join(', ')}{missing.length > 6 ? `, and ${missing.length - 6} more` : ''}. You can import now and add them later from the product.</div>}
+                  <input ref={folderRef} type="file" multiple webkitdirectory="" directory="" style={{ display: 'none' }} onChange={(e) => { addPhotos([...(e.target.files || [])]); e.target.value = ''; }} />
+                  <input ref={photosRef} type="file" multiple accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(e) => { addPhotos([...(e.target.files || [])]); e.target.value = ''; }} />
+                </div>
+              )}
 
               <IssueList items={plan.errors} tone="var(--accent-danger)" icon={AlertTriangle} title="Must be fixed" />
               <IssueList items={plan.warnings} tone="var(--accent-warning)" icon={AlertTriangle} title="Worth checking" />

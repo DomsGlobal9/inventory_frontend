@@ -61,7 +61,7 @@ const IssueList = ({ items, tone, icon: Icon, title, limit = 8 }) => {
 
 const isHeicName = (n) => /\.(heic|heif)$/i.test(n || '');
 
-export default function ProductImportModal({ isOpen, onClose, onImported, onAddPhotos, onPhotosOnly }) {
+export default function ProductImportModal({ isOpen, onClose, onImported, onAddPhotos, onPhotosOnly, onAddMany }) {
   const queryClient = useQueryClient();
   const [file, setFile] = useState(null);
   const [rows, setRows] = useState(null);
@@ -282,6 +282,14 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 <input ref={startPhotosRef} type="file" multiple accept="image/jpeg,image/png,image/webp,.heic,.heif" style={{ display: 'none' }}
                   onChange={(e) => { take([...(e.target.files || [])]); e.target.value = ''; }} />
               </div>
+
+              {/* No sheet: the quick table (Add many), reached from the same place (2 Dec 2026). */}
+              {onAddMany && (
+                <div className="pim-many">
+                  <span><b>No sheet?</b> Photograph your pieces, then fill a quick table.</span>
+                  <button type="button" className="btn-secondary" onClick={() => { close(); onAddMany(); }}>Add many products</button>
+                </div>
+              )}
 
               {/* The two ways in, one line each: the details are in "How it works, with photos". */}
               <div className="pim-ways">

@@ -621,6 +621,7 @@ export default function Products() {
         onImported={() => refetch?.()}
         onAddPhotos={canEdit ? (links, files) => { setIsImportOpen(false); setSheetFiles(files || null); setPhotosFor(links || []); } : undefined}
         onPhotosOnly={canEdit ? (files) => { setIsImportOpen(false); setStartFiles(files); setPhotosFor([]); } : undefined}
+        onAddMany={can('product:create') ? () => navigate('/products/add-many') : undefined}
       />
 
       <AddToReelDialog

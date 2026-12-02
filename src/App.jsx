@@ -42,6 +42,7 @@ import ProductPreview from './pages/ProductPreview';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ProductDetails from './pages/ProductDetails';
 import Products from './pages/Products';
+import AddMany from './pages/AddMany';
 import Settings from './pages/Settings';
 import StockLocationsPage from './pages/settings/StockLocationsPage';
 import InventoryOverview from './pages/InventoryOverview';
@@ -181,6 +182,8 @@ function App() {
             </div>
           </Guard>} />
           
+          {/* Add many products: photos, a quick table, then all at once (2 Dec 2026). */}
+          <Route path="/products/add-many" element={<Guard permission="product:create" what="add products"><AddMany /></Guard>} />
           <Route path="/products/:id" element={<Guard permission="product:view"><ProductDetails /></Guard>} />
           <Route path="/products" element={<Guard permission="product:view"><Products /></Guard>} />
           <Route path="/orders" element={<Guard permission="sales_order:view"><SalesOrders /></Guard>} />

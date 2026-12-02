@@ -24,6 +24,8 @@ const COLUMN_MAP = {
   dresstype: 'dressType',
   fabric: 'fabric',
   craft: 'craft',
+  occasion: 'occasion',
+  occasions: 'occasion',
   brand: 'brand',
   baseprice: 'basePrice',
   size: 'size',

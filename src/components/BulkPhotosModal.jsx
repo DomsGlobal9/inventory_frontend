@@ -106,7 +106,7 @@ function PickProduct({ onPick, onCancel }) {
   );
 }
 
-export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = [], sheetFiles = null, startFiles = null }) {
+export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = [], sheetFiles = null, startFiles = null, autoPublish = false }) {
   const queryClient = useQueryClient();
   const [rows, setRows] = useState([]);          // one per chosen file
   const [without, setWithout] = useState([]);    // drafts with no photo and nothing here for them
@@ -220,6 +220,17 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
     })();
   }, [isOpen, phase, links]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "Publish now" on Add many (2 Dec 2026): once every photo is up, the drafts that got one are published by themselves.
+  const publishRef = useRef(null), autoPublished = useRef(false);
+  useEffect(() => {
+    if (!isOpen) { autoPublished.current = false; return; }
+    if (!autoPublish || autoPublished.current) return;
+    const linksDone = links.every(j => j.status !== 'waiting' && j.status !== 'working');
+    if (!(rows.length === 0 || phase === 'done') || !linksDone || (!rows.length && !links.length)) return;
+    autoPublished.current = true;
+    publishRef.current?.();
+  }, [isOpen, phase, links, autoPublish]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Thumbnails, released when the list changes or the window closes.
   const previews = useMemo(() => rows.map(r => r.file.type.startsWith('image/') && r.file.size < MAX_BYTES ? URL.createObjectURL(r.file) : null), [batch]); // made again for each new choice of photos, not on every status change
   useEffect(() => () => previews.forEach(u => u && URL.revokeObjectURL(u)), [previews]);
@@ -327,6 +338,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
   })();
 
   const publish = async () => {
+    if (!readyDrafts.length) return;   // nothing got a photo: nothing to put on sale
     setPublishing(true);
     let changed = 0; const failed = [];
     try {
@@ -346,6 +358,8 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
       setPublishing(false);
     }
   };
+
+  publishRef.current = publish;
 
   const counts = {
     matched: rows.filter(r => r.match.status === 'MATCHED' && !r.problem).length,

@@ -15,16 +15,16 @@ Use this when you have many products to add, for example your whole catalogue fr
 1. In the menu on the left, click [[1]] **Products**.
 2. At the top, click [[2]] **Import Products & Photos**. The same button adds photos alone to products you already have, see [Add photos for many products at once](/help/products/photos#add-photos-for-many-products-at-once).
 
-![The Products screen. Products is marked 1 in the menu and the Import Products button is marked 2.](1-open.webp "Import Products is next to Add Product.")
+![The Products screen. Products is marked 1 in the menu and the Import Products & Photos button is marked 2.](1-open.webp "Import Products & Photos is under the page title, next to Import Updates.")
 
 ## 2. Download the template and fill it in
 
 1. Click [[1]] **Download template**. You get a file called *product-import-template.csv*. Open it in Excel or Google Sheets.
 2. The template already has three example rows. Replace them with your own products. Keep the first row (the column names) as it is.
 3. Save the file as **.xlsx** or **.csv**.
-4. Back in ScaleEzy, click [[2]] **Choose a file, or drop one here** and choose your file. You can also drag the file onto the box.
+4. Back in ScaleEzy, drag the file onto the box [[2]] **Drop your sheet, your photo folder, or both**, or press **Choose a sheet** and choose your file.
 
-![The Import products window. Download template is marked 1 and the file box is marked 2.](2-template-and-file.webp "Nothing is saved until you press the import button.")
+![The Import products & photos window. Download template is marked 1 and the drop box is marked 2.](2-template-and-file.webp "Nothing is saved until you press the import button.")
 
 ### What goes in each column
 
@@ -116,6 +116,32 @@ Next: publish them. The photos named in the sheet are already on them, and for s
 :::warning Check which store got the stock
 Imported stock goes into **one** location: the active store whose code comes first in A to Z order. It does not use the store chosen at the top of the screen. In a shop with *GODOWN* and *MAIN*, the stock goes to the Godown. Check in **Inventory**, and use [Move stock](/help/transfers/transfers) to move it if needed.
 :::
+
+## Add many products from photos
+
+No sheet? Photograph your pieces, then fill a quick table. In **Import Products & Photos**, press **Add many products**.
+
+**Step 1: Drop the photos.** Drop a folder or photos on the box, or press **Choose photos** on your phone. ScaleEzy puts them into products:
+
+- Photos named alike, like *kanchi-red-1.jpg* and *kanchi-red-2.jpg*, become one product. A colour in the name is filled in for you.
+- Camera photos, like *IMG_2041.jpg*, are grouped by the time you took them. A gap of more than a minute starts the next piece.
+- Wrong group? Drag a photo onto another product, or press **Move** on it.
+- A file that is not a photo, or is empty or damaged, is left out at once and named on the screen.
+
+**Step 2: Fill the table.** One row is one product.
+
+| To do this | Do this |
+|---|---|
+| Fill many rows at once | Tick the rows, choose under **Same for all**, and press **Fill**. |
+| Copy a value to the rows below | Click in the box and press the small arrow on its corner. |
+| Type many names and prices | Paste rows from Excel, or lines from WhatsApp like *Kanchi silk saree, ₹12,500*, into a **Name** box. |
+| Several sizes | Type them in **Sizes** with commas: *S, M, L*. Empty means Free Size. |
+
+**Step 3: Check each one, then add.** Press **Next: check them**. You see every product as it will be, and what will happen to it, for example *Goes on sale with 2 photos* or *Stays a draft: it has no photo yet*. Press **Change** on one to fix it in the table.
+
+- A product with the same name as one you already have is marked *Looks like one you have* and skipped. Press **Add anyway** if it really is a new one.
+- Choose **Save as drafts** or **Publish now**, then press **Add**. The photos upload by themselves.
+- For a saree, lehenga, anarkali, sharara or kurti with a colour, the three catalog views start by themselves.
 
 ## Common problems
 

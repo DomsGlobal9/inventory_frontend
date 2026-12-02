@@ -1285,6 +1285,125 @@ a.lh-row:hover .lh-what div:first-child { color: var(--brand-ink); }
    that got shorter with every row added above it (search, filters, chips), until one row of cards showed.
    Now the page is the scroller and the list is plain content in it; .pf-sticky keeps the controls in reach. */
 /* The Products header buttons (2 Dec 2026): words on one line, the row wraps instead of squeezing. */
+/* Add many products (2 Dec 2026): photos -> quick table -> add. Flat, aligned; the table becomes cards on a phone. */
+.am-page { display: flex; flex-direction: column; gap: 18px; padding-bottom: 64px; }
+.am-page > section { display: flex; flex-direction: column; gap: 14px; }
+.am-cards { margin-bottom: 2px; }
+.am-head { display: flex; gap: 12px; align-items: flex-start; }
+.am-title { font-size: 26px; margin: 0; color: var(--text-primary); }
+.am-sub { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+.am-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.am-steps button { font-size: 13px; border-radius: 999px; padding: 6px 14px; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
+.am-steps li.on button { background: var(--accent-primary); border-color: var(--accent-primary); color: #fff; font-weight: 600; }
+.am-steps li.done button { color: var(--text-primary); }
+.am-steps button:disabled { cursor: default; opacity: .6; }
+.am-drop { border: 1px dashed var(--border-focus); background: var(--bg-input); border-radius: 12px; padding: 32px 16px; text-align: center; color: var(--text-secondary); }
+.am-drop.over { border: 2px solid var(--accent-gold); }
+.am-drop-t { margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.am-drop-s { margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+.am-note { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-light); }
+.am-note.warn { border-color: var(--accent-warning); color: var(--accent-warning); }
+.am-note.bad { border-color: var(--accent-danger); color: var(--accent-danger); }
+.am-note > span { flex: 1; }
+.am-list { margin: 4px 0 0; padding-left: 16px; color: var(--text-secondary); }
+.am-list li { margin: 2px 0; }
+.am-x { background: none; border: none; color: inherit; cursor: pointer; padding: 2px; }
+.am-count { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.am-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.am-group { border: 1px solid var(--border-light); border-radius: 12px; padding: 10px; background: var(--bg-card); }
+.am-group.target { border-style: dashed; border-color: var(--accent-gold); }
+.am-group-h { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 8px; color: var(--text-primary); }
+.am-group-h span { color: var(--text-muted); white-space: nowrap; }
+.am-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.am-thumb { position: relative; margin: 0; border-radius: 8px; overflow: visible; background: var(--bg-input); cursor: grab; }
+.am-thumb img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.am-thumb figcaption { position: absolute; left: 4px; right: 4px; bottom: 4px; display: flex; justify-content: space-between; gap: 4px; }
+.am-thumb figcaption button { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 6px; border-radius: 6px; border: none; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+.am-move { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; min-width: 170px; max-height: 220px; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 10px; box-shadow: var(--shadow-modal); padding: 4px; display: flex; flex-direction: column; }
+.am-move button { text-align: left; font-size: 13px; padding: 7px 10px; border: none; background: none; color: var(--text-primary); border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.am-move button:hover { background: var(--bg-hover); }
+.am-foot { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 4px; }
+.am-foot > button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.am-same { border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; background: var(--bg-card); }
+.am-same-h { font-size: 13px; margin-bottom: 8px; color: var(--text-primary); }
+.am-same-h span { color: var(--text-muted); margin-left: 6px; }
+.am-same-f { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: center; }
+.am-same-f > button { white-space: nowrap; }
+.am-table { border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-card); }
+.am-tr { display: grid; grid-template-columns: 32px 56px minmax(170px, 1.6fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(90px, .8fr) minmax(80px, .7fr) minmax(64px, .5fr) 40px; gap: 6px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--border-light); }
+.am-tr.am-th { border-top: none; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.am-tr.bad { background: color-mix(in srgb, var(--accent-danger) 6%, transparent); }
+.am-tr.skipped { opacity: .55; }
+.am-td { position: relative; min-width: 0; display: block; }
+.am-td .input-field, .am-td .custom-select-trigger { width: 100%; min-width: 0; }
+/* Copy down: a small badge on the corner of the box you are in (it sat on the dropdown arrow before). */
+.am-down { position: absolute; right: -6px; top: -9px; display: none; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-secondary); border-radius: 999px; padding: 3px; cursor: pointer; z-index: 3; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.am-td:focus-within .am-down { display: inline-flex; }
+@media (hover: hover) { .am-td:hover .am-down { display: inline-flex; } }
+.am-ph { position: relative; }
+.am-ph img { width: 44px; height: 56px; object-fit: cover; border-radius: 6px; display: block; }
+.am-ph i { position: absolute; left: 30px; bottom: -4px; font-style: normal; font-size: 10px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 999px; padding: 0 5px; }
+.am-noph { font-size: 11px; color: var(--text-muted); }
+.am-why { grid-column: 3 / -1; font-size: 12px; color: var(--accent-danger); }
+.am-meta { grid-column: 3 / -1; font-size: 12px; color: var(--text-muted); }
+.am-tip { font-size: 12px; color: var(--text-muted); margin: 0; }
+.am-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.am-stats > div { border: 1px solid var(--border-light); border-radius: 12px; padding: 12px 14px; background: var(--bg-card); display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+.am-stats span { font-size: 12px; color: var(--text-muted); }
+.am-stats b { font-size: 24px; color: var(--text-primary); }
+.am-stats .warn b { color: var(--accent-warning); }
+.am-dupe { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; padding: 10px 12px; border: 1px solid var(--accent-warning); border-radius: 10px; }
+.am-seg { display: inline-flex; border: 1px solid var(--border-light); border-radius: 8px; overflow: hidden; }
+.am-seg button { font-size: 12px; padding: 6px 12px; border: none; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; }
+.am-seg button[aria-pressed="true"] { background: var(--accent-primary); color: #fff; font-weight: 600; }
+.am-when { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.am-when button { text-align: left; border: 1px solid var(--border-light); border-radius: 12px; padding: 12px 14px; background: var(--bg-card); cursor: pointer; display: flex; flex-direction: column; gap: 2px; color: var(--text-primary); }
+.am-when button span { font-size: 12px; color: var(--text-muted); }
+.am-when button[aria-checked="true"] { border: 2px solid var(--accent-primary); padding: 11px 13px; }
+/* Step 3 preview: one card per product, saying what will happen to it. */
+.am-h2 { font-size: 15px; margin: 4px 0 0; color: var(--text-primary); }
+.am-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.am-card { border: 1px solid var(--border-light); border-radius: 12px; background: var(--bg-card); overflow: hidden; display: flex; flex-direction: column; }
+.am-card.skipped { opacity: .6; }
+.am-card.bad { border-color: var(--accent-danger); }
+/* One photo frame for every card (portrait, like the shop): a tall photo no longer makes its card taller. */
+.am-card-ph { position: relative; aspect-ratio: 4 / 5; background: var(--bg-input); display: grid; place-items: center; color: var(--text-muted); font-size: 13px; overflow: hidden; }
+.am-card-ph > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.am-card-strip { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; align-items: center; }
+.am-card-strip img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; border: 2px solid var(--bg-card); }
+.am-card-strip i { font-style: normal; font-size: 11px; padding: 2px 6px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; }
+.am-card-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.am-card-b h3 { margin: 0; font-size: 15px; color: var(--text-primary); line-height: 1.3; }
+.am-card-price { margin: -4px 0 0; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.am-card-b dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+.am-card-b dt { color: var(--text-muted); }
+.am-card-b dd { margin: 0; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+.am-card-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; }
+.am-card-notes li { padding-left: 14px; position: relative; color: var(--text-secondary); }
+.am-card-notes li::before { content: ''; position: absolute; left: 0; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
+.am-card-notes li.ok::before { background: var(--accent-success); }
+.am-card-notes li.warn { color: var(--accent-warning); } .am-card-notes li.warn::before { background: var(--accent-warning); }
+.am-card-notes li.bad { color: var(--accent-danger); } .am-card-notes li.bad::before { background: var(--accent-danger); }
+.am-card .am-dupe { flex-direction: column; align-items: stretch; font-size: 12px; padding: 8px 10px; }
+.am-card .am-seg { align-self: flex-start; }
+.am-edit { align-self: flex-start; margin-top: auto; background: none; border: none; padding: 2px 0; font-size: 13px; font-weight: 600; color: var(--accent-primary); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.am-done { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--border-light); border-radius: 12px; padding: 16px; background: var(--bg-card); }
+.am-done p { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
+.pim-many { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; font-size: 13px; color: var(--text-secondary); }
+.pim-many > button { white-space: nowrap; }
+@media (max-width: 900px) {
+  .am-tr.am-th { display: none; }
+  .am-tr { grid-template-columns: 1fr 1fr; padding: 12px; }
+  .am-td.am-tick { grid-column: 1; }
+  .am-td.am-ph { grid-column: 2; justify-self: end; }
+  .am-td[data-label="Name"] { grid-column: 1 / -1; }
+  .am-td.am-del { grid-column: 1 / -1; justify-self: end; }
+  .am-td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+  .am-why, .am-meta { grid-column: 1 / -1; }
+  .am-stats b { font-size: 20px; }
+  .am-when { grid-template-columns: 1fr; }
+}
+
 /* Import products & photos: the three ways to choose, and the two ways in (2 Dec 2026). */
 .pim-choose { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .pim-choose > button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 7px 12px; white-space: nowrap; }

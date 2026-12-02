@@ -14,7 +14,7 @@ import ColourVariantsPanel from './ColourVariantsPanel';
 import CatalogViewsPanel from './CatalogViewsPanel';
 import { usePermission } from '../hooks/usePermission';
 import { api } from '../lib/api';
-import { putImageBytes, registerImage } from '../services/image.service';
+import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_PHOTO } from '../services/image.service';
 
 /**
  * Photographs, arranged by the thing they are photographs OF.
@@ -199,17 +199,26 @@ export default function ImageGallery({ productId, dressType }) {
     if (!chosen.length) return;
 
     // Said once for the whole batch, naming what was left out rather than just refusing.
-    const tooBig = chosen.filter(f => f.size > 5 * 1024 * 1024);
-    const heic = chosen.filter(f => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name));
-    const usable = chosen.filter(f => !tooBig.includes(f) && !heic.includes(f));
+    // 15 MB like Add photos (2 Dec 2026): big phone photos are made smaller before they go up, so the old 5 MB rule
+    // only turned away good 6-8 MB camera photos. An iPhone HEIC is turned into a JPEG where this browser can open
+    // it (Safari) and skipped in words where it cannot.
+    const tooBig = chosen.filter(f => f.size > 15 * 1024 * 1024);
+    const heicAll = chosen.filter(f => !tooBig.includes(f) && isHeic(f));
+    const heicBad = [];
+    const usable = [];
+    for (const f of chosen) {
+      if (tooBig.includes(f)) continue;
+      if (!heicAll.includes(f)) { usable.push(f); continue; }
+      try { usable.push(await asJpegIfHeic(f)); } catch { heicBad.push(f); }
+    }
 
-    if (heic.length) {
-      toast.error(heic.length === chosen.length
-        ? 'These are iPhone HEIC photos. Share them as JPEGs (or set the camera to "Most Compatible") and choose them again.'
-        : `${heic.length} iPhone HEIC ${heic.length === 1 ? 'photo was' : 'photos were'} skipped. Share them as JPEGs and add them again.`);
+    if (heicBad.length) {
+      toast.error(heicBad.length === 1
+        ? `"${heicBad[0].name}" ${HEIC_WORDS}`
+        : `${heicBad.length} iPhone HEIC photos were skipped: this browser cannot open them. Share them as JPEGs (on the iPhone: Settings > Camera > Formats > Most Compatible) and add them again.`, { duration: 8000 });
     }
     if (tooBig.length) {
-      toast.error(`${tooBig.length} ${tooBig.length === 1 ? 'photo is' : 'photos are'} larger than 5MB and ${tooBig.length === 1 ? 'was' : 'were'} skipped.`);
+      toast.error(`${tooBig.length} ${tooBig.length === 1 ? 'photo is' : 'photos are'} larger than 15 MB and ${tooBig.length === 1 ? 'was' : 'were'} skipped.`);
     }
     if (!usable.length) return;
 
@@ -222,16 +231,22 @@ export default function ImageGallery({ productId, dressType }) {
     setBatch({ done: 0, total: usable.length });
     setUploading(true);
     let added = 0;
+    const notPhotos = [];
     try {
-      for (const [i, file] of usable.entries()) {
-        const stored = await putImageBytes(productId, file);
+      for (const file of usable) {
+        let stored;
+        // A file that is not really a photo is skipped and named; the rest still go up (2 Dec 2026).
+        try { stored = await putImageBytes(productId, file); }
+        catch (e) { if (String(e?.message).includes(NOT_A_PHOTO)) { notPhotos.push(file.name); continue; } throw e; }
         for (const variantId of group.variantIds) {
-          await registerImage(productId, stored, { isPrimary: hadNone && i === 0, variantId });
+          // After the colour's photos already there (order 0 put a new photo level with the main one).
+          await registerImage(productId, stored, { isPrimary: hadNone && added === 0, variantId, orderIndex: group.images.length + added });
         }
         added++;
-        setBatch({ done: added, total: usable.length });
+        setBatch({ done: added + notPhotos.length, total: usable.length });
       }
-      toast.success(added === 1 ? 'Photo added.' : `${added} photos added.`);
+      if (added) toast.success(added === 1 ? 'Photo added.' : `${added} photos added.`);
+      if (notPhotos.length) toast.error(notPhotos.length === 1 ? `"${notPhotos[0]}" ${NOT_A_PHOTO}` : `${notPhotos.length} files could not be opened as photos and were skipped: ${notPhotos.join(', ')}.`, { duration: 8000 });
     } catch (err) {
       toast.error(added > 0 ? `${added} of ${usable.length} photos added. The rest could not be saved just now.` : 'The photo could not be saved just now. Please try again.');
     } finally {

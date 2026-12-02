@@ -154,8 +154,23 @@ export async function shrinkForUpload(file: File): Promise<File> {
   }
 }
 
+/*
+ * A file that is not really a photo (2 Dec 2026): an empty .jpg, a text file renamed .jpg, a half-copied download.
+ * It used to go up as it was and sit in the shop as a broken picture. Opened here first; one that cannot be opened is
+ * refused in words, before anything is stored. Errors only mean "cannot open" -- a browser without
+ * createImageBitmap lets the file through as before.
+ */
+export const NOT_A_PHOTO = 'could not be opened as a photo. It may be damaged, empty or not really a photo. Open it on your computer or phone to check, then add it again.';
+export async function canOpenPhoto(file: Blob): Promise<boolean> {
+  if (!file || file.size === 0) return false;
+  if (typeof createImageBitmap !== 'function') return true;
+  try { const b = await createImageBitmap(file); const ok = b.width > 0 && b.height > 0; b.close?.(); return ok; }
+  catch { return false; }
+}
+
 export async function putImageBytes(productId: string, original: File) {
   const file = await shrinkForUpload(original);
+  if (!(await canOpenPhoto(file))) throw new Error(`"${original.name || 'This photo'}" ${NOT_A_PHOTO}`);
   const prepared: any = await api.post(`/products/${productId}/images/upload-url`, { fileName: file.name });
   const { storagePath, signedUrl, publicUrl } = prepared?.data ?? prepared;
 

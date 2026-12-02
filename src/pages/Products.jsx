@@ -107,6 +107,8 @@ export default function Products() {
   const [photosFor, setPhotosFor] = React.useState(null);
   // The photos dropped in with an imported sheet, named in its Photos column (2 Dec 2026).
   const [sheetFiles, setSheetFiles] = React.useState(null);
+  // Photos dropped on the import with no sheet: matched to products by SKU or product code (2 Dec 2026).
+  const [startFiles, setStartFiles] = React.useState(null);
   const [selected, setSelected] = React.useState(() => new Set());
   const [reelOpen, setReelOpen] = React.useState(false);
   const [confirmState, setConfirmState] = React.useState({ isOpen: false });
@@ -293,17 +295,33 @@ export default function Products() {
     // The whole page scrolls, with search, filters and the count pinned at the top (.pf-sticky). Only the
     // list used to scroll, inside a box that got shorter as the filters were added: one row of cards showed.
     <div className="mobile-no-scroll products-page" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
-      <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0, gap: '16px' }}>
-        <div>
+      {/* Seven controls in one row that could not wrap: on a laptop the buttons squeezed and their words broke
+          onto two lines ("Import / Updates"). Now the words stay on one line and the row wraps under the title
+          when there is no room; on a phone the buttons sit two to a row (.pp-actions, 2 Dec 2026). */}
+      <div className="mobile-col" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0, gap: '16px' }}>
+        <div className="pp-title">
           <div className="page-title-row" style={{ marginBottom: '4px' }}>
             <h1 style={{ fontSize: '28px', color: 'var(--text-primary)', margin: 0 }}>Products</h1>
             <PageHelp id="products" />
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Manage your catalog, variants, and base pricing.</p>
         </div>
-        <div className="mobile-col" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <Select 
-            className="input-field" 
+        {/* The main action stays beside the title; the tools sit in their own row under it. */}
+        {can('product:create') && (
+          <button
+            className="btn-primary"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', whiteSpace: 'nowrap' }}
+            onClick={() => navigate(resumePath())}
+          >
+            <Plus size={16} />
+            Add Product
+          </button>
+        )}
+      </div>
+
+      <div className="pp-actions">
+          <Select
+            className="input-field pp-wide"
             style={{ width: '150px' }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -346,35 +364,18 @@ export default function Products() {
               behaviour depends on which columns happen to be present. */}
           {(can('product:create') || canEdit) && (
           <button 
-            className="btn-secondary" 
+            className="btn-secondary pp-wide" 
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
             onClick={() => setIsImportOpen(true)}
+            data-import-products=""
           >
             <FileSpreadsheet size={16} />
-            Import Products
+            Import Products &amp; Photos
           </button>
           )}
-          {canEdit && (
-          <button
-            className="btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={() => setPhotosFor([])}
-          >
-            <Images size={16} />
-            Add photos
-          </button>
-          )}
-          {can('product:create') && (
-          <button 
-            className="btn-primary" 
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={() => navigate(resumePath())}
-          >
-            <Plus size={16} />
-            Add Product
-          </button>
-          )}
-        </div>
+          {/* "Add photos" was a second button for the same job (2 Dec 2026, owner: "add photos also should be in
+              import products, all one functionality -- separate is confusing for the client"). Photos dropped on
+              the import alone go on the products you already have, matched by SKU or product code. */}
       </div>
 
       <div className="pf-sticky">
@@ -619,6 +620,7 @@ export default function Products() {
         onClose={() => setIsImportOpen(false)}
         onImported={() => refetch?.()}
         onAddPhotos={canEdit ? (links, files) => { setIsImportOpen(false); setSheetFiles(files || null); setPhotosFor(links || []); } : undefined}
+        onPhotosOnly={canEdit ? (files) => { setIsImportOpen(false); setStartFiles(files); setPhotosFor([]); } : undefined}
       />
 
       <AddToReelDialog
@@ -632,7 +634,8 @@ export default function Products() {
         isOpen={photosFor !== null}
         photoLinks={photosFor || []}
         sheetFiles={sheetFiles}
-        onClose={() => { setPhotosFor(null); setSheetFiles(null); refetch?.(); }}
+        startFiles={startFiles}
+        onClose={() => { setPhotosFor(null); setSheetFiles(null); setStartFiles(null); refetch?.(); }}
         onDone={() => refetch?.()}
       />
     </div>

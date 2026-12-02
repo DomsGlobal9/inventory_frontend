@@ -5,7 +5,10 @@ import { X, FolderOpen, Images, Loader2, CheckCircle2, AlertTriangle, RotateCcw,
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { invalidateDerivedViews } from '../lib/invalidate';
-import { putImageBytes, registerImage } from '../services/image.service';
+import { putImageBytes, registerImage, NOT_A_PHOTO, HEIC_WORDS } from '../services/image.service';
+import { startPhotoJobs } from '../services/photoJobs.service';
+import { resolveTryOnCategory } from '../lib/photoSets';
+import { usePermission } from '../hooks/usePermission';
 
 /**
  * Photos for many products at once (29 Oct).
@@ -103,7 +106,7 @@ function PickProduct({ onPick, onCancel }) {
   );
 }
 
-export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = [], sheetFiles = null }) {
+export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = [], sheetFiles = null, startFiles = null }) {
   const queryClient = useQueryClient();
   const [rows, setRows] = useState([]);          // one per chosen file
   const [without, setWithout] = useState([]);    // drafts with no photo and nothing here for them
@@ -142,7 +145,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
           file, status: 'waiting', include: !tooBig && !already,
           problem: tooBig ? `Bigger than 15 MB (${(file.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` : null,
           match: { status: 'MATCHED', productId: s.productId, productTitle: s.productTitle, productCode: '', productStatus: s.productStatus,
-            colour: s.colour, variantIds: s.variantIds || [], position: (s.urls?.length || 0) + i + 1, hasPhotos: !!s.hasPhotos, already }
+            colour: s.colour, variantIds: s.variantIds || [], position: (s.urls?.length || 0) + i + 1, hasPhotos: !!s.hasPhotos, already, dressType: s.dressType ?? null }
         });
       });
     }
@@ -161,10 +164,61 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
       });
     })();
   }, [isOpen, photoLinks, sheetFiles]);
+  // Photos dropped on Import with no sheet (2 Dec 2026): read at once, as if chosen here.
+  const acceptRef = useRef(null), tookStart = useRef(false);
+  useEffect(() => {
+    if (!isOpen) { tookStart.current = false; return; }
+    if (tookStart.current || !startFiles?.length) return;
+    tookStart.current = true;
+    acceptRef.current?.(startFiles);
+  }, [isOpen, startFiles]);
   // Started as soon as the rows are on screen (the owner already chose them, in the sheet).
   useEffect(() => {
     if (autoGo && phase === 'review') { setAutoGo(false); uploadRef.current?.(); }
   }, [autoGo, phase]);
+
+  /*
+   * The three catalog views, started by themselves once the photos are up (2 Dec 2026, owner: "with this upload the
+   * three view catalog jobs should run as usual"). The same rule as Add product: a garment the studio makes, a colour
+   * that now has a photo, someone allowed to make them -- and only a product that had NO photos before this upload
+   * (a new product), so adding one more photo to an old product never spends the allowance again. Each colour once.
+   */
+  const { can } = usePermission();
+  const viewsAsked = useRef(new Set());
+  useEffect(() => {
+    if (!isOpen || !can('tryon:generate')) return;
+    const linksDone = links.every(j => j.status !== 'waiting' && j.status !== 'working');
+    if (!(rows.length === 0 || phase === 'done') || !linksDone || (!rows.length && !links.length)) return;
+    const want = new Map();   // productId -> Set of colours
+    const add = (productId, colour, hadPhotos, dressType) => {
+      if (!productId || !colour || hadPhotos || !resolveTryOnCategory(dressType)) return;
+      const key = `${productId}|${colour.toLowerCase()}`;
+      if (viewsAsked.current.has(key)) return;
+      viewsAsked.current.add(key);
+      want.set(productId, new Set([...(want.get(productId) || []), colour]));
+    };
+    for (const r of rows) if (r.status === 'done') add(r.match.productId, r.match.colour, r.match.hasPhotos, r.match.dressType);
+    for (const j of links) if (j.status === 'done') {
+      const set = photoLinks.find(s => s.productId === j.productId && (s.colour ?? '') === (j.colour ?? ''));
+      add(j.productId, j.colour, set?.hasPhotos, set?.dressType);
+    }
+    if (!want.size) return;
+    (async () => {
+      let started = 0, waiting = null;
+      for (const [productId, colours] of want) {
+        try {
+          const res = await startPhotoJobs({ productId, kind: 'VIEWS', colours: [...colours] });
+          started += res?.made?.length ?? 0;
+          if (res?.waiting) waiting = res.waiting;
+          for (const x of res?.refused ?? []) toast.error(`${x.colour}: ${x.why}`, { duration: 8000 });
+        } catch (e) {
+          toast.error(e?.message || "The catalog views could not be started. You can make them from the product's Images tab.");
+        }
+      }
+      if (started && waiting) toast(`The catalog views are waiting: ${waiting}`, { duration: 10000 });
+      else if (started) toast.success(started === 1 ? 'We are making the catalog views now. We will tell you when they are ready.' : `We are making the catalog views for ${started} colours. We will tell you when they are ready.`, { duration: 7000 });
+    })();
+  }, [isOpen, phase, links]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Thumbnails, released when the list changes or the window closes.
   const previews = useMemo(() => rows.map(r => r.file.type.startsWith('image/') && r.file.size < MAX_BYTES ? URL.createObjectURL(r.file) : null), [batch]); // made again for each new choice of photos, not on every status change
@@ -172,10 +226,11 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
 
   if (!isOpen) return null;
 
+  const fromSheet = photoLinks.length > 0;
   const busy = phase === 'reading' || phase === 'uploading' || publishing || links.some(j => j.status === 'waiting' || j.status === 'working');
   const close = () => {
     if (busy) return;
-    setRows([]); setWithout([]); setPhase('choose'); setLinks([]); setSheetNote(null); ran.current = false;
+    setRows([]); setWithout([]); setPhase('choose'); setLinks([]); setSheetNote(null); ran.current = false; viewsAsked.current = new Set();
     onClose();
   };
 
@@ -206,6 +261,8 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
       setPhase('choose');
     }
   };
+
+  acceptRef.current = accept;
 
   const setRow = (i, patch) => setRows(rs => rs.map((r, k) => k === i ? { ...r, ...patch } : r));
 
@@ -250,7 +307,9 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
         }
         setRow(i, { status: 'done' });
       } catch (e) {
-        setRow(i, { status: 'failed', error: e?.message || 'Could not upload. Check the connection and try again.' });
+        // A file that is not a photo, or a HEIC this browser cannot open, fails the same way every time: no "Try again" for it.
+        const msg = e?.message || 'Could not upload. Check the connection and try again.';
+        setRow(i, { status: 'failed', error: msg, final: msg.includes(NOT_A_PHOTO) || msg.includes(HEIC_WORDS) });
       }
     });
     invalidateDerivedViews(queryClient);
@@ -296,6 +355,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
     already: rows.filter(r => r.match.already).length,
     done: rows.filter(r => r.status === 'done').length,
     failed: rows.filter(r => r.status === 'failed').length,
+    retryable: rows.filter(r => r.status === 'failed' && !r.final).length,
     linksDone: links.filter(j => j.status === 'done' || j.status === 'already').length,
     linksFailed: links.filter(j => j.status === 'failed').length,
     linksLeft: links.filter(j => j.status === 'waiting' || j.status === 'working').length
@@ -306,8 +366,11 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
     <div className="bp" role="dialog" aria-modal="true" aria-labelledby="bp-title">
       <div className="bp-head">
         <div>
-          <h2 id="bp-title">Add photos</h2>
-          <p>Name each photo by its SKU or product code, like <b>KS-104.jpg</b>. For more than one, add the colour and a number: <b>KS-104-green-2.jpg</b>.</p>
+          {/* From a sheet the photos are already placed (the sheet said where): the naming tip does not apply. */}
+          <h2 id="bp-title">{fromSheet ? 'Photos from your sheet' : 'Add photos'}</h2>
+          {fromSheet
+            ? <p>Each photo goes where your sheet put it. They upload by themselves.</p>
+            : <p>Name each photo by its SKU or product code, like <b>KS-104.jpg</b>. For more than one, add the colour and a number: <b>KS-104-green-2.jpg</b>.</p>}
         </div>
         <button className="btn-icon" onClick={close} disabled={busy} title="Close" aria-label="Close"><X size={18} /></button>
       </div>
@@ -393,7 +456,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
                     )}
                     {r.status === 'uploading' && <Loader2 size={16} className="animate-spin" aria-label="Uploading" />}
                     {r.status === 'done' && <CheckCircle2 size={16} color="var(--accent-success)" aria-label="Uploaded" />}
-                    {r.status === 'failed' && phase === 'done' && <button className="btn-secondary bp-small" onClick={() => upload([i])}><RotateCcw size={13} /> Try again</button>}
+                    {r.status === 'failed' && !r.final && phase === 'done' && <button className="btn-secondary bp-small" onClick={() => upload([i])}><RotateCcw size={13} /> Try again</button>}
                   </div>
                 </li>
               ))}
@@ -420,7 +483,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
         {phase === 'uploading' && <button className="btn-primary" disabled><Loader2 size={15} className="animate-spin" /> Uploading…</button>}
         {(phase === 'done' || (phase === 'choose' && links.length > 0)) && (
           <>
-            {counts.failed > 0 && phase === 'done' && <button className="btn-secondary" onClick={() => upload(rows.map((r, i) => i).filter(i => rows[i].status === 'failed'))}><RotateCcw size={14} /> Try the {counts.failed} again</button>}
+            {counts.retryable > 0 && phase === 'done' && <button className="btn-secondary" onClick={() => upload(rows.map((r, i) => i).filter(i => rows[i].status === 'failed' && !rows[i].final))}><RotateCcw size={14} /> Try the {counts.retryable} again</button>}
             {readyDrafts.length > 0 && (
               <button className="btn-primary" disabled={publishing || busy} onClick={publish}>
                 {publishing ? <Loader2 size={15} className="animate-spin" /> : null} Publish the {plural(readyDrafts.length, 'draft')} with photos

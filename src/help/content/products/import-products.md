@@ -10,10 +10,10 @@ keywords: import excel csv xlsx sheet spreadsheet bulk upload many products temp
 
 Use this when you have many products to add, for example your whole catalogue from Excel. Each row of the sheet is one variant: one colour and size of a product.
 
-## 1. Open Import Products
+## 1. Open Import Products & Photos
 
 1. In the menu on the left, click [[1]] **Products**.
-2. At the top, click [[2]] **Import Products**.
+2. At the top, click [[2]] **Import Products & Photos**. The same button adds photos alone to products you already have, see [Add photos for many products at once](/help/products/photos#add-photos-for-many-products-at-once).
 
 ![The Products screen. Products is marked 1 in the menu and the Import Products button is marked 2.](1-open.webp "Import Products is next to Add Product.")
 
@@ -41,7 +41,7 @@ Use this when you have many products to add, for example your whole catalogue fr
 | **SellingPrice** | Only if this colour or size sells at a different price from BasePrice. |
 | **ReorderLevel** | Warn me when stock falls to this number. |
 | **SKU** | Leave empty. ScaleEzy makes one. |
-| **Photos** | Optional. A public link to a photo starting with *https*, or several separated by spaces. Each photo is fetched after the import, with a result for each. Leave it empty and add photos from a folder afterwards. |
+| **Photos** | Optional. The file names of the photos, with commas between them, for example *kanchi-red-1.jpg, kanchi-red-2.jpg*. Drop the photo folder with the sheet. A web link starting with *https* works too. See *Add the photos in the same go* below. |
 | **ProductCode** | Leave empty for new products. To add sizes and colours to a product you already have, or to change their prices, type its product code here (for example *PRD-000012*, shown under the product name). |
 
 :::tip An empty cell changes nothing
@@ -52,6 +52,35 @@ If you leave a cell empty, ScaleEzy leaves that detail as it is.
 For a product you already have, the import changes only three things of each size and colour: **SellingPrice**, **CostPrice** and **ReorderLevel**. It also adds any new size or colour, with its **Quantity**.
 
 **Title**, **BasePrice**, **Category**, **DressType**, **Fabric** and **Brand** stay as they were, even if you type something new. The **Quantity** of a size or colour you already have is ignored. To change that stock, use [Change stock or reorder levels in bulk](/help/products/bulk-updates).
+:::
+
+## Add the photos in the same go
+
+Put the photos in one folder on your computer. In the **Photos** column, type the names of the photos for that row.
+
+| In the sheet | Where the photos go |
+|---|---|
+| A row with a colour | That colour, on every size of it. Name them once, on any one row of that colour. |
+| A product with no colours | The whole product, on every size. |
+| The first photo | The main photo, when the product has none yet. |
+| The order you type | The order customers see. |
+
+Up to 10 names fit on one row, and 20 photos on one colour. Capital or small letters in the names do not matter. JPG, PNG and WebP photos work.
+
+1. Drop the sheet **and** the photo folder on the box together. Or drop the sheet first, then press **Add the photo folder** (or **Choose photos**).
+2. The preview says, for example, *All 5 photos named in your sheet are here*. If some are missing, it lists them. You can still import, and add those later on the product's **Images** tab.
+3. After you press **Import**, the photos upload by themselves, each with its own result.
+
+:::note What happens to each photo
+- A big photo is made smaller before it goes up. Photos up to 15 MB are fine.
+- A phone photo that was saved sideways is turned the right way up.
+- An iPhone **HEIC** photo cannot be used. Save it as a JPEG first. On the iPhone: **Settings > Camera > Formats > Most Compatible**.
+- A file that is not really a photo (empty or damaged) is skipped, and named on the screen.
+- A photo that is already on the product is skipped, so importing the same sheet twice never adds it twice.
+:::
+
+:::tip Change products you already have
+Press **Download your products to edit**. You get all your products in the same layout, with **ProductCode** and **SKU** filled in. Change prices or add photo names, then import the file back. Cloth sold by the metre shows its price per metre.
 :::
 
 ## 3. Check what will happen
@@ -82,7 +111,7 @@ New products are **drafts**. At the top of **Products**, choose **Drafts only** 
 
 ![The Products list filtered to Drafts only, with Printed Cotton Kurti and Chanderi Cotton Saree marked 1.](5-drafts.webp "Status DRAFT: not on sale yet.")
 
-Next: add photos and publish them. The last step of the import offers to add photos from a folder, each named by its SKU or product code. See [Add photos for many products at once](/help/products/photos#add-photos-for-many-products-at-once) and [Publish, archive and delete](/help/products/publish-archive-delete).
+Next: publish them. The photos named in the sheet are already on them, and for sarees, lehengas, anarkalis, shararas and kurtis the three catalog views start by themselves. See [Add photos for many products at once](/help/products/photos#add-photos-for-many-products-at-once) and [Publish, archive and delete](/help/products/publish-archive-delete).
 
 :::warning Check which store got the stock
 Imported stock goes into **one** location: the active store whose code comes first in A to Z order. It does not use the store chosen at the top of the screen. In a shop with *GODOWN* and *MAIN*, the stock goes to the Godown. Check in **Inventory**, and use [Move stock](/help/transfers/transfers) to move it if needed.

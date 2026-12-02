@@ -7,7 +7,8 @@ import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { parseImportFile, buildTemplateCsv, isPhotoFile, toCsv } from '../utils/importParse';
 import { filesFromDrop } from './BulkPhotosModal';
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen, Image as ImageIcon } from 'lucide-react';
+import HowItWorks from './common/HowItWorks';
 
 const SHEET = /\.(csv|xlsx|xls|xlsm)$/i;
 const PHOTO = /\.(jpe?g|png|webp)$/i;
@@ -58,7 +59,9 @@ const IssueList = ({ items, tone, icon: Icon, title, limit = 8 }) => {
   );
 };
 
-export default function ProductImportModal({ isOpen, onClose, onImported, onAddPhotos }) {
+const isHeicName = (n) => /\.(heic|heif)$/i.test(n || '');
+
+export default function ProductImportModal({ isOpen, onClose, onImported, onAddPhotos, onPhotosOnly }) {
   const queryClient = useQueryClient();
   const [file, setFile] = useState(null);
   const [rows, setRows] = useState(null);
@@ -76,6 +79,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
    */
   const [photoFiles, setPhotoFiles] = useState(() => new Map());
   const folderRef = useRef(null), photosRef = useRef(null);
+  const startFolderRef = useRef(null), startPhotosRef = useRef(null);   // before a sheet: a folder or photos
   // With the other hooks, above `if (!isOpen) return null` -- a hook below it crashed the window on opening.
   const [downloading, setDownloading] = useState(false);
 
@@ -93,7 +97,11 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
     const photos = all.filter(f => PHOTO.test(f.name));
     const sheet = all.find(f => SHEET.test(f.name));
     if (sheet) accept(sheet).then(() => addPhotos(photos));
+    // Photos with no sheet, before any sheet was read: photos for products you already have (the old "Add photos"
+    // button, now part of this one -- 2 Dec 2026). They are matched by SKU or product code in the photo step.
+    else if (photos.length && !rows && onPhotosOnly) { const keep = all.filter(f => !/\.(txt|csv|xlsx?|xlsm)$/i.test(f.name)); reset(); onPhotosOnly(keep); }
     else if (photos.length) addPhotos(photos);
+    else if (all.some(f => isHeicName(f.name))) toast.error('These are iPhone HEIC photos. Save them as JPEGs first (on the iPhone: Settings > Camera > Formats > Most Compatible), then add them again.', { duration: 8000 });
     else if (all.length) toast.error('That is not a sheet (.xlsx or .csv) or photos (JPG, PNG, WebP).');
   };
   // The photos the sheet names, and which of them are here.
@@ -189,10 +197,41 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
       }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--text-primary)' }}>Import products</h2>
+            <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--text-primary)' }}>Import products &amp; photos</h2>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Add or update your catalogue from an Excel or CSV file. Nothing is saved until you say so.
+              Add or update your products and their photos. Nothing is saved until you say so.
             </p>
+            {/* Where each photo goes, written down (2 Dec 2026, owner: "write how it works or instructions for imgs
+                placement"). Every rule here is what the import and the upload step really do -- checked on sphl. */}
+            <div style={{ marginTop: '8px' }}>
+              <HowItWorks title="Import products with photos" id="import-photos" label="How it works, with photos"
+                summary="One sheet for the products, one folder for their photos. Both go in together." guide="/help/products/import-products">
+                <HowItWorks.H>1. The sheet</HowItWorks.H>
+                <HowItWorks.P>One row for each colour and size. Rows of the same new product share a <b>ProductKey</b> you make up (like <b>kanchi-silk</b>). Press <b>Download template</b> to start from an example.</HowItWorks.P>
+                <HowItWorks.H>2. Name the photos in the Photos column</HowItWorks.H>
+                <HowItWorks.P>Type the photo file names, with commas between them: <b>kanchi-red-1.jpg, kanchi-red-2.jpg</b>. Capital or small letters do not matter. JPG, PNG and WebP photos work. A web link starting with <b>https://</b> works too.</HowItWorks.P>
+                <HowItWorks.H>3. Where each photo goes</HowItWorks.H>
+                <HowItWorks.Row k="Row with a colour" v="That colour, on every size of it" />
+                <HowItWorks.Row k="Product with no colours" v="The whole product, every size" />
+                <HowItWorks.Row k="The first photo" v="The main photo, when the product has none yet" />
+                <HowItWorks.Row k="The order you type" v="The order customers see" />
+                <HowItWorks.Row k="How many" v="Up to 10 names on a row, 20 photos for a colour" last />
+                <HowItWorks.P>Name a colour's photos once, on any one of its rows. You do not need to repeat them on every size.</HowItWorks.P>
+                <HowItWorks.H>4. Drop the sheet and the photo folder together</HowItWorks.H>
+                <HowItWorks.P>Or drop the sheet, then press <b>Add the photo folder</b>. The screen says how many of the named photos it found, and lists the missing ones. Missing photos never stop the import: add them later on the product's <b>Images</b> tab.</HowItWorks.P>
+                <HowItWorks.H>5. What happens to each photo</HowItWorks.H>
+                <HowItWorks.Row k="Big photo" v="Made smaller before it goes up (up to 15 MB)" />
+                <HowItWorks.Row k="Sideways phone photo" v="Turned the right way up" />
+                <HowItWorks.Row k="iPhone HEIC photo" v="Save it as JPEG first (on the iPhone: Settings > Camera > Formats > Most Compatible)" />
+                <HowItWorks.Row k="Not really a photo" v="Skipped, and named on the screen" />
+                <HowItWorks.Row k="Already added" v="Skipped. Importing again never adds a photo twice" />
+                <HowItWorks.Row k="Catalog views" v="Start by themselves for a new saree, lehenga, anarkali, sharara or kurti with colours, as on Add product" last />
+                <HowItWorks.H>6. Photos for products you already have</HowItWorks.H>
+                <HowItWorks.P>Drop the photos alone, with no sheet. Name each one by the product's SKU or product code: <b>KS-104.jpg</b>, or <b>KS-104-red-2.jpg</b> for the second photo of the red one. ScaleEzy shows which product each photo goes to before anything is uploaded. One it cannot match, you pick by hand.</HowItWorks.P>
+                <HowItWorks.H>7. To change products you already have</HowItWorks.H>
+                <HowItWorks.P>Press <b>Download your products to edit</b>, change prices or add photo names, and import the file back. An empty cell never erases anything. Cloth sold by the metre shows its price per metre.</HowItWorks.P>
+              </HowItWorks>
+            </div>
           </div>
           <button className="btn-icon" onClick={close} title="Close"><X size={18} /></button>
         </div>
@@ -223,26 +262,32 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 {busy ? <Loader2 size={30} className="animate-spin" color="var(--text-secondary)" />
                       : <FileSpreadsheet size={30} color="var(--text-secondary)" />}
                 <div style={{ marginTop: '12px', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {busy ? 'Reading your file…' : (file ? file.name : 'Choose a file, or drop one here')}
+                  {busy ? 'Reading your file…' : (file ? file.name : 'Drop your sheet, your photo folder, or both')}
                 </div>
                 <div style={{ marginTop: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                  .xlsx or .csv · one row per variant · drop the photo folder with it to add the photos too
+                  Sheet: .xlsx or .csv · Photos: JPG, PNG or WebP
+                </div>
+                <div className="pim-choose" onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className="btn-secondary" onClick={() => inputRef.current?.click()}><FileSpreadsheet size={14} /> Choose a sheet</button>
+                  <button type="button" className="btn-secondary" onClick={() => startFolderRef.current?.click()}><FolderOpen size={14} /> Choose a photo folder</button>
+                  <button type="button" className="btn-secondary" onClick={() => startPhotosRef.current?.click()}><ImageIcon size={14} /> Choose photos</button>
                 </div>
                 <input
                   ref={inputRef} type="file" accept=".csv,.xlsx,.xls,.xlsm"
                   style={{ display: 'none' }}
                   onChange={(e) => { accept(e.target.files?.[0]); e.target.value = ''; }}
                 />
+                <input ref={startFolderRef} type="file" multiple webkitdirectory="" directory="" style={{ display: 'none' }}
+                  onChange={(e) => { take([...(e.target.files || [])]); e.target.value = ''; }} />
+                <input ref={startPhotosRef} type="file" multiple accept="image/jpeg,image/png,image/webp,.heic,.heif" style={{ display: 'none' }}
+                  onChange={(e) => { take([...(e.target.files || [])]); e.target.value = ''; }} />
               </div>
 
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '14px', lineHeight: 1.6 }}>
-                Rows of the same new product share a <strong>ProductKey</strong> you invent — it just groups
-                them and is never saved. To update products you already have, use <strong>Download your products to edit</strong>:
-                the file comes back with <strong>ProductCode</strong> and <strong>SKU</strong> filled in. An empty cell never erases anything.
-                Cloth sold by the metre shows its price per metre.
-                In the <strong>Photos</strong> column put the photos' file names (like <strong>KS-104-1.jpg, KS-104-2.jpg</strong>)
-                and drop the folder with the sheet, or put web links to photos already online.
-              </p>
+              {/* The two ways in, one line each: the details are in "How it works, with photos". */}
+              <div className="pim-ways">
+                <p><b>A sheet</b> adds new products or changes the ones you have. Type each row's photo names in its <b>Photos</b> column, and drop the photo folder with it.</p>
+                <p><b>Photos alone</b> go on the products you already have. Name each photo by the SKU or product code, like <b>KS-104-1.jpg</b> or <b>KS-104-red-2.jpg</b>.</p>
+              </div>
             </>
           )}
 
@@ -274,7 +319,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <span style={{ color: missing.length ? 'var(--accent-warning)' : 'var(--accent-success)', fontWeight: 600 }}>
                       {missing.length === 0
-                        ? `All ${namedSet.length} photos named in your sheet are here. They upload straight after the import.`
+                        ? (namedSet.length === 1 ? 'The photo named in your sheet is here. It uploads straight after the import.' : `All ${namedSet.length} photos named in your sheet are here. They upload straight after the import.`)
                         : `${namedSet.length - missing.length} of ${namedSet.length} photos named in your sheet are here.`}
                     </span>
                     <span style={{ display: 'flex', gap: '8px' }}>

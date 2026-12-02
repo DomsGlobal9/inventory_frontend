@@ -26,8 +26,8 @@ The tab has one part for each size and colour, here **Peach · Free**.
 
 ![The Images tab. Add photos for Peach · Free is marked 1. Under it: No photo of Peach · Free yet.](2-images-tab.webp "No photo of Peach yet: a customer choosing it would see another colour.")
 
-:::note Photo size
-A photo can be up to 5 MB. Most phone photos are smaller than that.
+:::note Photo size and phone photos
+A photo can be up to 15 MB. A big photo is made smaller before it goes up, and a phone photo that was saved sideways is turned the right way up. An iPhone **HEIC** photo works only where the browser can open it (Safari). Elsewhere, save it as a JPEG first: on the iPhone, **Settings > Camera > Formats > Most Compatible**.
 :::
 
 ## 3. Choose the main photo, or remove one
@@ -48,16 +48,20 @@ The photo is removed from the product and from storage. To get it back you must 
 
 Name each photo by the product's **SKU** or **product code**, for example *KS-104.jpg*. For more than one photo, add the colour and a number: *KS-104-green-2.jpg* is the second photo of the green one.
 
-1. On **Products**, press **Add photos**.
-2. **Choose a folder**, **Choose photos**, or drop the folder on the box. Up to 1,000 at a time, each up to 15 MB.
+1. On **Products**, press **Import Products & Photos**.
+2. Press **Choose a photo folder** or **Choose photos**, or drop the folder on the box. No sheet is needed. Up to 1,000 at a time, each up to 15 MB.
 3. ScaleEzy reads the names and lists each photo with the product it belongs to. Nothing is uploaded yet.
-   - A photo it could not match says *Nothing by that name.* Press **Pick product** and choose it by hand, or untick it.
+   - A photo it could not match says *No product, SKU or colour with that name.* Press **Pick product** and choose it by hand, or untick it.
    - If it cannot tell the colour, it asks *Which colour is in this photo?*
    - **Change product** fixes a wrong match.
 4. Press **Add**. The photos upload, three at a time, with a bar showing how far it has got. A colour's photo is added to every size of that colour.
 5. New products are drafts. At the end, ScaleEzy offers to **Publish** the ones that now have a photo.
 
-After an [import](/help/products/import-products), the last step offers this too.
+For new products, put the photo names in the sheet instead, and they go up with the [import](/help/products/import-products).
+
+:::note The three catalog views start by themselves
+For a saree, lehenga, anarkali, sharara or kurti (or kurta) with colours, the three catalog views start for each colour once its first photos are up. This is the same as when you add a product by hand. It happens only for a product that had no photos before, so adding one more photo to an old product does not use your allowance again.
+:::
 
 ## Make model photos (the three catalog views)
 
@@ -95,8 +99,12 @@ It uses the **Catalog Try-On** service, which ScaleEzy switches on for your shop
 
 ## Common problems
 
-:::faq "File is too large. Maximum size is 5MB."
+:::faq "… larger than 15 MB and was skipped"
 Make the photo smaller first, for example with the crop or resize tool of your phone's photo app. Then add it again.
+:::
+
+:::faq "… could not be opened as a photo"
+The file is empty, damaged or not really a photo, so it was skipped. Open it on your computer or phone to check it. Then add it again.
 :::
 
 :::faq The red "variants have no image" button does not go away

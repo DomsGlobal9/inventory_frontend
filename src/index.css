@@ -1284,6 +1284,22 @@ a.lh-row:hover .lh-what div:first-child { color: var(--brand-ink); }
    The shell's .main-content never scrolls, and this page used to let only its list scroll -- inside a box
    that got shorter with every row added above it (search, filters, chips), until one row of cards showed.
    Now the page is the scroller and the list is plain content in it; .pf-sticky keeps the controls in reach. */
+/* The Products header buttons (2 Dec 2026): words on one line, the row wraps instead of squeezing. */
+/* Import products & photos: the three ways to choose, and the two ways in (2 Dec 2026). */
+.pim-choose { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.pim-choose > button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 7px 12px; white-space: nowrap; }
+.pim-ways { margin-top: 14px; display: grid; gap: 8px; }
+.pim-ways p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text-secondary); padding-left: 12px; border-left: 2px solid var(--border-light); }
+.pp-title { flex: 1 1 240px; min-width: 0; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: -8px; }
+.pp-actions > button { white-space: nowrap; justify-content: center; flex-shrink: 0; }
+@media (max-width: 768px) {
+  .pp-title { flex: none; }   /* the header is a column here: a 240px basis became 240px of empty height */
+  .pp-actions { margin-top: -12px; }
+  .pp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .pp-actions > * { width: auto !important; min-width: 0; }
+  .pp-actions > .pp-wide { grid-column: 1 / -1; }
+}
 .products-page { overflow-y: auto; overflow-x: hidden; }
 .products-page > * { flex-shrink: 0; }
 .products-page .grid-container, .products-page .table-container { flex: none; min-height: auto; overflow-y: visible; }

@@ -36,7 +36,13 @@ export async function filesFromDrop(dt) {
   if (!entries.length) return [...(dt.files || [])];
   const out = [];
   const walk = async (entry) => {
-    if (entry.isFile) { out.push(await new Promise((res, rej) => entry.file(res, rej))); return; }
+    if (entry.isFile) {
+      const f = await new Promise((res, rej) => entry.file(res, rej));
+      // Where it sat ("/New stock/Kanchi Silk Saree/Red/1.jpg"): Add many reads products and colours from folders (2 Dec 2026).
+      try { Object.defineProperty(f, 'relPath', { value: entry.fullPath, enumerable: false }); } catch { /* a frozen File: no folders, still a photo */ }
+      out.push(f);
+      return;
+    }
     if (!entry.isDirectory) return;
     const reader = entry.createReader();
     for (;;) {

@@ -121,7 +121,31 @@ Imported stock goes into **one** location: the active store whose code comes fir
 
 No sheet? Photograph your pieces, then fill a quick table. In **Import Products & Photos**, press **Add many products**.
 
-**Step 1: Drop the photos.** Drop a folder or photos on the box, or press **Choose photos** on your phone. ScaleEzy puts them into products:
+**Step 1: Drop the photos.** Drop a folder or photos on the box, or press **Choose a folder** or **Choose photos**. ScaleEzy puts them into products.
+
+:::tip Best: a folder for each product
+Make one folder for each product, named the way customers should see it. Inside it, make one folder for each colour, with that colour's photos. Then drop the folder that holds them all.
+
+```
+New stock/
+  Kanchi Silk Saree - 12500/
+    Red/     1.jpg  2.jpg
+    Green/   1.jpg
+  Cotton Kurti/
+    front.jpg  back.jpg
+```
+
+| In the folders | What you get |
+|---|---|
+| A product folder | One product, named from the folder |
+| A price at the end of its name, like *- 12500* or *₹12,500* | The price is filled in |
+| A colour folder inside it | One colour, with its own photos |
+| Photos straight in the product folder | A product with no colours, or photos for every colour |
+
+Each colour takes up to 10 photos. Add more on the product's **Images** tab later.
+:::
+
+Without folders:
 
 - Photos named alike, like *kanchi-red-1.jpg* and *kanchi-red-2.jpg*, become one product. A colour in the name is filled in for you.
 - Camera photos, like *IMG_2041.jpg*, are grouped by the time you took them. A gap of more than a minute starts the next piece.

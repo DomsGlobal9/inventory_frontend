@@ -33,6 +33,8 @@ const PHOTO = /\.(jpe?g|png|webp)$/i;
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_PHOTOS = 400;
 const MAX_ROWS = 200;
+/** Photos one colour takes in one go (the import's limit for one row). */
+const PER_COLOUR = 10;
 const CAMERA = /^(img|dsc|dscn|dcim|pxl|mvimg|photo|image|whatsapp image|wa|screenshot|p)[\s_-]*\d/i;
 const CATEGORIES = ['WOMEN', 'MEN', 'KIDS', 'UNISEX'];
 
@@ -41,7 +43,8 @@ const nextId = () => `r${++seq}`;
 const titleCase = (s) => s.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
 const stemOf = (name) => name.replace(/\.[^.]+$/, '').replace(/[\s_\-()]*\d{1,3}\)?$/, '').replace(/[\s_\-]+$/, '').trim().toLowerCase();
 const money = (v) => { const n = Number(String(v ?? '').replace(/[,\s₹]|rs\.?/gi, '')); return Number.isFinite(n) ? n : NaN; };
-const blankRow = (over = {}) => ({ id: nextId(), photos: [], name: '', type: '', fabric: '', colour: '', sizes: '', price: '', stock: '', occasion: '', category: 'WOMEN', ticked: true, ...over });
+// colours + setOf: a product read from folders, several colours each with its own photos (setOf: photo -> colour).
+const blankRow = (over = {}) => ({ id: nextId(), photos: [], colours: [], setOf: new Map(), name: '', type: '', fabric: '', colour: '', sizes: '', price: '', stock: '', occasion: '', category: 'WOMEN', ticked: true, ...over });
 
 /** The first bytes of a JPEG, PNG or WebP: quick enough for hundreds of photos, and catches empty or fake files. */
 async function looksLikePhoto(f) {
@@ -55,8 +58,86 @@ async function looksLikePhoto(f) {
   } catch { return false; }
 }
 
-/** Photos into products: by name where the names say, by time where they are camera names. */
-export function groupPhotos(files) {
+/*
+ * Folders (2 Dec 2026, owner: "if per product a folder, and in that folder the variants"). The way shop owners
+ * already sort photos:
+ *   New stock/                       <- the folder that holds everything: left out
+ *     Kanchi Silk Saree - 12500/     <- a product: its name (and a price at the end, if written)
+ *       Red/  1.jpg 2.jpg            <- a colour: its own photos
+ *       Green/ 1.jpg
+ *     Cotton Kurti/  a.jpg b.jpg     <- photos straight in: a product with no colours
+ * One product folder with colour folders inside, dropped alone, is that one product. A plain folder of loose photos
+ * (a phone's camera folder) is NOT one product: it is grouped by name and time as before -- and only when that comes
+ * out as a single product does it take the folder's name. Hidden and __MACOSX folders are junk.
+ */
+const COLOUR_WORDS = ['red', 'maroon', 'wine', 'burgundy', 'pink', 'rani', 'magenta', 'peach', 'coral', 'orange', 'rust', 'mustard', 'yellow', 'gold', 'golden',
+  'cream', 'beige', 'ivory', 'off white', 'white', 'silver', 'grey', 'gray', 'black', 'brown', 'coffee', 'tan', 'green', 'olive', 'mint', 'lime', 'parrot',
+  'bottle green', 'emerald', 'teal', 'turquoise', 'sea green', 'blue', 'navy', 'sky', 'royal blue', 'ink blue', 'purple', 'violet', 'lavender', 'lilac',
+  'mauve', 'onion', 'copper', 'bronze', 'multi', 'multicolour', 'multicolor'];
+/** "Red", "Rani Pink", "light green", "navy blue" -- a colour word, maybe with a shade word before it. */
+const isColourWord = (n) => {
+  const s = String(n).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (!s || s.length > 30) return false;
+  const words = s.replace(/^(light|dark|deep|pale|bright|baby|rani|dusty|mid|pastel)\s+/, '');
+  return COLOUR_WORDS.includes(s) || COLOUR_WORDS.includes(words) || COLOUR_WORDS.some(c => words.endsWith(' ' + c) && words.split(' ').length <= 3);
+};
+const dirsOf = (f) => String(f.relPath || f.webkitRelativePath || '').replace(/\\/g, '/').split('/').filter(Boolean).slice(0, -1);
+const junkDir = (d) => /^\./.test(d) || /^__MACOSX$/i.test(d);
+const cleanName = (s) => String(s).replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** "Kanchi Silk Saree - 12500", "Kurti ₹1,299" -> name + price. A bare small number ("Saree 2") is part of the name. */
+export function nameAndPrice(folder) {
+  const s = cleanName(folder);
+  const m = s.match(/^(.*?\S)[\s\-–,|@:]*(₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:\/-|rs)?$/i);
+  if (m) {
+    const n = money(m[3]);
+    if (Number.isFinite(n) && (m[2] || n >= 50) && !/\d$/.test(m[1])) return { name: m[1].replace(/[\s\-–,|@:]+$/, ''), price: String(n) };
+  }
+  return { name: s, price: '' };
+}
+
+/** Photos into products: by folders where there are folders; by name, or by time for camera names, where not. */
+export function groupPhotos(files, colourNames = []) {
+  const items = files.map(f => ({ f, dirs: dirsOf(f) })).filter(x => !x.dirs.some(junkDir));
+  if (!items.some(x => x.dirs.length)) return groupLoose(items.map(x => x.f));
+  // The folder(s) that hold everything are left out.
+  let common = items[0].dirs.slice();
+  for (const x of items) { let i = 0; while (i < common.length && i < x.dirs.length && common[i].toLowerCase() === x.dirs[i].toLowerCase()) i++; common = common.slice(0, i); }
+  let rest = items.map(x => ({ f: x.f, dirs: x.dirs.slice(common.length) }));
+  // A colour folder: one of the shop's colours, or a colour word anyone would recognise (the shop's list may not have
+  // loaded yet, or not have "Rani pink"). Only its NAME is checked; the shop's spelling wins when it has one.
+  const canon = (n) => colourNames.find(c => c.toLowerCase() === cleanName(n).toLowerCase())
+    ?? (isColourWord(n) ? titleCase(cleanName(n)) : undefined);
+  const level1 = [...new Set(rest.filter(x => x.dirs.length).map(x => x.dirs[0]))];
+  // One product folder dropped alone, its colours inside: the last holding folder IS the product.
+  if (common.length && level1.length && level1.every(d => canon(d))) rest = rest.map(x => ({ f: x.f, dirs: [common[common.length - 1], ...x.dirs] }));
+  // A plain folder of loose photos: grouped as loose photos; one group only -> it takes the folder's name.
+  if (!rest.some(x => x.dirs.length)) {
+    const g = groupLoose(rest.map(x => x.f));
+    if (g.length === 1 && common.length) { const np = nameAndPrice(common[common.length - 1]); g[0].guess = np.name; g[0].price = np.price; }
+    return g;
+  }
+  const loose = [], products = new Map();
+  for (const x of rest) {
+    if (!x.dirs.length) { loose.push(x.f); continue; }
+    const key = cleanName(x.dirs[0]).toLowerCase();
+    if (!products.has(key)) products.set(key, { folder: x.dirs[0], files: [], setOf: new Map(), colours: [] });
+    const g = products.get(key);
+    g.files.push(x.f);
+    if (x.dirs[1]) {
+      const c = canon(x.dirs[1]) ?? titleCase(cleanName(x.dirs[1]));
+      g.setOf.set(x.f, c);
+      if (!g.colours.includes(c)) g.colours.push(c);
+    }
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  const out = [...products.values()]
+    .sort((a, b) => a.folder.localeCompare(b.folder, undefined, { numeric: true }))
+    .map(g => { const np = nameAndPrice(g.folder); return { guess: np.name, price: np.price, files: g.files.sort(byName), colours: g.colours, setOf: g.setOf }; });
+  return [...out, ...groupLoose(loose)];
+}
+
+/** Loose photos: by name where the names say, by time where they are camera names. */
+function groupLoose(files) {
   const named = [], camera = [];
   for (const f of files) (CAMERA.test(f.name) ? camera : named).push(f);
   const groups = [];
@@ -156,7 +237,7 @@ export default function AddMany() {
       if (/^\./.test(f.name) || /thumbs\.db$/i.test(f.name)) continue;
       if (f.size > MAX_BYTES) { no.push({ name: f.name, why: `Bigger than 15 MB (${(f.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` }); continue; }
       if (isHeic(f)) {
-        try { const j = await asJpegIfHeic(f); ok.push(new File([j], j.name, { type: j.type, lastModified: f.lastModified })); }
+        try { const j = await asJpegIfHeic(f); const jf = new File([j], j.name, { type: j.type, lastModified: f.lastModified }); try { Object.defineProperty(jf, 'relPath', { value: f.relPath || f.webkitRelativePath || '' }); } catch { /* no folders */ } ok.push(jf); }
         catch (e) { no.push({ name: f.name, why: 'An iPhone HEIC photo this browser cannot open. Save it as a JPEG (on the iPhone: Settings > Camera > Formats > Most Compatible).' }); }
         continue;
       }
@@ -175,9 +256,9 @@ export default function AddMany() {
     if (twice.length) no.push({ name: twice.length === 1 ? twice[0] : `${twice.length} photos`, why: 'Already added, so not added twice.' });
     const room = MAX_PHOTOS - allPhotos.length;
     if (ok.length > room) { no.push({ name: `${ok.length - room} more`, why: `Up to ${MAX_PHOTOS} photos at a time.` }); ok.length = Math.max(0, room); }
-    const groups = groupPhotos(ok);
+    const groups = groupPhotos(ok, colourNames);
     // The guess is kept on the row, so it can be made again if the colour list arrives after the photos.
-    setRows(rs => [...rs, ...groups.map(g => blankRow({ photos: g.files, name: g.guess, guess: g.guess, colour: colourFrom(g.guess) }))].slice(0, MAX_ROWS));
+    setRows(rs => [...rs, ...groups.map(g => blankRow({ photos: g.files, name: g.guess, guess: g.guess, price: g.price || '', colours: g.colours || [], setOf: g.setOf || new Map(), colour: g.colours?.length ? '' : colourFrom(g.guess) }))].slice(0, MAX_ROWS));
     setRefused(r => [...r, ...no]);
     setReading(false);
   };
@@ -186,7 +267,9 @@ export default function AddMany() {
     setRows(rs => {
       const from = rs.find(r => r.id === fromId); const f = from?.photos[idx];
       if (!f) return rs;
-      let next = rs.map(r => r.id === fromId ? { ...r, photos: r.photos.filter((_, i) => i !== idx) } : r);
+      // Out of its colour too; in the new product it is a photo of the whole piece.
+      const without = (r) => { const m = new Map(r.setOf); m.delete(f); return { ...r, photos: r.photos.filter((_, i) => i !== idx), setOf: m }; };
+      let next = rs.map(r => r.id === fromId ? without(r) : r);
       if (toId === 'new') next = [...next, blankRow({ photos: [f] })];
       else next = next.map(r => r.id === toId ? { ...r, photos: [...r.photos, f] } : r);
       // A product left with no photos and nothing typed goes away.
@@ -194,7 +277,11 @@ export default function AddMany() {
     });
     setMoving(null);
   };
-  const removePhoto = (rowId, idx) => setRows(rs => rs.map(r => r.id === rowId ? { ...r, photos: r.photos.filter((_, i) => i !== idx) } : r).filter(r => r.photos.length || r.name || r.price));
+  const removePhoto = (rowId, idx) => setRows(rs => rs.map(r => {
+    if (r.id !== rowId) return r;
+    const m = new Map(r.setOf); m.delete(r.photos[idx]);
+    return { ...r, photos: r.photos.filter((_, i) => i !== idx), setOf: m };
+  }).filter(r => r.photos.length || r.name || r.price));
 
   /* ---------------- 2. table ---------------- */
   const set = (id, key, value) => setRows(rs => rs.map(r => r.id === id ? { ...r, [key]: value } : r));
@@ -253,18 +340,27 @@ export default function AddMany() {
         used.add(name.toLowerCase()); files.set(name.toLowerCase(), f);
         return name;
       });
+      const nameOf = new Map(r.photos.map((f, i) => [f, names[i]]));
       const sizes = r.sizes.split(/[,;/]+/).map(s => s.trim()).filter(Boolean);
       const list = sizes.length ? sizes : ['Free Size'];
-      list.forEach((size, i) => {
-        rowOf.set(n, r.id);
-        out.push({
-          rowNumber: n++, productKey: `am-${r.id}`, title: r.name.trim(), category: r.category || 'WOMEN',
-          ...(r.type ? { dressType: r.type } : {}), ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.occasion ? { occasion: r.occasion } : {}),
-          basePrice: money(r.price), size, ...(r.colour ? { color: r.colour } : {}),
-          ...(r.stock !== '' ? { quantity: Number(r.stock) } : {}),
-          ...(i === 0 && names.length ? { photos: names } : {})
+      // Colours from folders: each colour its own photos (+ photos straight in the product folder, shared by all).
+      // Otherwise the row's one colour (or none) with all its photos. Up to PER_COLOUR photos each (the import's limit).
+      const sets = r.colours?.length
+        ? r.colours.map(c => ({ colour: c, photos: [...r.photos.filter(f => r.setOf.get(f) === c), ...r.photos.filter(f => !r.setOf.has(f))] }))
+        : [{ colour: r.colour || '', photos: r.photos }];
+      for (const set of sets) {
+        const photoNames = set.photos.slice(0, PER_COLOUR).map(f => nameOf.get(f));
+        list.forEach((size, i) => {
+          rowOf.set(n, r.id);
+          out.push({
+            rowNumber: n++, productKey: `am-${r.id}`, title: r.name.trim(), category: r.category || 'WOMEN',
+            ...(r.type ? { dressType: r.type } : {}), ...(r.fabric ? { fabric: r.fabric } : {}), ...(r.occasion ? { occasion: r.occasion } : {}),
+            basePrice: money(r.price), size, ...(set.colour ? { color: set.colour } : {}),
+            ...(r.stock !== '' ? { quantity: Number(r.stock) } : {}),
+            ...(i === 0 && photoNames.length ? { photos: photoNames } : {})
+          });
         });
-      });
+      }
     }
     return { out, files, rowOf };
   };
@@ -340,6 +436,19 @@ export default function AddMany() {
           <HowItWorks title="Add many products" id="add-many" summary="Photos first, then a quick table, then add them all at once." guide="/help/products/import-products#add-many-products-from-photos">
             <HowItWorks.H>1. Drop the photos</HowItWorks.H>
             <HowItWorks.P>Photograph each piece, then drop all the photos here, or choose them from your phone. Photos named alike (<b>kanchi-red-1.jpg</b>, <b>kanchi-red-2.jpg</b>) become one product. Camera photos (<b>IMG_2041.jpg</b>…) are grouped by the time you took them: a gap of over a minute starts the next piece.</HowItWorks.P>
+            <HowItWorks.H>Best: a folder for each product</HowItWorks.H>
+            <HowItWorks.P>Make one folder for each product, named the way customers should see it. Inside it, make one folder for each colour, with that colour's photos. Then drop the folder that holds them all, or press <b>Choose a folder</b>.</HowItWorks.P>
+            <pre className="am-tree" aria-label="An example of folders">{`New stock/
+  Kanchi Silk Saree - 12500/
+    Red/     1.jpg  2.jpg
+    Green/   1.jpg
+  Cotton Kurti/
+    front.jpg  back.jpg`}</pre>
+            <HowItWorks.Row k="Product folder" v="One product, named from the folder" />
+            <HowItWorks.Row k="- 12500 at the end" v="Fills the price" />
+            <HowItWorks.Row k="Colour folder" v="One colour, with its own photos" />
+            <HowItWorks.Row k="Photos straight in" v="The product has no colours (or they go on every colour)" />
+            <HowItWorks.Row k="Up to 10 photos" v="For each colour. Add more on the product later" last />
             <HowItWorks.P>Wrong group? Drag a photo onto another product, or tap <b>Move</b> on it.</HowItWorks.P>
             <HowItWorks.H>2. Fill the table</HowItWorks.H>
             <HowItWorks.Row k="Same for all" v="Fills every ticked row at once" />
@@ -382,6 +491,7 @@ export default function AddMany() {
             {reading ? <Loader2 size={28} className="animate-spin" /> : <Images size={28} />}
             <div className="am-drop-t">Drop a folder or photos here</div>
             <div className="am-drop-s">JPG, PNG or WebP, up to 15 MB each · iPhone photos are turned into JPEG where your browser can</div>
+            <div className="am-drop-tip">Best: one folder for each product, a folder for each colour inside it. The folder names become the names and colours.</div>
             <div className="pim-choose">
               <button type="button" className="btn-secondary" onClick={() => folderRef.current?.click()}><FolderOpen size={14} /> Choose a folder</button>
               <button type="button" className="btn-secondary" onClick={() => photosRef.current?.click()}><Images size={14} /> Choose photos</button>
@@ -412,11 +522,12 @@ export default function AddMany() {
                   <div key={r.id} className={`am-group${dragging && dragging.from !== r.id ? ' target' : ''}`}
                     onDragOver={(e) => { if (dragging) e.preventDefault(); }}
                     onDrop={(e) => { e.preventDefault(); if (dragging && dragging.from !== r.id) movePhoto(dragging.from, dragging.idx, r.id); setDragging(null); }}>
-                    <div className="am-group-h"><b>{r.name || `Product ${gi + 1}`}</b><span>{r.photos.length} {r.photos.length === 1 ? 'photo' : 'photos'}</span></div>
+                    <div className="am-group-h"><b>{r.name || `Product ${gi + 1}`}{r.price ? ` · ₹${money(r.price).toLocaleString('en-IN')}` : ''}</b><span>{r.colours?.length ? `${r.colours.join(', ')} · ` : ''}{r.photos.length} {r.photos.length === 1 ? 'photo' : 'photos'}</span></div>
                     <div className="am-thumbs">
                       {r.photos.map((f, i) => (
                         <figure key={i} className="am-thumb" draggable onDragStart={() => setDragging({ from: r.id, idx: i })} onDragEnd={() => setDragging(null)}>
                           <img src={urls.get(f)} alt={f.name} loading="lazy" />
+                          {r.setOf?.get(f) && <span className="am-thumb-colour">{r.setOf.get(f)}</span>}
                           <figcaption>
                             <button type="button" onClick={() => setMoving(moving?.from === r.id && moving?.idx === i ? null : { from: r.id, idx: i })}><MoveRight size={12} /> Move</button>
                             <button type="button" aria-label={`Remove ${f.name}`} onClick={() => removePhoto(r.id, i)}><X size={12} /></button>
@@ -490,7 +601,9 @@ export default function AddMany() {
                   {materials.length > 0
                     ? cell('fabric', <Select value={r.fabric} onChange={(e) => set(r.id, 'fabric', e.target.value)} aria-label="Fabric"><option value="">—</option>{materials.map(t => <option key={t} value={t}>{t}</option>)}</Select>, 'Fabric')
                     : text('fabric', 'Fabric')}
-                  {cell('colour', <Select value={r.colour} onChange={(e) => setRows(rs => rs.map(x => x.id === r.id ? { ...x, colour: e.target.value, colourChosen: true } : x))} aria-label="Colour"><option value="">No colour</option>{colourNames.map(t => <option key={t} value={t}>{t}</option>)}</Select>, 'Colour')}
+                  {r.colours?.length
+                    ? <div className="am-td" data-label="Colour"><div className="am-colours" title="From the colour folders">{r.colours.join(', ')}</div></div>
+                    : cell('colour', <Select value={r.colour} onChange={(e) => setRows(rs => rs.map(x => x.id === r.id ? { ...x, colour: e.target.value, colourChosen: true } : x))} aria-label="Colour"><option value="">No colour</option>{colourNames.map(t => <option key={t} value={t}>{t}</option>)}</Select>, 'Colour')}
                   {text('sizes', 'Sizes', { placeholder: 'Free Size' })}
                   {text('price', 'Price ₹', { inputMode: 'decimal', placeholder: '0' })}
                   {text('stock', 'Stock', { inputMode: 'numeric', placeholder: '0' })}
@@ -548,8 +661,15 @@ export default function AddMany() {
                       if (twin) notes.push(['warn', 'Another product here has the same name. They will be two separate products: rename one if they are different.']);
                       if (r.photos.length) notes.push(publishNow ? ['ok', `Goes on sale with ${r.photos.length} ${r.photos.length === 1 ? 'photo' : 'photos'}.`] : ['info', `Saved as a draft with ${r.photos.length} ${r.photos.length === 1 ? 'photo' : 'photos'}.`]);
                       else notes.push(['warn', publishNow ? 'Stays a draft: it has no photo yet.' : 'No photo yet. Add one before you publish it.']);
-                      if (studio && r.colour && r.photos.length && canViews) notes.push(['ok', `The 3 catalog views of the ${r.colour} one will be made.`]);
-                      else if (studio && r.photos.length && !r.colour) notes.push(['info', 'No colour chosen, so no catalog views.']);
+                      const cols = r.colours?.length ? r.colours : (r.colour ? [r.colour] : []);
+                      const own = (c) => r.photos.filter(f => r.setOf?.get(f) === c).length + r.photos.filter(f => !r.setOf?.has(f)).length;
+                      const bare = r.colours?.length ? r.colours.filter(c => own(c) === 0) : [];
+                      for (const c of bare) notes.push(['warn', `${c} has no photo of its own yet.`]);
+                      const many = r.colours?.length ? r.colours.filter(c => own(c) > PER_COLOUR) : (r.photos.length > PER_COLOUR ? [r.colour || 'this product'] : []);
+                      for (const c of many) notes.push(['info', `Only the first ${PER_COLOUR} photos of ${c} are added. Add the rest on the product later.`]);
+                      const viewed = cols.filter(c => !bare.includes(c));
+                      if (studio && viewed.length && r.photos.length && canViews) notes.push(['ok', `The 3 catalog views of the ${viewed.join(' and ')} ${viewed.length === 1 ? 'one' : 'ones'} will be made.`]);
+                      else if (studio && r.photos.length && !cols.length) notes.push(['info', 'No colour chosen, so no catalog views.']);
                       if (!r.type) notes.push(['info', 'No type: customers who filter by type will not find it.']);
                       if (r.stock === '' || Number(r.stock) === 0) notes.push(['info', 'No stock yet: it shows as sold out.']);
                     }
@@ -566,7 +686,7 @@ export default function AddMany() {
                           <p className="am-card-price">{money(r.price) > 0 ? `₹${money(r.price).toLocaleString('en-IN')}` : 'No price'}</p>
                           <dl>
                             <dt>Type</dt><dd>{r.type || '—'}{r.fabric ? ` · ${r.fabric}` : ''}</dd>
-                            <dt>Colour</dt><dd>{r.colour || 'No colour'}</dd>
+                            <dt>{r.colours?.length > 1 ? 'Colours' : 'Colour'}</dt><dd>{r.colours?.length ? r.colours.join(', ') : (r.colour || 'No colour')}</dd>
                             <dt>Sizes</dt><dd>{(sizes.length ? sizes : ['Free Size']).join(', ')}{r.stock !== '' ? ` · ${r.stock} each` : ''}</dd>
                             {r.occasion && <><dt>Occasion</dt><dd>{r.occasion}</dd></>}
                           </dl>

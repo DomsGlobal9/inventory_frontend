@@ -378,7 +378,10 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
               style={{ display: 'flex', alignItems: 'center', gap: '8px', opacity: (!plan.canApply || blockedByWarnings) ? 0.5 : 1 }}
             >
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-              Import {s.newVariants + s.updatedVariants} {s.newVariants + s.updatedVariants === 1 ? 'variant' : 'variants'}
+              {/* Nothing to change, only photos named: say that, not "Import 0 variants" (2 Dec 2026, seen live). */}
+              {s.newVariants + s.updatedVariants > 0
+                ? `Import ${s.newVariants + s.updatedVariants} ${s.newVariants + s.updatedVariants === 1 ? 'variant' : 'variants'}`
+                : namedSet.length > 0 ? 'Add the photos' : 'Nothing to change'}
             </button>
           )}
           </>}

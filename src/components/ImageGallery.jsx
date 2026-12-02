@@ -4,7 +4,8 @@ import LoadFailed from './LoadFailed';
 import { Upload, X, Star, Loader2, ImageOff, EyeOff, Eye, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useImages, useUploadImage, useDeleteImage, useUpdateImage, useRotateImage } from '../hooks/useImages';
+import { useImages, useUploadImage, useDeleteImage, useUpdateImage, useRotateImage, invalidateProductPhotoCounts } from '../hooks/useImages';
+import { useQueryClient } from '@tanstack/react-query';
 import { useVariants } from '../hooks/useVariants';
 import toast from 'react-hot-toast';
 import ConfirmModal from './ConfirmModal';
@@ -12,6 +13,8 @@ import PageLoader from './PageLoader';
 import ColourVariantsPanel from './ColourVariantsPanel';
 import CatalogViewsPanel from './CatalogViewsPanel';
 import { usePermission } from '../hooks/usePermission';
+import { api } from '../lib/api';
+import { putImageBytes, registerImage } from '../services/image.service';
 
 /**
  * Photographs, arranged by the thing they are photographs OF.
@@ -35,6 +38,8 @@ export default function ImageGallery({ productId, dressType }) {
   const fileInputRef = useRef(null);
   // How far a multi-photo upload has got, so the button can say so.
   const [batch, setBatch] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [working, setWorking] = useState(null);   // the photo whose copies are being changed together
   // Which section the file picker was opened from, so the upload lands where it was asked
   // for. null means the product as a whole.
   const [uploadTarget, setUploadTarget] = useState(null);
@@ -45,6 +50,7 @@ export default function ImageGallery({ productId, dressType }) {
   const deleteMutation = useDeleteImage(productId);
   const updateMutation = useUpdateImage(productId);
   const rotateMutation = useRotateImage(productId);
+  const queryClient = useQueryClient();
 
   /*
    * Turning a photo (30 Nov 2026). Each tap turns the picture on screen at once; taps made within a moment of each
@@ -93,58 +99,86 @@ export default function ImageGallery({ productId, dressType }) {
   const [viewer, setViewer] = useState(null);
 
   /**
-   * One group per variant plus one for the product, in the order the variants are listed.
+   * One group per COLOUR (2 Dec 2026), plus one for photos tied to no colour.
    *
-   * Built from the VARIANTS, not from the images -- that is what makes an empty group appear
-   * at all. Grouping the images alone would show only the colours that already have one,
-   * which is precisely the colours nobody needs reminding about.
+   * This was a group per size row: "Maroon · S", "Maroon · M"... A photo belongs to a colour, and is stored once per
+   * size of it (the shop, the till and Shopify read it per size), so a saree in six sizes showed the same photo six
+   * times -- and "Add photos" under Maroon · S put it on S only, so owners added it again under M, L... and made real
+   * copies. Now: one section per colour, each photo shown ONCE (rows with the same stored file are one photo), adding
+   * puts it on every size of the colour, and Delete / Main / Show / Hide / Turn act on all its copies together.
+   *
+   * Built from the VARIANTS, not from the images, so a colour with no photo still appears -- the only way a missing
+   * photograph announces itself.
    */
+  const colourOf = (v) => (v?.colorName || '').trim().toLowerCase();
+  // Sizes as a shop reads them: XS S M L XL XXL..., then numbers (28, 30, 32), then anything else A-Z.
+  const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', 'XXXL', '4XL', '5XL', 'FREE', 'FREE SIZE'];
+  const bySize = (a, b) => {
+    const ia = SIZE_ORDER.indexOf(String(a).toUpperCase()), ib = SIZE_ORDER.indexOf(String(b).toUpperCase());
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    const na = parseFloat(a), nb = parseFloat(b);
+    if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+    return String(a).localeCompare(String(b));
+  };
   const groups = useMemo(() => {
-    const byVariant = new Map();
-    for (const image of images) {
-      const key = image.variantId || null;
-      if (!byVariant.has(key)) byVariant.set(key, []);
-      byVariant.get(key).push(image);
+    const fileOf = (img) => img.storagePath || img.url;
+    const colours = new Map();
+    for (const v of variants) {
+      const k = colourOf(v);
+      if (!colours.has(k)) colours.set(k, { variants: [], name: (v.colorName || '').trim(), hexCode: v.hexCode || null });
+      colours.get(k).variants.push(v);
     }
+    const hasColours = [...colours.keys()].some(Boolean);
+    /** The rows of one stored file, as one photo: the main one leads; copies = every row's id; on = the sizes it is on. */
+    const asPhotos = (rows) => {
+      const byFile = new Map();
+      for (const r of rows) {
+        const k = fileOf(r);
+        if (!byFile.has(k)) byFile.set(k, []);
+        byFile.get(k).push(r);
+      }
+      return [...byFile.values()].map(list => {
+        const lead = list.find(r => r.isPrimary) || list[0];
+        return { ...lead, isPrimary: list.some(r => r.isPrimary), copies: list.map(r => r.id), on: new Set(list.map(r => r.variantId).filter(Boolean)) };
+      }).sort((x, y) => (y.isPrimary ? 1 : 0) - (x.isPrimary ? 1 : 0) || (x.orderIndex ?? 0) - (y.orderIndex ?? 0));
+    };
 
-    /*
-     * Photographs that belong to no colour.
-     *
-     * Shown only when there ARE some, and with no way to add more. Every photograph now
-     * belongs to a colour -- a shot filed against the product as a whole is shown for every
-     * colour the shop sells, which is the lie this whole screen exists to stop. Older
-     * products still carry some, so they are displayed and can be removed, but the section
-     * disappears the moment the last one is gone rather than sitting there inviting more.
-     */
-    const loose = byVariant.get(null) || [];
+    const loose = images.filter(i => !i.variantId);
     const sections = loose.length > 0 ? [{
       key: 'product',
-      variantId: null,
+      variantIds: [],
       readOnly: true,
       title: 'Not tied to a colour',
       hint: 'Taken before photos were kept per colour. These show for every colour — move them by adding them to the colour they are of, then removing them here.',
-      images: loose
+      images: asPhotos(loose)
     }] : [];
 
-    for (const variant of variants) {
+    for (const [k, c] of colours) {
+      const ids = c.variants.map(v => v.id);
+      const idSet = new Set(ids);
+      const sizes = c.variants.map(v => v.size).filter(Boolean).sort(bySize);
       sections.push({
-        key: variant.id,
-        variantId: variant.id,
-        title: describeVariant(variant),
-        hint: variant.sku,
-        hexCode: variant.hexCode,
-        images: byVariant.get(variant.id) || []
+        key: `colour:${k}`,
+        variantIds: ids,
+        title: c.name || (hasColours ? 'No colour' : (c.variants.length > 1 ? 'All sizes' : describeVariant(c.variants[0]))),
+        hint: sizes.length > 1 ? `Sizes ${sizes.join(' · ')} — each photo is used for all of them` : (sizes[0] ? `Size ${sizes[0]}` : c.variants[0]?.sku),
+        hexCode: c.hexCode,
+        sizesById: new Map(c.variants.map(v => [v.id, v.size || v.sku])),
+        images: asPhotos(images.filter(i => i.variantId && idSet.has(i.variantId)))
       });
     }
     return sections;
   }, [images, variants]);
 
-  const missingCount = groups.filter(g => g.variantId && g.images.length === 0).length;
+  const colourGroups = groups.filter(g => !g.readOnly);
+  const missingCount = colourGroups.filter(g => g.images.length === 0).length;
 
-  const openPicker = (variantId) => {
-    setUploadTarget(variantId);
+  const openPicker = (groupKey) => {
+    setUploadTarget(groupKey);
     fileInputRef.current?.click();
   };
+  // The counts on the products list follow the photos, and this list is read again.
+  const refresh = () => { invalidateProductPhotoCounts(queryClient, productId); return refetch(); };
 
   /*
    * Several photographs at once.
@@ -179,47 +213,64 @@ export default function ImageGallery({ productId, dressType }) {
     }
     if (!usable.length) return;
 
-    // The first photo of a set becomes its primary. Counted within the set, because each
-    // variant has its own primary now -- see image.service. Only the first of a batch can
-    // claim it, and only if the colour had nothing already.
-    const target = uploadTarget;
-    const existing = images.filter(i => (i.variantId || null) === (target || null));
+    // The colour the picker was opened from: the file is stored ONCE and put on every size of it (2 Dec 2026).
+    // The first photo of a set becomes the main one, only if the colour had none.
+    const group = groups.find(g => g.key === uploadTarget);
+    if (!group || !group.variantIds.length) return;
+    const hadNone = group.images.length === 0;
 
     setBatch({ done: 0, total: usable.length });
+    setUploading(true);
     let added = 0;
     try {
       for (const [i, file] of usable.entries()) {
-        await uploadMutation.mutateAsync({
-          file,
-          isPrimary: existing.length === 0 && i === 0,
-          variantId: target || undefined,
-          silent: true
-        });
+        const stored = await putImageBytes(productId, file);
+        for (const variantId of group.variantIds) {
+          await registerImage(productId, stored, { isPrimary: hadNone && i === 0, variantId });
+        }
         added++;
         setBatch({ done: added, total: usable.length });
       }
       toast.success(added === 1 ? 'Photo added.' : `${added} photos added.`);
     } catch (err) {
-      // Whatever arrived is kept; the mutation has already said what went wrong.
-      if (added > 0) toast.success(`${added} of ${usable.length} photos added.`);
+      toast.error(added > 0 ? `${added} of ${usable.length} photos added. The rest could not be saved just now.` : 'The photo could not be saved just now. Please try again.');
     } finally {
       setBatch(null);
+      setUploading(false);
+      await refresh();
     }
   };
 
-  const setPrimary = (imageId) => {
-    updateMutation.mutate({ imageId, data: { isPrimary: true } });
+  /** Change every copy of one photo (one per size), one after another, then read the list again. */
+  const onAll = async (photo, step, failed) => {
+    setWorking(photo.id);
+    try { for (const id of photo.copies ?? [photo.id]) await step(id); }
+    catch { toast.error(failed); }
+    finally { setWorking(null); await refresh(); }
   };
+  const setPrimary = (photo) => onAll(photo, id => api.patch(`/products/images/${id}`, { isPrimary: true }), 'The main photo could not be changed just now.');
 
-  const handleDelete = (imageId) => {
+  const handleDelete = (photo) => {
+    const n = photo.copies?.length ?? 1;
     setConfirmState({
       isOpen: true,
       title: 'Delete this photo?',
-      message: 'It is removed from the product and from storage. There is no undo — you would have to upload it again.',
+      message: n > 1
+        ? `It is removed from all ${n} sizes of this colour and from storage. There is no undo — you would have to upload it again.`
+        : 'It is removed from the product and from storage. There is no undo — you would have to upload it again.',
       confirmText: 'Delete',
       confirmStyle: 'danger',
-      onConfirm: () => deleteMutation.mutateAsync(imageId)
+      // One after another: the stored file goes with the last copy (image.service keeps a shared file).
+      onConfirm: () => onAll(photo, id => api.delete(`/products/images/${id}`), 'The photo could not be deleted just now.')
     });
+  };
+
+  /** A photo on some sizes of a colour only (from before 2 Dec): put it on the rest too, the same stored file. */
+  const useForAllSizes = (photo, group) => {
+    const missing = group.variantIds.filter(id => !photo.on.has(id));
+    return onAll({ ...photo, copies: missing }, variantId => registerImage(productId,
+      { storagePath: photo.storagePath, publicUrl: photo.url, fileName: photo.fileName, fileSize: photo.fileSize },
+      { variantId, imageType: photo.imageType || 'GALLERY', altText: photo.altText }), 'The photo could not be added to the other sizes just now.');
   };
 
   if (isLoading) return <PageLoader text="LOADING IMAGES..." />;
@@ -241,7 +292,7 @@ export default function ImageGallery({ productId, dressType }) {
   const isReference = (image) => image.imageType === 'RAW_UPLOAD';
 
   /** Promote a reference to a real photo, for a merchant who wants it in the shop after all. */
-  const showInShop = (imageId) => updateMutation.mutate({ imageId, data: { imageType: 'GALLERY' } });
+  const showInShop = (photo) => onAll(photo, id => api.patch(`/products/images/${id}`, { imageType: 'GALLERY' }), 'The photo could not be changed just now.');
 
   /*
    * And the way back, which did not exist.
@@ -250,11 +301,13 @@ export default function ImageGallery({ productId, dressType }) {
    * put a photograph of cloth on a table into their shop window, and the only way out was to
    * delete it -- which also threw away the picture their generated views came from.
    */
-  const hideFromShop = (imageId) => updateMutation.mutate({ imageId, data: { imageType: 'RAW_UPLOAD' } });
+  const hideFromShop = (photo) => onAll(photo, id => api.patch(`/products/images/${id}`, { imageType: 'RAW_UPLOAD' }), 'The photo could not be changed just now.');
 
-  const referenceCount = images.filter(i => i.imageType === 'RAW_UPLOAD').length;
+  // Counted as photos, not rows: a photo on six sizes is one photo.
+  const allPhotos = groups.flatMap(g => g.images);
+  const referenceCount = allPhotos.filter(i => i.imageType === 'RAW_UPLOAD').length;
 
-  const renderImage = (image, list, index) => (
+  const renderImage = (image, list, index, group) => (
     <motion.div
       variants={itemVariants}
       initial="hidden"
@@ -302,6 +355,26 @@ export default function ImageGallery({ productId, dressType }) {
         </div>
       )}
 
+      {group && group.variantIds.length > 1 && image.on && image.on.size < group.variantIds.length && !isReference(image) && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '7px 8px', background: 'linear-gradient(to top, rgba(0,0,0,.8), transparent)',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+          <span style={{ color: '#fff', fontSize: '10.5px', fontWeight: 600 }}>
+            Only on {[...image.on].map(id => group.sizesById.get(id)).filter(Boolean).join(', ')}
+          </span>
+          {canEdit && (
+            <button type="button" onClick={() => useForAllSizes(image, group)} disabled={working === image.id}
+              style={{ color: '#fff', background: 'rgba(255,255,255,.2)', border: 0, cursor: 'pointer', padding: '3px 8px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 600 }}
+              title="Use this photo for every size of this colour">
+              All sizes
+            </button>
+          )}
+        </div>
+      )}
+      {working === image.id && (
+        <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.35)', color: '#fff' }}>
+          <Loader2 size={18} className="animate-spin" />
+        </div>
+      )}
       {isReference(image) && (
         <div style={{
           position: 'absolute', left: 0, right: 0, bottom: 0, padding: '7px 8px',
@@ -313,8 +386,8 @@ export default function ImageGallery({ productId, dressType }) {
             NOT IN YOUR SHOP
           </span>
           {canEdit && <button
-            onClick={() => showInShop(image.id)}
-            disabled={updateMutation.isPending}
+            onClick={() => showInShop(image)}
+            disabled={working === image.id}
             style={{
               color: '#fff', background: 'rgba(255,255,255,.18)', border: 0, cursor: 'pointer',
               padding: '3px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 600
@@ -340,8 +413,8 @@ export default function ImageGallery({ productId, dressType }) {
           </span>
         ) : canEdit ? (
           <button
-            onClick={() => setPrimary(image.id)}
-            disabled={updateMutation.isPending}
+            onClick={() => setPrimary(image)}
+            disabled={working === image.id}
             style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex' }}
             title="Use this as the main photo"
           >
@@ -366,8 +439,8 @@ export default function ImageGallery({ productId, dressType }) {
               product leads with would empty its place in the shop. */}
           {canEdit && !isReference(image) && !image.isPrimary && (
             <button
-              onClick={() => hideFromShop(image.id)}
-              disabled={updateMutation.isPending}
+              onClick={() => hideFromShop(image)}
+              disabled={working === image.id}
               style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex' }}
               title="Keep this as a flat-lay reference, out of your shop"
             >
@@ -388,8 +461,8 @@ export default function ImageGallery({ productId, dressType }) {
             </button>
           )}
           {canEdit && <button
-            onClick={() => handleDelete(image.id)}
-            disabled={deleteMutation.isPending}
+            onClick={() => handleDelete(image)}
+            disabled={working === image.id}
             style={{ color: '#fff', background: 'rgba(239, 68, 68, 0.8)', padding: '6px', borderRadius: '4px', display: 'flex' }}
             title="Delete this photo"
           >
@@ -454,7 +527,7 @@ export default function ImageGallery({ productId, dressType }) {
               <HowItWorks.H>3. Which photos customers see</HowItWorks.H>
               <HowItWorks.P>Every photo except the faded ones marked <b>NOT IN YOUR SHOP</b>. Those are flat-lays kept for the studio to work from. Tap <b>Show it</b> on one to put it in your shop too.</HowItWorks.P>
               <HowItWorks.H>4. A photo for each colour</HowItWorks.H>
-              <HowItWorks.P>Add photos under the colour they show, so a customer who picks Red sees the red one. Photos under "Not tied to a colour" show for every colour.</HowItWorks.P>
+              <HowItWorks.P>Add photos under the colour they show, so a customer who picks Red sees the red one. A photo added to a colour is used for every size of it, and is shown here once. Photos under "Not tied to a colour" show for every colour.</HowItWorks.P>
             </HowItWorks>
           </div>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
@@ -467,12 +540,12 @@ export default function ImageGallery({ productId, dressType }) {
                 // ("of 2 variants"), the VERB agrees with how many are missing ("1 ... has").
                 // Taking both from one of them gives "1 of 2 variants have" or "1 of 2 variant
                 // has"; only splitting them reads like English.
-                ? `${missingCount} of ${variants.length} ${variants.length === 1 ? 'variant' : 'variants'} ${missingCount === 1 ? 'has' : 'have'} no photo yet.`
-                : 'Every size and colour has at least one photo.'}
+                ? `${missingCount} of ${colourGroups.length} ${colourGroups.length === 1 ? 'colour' : 'colours'} ${missingCount === 1 ? 'has' : 'have'} no photo yet.`
+                : 'Every colour has at least one photo.'}
             {/* Both numbers, in one line, so "five here and four online" is never a mystery. */}
             {referenceCount > 0 && (
               <span style={{ display: 'block', marginTop: '4px' }}>
-                {images.length - referenceCount} of these {images.length - referenceCount === 1 ? 'is' : 'are'} shown
+                {allPhotos.length - referenceCount} of these {allPhotos.length - referenceCount === 1 ? 'is' : 'are'} shown
                 in your online shop. {referenceCount === 1 ? 'The other is a' : `The other ${referenceCount} are`} flat-lay
                 {referenceCount === 1 ? ' reference' : ' references'} Try-On generated from.
               </span>
@@ -543,11 +616,11 @@ export default function ImageGallery({ productId, dressType }) {
               {canEdit && !group.readOnly && (
                 <button
                   className="btn-secondary"
-                  onClick={() => openPicker(group.variantId)}
-                  disabled={uploadMutation.isPending}
+                  onClick={() => openPicker(group.key)}
+                  disabled={uploading}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}
                 >
-                  {uploadMutation.isPending && uploadTarget === group.variantId
+                  {uploading && uploadTarget === group.key
                     ? <><Loader2 size={15} className="animate-spin" />
                         {batch && batch.total > 1 ? `Uploading ${batch.done + 1} of ${batch.total}…` : 'Uploading…'}</>
                     : <><Upload size={15} /> Add photos</>}
@@ -568,7 +641,7 @@ export default function ImageGallery({ productId, dressType }) {
             ) : (
               <div className="photo-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: '16px' }}>
                 <AnimatePresence>
-                  {group.images.map((img, i) => renderImage(img, group.images, i))}
+                  {group.images.map((img, i) => renderImage(img, group.images, i, group))}
                 </AnimatePresence>
               </div>
             )}

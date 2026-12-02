@@ -12,7 +12,7 @@ import toast from 'react-hot-toast';
  * have no image" on a page whose gallery had already updated to "1 of 2" -- the two halves of
  * one screen disagreeing, which is worse than either being wrong alone.
  */
-const invalidateProductPhotoCounts = (queryClient, productId) => {
+export const invalidateProductPhotoCounts = (queryClient, productId) => {
   queryClient.invalidateQueries({ queryKey: ['images', productId] });
   queryClient.invalidateQueries({ queryKey: queryKeys.product(productId) });
   queryClient.invalidateQueries({ queryKey: queryKeys.products });

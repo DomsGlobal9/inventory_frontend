@@ -57,7 +57,7 @@ export default function AdjustModal({ variant, onClose }) {
         onClick={onClose}
       />
       <motion.div key="panel"
-        initial={{ opacity: 0, y: 50, scale: 0.95, x: '-50%', y: '-50%' }}
+        initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
         animate={{ opacity: 1, y: '-50%', scale: 1, x: '-50%' }}
         exit={{ opacity: 0, scale: 0.95, y: '-40%', x: '-50%' }}
         style={{

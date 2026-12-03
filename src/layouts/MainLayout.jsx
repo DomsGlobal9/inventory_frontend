@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import PageLoading from '../components/common/PageLoading';
 import { Outlet, useLocation } from 'react-router-dom';
 import TopNav from '../components/TopNav';
 import Sidebar from '../components/Sidebar';
@@ -74,7 +75,7 @@ export default function MainLayout() {
               the real page when it replaces its loader -- and the loader itself waits before showing.
             */}
             <div key={location.pathname} className="content-container">
-              <Outlet />
+              <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
             </div>
           </main>
         </div>

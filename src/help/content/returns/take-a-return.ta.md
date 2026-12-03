@@ -63,7 +63,7 @@ keywords: ரிட்டர்ன் திருப்பி கவுண்�
 | Take returns within | விற்பனைக்குப் பிறகு எத்தனை நாட்களுக்குள் சேல்ஸ்மேன் ரிட்டர்ன் வாங்கலாம் |
 | A salesperson may pay back up to | ஒரு ரிட்டர்னில் சேல்ஸ்மேன் திருப்பிக் கொடுக்கக்கூடிய அதிகபட்சத் தொகை |
 
-![Settings, Returns and exchanges. Settings / Money / Returns and exchanges என்ற வரி 1, Take returns within 2, A salesperson may pay back up to 3 எனக் குறிக்கப்பட்டுள்ளன.](6-rules.webp "லிமிட் வேண்டாம் என்றால் பெட்டியைக் காலியாக விடுங்கள்.")
+![Settings, Returns and exchanges. Settings / Money / Returns and exchanges என்ற வரி 1, Take returns within 2, A salesperson may pay back up to 3 எனக் குறிக்கப்பட்டுள்ளன.](6-rules.webp "Take returns within: காலியாக விட்டால் எப்போது வேண்டுமானாலும். Pay back up to: காலியாக விட்டால் இந்தக் கவுண்டரில் லிமிட் இல்லை; POS டில்லில் காலி என்றால் ஒவ்வொரு ரிட்டர்னையும் மேனேஜர் அனுமதிக்க வேண்டும்.")
 
 எந்த லிமிட்டைத் தாண்டினாலும், மேனேஜர் தேவை என்றும், ஏன் என்றும் ஸ்கிரீன் சொல்லும். மேனேஜர் (ரிட்டர்ன்களை முடிக்கக்கூடிய யாரும்) அப்போதும் அதை வாங்கலாம்.
 

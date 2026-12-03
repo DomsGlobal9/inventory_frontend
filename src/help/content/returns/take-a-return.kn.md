@@ -63,7 +63,7 @@ keywords: ರಿಟರ್ನ್ ವಾಪಸ್ ಕೌಂಟರ್ ವಾಪಸ�
 | Take returns within | ಮಾರಾಟದ ನಂತರ ಎಷ್ಟು ದಿನಗಳೊಳಗೆ ಸೇಲ್ಸ್‌ಪರ್ಸನ್ ರಿಟರ್ನ್ ತೆಗೆದುಕೊಳ್ಳಬಹುದು |
 | A salesperson may pay back up to | ಒಂದು ರಿಟರ್ನ್‌ನಲ್ಲಿ ಸೇಲ್ಸ್‌ಪರ್ಸನ್ ವಾಪಸ್ ಕೊಡಬಹುದಾದ ಗರಿಷ್ಠ ಹಣ |
 
-![Settings, Returns and exchanges. Settings / Money / Returns and exchanges ಎಂಬ ಸಾಲು 1, Take returns within 2 ಮತ್ತು A salesperson may pay back up to 3 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](6-rules.webp "ಲಿಮಿಟ್ ಬೇಡವೆಂದರೆ ಬಾಕ್ಸ್ ಖಾಲಿ ಬಿಡಿ.")
+![Settings, Returns and exchanges. Settings / Money / Returns and exchanges ಎಂಬ ಸಾಲು 1, Take returns within 2 ಮತ್ತು A salesperson may pay back up to 3 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](6-rules.webp "Take returns within: ಖಾಲಿ ಬಿಟ್ಟರೆ ಯಾವಾಗ ಬೇಕಾದರೂ. Pay back up to: ಖಾಲಿ ಬಿಟ್ಟರೆ ಈ ಕೌಂಟರ್‌ನಲ್ಲಿ ಲಿಮಿಟ್ ಇಲ್ಲ; POS ಟಿಲ್‌ನಲ್ಲಿ ಖಾಲಿ ಎಂದರೆ ಪ್ರತಿ ರಿಟರ್ನ್ ಅನ್ನು ಮ್ಯಾನೇಜರ್ ಒಪ್ಪಬೇಕು.")
 
 ಯಾವುದೇ ಲಿಮಿಟ್ ದಾಟಿದರೆ, ಮ್ಯಾನೇಜರ್ ಬೇಕು ಎಂದು, ಯಾಕೆ ಎಂದು ಸ್ಕ್ರೀನ್ ಹೇಳುತ್ತದೆ. ಮ್ಯಾನೇಜರ್ (ರಿಟರ್ನ್‌ಗಳನ್ನು ಮುಗಿಸಬಲ್ಲ ಯಾರಾದರೂ) ಆಗಲೂ ಅದನ್ನು ತೆಗೆದುಕೊಳ್ಳಬಹುದು.
 

@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense } from 'react';
+import PageLoading from '../components/common/PageLoading';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { RotateCcw, X } from 'lucide-react';
 import { useProduct } from '../context/ProductContext';
@@ -147,7 +148,7 @@ export default function WizardLayout({ title, subtitle }) {
             </span>
           </div>
         )}
-        <Outlet />
+        <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
       </div>
     </div>
   );

@@ -281,7 +281,7 @@ export default function ImageGallery({ productId, dressType }) {
   };
 
   /** A photo on some sizes of a colour only (from before 2 Dec): put it on the rest too, the same stored file. */
-  const useForAllSizes = (photo, group) => {
+  const applyToAllSizes = (photo, group) => {
     const missing = group.variantIds.filter(id => !photo.on.has(id));
     return onAll({ ...photo, copies: missing }, variantId => registerImage(productId,
       { storagePath: photo.storagePath, publicUrl: photo.url, fileName: photo.fileName, fileSize: photo.fileSize },
@@ -377,7 +377,7 @@ export default function ImageGallery({ productId, dressType }) {
             Only on {[...image.on].map(id => group.sizesById.get(id)).filter(Boolean).join(', ')}
           </span>
           {canEdit && (
-            <button type="button" onClick={() => useForAllSizes(image, group)} disabled={working === image.id}
+            <button type="button" onClick={() => applyToAllSizes(image, group)} disabled={working === image.id}
               style={{ color: '#fff', background: 'rgba(255,255,255,.2)', border: 0, cursor: 'pointer', padding: '3px 8px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 600 }}
               title="Use this photo for every size of this colour">
               All sizes

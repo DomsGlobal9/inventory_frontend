@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
+import PageLoading from '../components/common/PageLoading';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Building2, Users, Rocket, HeartPulse, ScrollText, Bug, LifeBuoy, LogOut, ShieldCheck, Sun, Moon, Inbox, Menu, X, BadgePercent, Link2, MessageCircle, Receipt } from 'lucide-react';
 import { usePlatformAdmin } from '../context/PlatformAdminContext';
@@ -185,7 +186,7 @@ export default function AdminConsoleLayout() {
       </aside>
 
       <main className="console-main" style={{ flex: 1, minWidth: 0, overflowY: 'auto', padding: '32px 40px', backgroundColor: 'var(--bg-dark)' }}>
-        <Outlet />
+        <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
       </main>
     </div>
   );

@@ -307,7 +307,7 @@ export default {
       { b: 'Press Save.', t: 'You see Saved.' }
     ],
     good: [
-      'Leave a box empty for no limit.',
+      'Take returns within: empty means any time. A salesperson may pay back up to: empty means no limit at this counter, but at the POS till a manager approves every return.',
       'Past either limit, the screen says a manager is needed, and why.',
       'A manager, anyone who can finish returns, can still take the return.',
       'Salespeople take returns from Returns → Take a return.'

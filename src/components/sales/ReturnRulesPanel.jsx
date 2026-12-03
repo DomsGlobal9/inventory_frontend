@@ -37,7 +37,7 @@ export default function ReturnRulesPanel() {
           <PageHelp id="settings-returns" />
         </div>
         <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Salespeople take returns at the counter from <strong>Returns → Take a return</strong>. Past these limits, a manager takes the return instead. Leave a box empty for no limit.
+          Salespeople take returns at the counter from <strong>Returns → Take a return</strong>. Past these limits, a manager takes the return instead. Take returns within: leave it empty for any time. A salesperson may pay back up to: leave it empty for no limit at this counter; at the POS till, empty means a manager approves every return.
         </p>
       </div>
       <div>

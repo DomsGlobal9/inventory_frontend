@@ -64,7 +64,7 @@ The owner can set two limits in **Settings**, under **Money** → **Returns and 
 | Take returns within | Days after the sale in which a salesperson can take a return |
 | A salesperson may pay back up to | The most a salesperson can pay back on one return |
 
-![Settings, Returns and exchanges. The line Settings / Money / Returns and exchanges is marked 1, Take returns within 2 and A salesperson may pay back up to 3.](6-rules.webp "Leave a box empty for no limit.")
+![Settings, Returns and exchanges. The line Settings / Money / Returns and exchanges is marked 1, Take returns within 2 and A salesperson may pay back up to 3.](6-rules.webp "Take returns within: empty means any time. Pay back up to: empty means no limit at this counter; at the POS till, a manager approves every return.")
 
 Past either limit, the screen says a manager is needed, and why. A manager (anyone who can finish returns) can still take it.
 

@@ -63,7 +63,7 @@ keywords: రిటర్న్ కౌంటర్ తిరిగి తెచ�
 | Take returns within | సేల్ అయిన తర్వాత ఎన్ని రోజుల లోపు సేల్స్‌పర్సన్ రిటర్న్ తీసుకోవచ్చు |
 | A salesperson may pay back up to | ఒక రిటర్న్‌లో సేల్స్‌పర్సన్ తిరిగి ఇవ్వగల గరిష్ట డబ్బు |
 
-![Settings, Returns and exchanges. Settings / Money / Returns and exchanges లైన్ 1 గా, Take returns within 2 గా, A salesperson may pay back up to 3 గా గుర్తించబడ్డాయి.](6-rules.webp "లిమిట్ వద్దనుకుంటే బాక్స్ ఖాళీగా వదిలేయండి.")
+![Settings, Returns and exchanges. Settings / Money / Returns and exchanges లైన్ 1 గా, Take returns within 2 గా, A salesperson may pay back up to 3 గా గుర్తించబడ్డాయి.](6-rules.webp "Take returns within: ఖాళీగా వదిలేస్తే ఎప్పుడైనా. Pay back up to: ఖాళీగా వదిలేస్తే ఈ కౌంటర్‌లో లిమిట్ లేదు; POS టిల్‌లో ఖాళీ అంటే ప్రతి రిటర్న్‌ను మేనేజర్ ఆమోదిస్తారు.")
 
 ఏ లిమిట్ దాటినా, మేనేజర్ కావాలని, ఎందుకో స్క్రీన్ చెబుతుంది. మేనేజర్ (రిటర్న్‌లు పూర్తి చేయగల ఎవరైనా) అప్పుడు కూడా దాన్ని తీసుకోవచ్చు.
 

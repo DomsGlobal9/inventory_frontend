@@ -5,81 +5,83 @@ import { ProductProvider } from './context/ProductContext';
 import { PlatformAdminProvider } from './context/PlatformAdminContext';
 import AdminProtectedRoute from './components/AdminProtectedRoute';
 import AdminConsoleLayout from './layouts/AdminConsoleLayout';
-import AdminLogin from './pages/admin/AdminLogin';
-import ClientsPage from './pages/admin/ClientsPage';
-import ClientOverviewPage from './pages/admin/ClientOverviewPage';
-import UsersPage from './pages/admin/UsersPage';
-import PlatformAdminsPage from './pages/admin/PlatformAdminsPage';
-import OnboardingPage from './pages/admin/OnboardingPage';
-import LeadsPage from './pages/admin/LeadsPage';
-import DayBook from './pages/DayBook';
-import SalesPage from './pages/analytics/SalesPage';
-import StockValuePage from './pages/analytics/StockValuePage';
-import StockOnHandPage from './pages/analytics/StockOnHandPage';
-import RunningLowPage from './pages/analytics/RunningLowPage';
-import Offers from './pages/Offers';
-import CounterReturn from './pages/sales/CounterReturn';
-import ReelLinks from './pages/reel-links/ReelLinks';
-import ReelLinkEdit from './pages/reel-links/ReelLinkEdit';
-import OfferDetail from './pages/OfferDetail';
-import Signup from './pages/Signup';
-import InventoryHealthPage from './pages/admin/InventoryHealthPage';
-import OffersHealthPage from './pages/admin/OffersHealthPage';
-import AuditLogPage from './pages/admin/AuditLogPage';
-import ShortLinksPage from './pages/admin/ShortLinksPage';
-import WhatsAppPage from './pages/admin/WhatsAppPage';
-import TillHealthPage from './pages/admin/TillHealthPage';
-import ClientErrorsPage from './pages/admin/ClientErrorsPage';
-import SupportTicketsPage from './pages/admin/SupportTicketsPage';
+// Every screen loads when it is first opened (3 Dec 2026, engineering audit H3: the first download was 4 MB).
+const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
+const ClientsPage = lazy(() => import('./pages/admin/ClientsPage'));
+const ClientOverviewPage = lazy(() => import('./pages/admin/ClientOverviewPage'));
+const UsersPage = lazy(() => import('./pages/admin/UsersPage'));
+const PlatformAdminsPage = lazy(() => import('./pages/admin/PlatformAdminsPage'));
+const OnboardingPage = lazy(() => import('./pages/admin/OnboardingPage'));
+const LeadsPage = lazy(() => import('./pages/admin/LeadsPage'));
+const DayBook = lazy(() => import('./pages/DayBook'));
+const SalesPage = lazy(() => import('./pages/analytics/SalesPage'));
+const StockValuePage = lazy(() => import('./pages/analytics/StockValuePage'));
+const StockOnHandPage = lazy(() => import('./pages/analytics/StockOnHandPage'));
+const RunningLowPage = lazy(() => import('./pages/analytics/RunningLowPage'));
+const Offers = lazy(() => import('./pages/Offers'));
+const CounterReturn = lazy(() => import('./pages/sales/CounterReturn'));
+const ReelLinks = lazy(() => import('./pages/reel-links/ReelLinks'));
+const ReelLinkEdit = lazy(() => import('./pages/reel-links/ReelLinkEdit'));
+const OfferDetail = lazy(() => import('./pages/OfferDetail'));
+const Signup = lazy(() => import('./pages/Signup'));
+const InventoryHealthPage = lazy(() => import('./pages/admin/InventoryHealthPage'));
+const OffersHealthPage = lazy(() => import('./pages/admin/OffersHealthPage'));
+const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage'));
+const ShortLinksPage = lazy(() => import('./pages/admin/ShortLinksPage'));
+const WhatsAppPage = lazy(() => import('./pages/admin/WhatsAppPage'));
+const TillHealthPage = lazy(() => import('./pages/admin/TillHealthPage'));
+const ClientErrorsPage = lazy(() => import('./pages/admin/ClientErrorsPage'));
+const SupportTicketsPage = lazy(() => import('./pages/admin/SupportTicketsPage'));
 import MainLayout from './layouts/MainLayout';
 import WizardLayout from './layouts/WizardLayout';
-import LandingPage from './pages/LandingPage';
-import Dashboard from './pages/Dashboard';
-import GeneralInfo from './pages/GeneralInfo';
-import Measurements from './pages/Measurements';
-import UploadPhotos from './pages/UploadPhotos';
-import ProductPreview from './pages/ProductPreview';
-import PlaceholderPage from './pages/PlaceholderPage';
-import ProductDetails from './pages/ProductDetails';
-import Products from './pages/Products';
-import AddMany from './pages/AddMany';
-import Settings from './pages/Settings';
-import StockLocationsPage from './pages/settings/StockLocationsPage';
-import InventoryOverview from './pages/InventoryOverview';
-import InventoryLedger from './pages/InventoryLedger';
-import AlertCenter from './pages/AlertCenter';
-import AuditList from './pages/AuditList';
-import ActiveAudit from './pages/ActiveAudit';
-import SupplierDetails from './pages/SupplierDetails';
-import PurchaseOrders from './pages/PurchaseOrders';
-import PurchaseOrderDetails from './pages/PurchaseOrderDetails';
-import CreditDelivery from './pages/CreditDelivery';
-import Customers from './pages/sales/Customers';
-import CustomerDetail from './pages/sales/CustomerDetail';
-import GiftVouchers from './pages/sales/GiftVouchers';
-import SalesOrders from './pages/sales/SalesOrders';
-import SalesOrderDetail from './pages/sales/SalesOrderDetail';
-import Receipt from './pages/sales/Receipt';
-import ReturnsList from './pages/sales/ReturnsList';
-import ReturnDetail from './pages/sales/ReturnDetail';
-import Login from './pages/Login';
-import Unauthorized from './pages/Unauthorized';
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const GeneralInfo = lazy(() => import('./pages/GeneralInfo'));
+const Measurements = lazy(() => import('./pages/Measurements'));
+const UploadPhotos = lazy(() => import('./pages/UploadPhotos'));
+const ProductPreview = lazy(() => import('./pages/ProductPreview'));
+const PlaceholderPage = lazy(() => import('./pages/PlaceholderPage'));
+const ProductDetails = lazy(() => import('./pages/ProductDetails'));
+const Products = lazy(() => import('./pages/Products'));
+const AddMany = lazy(() => import('./pages/AddMany'));
+const Settings = lazy(() => import('./pages/Settings'));
+const StockLocationsPage = lazy(() => import('./pages/settings/StockLocationsPage'));
+const InventoryOverview = lazy(() => import('./pages/InventoryOverview'));
+const InventoryLedger = lazy(() => import('./pages/InventoryLedger'));
+const AlertCenter = lazy(() => import('./pages/AlertCenter'));
+const AuditList = lazy(() => import('./pages/AuditList'));
+const ActiveAudit = lazy(() => import('./pages/ActiveAudit'));
+const SupplierDetails = lazy(() => import('./pages/SupplierDetails'));
+const PurchaseOrders = lazy(() => import('./pages/PurchaseOrders'));
+const PurchaseOrderDetails = lazy(() => import('./pages/PurchaseOrderDetails'));
+const CreditDelivery = lazy(() => import('./pages/CreditDelivery'));
+const Customers = lazy(() => import('./pages/sales/Customers'));
+const CustomerDetail = lazy(() => import('./pages/sales/CustomerDetail'));
+const GiftVouchers = lazy(() => import('./pages/sales/GiftVouchers'));
+const SalesOrders = lazy(() => import('./pages/sales/SalesOrders'));
+const SalesOrderDetail = lazy(() => import('./pages/sales/SalesOrderDetail'));
+const Receipt = lazy(() => import('./pages/sales/Receipt'));
+const ReturnsList = lazy(() => import('./pages/sales/ReturnsList'));
+const ReturnDetail = lazy(() => import('./pages/sales/ReturnDetail'));
+const Login = lazy(() => import('./pages/Login'));
+const Unauthorized = lazy(() => import('./pages/Unauthorized'));
 import ProtectedRoute from './components/ProtectedRoute';
 import Guard from './components/Guard';
 import NoAccess from './components/NoAccess';
+import PageLoading from './components/common/PageLoading';
 import { usePermission, canTakeReturn } from './hooks/usePermission';
 import { noAccessTitle, noAccessMessage } from './lib/permissionText';
-import WhereIsIt from './pages/shelves/WhereIsIt';
-import PutAway from './pages/shelves/PutAway';
-import MoveStock from './pages/shelves/MoveStock';
-import ShelfIssues from './pages/shelves/ShelfIssues';
-import RackSetup from './pages/shelves/RackSetup';
-import ShelfLabels from './pages/shelves/ShelfLabels';
-import PickList from './pages/shelves/PickList';
-import ShelfCount from './pages/shelves/ShelfCount';
-import FillShelves from './pages/shelves/FillShelves';
-import RackMap from './pages/shelves/RackMap';
-import RefillFloor from './pages/shelves/RefillFloor';
+const WhereIsIt = lazy(() => import('./pages/shelves/WhereIsIt'));
+const PutAway = lazy(() => import('./pages/shelves/PutAway'));
+const MoveStock = lazy(() => import('./pages/shelves/MoveStock'));
+const ShelfIssues = lazy(() => import('./pages/shelves/ShelfIssues'));
+const RackSetup = lazy(() => import('./pages/shelves/RackSetup'));
+const ShelfLabels = lazy(() => import('./pages/shelves/ShelfLabels'));
+const PickList = lazy(() => import('./pages/shelves/PickList'));
+const ShelfCount = lazy(() => import('./pages/shelves/ShelfCount'));
+const FillShelves = lazy(() => import('./pages/shelves/FillShelves'));
+const RackMap = lazy(() => import('./pages/shelves/RackMap'));
+const RefillFloor = lazy(() => import('./pages/shelves/RefillFloor'));
 
 // The Help Center is public and loads on its own, so the app never downloads the guide.
 const HelpLayout = lazy(() => import('./pages/help/HelpLayout'));
@@ -98,6 +100,7 @@ function App() {
     <HelmetProvider>
       <ProductProvider>
         <Router>
+          <Suspense fallback={<PageLoading />}>
           <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
@@ -248,6 +251,7 @@ function App() {
         </Route>
         </Route>
       </Routes>
+          </Suspense>
     </Router>
     </ProductProvider>
     </HelmetProvider>

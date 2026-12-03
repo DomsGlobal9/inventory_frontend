@@ -15,7 +15,7 @@
     "@tanstack/react-query": "^5.101.4",
     "@zxing/browser": "^0.2.1",
     "@zxing/library": "^0.23.0",
-    "axios": "^1.19.0",
+    "axios": "^1.22.0",
     "bwip-js": "^4.11.2",
     "dayjs": "^1.11.21",
     "framer-motion": "^13.0.0",
@@ -29,9 +29,9 @@
     "react-dom": "^19.2.7",
     "react-helmet-async": "^3.0.0",
     "react-hot-toast": "^2.6.0",
-    "react-router-dom": "^7.18.1",
+    "react-router-dom": "^7.18.7",
     "recharts": "^3.10.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/react": "^19.2.17",

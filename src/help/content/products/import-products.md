@@ -74,7 +74,7 @@ Up to 10 names fit on one row, and 20 photos on one colour. Capital or small let
 :::note What happens to each photo
 - A big photo is made smaller before it goes up. Photos up to 15 MB are fine.
 - A phone photo that was saved sideways is turned the right way up.
-- An iPhone **HEIC** photo cannot be used. Save it as a JPEG first. On the iPhone: **Settings > Camera > Formats > Most Compatible**.
+- An iPhone **HEIC** photo works only where the browser can open it (Safari). Elsewhere, save it as a JPEG first: on the iPhone, **Settings > Camera > Formats > Most Compatible**.
 - A file that is not really a photo (empty or damaged) is skipped, and named on the screen.
 - A photo that is already on the product is skipped, so importing the same sheet twice never adds it twice.
 :::

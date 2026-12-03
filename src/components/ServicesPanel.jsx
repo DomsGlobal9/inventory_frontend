@@ -7,6 +7,7 @@ import { Loader2, Sparkles, ShieldCheck, QrCode } from 'lucide-react';
 import { useMyServices, useMyTryOnUsage } from '../hooks/useTeam';
 import CatalogUsageTiles from './tryon/CatalogUsageTiles';
 import PageHelp from './common/PageHelp';
+import { FEATURES } from '../lib/features';
 
 /**
  * Settings -> APIs & Services, as a merchant sees it.
@@ -250,7 +251,7 @@ export default function ServicesPanel() {
               )}
 
               {svc.active && <UsageBar usage={usageFor[svc.id]} unit={UNIT_FOR[svc.id]} />}
-              {svc.id === 'SHOPPER_TRYON' && <KioskLink />}
+              {FEATURES.tryOnKiosk && svc.id === 'SHOPPER_TRYON' && <KioskLink />}
             </div>
           );
         })

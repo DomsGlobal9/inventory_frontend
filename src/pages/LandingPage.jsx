@@ -155,8 +155,14 @@ export default function LandingPage() {
                 <section className="lx-hero">
           <div className="lx-hero-grid">
             <div className="lx-hero-words">
-              <h1 className="lx-h1">Your whole shop.<br />One app.</h1>
-              <Arrive delay={0.4}>
+              <h1 className="lx-h1">
+                {/* The entrance (owner, 7 Dec: "add the smooth landing animation back"): word by word, starting with
+                    the first paint and done in about half a second. Plain CSS, so it never waits for a script. */}
+                {['Your', 'whole', 'shop.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}
+                <br />
+                {['One', 'app.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i + 3 }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}
+              </h1>
+              <Arrive className="lx-in-up" style={{ '--d': '180ms' }}>
                 <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree shops and clothing boutiques.</p>
                 <div className="lx-acts">
                   <Link to="/signup" className="lx-btn">Start free <ArrowRight size={17} aria-hidden="true" /></Link>
@@ -165,7 +171,7 @@ export default function LandingPage() {
               </Arrive>
             </div>
             {/* The computer and the phone together: the shop's dashboard, and its ScaleEzy Store page in front. */}
-            <div className="lx-hero-art" aria-hidden="true">
+            <div className="lx-hero-art lx-in-up" aria-hidden="true" style={{ '--d': '120ms' }}>
               <div className="lx-hero-desk"><HeroWindow /></div>
               <div className="lx-hero-front"><Phone><StoreScreen eager /></Phone></div>
               <div className="lx-hero-phone"><HeroPhone /></div>

@@ -65,6 +65,11 @@
 .lx-hero .lx-lead { margin-top: 24px; }
 .lx-hero .lx-h1 { font-size: clamp(44px, 4.8vw, 84px); }
 .lx-word { display: inline-block; }
+/* The landing entrance: starts on the first paint, finished within about 0.6 s. */
+.lx-in-word { animation: lxWordIn 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.lx-in-up { animation: lxUpIn 640ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes lxWordIn { from { opacity: 0; transform: translateY(.45em); } to { opacity: 1; transform: none; } }
+@keyframes lxUpIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 .lx-acts { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-top: 36px; }
 /* Everything stays inside the frame (owner, 7 Dec: the window running off the edge looked cut off). The phone stands
    at the window's bottom-left corner, clear of the app's menu. */

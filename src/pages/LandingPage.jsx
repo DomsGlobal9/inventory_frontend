@@ -5,8 +5,9 @@ import { ArrowRight, Plus } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../context/AuthContext';
 import BrandLockup from '../components/BrandLockup';
-import { HeroWindow, HeroPhone, StockWindow } from './landing/pictures';
+import { HeroWindow, HeroPhone, StockWindow, Phone, StoreScreen } from './landing/pictures';
 import PhoneStory from './landing/PhoneStory';
+import Lineup from './landing/Lineup';
 import './landing/landing.css';
 
 /**
@@ -79,7 +80,7 @@ const DRIFTERS = [
 const FACTS = [
   ['Find it in a second', 'Scan the tag with any phone camera, or type half a name.'],
   ['Buy before you run out', 'Purchase orders go to your supplier on WhatsApp. What arrives is counted in.'],
-  ['Every store, one stock', 'Move pieces between shops and godowns. Each one keeps its own count.']
+  ['Every branch, one stock', 'Move pieces between branches and godowns. Each one keeps its own count.']
 ];
 
 const INDIA = [
@@ -130,7 +131,7 @@ export default function LandingPage() {
   // on one render is "Rendered fewer hooks than expected" -- the whole page in the error boundary.
   //
   // The page scrolls inside its own box (the app gives html and body overflow: hidden), so the nav and the phone
-  // story both listen to this box, never to window.
+  // story listen to this box, never to window.
   const scrollerRef = useRef(null);
   const lastY = useRef(0);
   const [navHidden, setNavHidden] = useState(false);
@@ -179,33 +180,44 @@ export default function LandingPage() {
       </nav>
 
       <main>
-        {/* Hero: the headline, then the product, flat and still (owner, 7 Dec: the tilting window was too much). */}
-        <section className="lx-hero">
-          <div className="lx-wrap">
-            <h1 className="lx-h1"><Rising lines={['Your whole shop.', 'One app.']} /></h1>
-            <Arrive delay={0.4}>
-              <p className="lx-lead">Stock, the billing counter, WhatsApp and your online shop, made for saree shops and clothing boutiques.</p>
-              <div className="lx-acts">
-                <Link to="/signup" className="lx-btn">Start free <ArrowRight size={17} aria-hidden="true" /></Link>
-                <button type="button" className="lx-link" onClick={() => goTo('how')}>See how it works</button>
-              </div>
-            </Arrive>
+                <section className="lx-hero">
+          <div className="lx-hero-grid">
+            <div className="lx-hero-words">
+              <h1 className="lx-h1"><Rising lines={['Your whole shop.', 'One app.']} /></h1>
+              <Arrive delay={0.4}>
+                <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree shops and clothing boutiques.</p>
+                <div className="lx-acts">
+                  <Link to="/signup" className="lx-btn">Start free <ArrowRight size={17} aria-hidden="true" /></Link>
+                  <button type="button" className="lx-link" onClick={() => goTo('how')}>See how it works</button>
+                </div>
+              </Arrive>
+            </div>
+            {/* The computer and the phone together: the shop's dashboard, and its ScaleEzy Store page in front. */}
+            <motion.div className="lx-hero-art" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+              <div className="lx-hero-desk"><HeroWindow /></div>
+              <motion.div className="lx-hero-front" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}>
+                <Phone><StoreScreen /></Phone>
+              </motion.div>
+              <div className="lx-hero-phone"><HeroPhone /></div>
+            </motion.div>
           </div>
-          <motion.div className="lx-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-            <div className="lx-hero-desk"><HeroWindow /></div>
-            <div className="lx-hero-phone" aria-hidden="true"><HeroPhone /></div>
-          </motion.div>
         </section>
+
+        {/* The products, by name. */}
+        <Lineup />
 
         {/* Stock */}
         <section className="lx-sec" aria-labelledby="lx-stock">
           <div className="lx-wrap">
-            <Arrive className="lx-chapter-head">
-              <h2 className="lx-h2" id="lx-stock">Every piece, counted. Every rack, known.</h2>
-              <p className="lx-lead">Each saree has its own barcode, its own place on a rack, and a history nobody can rub out. Scan it and you know what it cost, what it sells for and how many are left.</p>
-            </Arrive>
-            <StockWindow />
+            <div className="lx-split">
+              <Arrive className="lx-split-words">
+                <h2 className="lx-h2" id="lx-stock">Every piece, counted. Every rack, known.</h2>
+                <p className="lx-lead">Each saree has its own barcode, its own place on a rack, and a history nobody can rub out. Scan it and you know what it cost, what it sells for and how many are left.</p>
+              </Arrive>
+              <StockWindow />
+            </div>
             <div className="lx-facts">
               {FACTS.map(([h, p], i) => (
                 <Arrive key={h} className="lx-fact" delay={i * 0.08}><h3>{h}</h3><p>{p}</p></Arrive>
@@ -214,7 +226,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* The phone that turns: counter, WhatsApp, reels, try-on, online orders, the Day Book. */}
+        {/* The phone that turns round by itself: counter, WhatsApp, reels, try-on, online orders, the Day Book. */}
         <PhoneStory scrollerRef={scrollerRef} />
 
         {/* Made for Indian shops */}
@@ -313,22 +325,35 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* Footer: only links that go somewhere. */}
+      {/* Footer: the products by name, and only links that go somewhere. */}
       <footer className="lx-foot">
         <div className="lx-wrap">
-          <div className="lx-foot-top">
+          <div className="lx-foot-grid">
             <div>
-              <BrandLockup size="lg" />
-              <p>Stock, billing, WhatsApp and an online shop for saree shops and clothing boutiques.</p>
+              <p className="lx-foot-mark">scale<span>ezy</span></p>
+              <p className="lx-foot-say">Stock, the billing counter, your own online store and WhatsApp, for saree shops and clothing boutiques.</p>
+              <Link to="/signup" className="lx-btn">Start free <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
-            <div style={{ display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Link to="/login" className="lx-link">Log in</Link>
-              <Link to="/signup" className="lx-btn">Create your shop <ArrowRight size={16} aria-hidden="true" /></Link>
+            <div>
+              <h3>Products</h3>
+              <ul>{['ScaleEzy Inventory', 'ScaleEzy POS', 'ScaleEzy Store', 'ScaleEzy CRM', 'ScaleEzy Logistics'].map(n => <li key={n}>{n}</li>)}</ul>
+            </div>
+            <div>
+              <h3>Get going</h3>
+              <ul>
+                <li><Link to="/signup">Create your shop</Link></li>
+                <li><Link to="/login">Log in</Link></li>
+                <li><Link to="/help">Help, in 5 languages</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Talk to us</h3>
+              <ul><li><a href="mailto:inventory.scaleezy@gmail.com">inventory.scaleezy@gmail.com</a></li></ul>
             </div>
           </div>
-          <div className="lx-foot-bottom">
-            <span>© {new Date().getFullYear()} Scaleezy Inventory</span>
-            <a href="mailto:inventory.scaleezy@gmail.com">inventory.scaleezy@gmail.com</a>
+          <div className="lx-foot-end">
+            <span>© {new Date().getFullYear()} ScaleEzy</span>
+            <span>Made for Indian shops.</span>
           </div>
         </div>
       </footer>

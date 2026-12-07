@@ -1,66 +1,94 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useAnimate, useReducedMotion } from 'framer-motion';
+import { animate, motion, useInView, useMotionTemplate, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion';
 import { Phone, STORY } from './pictures';
 
 /**
- * One phone that stays on screen while the page scrolls, and turns to each new screen (7 Dec 2026, owner: "mobile
- * things need to change to another phone like rotating with new screen, be creative").
+ * One phone that turns round to each new screen (7 Dec 2026). The owner asked for both: "the mobile should
+ * automatically rotate, roundly, smooth transition" and "while scrolling, why is it not rotating".
  *
- *  - The section is tall; the stage inside it is sticky, so scrolling through it is what moves the story on.
- *  - Each step the phone turns edge-on, the screen is swapped while nobody can see it, and it turns back to face you.
- *  - For the Day Book it lies on its side: a wide report is what a phone turned sideways is for.
- *  - The step buttons jump straight to a step. Less motion asked for: the screen just changes.
+ * So the turn has two sources, added together:
+ *  - scrolling: the section is tall and its stage sticks, and the phone turns with the scroll, degree for degree,
+ *    so it moves exactly as fast as the finger or the wheel;
+ *  - by itself: once the scrolling stops it waits, then makes one smooth half turn to the next screen, round and
+ *    round. Stopping half way through a turn, it settles round to the nearest screen, never left edge-on.
  *
- * The page scrolls inside its own box (.lx, see LandingPage), not the window: progress is read from that box.
+ * A phone with two faces, like a coin: the face at the front shows this screen, the face behind shows the next one in
+ * the direction of the turn, so a screen is never swapped where you can see it. For the Day Book the phone also lies
+ * on its side, because a wide report is what a phone turned sideways is for.
+ *
+ * Held still while a pointer rests on it or a step is focused. Less motion asked for: no spin at all, the step words
+ * just change the screen.
  */
-const EDGE = 90;
+const N = STORY.length;
+const STAY_MS = 4200;      // how long a screen stays before it turns by itself
+const TURN_S = 1.1;        // one half turn by itself
+const QUIET_MS = 1600;     // how long after the last scroll before it moves by itself
+const mod = (j) => ((j % N) + N) % N;
+const EASE = [0.65, 0, 0.35, 1];
 
 export default function PhoneStory({ scrollerRef }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const phoneRef = useRef(null);
-  const [target, setTarget] = useState(0);
-  const [shown, setShown] = useState(0);
-  const [turnRef, animate] = useAnimate();
   const still = useReducedMotion();
+  const onScreen = useInView(stageRef, { amount: 0.5 });
+
+  const scrollDeg = useMotionValue(0);
+  const autoDeg = useMotionValue(0);
+  const total = useTransform(() => scrollDeg.get() + autoDeg.get());
+  const transform = useMotionTemplate`perspective(1600px) rotateY(${total}deg)`;
+
+  // Which screen faces you (k, counted in half turns, never wrapped) and which way the phone is going (dir).
+  const [at, setAt] = useState({ k: 0, dir: 1 });
+  useMotionValueEvent(total, 'change', (v) => {
+    const x = v / 180, k = Math.round(x), dir = x - k >= 0 ? 1 : -1;
+    setAt(a => (a.k === k && a.dir === dir ? a : { k, dir }));
+  });
+
+  const lastScroll = useRef(-1e9);
+  const settle = useRef(null);
+  const [held, setHeld] = useState(false);
   const [landScale, setLandScale] = useState(1);
 
-  // Which step the scroll is on.
+  /** Turn so that half turn number k is at the front, by itself, smoothly. */
+  const goTo = (k, duration = TURN_S) => {
+    if (still) { autoDeg.set(k * 180 - scrollDeg.get()); return; }
+    animate(autoDeg, k * 180 - scrollDeg.get(), { duration, ease: EASE });
+  };
+
+  // Scrolling turns it: across the section, one half turn per screen.
   useEffect(() => {
-    const box = scrollerRef.current, sec = sectionRef.current;
-    if (!box || !sec) return undefined;
+    const box = scrollerRef?.current, sec = sectionRef.current;
+    if (!box || !sec || still) return undefined;
     const onScroll = () => {
       const r = sec.getBoundingClientRect();
       const run = r.height - box.clientHeight;
       if (run <= 0) return;
-      const p = Math.min(0.9999, Math.max(0, -r.top / run));
-      setTarget(Math.floor(p * STORY.length));
+      const p = Math.min(1, Math.max(0, -r.top / run));
+      const deg = p * (N - 1) * 180;
+      if (Math.abs(deg - scrollDeg.get()) < 0.01) return;
+      autoDeg.stop();
+      scrollDeg.set(deg);
+      lastScroll.current = performance.now();
+      // Stopped scrolling half way through a turn: settle round to the nearest screen.
+      clearTimeout(settle.current);
+      settle.current = setTimeout(() => goTo(Math.round(total.get() / 180), 0.5), 140);
     };
-    onScroll();
     box.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => { box.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
-  }, [scrollerRef]);
+    return () => { box.removeEventListener('scroll', onScroll); clearTimeout(settle.current); };
+  }, [scrollerRef, still]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Turn the phone to it: edge-on, swap the screen, back to the front. A newer step cancels a turn half done.
+  // By itself: on screen, not held, not just scrolled.
   useEffect(() => {
-    if (target === shown) return undefined;
-    if (still || !turnRef.current) { setShown(target); return undefined; }
-    let gone = false;
-    const dir = target > shown ? 1 : -1;
-    (async () => {
-      await animate(turnRef.current, { rotateY: -EDGE * dir }, { duration: 0.2, ease: [0.7, 0, 0.84, 0] });
-      if (gone) return;
-      setShown(target);
-      await animate(turnRef.current, { rotateY: EDGE * dir }, { duration: 0 });
-      if (gone) return;
-      await animate(turnRef.current, { rotateY: 0 }, { duration: 0.42, ease: [0.16, 1, 0.3, 1] });
-    })();
-    return () => { gone = true; };
-  }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (still || !onScreen || held) return undefined;
+    const t = setInterval(() => {
+      if (performance.now() - lastScroll.current < QUIET_MS) return;
+      goTo(Math.round(total.get() / 180) + 1);
+    }, STAY_MS);
+    return () => clearInterval(t);
+  }, [still, onScreen, held]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Lying on its side it is as wide as it was tall: shrink it to fit the stage.
-  const landscape = !!STORY[shown].landscape;
+  // Lying on its side it is as wide as it was tall: shrink it to fit.
   useEffect(() => {
     const fit = () => {
       const w = stageRef.current?.clientWidth ?? 0, h = phoneRef.current?.offsetHeight ?? 1;
@@ -71,39 +99,61 @@ export default function PhoneStory({ scrollerRef }) {
     return () => window.removeEventListener('resize', fit);
   }, []);
 
+  // The two faces: each shows the nearest half turn of its own parity, so the one behind is always the next screen
+  // in the direction the phone is turning.
+  const { k, dir } = at;
+  const front = mod(k) % 2 === 0 ? 0 : 1;
+  const nearest = (parity) => (((k % 2) + 2) % 2 === parity ? k : k + dir);
+  const faces = [nearest(0), nearest(1)];
+  const shown = mod(k);
+  const step = STORY[shown];
+  const landscape = !!step.landscape;
+
   const jump = (i) => {
-    const box = scrollerRef.current, sec = sectionRef.current;
-    if (!box || !sec) return;
-    const top = box.scrollTop + sec.getBoundingClientRect().top - box.getBoundingClientRect().top;
-    const run = sec.offsetHeight - box.clientHeight;
-    box.scrollTo({ top: top + ((i + 0.5) / STORY.length) * run, behavior: still ? 'auto' : 'smooth' });
+    const ahead = mod(i - shown);
+    goTo(k + ahead);
+    lastScroll.current = -1e9;
   };
 
-  const step = STORY[shown];
-  const Screen = step.Screen;
   return (
     <section ref={sectionRef} className="lx-story" id="how" aria-labelledby="lx-story-title"
-      style={{ height: `calc(${STORY.length} * 80vh + 100vh)` }}>
-      <div className="lx-story-stage">
+      style={{ height: still ? 'auto' : `calc(100vh + ${N - 1} * 55vh)` }}>
+      <div className="lx-story-stage" ref={stageRef}
+        onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}>
         <div className="lx-story-text">
-          <motion.div key={step.key} initial={still ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div key={step.key} initial={still ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
             <p className="lx-story-kicker">{step.kicker}</p>
             <h2 className="lx-h2" id="lx-story-title" aria-live="polite">{step.title}</h2>
             <p>{step.text}</p>
           </motion.div>
           <div className="lx-steps" role="group" aria-label="Steps">
             {STORY.map((s, i) => (
-              <button key={s.key} type="button" className={`lx-step ${i === shown ? 'on' : ''}`} aria-pressed={i === shown} onClick={() => jump(i)}>{s.step}</button>
+              <button key={i === shown ? `${s.key}-${k}` : s.key} type="button" aria-pressed={i === shown} onClick={() => jump(i)}
+                className={`lx-step ${i === shown ? 'on' : ''} ${i === shown && !still && onScreen && !held ? 'is-running' : ''}`}
+                style={{ '--stay': `${STAY_MS}ms` }}>
+                {s.step}
+              </button>
             ))}
           </div>
         </div>
-        <div className="lx-phone-stage" ref={stageRef} aria-hidden="true">
-          <motion.div animate={{ rotate: landscape ? -90 : 0, scale: landscape ? landScale : 1 }}
-            transition={still ? { duration: 0 } : { duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
-            <div ref={turnRef} className="lx-turn">
-              <Phone phoneRef={phoneRef}><Screen key={step.key} /></Phone>
-            </div>
-          </motion.div>
+        <div className="lx-phone-stage" aria-hidden="true">
+          <div className="lx-spin" style={{
+            transform: `rotate(${landscape ? -90 : 0}deg) scale(${landscape ? landScale : 1})`,
+            transition: still ? 'none' : `transform ${TURN_S * 1000}ms cubic-bezier(.65, 0, .35, 1)`
+          }}>
+            <motion.div className="lx-coin" style={{ transform }}>
+              {faces.map((j, f) => {
+                const Screen = STORY[mod(j)].Screen;
+                return (
+                  <div key={f} className={`lx-face ${f === front ? 'is-front' : ''}`} style={{ transform: f === 1 ? 'rotateY(180deg)' : 'none' }}>
+                    <Phone phoneRef={f === 0 ? phoneRef : undefined}><Screen key={j} /></Phone>
+                  </div>
+                );
+              })}
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>

@@ -38,7 +38,7 @@ The scanner types wherever the cursor is. So the box must be **active** first: c
 
 | Screen | Box | What a scan does |
 |---|---|---|
-| **Top of every screen** | **Search products, SKU, barcode...** | Opens that item. On a phone, tap the 🔍 at the top first. |
+| **Top of every screen** | **Search customers, bills, products...** | Opens that item. On a phone, tap the 🔍 at the top first. |
 | **Stock count** (while counting) | **Scan barcode or search SKU...** | Finds the item and puts the cursor in its count box. Type how many you counted. |
 | **Shelves → Where is it?** | **Scan a tag or shelf label, or type saree, SKU, colour…** | A price tag shows where that item is. A shelf label shows what is on that shelf. |
 | **Shelves → Put away** | **Scan the tag or filter…**, then **Scan the shelf label — it saves straight away** | Scan the item, then the shelf. It saves at once. |
@@ -48,7 +48,9 @@ The scanner types wherever the cursor is. So the box must be **active** first: c
 
 The picture below shows the search at the top of the screen, on a computer.
 
-![The Dashboard. The search box at the top, Search products, SKU, barcode..., is marked 1.](2-top-search.webp "Nothing found shows a message and keeps the code in the box.")
+Typing shows suggestions as you go: customers, bills, suppliers and products. Part of a phone number is enough, for example 98480. Use the arrow keys and Enter, or tap one.
+
+![The Dashboard. The search box at the top, Search customers, bills, products..., is marked 1.](2-top-search.webp "Nothing found shows a message and keeps the code in the box.")
 
 ## Scan with a phone or tablet camera
 

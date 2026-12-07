@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Bell, Settings, User, Menu, Loader2, LogOut, CheckCheck, Sun, Moon, Pin, X, HelpCircle, ScanLine } from 'lucide-react';
+import { useSuggestions, SuggestList, SS_CSS } from './SearchSuggestions';
 import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
@@ -221,7 +222,33 @@ export default function TopNav({ onMenuClick }) {
     }
   };
 
-  const handleSearch = (e) => { if (e.key === 'Enter') runSearch(query); };
+  /*
+   * Suggestions as you type (7 Dec 2026): customers, bills, suppliers, purchase orders and products, half a phone
+   * number included. Arrow keys move, Enter opens the one chosen; Enter with none chosen is the scanner's exact search,
+   * exactly as before, so a scanned barcode still jumps straight to its piece.
+   */
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const sugg = useSuggestions(query, { enabled: suggestOpen });
+  const typed = (v) => { setQuery(v); setSuggestOpen(true); setActive(-1); };
+  const pick = (to) => { setSuggestOpen(false); setActive(-1); setQuery(''); setSearchOpen(false); navigate(to); };
+  const handleSearch = (e) => {
+    const n = sugg.items.length;
+    if (e.key === 'ArrowDown' && n) { e.preventDefault(); setSuggestOpen(true); setActive(i => (i + 1) % n); return; }
+    if (e.key === 'ArrowUp' && n) { e.preventDefault(); setActive(i => (i <= 0 ? n - 1 : i - 1)); return; }
+    if (e.key === 'Escape') { setSuggestOpen(false); setActive(-1); return; }
+    if (e.key === 'Enter') {
+      if (suggestOpen && active >= 0 && sugg.items[active]) { e.preventDefault(); pick(sugg.items[active].url); return; }
+      setSuggestOpen(false);
+      runSearch(query);
+    }
+  };
+  const comboProps = (listId) => ({
+    role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': suggestOpen && sugg.asked,
+    'aria-controls': listId, 'aria-activedescendant': active >= 0 ? `${listId}-opt-${active}` : undefined,
+    onFocus: () => { if (query.trim()) setSuggestOpen(true); },
+    onBlur: () => setSuggestOpen(false)
+  });
 
   /* A scanned code searches at once -- the person is holding a saree, not a keyboard. */
   const onScanned = (code) => { setScanning(false); setQuery(code); runSearch(code); };
@@ -264,6 +291,7 @@ export default function TopNav({ onMenuClick }) {
           /* The search box is mobile-hide, so a phone had no way to search or scan at all. This
              button takes its place and opens the same search over the page. */
           .nav-search-btn { display: none; }
+          ${SS_CSS}
           @media (max-width: 1024px) {
             .nav-search-btn { display: inline-flex; color: var(--text-primary); }
           }
@@ -288,6 +316,7 @@ export default function TopNav({ onMenuClick }) {
         </button>
 
         <div className="mobile-hide" data-tour="search" style={{
+          position: 'relative',
           display: 'flex',
           alignItems: 'center',
           backgroundColor: 'var(--bg-input)',
@@ -306,10 +335,11 @@ export default function TopNav({ onMenuClick }) {
         <input
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => typed(e.target.value)}
           onKeyDown={handleSearch}
-          placeholder="Search products, SKU, barcode..."
-          aria-label="Search products, SKU or barcode"
+          {...comboProps('top-suggest')}
+          placeholder="Search customers, bills, products..."
+          aria-label="Search customers, bills, suppliers or products"
           style={{
             background: 'transparent',
             border: 'none',
@@ -334,6 +364,8 @@ export default function TopNav({ onMenuClick }) {
             <ScanLine size={18} />
           </button>
         )}
+        {suggestOpen && <SuggestList id="top-suggest" className="ss-pop" query={query} s={sugg} active={active} onActive={setActive}
+          onPick={(it) => pick(it.url)} onSeeAll={pick} />}
         </div>
         
         {locations.length > 0 && (
@@ -565,10 +597,11 @@ export default function TopNav({ onMenuClick }) {
                 autoFocus
                 className="input-field"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => typed(e.target.value)}
                 onKeyDown={handleSearch}
-                placeholder="Name, SKU or barcode"
-                aria-label="Search products, SKU or barcode"
+                {...comboProps('phone-suggest')}
+                placeholder="Name, phone, bill or SKU"
+                aria-label="Search customers, bills, suppliers or products"
                 style={{ flex: 1, minWidth: 0 }}
               />
               <button type="button" className="btn-icon" onClick={() => setSearchOpen(false)} aria-label="Close search">
@@ -576,6 +609,8 @@ export default function TopNav({ onMenuClick }) {
               </button>
             </div>
 
+            {suggestOpen && <SuggestList id="phone-suggest" query={query} s={sugg} active={active} onActive={setActive}
+              onPick={(it) => pick(it.url)} onSeeAll={pick} />}
             <div style={{ display: 'flex', gap: '8px' }}>
               <button type="button" className="btn-primary" onClick={() => runSearch(query)}
                 disabled={!query.trim() || isSearching} style={{ flex: 1 }}>

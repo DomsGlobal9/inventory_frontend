@@ -10,8 +10,24 @@ import { useAuth } from '../context/AuthContext';
 const CRM_APP = String(import.meta.env.VITE_CRM_APP_URL ?? 'https://scaleezy-crm-frontend.vercel.app').trim().replace(/\/+$/, '');
 const POS_APP = String(import.meta.env.VITE_POS_APP_URL ?? 'https://pos.scaleezy.com').trim().replace(/\/+$/, '');
 
+/**
+ * The POS does not run on phones (POS till 98c0762, 7 Dec 2026): a phone opening it gets only a notice. So on a phone
+ * the POS row says where to open it instead of offering a button that leads to that notice. The same test as the
+ * till's own isPhone() (pos frontend PhoneGate.jsx): a touch screen whose short side is under 600 px, measured on the
+ * screen, not the window, so a narrow window on a computer is not a phone.
+ */
+function isPhone() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const shortSide = Math.min(window.screen?.width ?? Infinity, window.screen?.height ?? Infinity);
+  return touch && shortSide < 600;
+}
+const ON_A_PHONE = isPhone();
+
 const APPS = {
-  pos: { name: 'ScaleEzy POS', line: 'Billing at the counter. Sign in with the POS login sent to you by email.', href: POS_APP },
+  pos: ON_A_PHONE
+    ? { name: 'ScaleEzy POS', line: 'Open the POS on the counter computer or tablet.', href: null }
+    : { name: 'ScaleEzy POS', line: 'Billing at the counter. Sign in with the POS login sent to you by email.', href: POS_APP },
   crm: { name: 'ScaleEzy CRM', line: 'Your customers, follow-ups and offers. Sign in with this same email and password.', href: CRM_APP },
   boutique: { name: 'Your Boutique app', line: 'Runs on ScaleEzy. Open it as you always do.', href: null }
 };

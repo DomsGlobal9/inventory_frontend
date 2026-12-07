@@ -24,6 +24,7 @@
 .lx h1, .lx h2, .lx h3 { margin: 0; color: var(--m-ink); }
 .lx-h1 { font-size: clamp(44px, 8.4vw, 92px); line-height: 1.02; letter-spacing: -.04em; font-weight: 650; }
 .lx-h2 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -.03em; font-weight: 650; }
+.lx-kicker { font-size: 15px; font-weight: 600; color: var(--m-primary); margin: 0 0 14px; }
 .lx-lead { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.5; color: var(--m-muted); max-width: 42ch; margin: 20px 0 0; }
 
 /* Buttons and links */
@@ -239,7 +240,7 @@
 .lx-reel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .lx-piece { border-radius: 10px; overflow: hidden; border: 1px solid #E3E7E1; animation: lxRise 300ms var(--ease-out) both; }
 .lx-piece .img { height: 118px; position: relative; }
-.lx-piece .img::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: repeating-linear-gradient(90deg, rgba(255, 215, 90, .9) 0 4px, rgba(170, 120, 20, .9) 4px 6px); }
+div.lx-piece .img::after, .lx-piece div.img::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: repeating-linear-gradient(90deg, rgba(255, 215, 90, .9) 0 4px, rgba(170, 120, 20, .9) 4px 6px); }
 .lx-piece div:last-child { padding: 7px 8px; font-size: 11.5px; }
 .lx-piece b { display: block; font-size: 12.5px; }
 .lx-try { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -260,28 +261,9 @@
 .lx-db-bars i.o { background: #A6D92B; }
 .lx-chip { display: inline-block; font-size: 11px; color: #5B675E; border: 1px solid #E3E7E1; border-radius: 4px; padding: 0 5px; }
 
-/* The products, by name: big names on the left, the chosen one's screen on the right. */
-.lx-lineup-head { max-width: 720px; margin-bottom: clamp(40px, 6vw, 72px); }
-.lx-lineup-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-.lx-names { display: flex; flex-direction: column; gap: 6px; }
-.lx-name { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 14px 0;
-  cursor: pointer; font: inherit; color: var(--m-muted); position: relative; }
-.lx-name-title { display: block; font-size: clamp(24px, 3vw, 38px); line-height: 1.1; font-weight: 650; letter-spacing: -.025em;
-  transition: color 200ms var(--ease-out); }
-.lx-name-line { display: block; max-width: 46ch; color: var(--m-muted); font-size: 16px; line-height: 1.5; overflow: hidden;
-  max-height: 0; opacity: 0; margin-top: 0; transition: opacity 200ms var(--ease-out); }
-.lx-name:hover .lx-name-title { color: color-mix(in srgb, var(--m-ink) 70%, var(--m-muted)); }
-.lx-name.on .lx-name-title { color: var(--m-ink); }
-.lx-name.on .lx-name-line { max-height: 6em; opacity: 1; margin-top: 10px; }
-.lx-lineup-phone { display: flex; justify-content: center; }
-.lx-lineup-phone .lx-screen { position: relative; }
-@media (max-width: 860px) {
-  .lx-lineup-grid { grid-template-columns: 1fr; }
-  .lx-lineup-phone { order: -1; }
-  .lx-lineup-phone .lx-phone { --pw: 236px; --ph: 488px; --k: .7857; border-radius: 38px; padding: 8px; }
-  .lx-lineup-phone .lx-screen { border-radius: 31px; }
-  .lx-name { padding: 10px 0; }
-}
+/* A line between two white sections, so the page does not run together (owner, 7 Dec: "you removed the section
+   lines also, it looks odd"). Lines between the items inside a list stay out: [[no divider lines]]. */
+.lx-rule { border-top: 1px solid var(--m-line); }
 
 /* Made for Indian shops */
 .lx-india { display: grid; grid-template-columns: 1fr 1.3fr; gap: 64px; }

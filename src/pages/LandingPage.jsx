@@ -7,7 +7,6 @@ import { useAuth } from '../context/AuthContext';
 import BrandLockup from '../components/BrandLockup';
 import { HeroWindow, HeroPhone, StockWindow, Phone, StoreScreen } from './landing/pictures';
 import PhoneStory from './landing/PhoneStory';
-import Lineup from './landing/Lineup';
 import './landing/landing.css';
 
 /**
@@ -205,14 +204,12 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* The products, by name. */}
-        <Lineup />
-
         {/* Stock */}
-        <section className="lx-sec" aria-labelledby="lx-stock">
+        <section className="lx-sec lx-rule" aria-labelledby="lx-stock">
           <div className="lx-wrap">
             <div className="lx-split">
               <Arrive className="lx-split-words">
+                <p className="lx-kicker">ScaleEzy Inventory</p>
                 <h2 className="lx-h2" id="lx-stock">Every piece, counted. Every rack, known.</h2>
                 <p className="lx-lead">Each saree has its own barcode, its own place on a rack, and a history nobody can rub out. Scan it and you know what it cost, what it sells for and how many are left.</p>
               </Arrive>
@@ -242,7 +239,7 @@ export default function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <section className="lx-sec" id="faq" aria-labelledby="lx-faq" style={{ paddingTop: 0 }}>
+        <section className="lx-sec lx-rule" id="faq" aria-labelledby="lx-faq">
           <div className="lx-wrap" style={{ maxWidth: 860 }}>
             <h2 className="lx-h2" id="lx-faq" style={{ marginBottom: 32 }}>Questions shop owners ask first</h2>
             <div className="lx-faq">

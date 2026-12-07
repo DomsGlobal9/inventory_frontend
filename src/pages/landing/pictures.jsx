@@ -209,7 +209,7 @@ export function WhatsAppScreen() {
 }
 
 const PIECES = [
-  ['Kanchi pattu', '₹12,500', 'linear-gradient(160deg,#C2185B 0 55%,#8E1243 55% 60%,#C2185B 60%)'],
+  ['Organza saree', '₹9,800', null],
   ['Banarasi georgette', '₹8,500', 'linear-gradient(160deg,#0E6E7A 0 55%,#08525B 55% 60%,#0E6E7A 60%)'],
   ['Gadwal cotton', '₹3,400', 'linear-gradient(160deg,#D99A1E 0 55%,#A9740E 55% 60%,#D99A1E 60%)'],
   ['Ikat silk', '₹6,900', 'repeating-linear-gradient(135deg,#2E3A87 0 10px,#EFE6D2 10px 13px,#2E3A87 13px 22px)']
@@ -223,7 +223,8 @@ function ReelScreen() {
       <div className="lx-reel-grid">
         {PIECES.map(([n, p, bg], i) => (
           <div className="lx-piece" key={n} style={{ animationDelay: `${150 + i * 110}ms` }}>
-            <div className="img" style={{ background: bg }} />
+            {bg ? <div className="img" style={{ background: bg }} />
+              : <img className="img" src="/landing/saree-organza-rose.webp" alt="" loading="lazy" style={{ width: '100%', objectFit: 'cover', objectPosition: '50% 0', display: 'block' }} />}
             <div><b>{n}</b>{p}{i === 0 ? <span style={{ color: '#B3261E' }}> · 2 left</span> : null}</div>
           </div>
         ))}
@@ -232,20 +233,13 @@ function ReelScreen() {
   );
 }
 
-function Figure({ drape }) {
+/** The shopper's own photo, drawn as a plain figure: the try-on result beside it is the real saree. */
+function Figure() {
   return (
     <svg viewBox="0 0 120 300" width="100%" height="100%" aria-hidden="true">
       <circle cx="60" cy="52" r="20" fill="#C9A27E" />
       <path d="M38 52c0-16 10-28 22-28s22 12 22 28c-4-10-12-14-22-14s-18 4-22 14z" fill="#2B1D14" />
-      <path d="M44 80h32l10 60-6 140H40l-6-140z" fill={drape ? 'none' : '#B8C2BA'} />
-      {drape && (
-        <g className="lx-drape">
-          <path d="M44 80h32l12 64-8 136H40l-8-136z" fill="#C2185B" />
-          <path d="M76 80l14 60-30 40-16-24 28-30z" fill="#8E1243" />
-          <path d="M32 266h56v14H32z" fill="#E5B848" />
-          <path d="M82 92l6 40-4 4-6-40z" fill="#E5B848" />
-        </g>
-      )}
+      <path d="M44 80h32l10 60-6 140H40l-6-140z" fill="#B8C2BA" />
     </svg>
   );
 }
@@ -253,33 +247,16 @@ export function TryOnScreen() {
   return (
     <div className="lx-s-pad">
       <p className="lx-s-title">Try it on</p>
-      <div className="lx-s-sub">Kanchi pattu, rani pink</div>
+      <div className="lx-s-sub">Organza saree, rose pink</div>
       <div className="lx-try">
         <figure><Figure /><figcaption>Your photo</figcaption></figure>
-        <figure><Figure drape /><figcaption>Wearing it</figcaption></figure>
+        <figure><img src="/landing/saree-organza-rose.webp" alt="" loading="lazy" className="lx-drape" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0', display: 'block' }} /><figcaption>Wearing it</figcaption></figure>
       </div>
       <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div style={{ height: 42, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Add to bag</div>
         <div style={{ height: 42, borderRadius: 99, border: '1px solid #E3E7E1', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Try another</div>
       </div>
       <div className="lx-s-sub" style={{ marginTop: 10, textAlign: 'center' }}>In the phone's browser. No app to install.</div>
-    </div>
-  );
-}
-
-function OrderScreen() {
-  const steps = [['Order placed', 'From your reel link · 12:30 pm', true], ['Paid by UPI', '₹8,500, straight to your account', true], ['Stock held for her', 'Nobody at the counter can sell it', true], ['Packed', 'Ready for the courier', false]];
-  return (
-    <div className="lx-s-pad">
-      <div className="lx-s-sub">Orders · Online</div>
-      <p className="lx-s-title">Banarasi georgette, peacock</p>
-      <div className="lx-s-sub">Meera Iyer · Chennai</div>
-      <div style={{ marginTop: 14, borderTop: '1px solid #E3E7E1' }}>
-        {steps.map(([t, s, done], i) => (
-          <div key={t} className={`lx-order-step ${done ? 'done' : ''}`} style={{ animationDelay: `${200 + i * 260}ms` }}><i /><div><b style={{ fontWeight: 600 }}>{t}</b><small>{s}</small></div></div>
-        ))}
-      </div>
-      <div style={{ marginTop: 10, padding: 12, borderRadius: 12, background: '#F2F4EF', fontSize: 12 }}>The same list as the counter: one place for every sale.</div>
     </div>
   );
 }
@@ -316,7 +293,7 @@ export function StoreScreen() {
       </div>
       {/* A real photo (from the TryOn landing page, the owner's own), cropped to the one saree. */}
       <img src="/landing/saree-organza-rose.webp" alt="" loading="lazy" decoding="async"
-        style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover', objectPosition: '50% 22%', display: 'block' }} />
+        style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover', objectPosition: '50% 0%', display: 'block' }} />
       <div style={{ padding: '14px 16px 18px' }}>
         <b style={{ fontSize: 17, fontWeight: 650, display: 'block' }}>Organza saree, rose pink</b>
         <span className="lx-s-sub">Zari embroidered border · 2 left</span>
@@ -370,9 +347,10 @@ export function LogisticsScreen() {
 
 export const STORY = [
   { key: 'pay', step: 'Pay', kicker: 'ScaleEzy POS', title: 'Scan, show the code, done.', text: 'The bill is ready as the tag is scanned. The customer pays by UPI, cash or card, and the stock comes off by itself.', Screen: CounterScreen },
-  { key: 'bill', step: 'Bill', kicker: 'On their WhatsApp', title: 'The bill reaches their phone.', text: 'Before they reach the door: the bill, and the points they earned for next time.', Screen: WhatsAppScreen },
-  { key: 'reel', step: 'Reels', kicker: 'ScaleEzy Store', title: 'Every reel sells.', text: 'Each reel gets one link with the pieces in it. Shoppers buy from it, and what is sold online comes off the same stock.', Screen: ReelScreen },
+  { key: 'bill', step: 'Bill', kicker: 'ScaleEzy POS', title: 'The bill reaches their phone.', text: 'Before they reach the door: the bill on WhatsApp, and the points they earned for next time.', Screen: WhatsAppScreen },
+  { key: 'reel', step: 'Reels', kicker: 'ScaleEzy Store', title: 'Your own online store.', text: 'Like Shopify, but on the same stock as your counter. Every reel gets one link with the pieces in it, and online orders are paid by UPI straight to you.', Screen: ReelScreen },
   { key: 'try', step: 'Try on', kicker: 'ScaleEzy Store', title: 'They see it on themselves.', text: 'Shoppers try a saree on their own photo, in about a minute, in their phone’s browser.', Screen: TryOnScreen },
-  { key: 'order', step: 'Orders', kicker: 'ScaleEzy Store', title: 'Paid to you. Held for them.', text: 'Online orders are paid by UPI straight to you, the piece is held so the counter cannot sell it twice, and it sits in the same list as every other sale.', Screen: OrderScreen },
-  { key: 'day', step: 'Day Book', kicker: 'At 10 pm', title: 'The day, added up.', text: 'Sales, profit, cash in the drawer and what is running low reach your WhatsApp every night, at the time you choose.', Screen: DayBookScreen, landscape: true }
+  { key: 'ship', step: 'Ship', kicker: 'ScaleEzy Logistics', title: 'Packed and on its way.', text: 'Online orders are packed, labelled and handed to the courier, and each order moves on by itself.', Screen: LogisticsScreen },
+  { key: 'crm', step: 'Customers', kicker: 'ScaleEzy CRM', title: 'Bring them back.', text: 'Every customer in one place: what they bought, their points and store credit, and offers on WhatsApp.', Screen: CrmScreen },
+  { key: 'day', step: 'Day Book', kicker: 'ScaleEzy Inventory', title: 'The day, added up at 10 pm.', text: 'Sales, profit, cash in the drawer and what is running low reach your WhatsApp every night, at the time you choose.', Screen: DayBookScreen, landscape: true }
 ];

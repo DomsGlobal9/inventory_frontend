@@ -205,7 +205,16 @@
 /* Screens are drawn at 280 x 600 and scaled to the phone: --k = (phone width - bezels) / 280. */
 .lx-sc { width: 280px; height: 600px; position: relative; transform-origin: 0 0; transform: scale(var(--k, 1)); }
 @media (max-width: 860px) { .lx-story .lx-phone { --pw: 236px; --ph: 488px; --k: .7857; border-radius: 38px; padding: 8px; } .lx-story .lx-screen { border-radius: 31px; } }
-@media (max-width: 860px) and (max-height: 700px) { .lx-story .lx-phone { --pw: 200px; --ph: 414px; --k: .6571; } }
+/* Short phones: the phone in the story is sized by the screen's height, so the words under it always fit. */
+@media (max-width: 860px) and (max-height: 800px) { .lx-story .lx-phone { --pw: 200px; --ph: 414px; --k: .6571; } }
+@media (max-width: 860px) and (max-height: 640px) {
+  .lx-story .lx-phone { --pw: 150px; --ph: 316px; --k: .4857; border-radius: 28px; padding: 6px; }
+  .lx-story .lx-screen { border-radius: 23px; }
+  .lx-story-text h2 { font-size: 24px; }
+  .lx-story-text p { font-size: 14.5px; }
+  .lx-story-stage { padding-top: 12px; }
+}
+@media (max-width: 860px) and (max-height: 600px) { .lx-story-text p:not(.lx-story-kicker) { display: none; } }
 @media (max-width: 360px) { .lx-hero-phone .lx-phone { --pw: 270px; --ph: 556px; --k: .8929; } }
 /* Landscape: the screen's own content is turned a quarter so it reads upright when the phone lies on its side. */
 .lx-land { position: absolute; top: 0; left: 0; width: 600px; height: 280px;
@@ -299,7 +308,9 @@ div.lx-piece .img::after, .lx-piece div.img::after { content: ''; position: abso
 .lx-foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; font-size: 15.5px; }
 .lx-foot li { color: #fff; }
 .lx-foot-end { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; margin-top: clamp(56px, 7vw, 96px); color: #9FB8A0; font-size: 13.5px; }
-@media (max-width: 860px) { .lx-foot-grid { grid-template-columns: 1fr 1fr; } .lx-foot-grid > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .lx-foot-grid { grid-template-columns: 1fr 1fr; gap: 36px; } .lx-foot-grid > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .lx-foot-grid { grid-template-columns: 1fr; } }
+.lx-foot li, .lx-foot a { overflow-wrap: anywhere; }
 
 /* The kept closing square's float (unchanged from before) */
 @keyframes lpFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }

@@ -224,7 +224,7 @@ function ReelScreen() {
         {PIECES.map(([n, p, bg], i) => (
           <div className="lx-piece" key={n} style={{ animationDelay: `${150 + i * 110}ms` }}>
             {bg ? <div className="img" style={{ background: bg }} />
-              : <img className="img" src="/landing/saree-organza-rose.webp" alt="" loading="lazy" style={{ width: '100%', objectFit: 'cover', objectPosition: '50% 0', display: 'block' }} />}
+              : <img className="img" src="/landing/saree-organza-pink.webp" alt="" loading="lazy" style={{ width: '100%', objectFit: 'cover', objectPosition: '50% 18%', display: 'block' }} />}
             <div><b>{n}</b>{p}{i === 0 ? <span style={{ color: '#B3261E' }}> · 2 left</span> : null}</div>
           </div>
         ))}
@@ -247,10 +247,10 @@ export function TryOnScreen() {
   return (
     <div className="lx-s-pad">
       <p className="lx-s-title">Try it on</p>
-      <div className="lx-s-sub">Organza saree, rose pink</div>
+      <div className="lx-s-sub">Banarasi silk saree, coral</div>
       <div className="lx-try">
         <figure><Figure /><figcaption>Your photo</figcaption></figure>
-        <figure><img src="/landing/saree-organza-rose.webp" alt="" loading="lazy" className="lx-drape" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0', display: 'block' }} /><figcaption>Wearing it</figcaption></figure>
+        <figure><img src="/landing/saree-banarasi-coral.webp" alt="" loading="lazy" className="lx-drape" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0', display: 'block' }} /><figcaption>Wearing it</figcaption></figure>
       </div>
       <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div style={{ height: 42, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Add to bag</div>
@@ -291,9 +291,9 @@ export function StoreScreen() {
       <div style={{ padding: '46px 16px 10px', borderBottom: '1px solid #E3E7E1', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <b style={{ fontSize: 15, letterSpacing: '-.01em' }}>Sri Lakshmi Silks</b><span className="lx-s-sub">Bag (1)</span>
       </div>
-      {/* A real photo (from the TryOn landing page, the owner's own), cropped to the one saree. */}
-      <img src="/landing/saree-organza-rose.webp" alt="" loading="lazy" decoding="async"
-        style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover', objectPosition: '50% 0%', display: 'block' }} />
+      {/* The owner's own photo (7 Dec 2026, "use this"): already the shape of this space, so nothing is cut off. */}
+      <img src="/landing/saree-organza-pink.webp" alt="" loading="lazy" decoding="async"
+        style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover', objectPosition: '50% 12%', display: 'block' }} />
       <div style={{ padding: '14px 16px 18px' }}>
         <b style={{ fontSize: 17, fontWeight: 650, display: 'block' }}>Organza saree, rose pink</b>
         <span className="lx-s-sub">Zari embroidered border · 2 left</span>

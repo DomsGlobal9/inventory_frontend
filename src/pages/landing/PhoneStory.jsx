@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, useInView, useMotionTemplate, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'framer-motion';
 import { Phone, STORY } from './pictures';
 
 /**
@@ -36,7 +36,13 @@ export default function PhoneStory({ scrollerRef }) {
   const scrollDeg = useMotionValue(0);
   const autoDeg = useMotionValue(0);
   const total = useTransform(() => scrollDeg.get() + autoDeg.get());
-  const transform = useMotionTemplate`perspective(1600px) rotateY(${total}deg)`;
+  // The turn, in real 3D (owner, 7 Dec 2026: "keep 3D only"). Each face turns on its own (the front to the angle, the
+  // back to the angle + 180), each with its own perspective and its back hidden. No shared preserve-3d space: that
+  // shared space is what let the browser slice a panel of the page through the phone mid-turn (the "green block").
+  const faceA = useTransform(total, (v) => `perspective(1600px) rotateY(${v.toFixed(3)}deg)`);
+  const faceB = useTransform(total, (v) => `perspective(1600px) rotateY(${(v + 180).toFixed(3)}deg)`);
+  // light falling off the glass as it turns away
+  const shadeA = useTransform(total, (v) => Math.max(0, 1 - Math.abs(Math.cos((v * Math.PI) / 180))) * 0.5);
 
   // Which screen faces you (k, counted in half turns, never wrapped) and which way the phone is going (dir).
   const [at, setAt] = useState({ k: 0, dir: 1 });
@@ -106,8 +112,8 @@ export default function PhoneStory({ scrollerRef }) {
     return () => ro.disconnect();
   }, []);
 
-  // The two faces: each shows the nearest half turn of its own parity, so the one behind is always the next screen
-  // in the direction the phone is turning.
+  // The two faces: each shows the nearest half turn of its own parity, so the one behind is always the next screen in
+  // the direction the phone is turning.
   const { k, dir } = at;
   const front = mod(k) % 2 === 0 ? 0 : 1;
   const nearest = (parity) => (((k % 2) + 2) % 2 === parity ? k : k + dir);
@@ -150,16 +156,17 @@ export default function PhoneStory({ scrollerRef }) {
             transform: `rotate(${landscape ? -90 : 0}deg) scale(${landscape ? landScale : 1})`,
             transition: still ? 'none' : `transform ${TURN_S * 1000}ms cubic-bezier(.65, 0, .35, 1)`
           }}>
-            <motion.div className="lx-coin" style={{ transform }}>
+            <div className="lx-coin">
               {faces.map((j, f) => {
                 const Screen = STORY[mod(j)].Screen;
                 return (
-                  <div key={f} className={`lx-face ${f === front ? 'is-front' : ''}`} style={{ transform: f === 1 ? 'rotateY(180deg)' : 'none' }}>
+                  <motion.div key={f} className={`lx-face ${f === front ? 'is-front' : ''}`} style={{ transform: f === 0 ? faceA : faceB }}>
                     <Phone phoneRef={f === 0 ? phoneRef : undefined}><Screen key={j} /></Phone>
-                  </div>
+                    <motion.span className="lx-coin-shade" style={{ opacity: shadeA }} />
+                  </motion.div>
                 );
               })}
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

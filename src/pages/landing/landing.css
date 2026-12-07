@@ -43,27 +43,51 @@
 .lx a:focus-visible, .lx button:focus-visible { outline: 2px solid var(--m-primary); outline-offset: 3px; border-radius: 8px; }
 
 /* Nav: floats, hides on the way down, comes back on the way up */
-.lx-nav {
-  position: sticky; top: 12px; z-index: 50; margin: 0 clamp(10px, 3vw, 40px); padding: 8px 8px 8px 18px;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 999px;
-  border: 1px solid var(--m-line); background: color-mix(in srgb, var(--m-paper) 80%, transparent);
-  backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
-  transition: transform 300ms var(--ease-out);
+/* Nav: full width, clear over the top, frosted glass once scrolled; steps aside on the way down. */
+.lx-nav { position: sticky; top: 0; z-index: 50; transition: transform 300ms var(--ease-out), background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.lx-nav.is-glass { background: color-mix(in srgb, var(--m-paper) 74%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--m-ink) 6%, transparent); }
+.lx-nav.is-hidden { transform: translateY(-100%); transition-timing-function: var(--ease-in); }
+.lx-nav-in { max-width: 1320px; margin: 0 auto; height: 68px; padding: 0 clamp(16px, 4vw, 48px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.lx-nav-logo { display: flex; align-items: center; text-decoration: none; justify-self: start; }
+.lx-nav-mid { display: flex; align-items: center; gap: 6px; }
+.lx-nav-end { display: flex; align-items: center; gap: 10px; justify-self: end; }
+.lx-nav-a { background: none; border: 0; cursor: pointer; font: inherit; font-size: 15px; font-weight: 500; color: var(--m-ink); opacity: .78;
+  text-decoration: none; padding: 10px 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px; transition: opacity 150ms var(--ease-out), background-color 150ms var(--ease-out); }
+.lx-nav-a:hover { opacity: 1; background: color-mix(in srgb, var(--m-ink) 5%, transparent); }
+.lx-nav-a svg { transition: transform 200ms var(--ease-out); } .lx-nav-a svg.is-up { transform: rotate(180deg); }
+.lx-menu { position: relative; }
+.lx-menu-panel { position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: 340px; padding: 8px; border-radius: 18px;
+  background: var(--m-card); box-shadow: 0 30px 60px -20px rgba(0,0,0,.35), 0 0 0 1px color-mix(in srgb, var(--m-ink) 7%, transparent);
+  animation: lxMenuIn 180ms var(--ease-out) both; }
+@keyframes lxMenuIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.lx-menu-item { display: block; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; padding: 11px 14px; border-radius: 12px; color: var(--m-ink); }
+.lx-menu-item:hover { background: color-mix(in srgb, var(--m-ink) 5%, transparent); }
+.lx-menu-item b { display: block; font-size: 15px; font-weight: 600; }
+.lx-menu-item span { display: block; font-size: 13.5px; color: var(--m-muted); margin-top: 2px; }
+.lx-nav-burger { display: none; background: none; border: 0; cursor: pointer; color: var(--m-ink); padding: 8px; border-radius: 10px; }
+.lx-sheet-nav { display: none; }
+@media (max-width: 860px) {
+  .lx-nav-in { grid-template-columns: 1fr auto; height: 60px; }
+  .lx-nav-mid, .lx-nav-login { display: none; }
+  .lx-nav-burger { display: inline-flex; }
+  .lx-sheet-nav { display: block; padding: 8px clamp(16px, 4vw, 48px) 20px; background: var(--m-card);
+    box-shadow: 0 30px 50px -24px rgba(0,0,0,.35); animation: lxMenuIn2 200ms var(--ease-out) both; }
+  @keyframes lxMenuIn2 { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .lx-sheet-label { display: block; font-size: 13px; color: var(--m-muted); padding: 8px 14px 2px; }
+  .lx-sheet-more { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; }
 }
-.lx-nav.is-hidden { transform: translateY(calc(-100% - 24px)); transition-timing-function: var(--ease-in); }
-.lx-nav-links { display: flex; align-items: center; gap: clamp(6px, 2vw, 24px); }
-.lx-nav-links .lx-quiet { background: none; border: 0; cursor: pointer; font: inherit; font-size: 14.5px; color: var(--m-muted);
-  text-decoration: none; padding: 10px 6px; }
-.lx-nav-links .lx-quiet:hover { color: var(--m-ink); }
-@media (max-width: 719px) { .lx-nav-links .lx-wide { display: none; } }
 
 /* Hero: words on the left, the computer and the phone on the right, using the whole width (owner, 7 Dec: "too
    middle"). Flat and still: no tilting window (owner: "don't flaunt the top screen"). */
 .lx-hero { padding: clamp(40px, 6vw, 72px) 0 clamp(72px, 9vw, 120px); overflow: hidden; }
-.lx-hero-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 4vw, 64px); align-items: center;
+.lx-hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 4vw, 64px); align-items: center;
   max-width: 1600px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); min-height: min(720px, calc(100svh - 110px)); }
 .lx-hero .lx-lead { margin-top: 24px; }
-.lx-hero .lx-h1 { font-size: clamp(44px, 4.8vw, 84px); }
+.lx-hero .lx-h1 { font-size: clamp(40px, 4.4vw, 70px); }
+/* Two statements, two lines: "Your whole shop." never breaks; the size keeps it inside its column. */
+.lx-h1-line { white-space: nowrap; }
+@media (max-width: 719px) { .lx-hero .lx-h1 { font-size: min(10.4vw, 56px); } }
 .lx-word { display: inline-block; }
 /* The landing entrance: starts on the first paint, finished within about 0.6 s. */
 .lx-in-word { animation: lxWordIn 520ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
@@ -97,7 +121,7 @@
 
 /* Words on one side, the picture running off the other edge: the stock section. */
 .lx-split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
-.lx-split-words .lx-lead { max-width: 34ch; }
+.lx-stock-head .lx-lead { max-width: 56ch; }
 @media (max-width: 980px) { .lx-split { grid-template-columns: 1fr; } }
 
 /* App windows */
@@ -156,7 +180,7 @@
 .lx-tbl .lx-sw { width: 38px; height: 38px; margin-right: 14px; }
 
 /* The scan stage: the phone reads the tag, the table finds the row. */
-.lx-stock-head { max-width: 720px; margin-bottom: clamp(36px, 5vw, 56px); }
+.lx-stock-head { max-width: 920px; margin-bottom: clamp(36px, 5vw, 56px); }
 .lx-scanstage { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
 .lx-phone.lx-scanphone { --pw: 260px; --ph: 539px; --k: .8714; padding: 8px; border-radius: 40px; }
 .lx-phone.lx-scanphone .lx-screen { border-radius: 33px; background: #111; }
@@ -216,13 +240,14 @@
 .lx-step.on { color: var(--m-lime); font-weight: 650; }
 .lx-step:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .lx-phone-stage { display: flex; justify-content: center; align-items: center; perspective: 1400px; height: 100%; }
-/* The phone has two faces, like a coin: each half turn brings the other one round. */
+/* The phone turns in real 3D: two faces, each turning on its own with its back hidden; no shared 3D space. */
 .lx-spin { will-change: transform; }
-.lx-coin { position: relative; transform-style: preserve-3d; will-change: transform; }
-.lx-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lx-coin { position: relative; }
+.lx-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
 .lx-face + .lx-face { position: absolute; inset: 0; }
 /* A screen's own animations wait until its face is the one at the front. */
 .lx-face:not(.is-front) *, .lx-face:not(.is-front) *::before, .lx-face:not(.is-front) *::after { animation-play-state: paused !important; }
+.lx-coin-shade { position: absolute; inset: 0; border-radius: 46px; background: #000; pointer-events: none; }
 @media (max-width: 860px) {
   .lx-story-stage { grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 0; align-content: center; padding-top: 24px; }
   .lx-story-text { min-height: 0; order: 2; text-align: center; padding: 0 0 20px; }

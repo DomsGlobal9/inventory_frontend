@@ -3,9 +3,9 @@ import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, Plus } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '../context/AuthContext';
-import BrandLockup from '../components/BrandLockup';
 import { HeroWindow, HeroPhone, StockWindow, Phone, StoreScreen } from './landing/pictures';
 import PhoneStory from './landing/PhoneStory';
+import SiteNav from './landing/SiteNav';
 import './landing/landing.css';
 
 /**
@@ -107,6 +107,7 @@ export default function LandingPage() {
   const scrollerRef = useRef(null);
   const lastY = useRef(0);
   const [navHidden, setNavHidden] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
 
   useEffect(() => {
     const el = scrollerRef.current;
@@ -116,6 +117,7 @@ export default function LandingPage() {
       const delta = y - lastY.current;
       // The bar steps aside on the way down and comes back on the way up; never hidden in the first screenful,
       // and tiny trackpad jitters are ignored.
+      setNavScrolled(y > 8);
       if (y < 96) setNavHidden(false);
       else if (Math.abs(delta) > 6) setNavHidden(delta > 0);
       lastY.current = y;
@@ -139,17 +141,7 @@ export default function LandingPage() {
         <meta property="og:description" content="Stock, the billing counter, WhatsApp and your online shop, made for saree shops and clothing boutiques." />
       </Helmet>
 
-      <nav className={`lx-nav ${navHidden ? 'is-hidden' : ''}`} aria-label="Main">
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0 }} aria-label="Scaleezy home">
-          <BrandLockup size="md" />
-        </Link>
-        <div className="lx-nav-links">
-          <button type="button" className="lx-quiet lx-wide" onClick={() => goTo('how')}>How it works</button>
-          <button type="button" className="lx-quiet lx-wide" onClick={() => goTo('faq')}>Questions</button>
-          <Link to="/login" className="lx-quiet">Log in</Link>
-          <Link to="/signup" className="lx-btn sm">Start free</Link>
-        </div>
-      </nav>
+      <SiteNav hidden={navHidden} scrolled={navScrolled} goTo={goTo} />
 
       <main>
                 <section className="lx-hero">
@@ -158,9 +150,9 @@ export default function LandingPage() {
               <h1 className="lx-h1">
                 {/* The entrance (owner, 7 Dec: "add the smooth landing animation back"): word by word, starting with
                     the first paint and done in about half a second. Plain CSS, so it never waits for a script. */}
-                {['Your', 'whole', 'shop.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}
+                <span className="lx-h1-line">{['Your', 'whole', 'shop.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}</span>
                 <br />
-                {['One', 'app.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i + 3 }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}
+                <span className="lx-h1-line">{['One', 'app.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i + 3 }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}</span>
               </h1>
               <Arrive className="lx-in-up" style={{ '--d': '180ms' }}>
                 <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree shops and clothing boutiques.</p>
@@ -185,7 +177,7 @@ export default function LandingPage() {
             <div className="lx-stock-head">
               <Arrive className="lx-split-words">
                 <p className="lx-kicker">ScaleEzy Inventory</p>
-                <h2 className="lx-h2" id="lx-stock">Every piece, counted. Every rack, known.</h2>
+                <h2 className="lx-h2" id="lx-stock">Every piece, counted.<br />Every rack, known.</h2>
                 <p className="lx-lead">Each saree has its own barcode, its own place on a rack, and a history nobody can rub out. Scan it and you know what it cost, what it sells for and how many are left.</p>
               </Arrive>
             </div>

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, Plus } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
@@ -89,35 +88,9 @@ const INDIA = [
   ['Your phone is enough', 'Every screen works in a phone browser. Nothing to install.']
 ];
 
-/** The headline, a word at a time: the page's one load moment. */
-function Rising({ lines }) {
-  const still = useReducedMotion();
-  let n = 0;
-  return lines.map((line, li) => (
-    <React.Fragment key={li}>
-      {line.split(' ').map((w) => {
-        const i = n++;
-        return (
-          <React.Fragment key={i}>
-            <motion.span className="lx-word" initial={still ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08 + i * 0.07, ease: [0.16, 1, 0.3, 1] }}>{w}</motion.span>{' '}
-          </React.Fragment>
-        );
-      })}
-      {li < lines.length - 1 && <br />}
-    </React.Fragment>
-  ));
-}
-
-/** Words that settle in once, as their section arrives. */
-function Arrive({ children, delay = 0, ...rest }) {
-  const still = useReducedMotion();
-  return (
-    <motion.div initial={still ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }} {...rest}>
-      {children}
-    </motion.div>
-  );
+/** Words that are simply there (owner, 7 Dec: "load instantly, no delay, nothing should take time"). */
+function Arrive({ children, delay, ...rest }) { // eslint-disable-line no-unused-vars
+  return <div {...rest}>{children}</div>;
 }
 
 export default function LandingPage() {
@@ -182,7 +155,7 @@ export default function LandingPage() {
                 <section className="lx-hero">
           <div className="lx-hero-grid">
             <div className="lx-hero-words">
-              <h1 className="lx-h1"><Rising lines={['Your whole shop.', 'One app.']} /></h1>
+              <h1 className="lx-h1">Your whole shop.<br />One app.</h1>
               <Arrive delay={0.4}>
                 <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree shops and clothing boutiques.</p>
                 <div className="lx-acts">
@@ -192,15 +165,11 @@ export default function LandingPage() {
               </Arrive>
             </div>
             {/* The computer and the phone together: the shop's dashboard, and its ScaleEzy Store page in front. */}
-            <motion.div className="lx-hero-art" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+            <div className="lx-hero-art" aria-hidden="true">
               <div className="lx-hero-desk"><HeroWindow /></div>
-              <motion.div className="lx-hero-front" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}>
-                <Phone><StoreScreen /></Phone>
-              </motion.div>
+              <div className="lx-hero-front"><Phone><StoreScreen eager /></Phone></div>
               <div className="lx-hero-phone"><HeroPhone /></div>
-            </motion.div>
+            </div>
           </div>
         </section>
 

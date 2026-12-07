@@ -4,7 +4,9 @@ import { HelmetProvider } from 'react-helmet-async';
 import { ProductProvider } from './context/ProductContext';
 import { PlatformAdminProvider } from './context/PlatformAdminContext';
 import AdminProtectedRoute from './components/AdminProtectedRoute';
-import AdminConsoleLayout from './layouts/AdminConsoleLayout';
+// The signed-in frames load when they are first needed, not with the landing page a visitor opens first
+// (7 Dec 2026, owner: "the website should load instantly"). The Suspense round <Routes> covers them.
+const AdminConsoleLayout = lazy(() => import('./layouts/AdminConsoleLayout'));
 // Every screen loads when it is first opened (3 Dec 2026, engineering audit H3: the first download was 4 MB).
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const ClientsPage = lazy(() => import('./pages/admin/ClientsPage'));
@@ -32,9 +34,10 @@ const WhatsAppPage = lazy(() => import('./pages/admin/WhatsAppPage'));
 const TillHealthPage = lazy(() => import('./pages/admin/TillHealthPage'));
 const ClientErrorsPage = lazy(() => import('./pages/admin/ClientErrorsPage'));
 const SupportTicketsPage = lazy(() => import('./pages/admin/SupportTicketsPage'));
-import MainLayout from './layouts/MainLayout';
-import WizardLayout from './layouts/WizardLayout';
-const LandingPage = lazy(() => import('./pages/LandingPage'));
+const MainLayout = lazy(() => import('./layouts/MainLayout'));
+const WizardLayout = lazy(() => import('./layouts/WizardLayout'));
+// Not lazy: the landing page is the first thing a visitor sees, so it ships with the app and paints at once.
+import LandingPage from './pages/LandingPage';
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const GeneralInfo = lazy(() => import('./pages/GeneralInfo'));
 const Measurements = lazy(() => import('./pages/Measurements'));

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useInView, useReducedMotion } from 'framer-motion';
+import { useInView } from 'framer-motion';
 
 /**
  * The product, rebuilt in code for the landing page (7 Dec 2026): sample saree-shop data, never a real shop's or the
@@ -9,25 +9,9 @@ import { useInView, useReducedMotion } from 'framer-motion';
 
 const inr = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
-/** A number that counts up once, the first time it is seen. Shown finished for anyone who asked for less motion. */
-export function CountUp({ to, money = true, ms = 1100 }) {
-  const ref = useRef(null);
-  const seen = useInView(ref, { once: true, amount: 0.6 });
-  const still = useReducedMotion();
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!seen) return undefined;
-    if (still) { setN(to); return undefined; }
-    let raf; const t0 = performance.now();
-    const step = (t) => {
-      const p = Math.min(1, (t - t0) / ms);
-      setN(to * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [seen, still, to, ms]);
-  return <span ref={ref}>{money ? inr(n) : Math.round(n).toLocaleString('en-IN')}</span>;
+/** A number, shown as it is at once (owner, 7 Dec: nothing should take time to appear). */
+export function CountUp({ to, money = true }) {
+  return <span>{money ? inr(to) : Math.round(to).toLocaleString('en-IN')}</span>;
 }
 
 /** Adds lx-in to its child the first time it is a third on screen: the CSS starts that picture's one animation. */
@@ -286,15 +270,15 @@ function DayBookScreen() {
 
 /** ScaleEzy Store: one piece on the shop's own website, laid out like a real product page (owner, 7 Dec: "don't
  *  fill it, it should show like a product"). */
-export function StoreScreen() {
+export function StoreScreen({ eager = false }) {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '46px 16px 10px', borderBottom: '1px solid #E3E7E1', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <b style={{ fontSize: 15, letterSpacing: '-.01em' }}>Sri Lakshmi Silks</b><span className="lx-s-sub">Bag (1)</span>
       </div>
       {/* The owner's own photo (7 Dec 2026, "use this"). */}
-      <img src="/landing/saree-organza-pink.webp" alt="" loading="lazy" decoding="async"
-        style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover', objectPosition: '50% 12%', display: 'block' }} />
+      <img src="/landing/saree-organza-pink.webp" alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async"
+        width="760" height="1013" style={{ flex: 1, minHeight: 0, width: '100%', height: 'auto', objectFit: 'cover', objectPosition: '50% 12%', display: 'block' }} />
       <div style={{ padding: '14px 16px 18px' }}>
         <b style={{ fontSize: 17, fontWeight: 650, display: 'block' }}>Organza saree, rose pink</b>
         <span className="lx-s-sub">Zari embroidered border · 2 left</span>

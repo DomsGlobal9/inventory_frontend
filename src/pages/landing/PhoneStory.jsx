@@ -88,15 +88,22 @@ export default function PhoneStory({ scrollerRef }) {
     return () => clearInterval(t);
   }, [still, onScreen, held]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Lying on its side it is as wide as it was tall: shrink it to fit.
+  // Lying on its side it is as wide as it was tall: shrink it to fit the space it has, both ways. Measured again
+  // whenever that space changes (a resize, a rotated tablet, a folding phone), never only once: once was how a
+  // 900-wide screen got a sideways phone running over the words (owner, 7 Dec).
+  const phoneStageRef = useRef(null);
   useEffect(() => {
+    const stage = phoneStageRef.current, phone = phoneRef.current;
+    if (!stage || !phone) return undefined;
     const fit = () => {
-      const w = stageRef.current?.clientWidth ?? 0, h = phoneRef.current?.offsetHeight ?? 1;
-      setLandScale(Math.min(1, (w - 24) / h));
+      const w = stage.clientWidth, h = stage.clientHeight || window.innerHeight;
+      const pw = phone.offsetWidth || 1, ph = phone.offsetHeight || 1;
+      setLandScale(Math.max(0.3, Math.min(1, (w - 16) / ph, (h - 16) / pw)));
     };
     fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(stage); ro.observe(phone);
+    return () => ro.disconnect();
   }, []);
 
   // The two faces: each shows the nearest half turn of its own parity, so the one behind is always the next screen
@@ -138,7 +145,7 @@ export default function PhoneStory({ scrollerRef }) {
             ))}
           </div>
         </div>
-        <div className="lx-phone-stage" aria-hidden="true">
+        <div className="lx-phone-stage" aria-hidden="true" ref={phoneStageRef}>
           <div className="lx-spin" style={{
             transform: `rotate(${landscape ? -90 : 0}deg) scale(${landscape ? landScale : 1})`,
             transition: still ? 'none' : `transform ${TURN_S * 1000}ms cubic-bezier(.65, 0, .35, 1)`

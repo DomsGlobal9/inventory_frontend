@@ -38,6 +38,8 @@
 .lx-link { background: none; border: 0; padding: 8px 2px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600;
   color: var(--m-primary); text-decoration: none; text-underline-offset: 4px; }
 .lx-link:hover { text-decoration: underline; }
+.lx button { -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; font-family: inherit; }
+.lx a { -webkit-tap-highlight-color: transparent; }
 .lx a:focus-visible, .lx button:focus-visible { outline: 2px solid var(--m-primary); outline-offset: 3px; border-radius: 8px; }
 
 /* Nav: floats, hides on the way down, comes back on the way up */
@@ -120,7 +122,6 @@
 .lx-bars { display: flex; align-items: flex-end; gap: 10px; height: 150px; }
 .lx-bars i { flex: 1; border-radius: 4px 4px 0 0; background: var(--m-primary); transform-origin: bottom; }
 .lx-bars i.o { background: var(--m-lime); }
-.lx-in .lx-bars i { animation: lxGrow 900ms var(--ease-out) both; }
 .lx-axis { display: flex; gap: 10px; color: var(--m-muted); font-size: 11px; margin-top: 6px; }
 .lx-axis span { flex: 1; text-align: center; }
 .lx-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--m-line); }

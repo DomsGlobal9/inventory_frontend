@@ -231,7 +231,12 @@ export const RL_CSS = `
 .rl-chip.on { background: var(--brand-solid); color: var(--brand-on-solid); border-color: var(--brand-solid); }
 .rl-chip { display: inline-flex; align-items: center; gap: 4px; }
 /* Kinds from the shop's own Settings lists (7 Dec 2026). */
-.rl-mode { margin: 0 0 14px; }
+.rl-seg { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 16px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-light); }
+.rl-seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: 9px; cursor: pointer; }
+.rl-seg button[aria-pressed="true"] { background: var(--bg-card); color: var(--text-primary); font-weight: 600; box-shadow: 0 0 0 1px var(--border-light); }
+.rl-seg button:focus-visible, .rl-kind:focus-visible, .rl-chip:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+@media (max-width: 640px) { .rl-seg { display: flex; } .rl-seg button { flex: 1 1 0; padding: 8px 6px; } }
+.rl-chip.quiet { color: var(--text-muted); border-style: dashed; }
 .rl-kindon { padding-right: 6px; }
 .rl-kindx { display: inline-flex; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px; border-radius: 999px; }
 .rl-kindx:hover { background: rgba(255,255,255,.18); }
@@ -239,9 +244,12 @@ export const RL_CSS = `
 .rl-kind { display: flex; width: 100%; justify-content: space-between; gap: 12px; border: 0; background: transparent; color: var(--text-primary); font-size: 13.5px; padding: 8px 10px; border-radius: 8px; cursor: pointer; text-align: left; }
 .rl-kind:hover, .rl-kind:focus-visible { background: var(--bg-hover, rgba(0,0,0,.05)); }
 .rl-kind small { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.rl-kind.none { color: var(--text-tertiary, #9ca3af); }
+.rl-kind.none { color: var(--text-muted); }
+.rl-kinds-gap { border: 0; border-top: 1px solid var(--border-light); margin: 4px 6px; }
 .rl-kinds-note { margin: 6px 4px 2px; padding-top: 8px; border-top: 1px solid var(--border-light); font-size: 12px; color: var(--text-secondary); }
 .rl-kindsum { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--border-light); border-radius: 10px; margin-bottom: 4px; }
+.rl-kindsum small { font-size: 12px; color: var(--text-secondary); }
+.rl-kindsum b { font-size: 17px; line-height: 1.25; color: var(--text-primary); }
 .rl-kindsum span { font-size: 13px; color: var(--text-secondary); }
 .rl-link { border: 0; background: transparent; padding: 0; color: var(--brand-solid); font-weight: 600; cursor: pointer; font-size: inherit; }
 .rl-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; margin-top: 14px; }

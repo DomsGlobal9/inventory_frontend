@@ -35,18 +35,24 @@ function isLight(hex) {
 function KindGroup({ group, onPick }) {
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
+  // A list none of the shop's pieces uses yet steps back (still there to plan ahead with).
+  const empty = !group.values.some(v => v.count > 0);
   return (
     <>
-      <button ref={ref} type="button" className="rl-chip" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+      <button ref={ref} type="button" className={`rl-chip${empty ? ' quiet' : ''}`} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}>
         {group.label} <ChevronDown size={13} aria-hidden="true" />
       </button>
       <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} label={group.label}>
         <div className="rl-kinds" role="listbox" aria-label={group.label}>
-          {group.values.map(v => (
-            <button key={v.value} type="button" role="option" aria-selected="false" className={`rl-kind${v.count ? '' : ' none'}`}
-              onClick={() => { setOpen(false); onPick({ type: group.type, value: v.value, label: v.label, typeLabel: group.label, count: v.count }); }}>
-              <span>{v.label}</span><small>{v.count}</small>
-            </button>
+          {/* Values with pieces first, then (after a line) the rest of the list, each part in the shop's own order. */}
+          {[...group.values.filter(v => v.count), ...group.values.filter(v => !v.count)].map((v, i, all) => (
+            <React.Fragment key={v.value}>
+              {!v.count && i > 0 && all[i - 1].count ? <hr className="rl-kinds-gap" aria-hidden="true" /> : null}
+              <button type="button" role="option" aria-selected="false" className={`rl-kind${v.count ? '' : ' none'}`}
+                onClick={() => { setOpen(false); onPick({ type: group.type, value: v.value, label: v.label, typeLabel: group.label, count: v.count }); }}>
+                <span>{v.label}</span><small>{v.count}</small>
+              </button>
+            </React.Fragment>
           ))}
           <p className="rl-kinds-note">This list is in Settings, Catalogue. Add one there and it shows here.</p>
         </div>
@@ -67,7 +73,9 @@ function KindChips({ kinds, value, onChange, clearable = true }) {
     );
   }
   if (!groups.length) return <span className="rl-note">Add crafts, occasions and saree types in Settings, Catalogue to pick by them.</span>;
-  return groups.map(g => <KindGroup key={g.type} group={g} onPick={onChange} />);
+  // Lists with pieces first; the order inside each part stays the shop's own.
+  const used = (g) => g.values.some(v => v.count > 0);
+  return [...groups.filter(used), ...groups.filter(g => !used(g))].map(g => <KindGroup key={g.type} group={g} onPick={onChange} />);
 }
 
 /**
@@ -334,9 +342,9 @@ function ReelLinkEdit() {
       <div className={`rl-studio${manage ? '' : ' view'}`}>
         {manage ? (
           <section className="rl-card rl-a-pick" aria-label="Pick the pieces in the reel">
-            <div className="rl-chips rl-mode" role="group" aria-label="This link shows">
-              <button type="button" className={`rl-chip${mode === 'PICK' ? ' on' : ''}`} aria-pressed={mode === 'PICK'} onClick={() => { if (mode !== 'PICK') { setMode('PICK'); setDirty(true); } }}>Hand-picked pieces</button>
-              <button type="button" className={`rl-chip${mode === 'KIND' ? ' on' : ''}`} aria-pressed={mode === 'KIND'} onClick={() => { if (mode !== 'KIND') { setMode('KIND'); setDirty(true); } }}>Everything of one kind</button>
+            <div className="rl-seg" role="group" aria-label="This link shows">
+              <button type="button" aria-pressed={mode === 'PICK'} onClick={() => { if (mode !== 'PICK') { setMode('PICK'); setDirty(true); } }}>Hand-picked pieces</button>
+              <button type="button" aria-pressed={mode === 'KIND'} onClick={() => { if (mode !== 'KIND') { setMode('KIND'); setDirty(true); } }}>Everything of one kind</button>
             </div>
             {mode === 'KIND' ? (
               <>
@@ -414,7 +422,8 @@ function ReelLinkEdit() {
               <p className="rl-colh">{manage ? '2. ' : ''}What this link shows</p>
               {kind ? (
                 <div className="rl-kindsum">
-                  <b>{kind.typeLabel ? `${kind.typeLabel}: ` : ''}{kind.label}</b>
+                  {kind.typeLabel ? <small>{kind.typeLabel}</small> : null}
+                  <b>{kind.label}</b>
                   <span>{kindCount} {kindCount === 1 ? 'piece' : 'pieces'} now, in stock first. New ones join by themselves.</span>
                 </div>
               ) : <p className="rl-note" style={{ marginBottom: 14 }}>Choose a kind first: an occasion, a craft, a saree type...</p>}

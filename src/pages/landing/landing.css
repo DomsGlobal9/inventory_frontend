@@ -269,17 +269,27 @@
   font-size: 13px; line-height: 1.4; text-align: left; }
 /* Screens are drawn at 280 x 600 and scaled to the phone: --k = (phone width - bezels) / 280. */
 .lx-sc { width: 280px; height: 600px; position: relative; transform-origin: 0 0; transform: scale(var(--k, 1)); }
-@media (max-width: 860px) { .lx-story .lx-phone { --pw: 236px; --ph: 488px; --k: .7857; border-radius: 38px; padding: 8px; } .lx-story .lx-screen { border-radius: 31px; } }
+@media (max-width: 860px) { .lx-story .lx-phone { --pw: 270px; --ph: 560px; --k: .9071; border-radius: 42px; padding: 8px; } .lx-story .lx-screen { border-radius: 35px; } }
+/* the phone takes what the words leave: on shorter screens (a phone's browser bars eat 100-180px) the small paragraph
+   steps aside first, so the phone stays big */
+@media (max-width: 860px) and (max-height: 850px) { .lx-story .lx-phone { --pw: 248px; --ph: 512px; --k: .8286; border-radius: 40px; } .lx-story .lx-screen { border-radius: 33px; } }
+@media (max-width: 860px) and (max-height: 790px) {
+  .lx-story-text p:not(.lx-story-kicker) { display: none; }
+  .lx-story .lx-phone { --pw: 244px; --ph: 504px; --k: .8143; }
+}
+@media (max-width: 860px) and (max-height: 700px) { .lx-story .lx-phone { --pw: 214px; --ph: 440px; --k: .7071; border-radius: 36px; } .lx-story .lx-screen { border-radius: 29px; } }
 /* Short phones: the phone in the story is sized by the screen's height, so the words under it always fit. */
-@media (max-width: 860px) and (max-height: 800px) { .lx-story .lx-phone { --pw: 200px; --ph: 410px; --k: .6571; } }
+
 @media (max-width: 860px) and (max-height: 640px) {
-  .lx-story .lx-phone { --pw: 150px; --ph: 308px; --k: .4929; border-radius: 28px; padding: 6px; }
-  .lx-story .lx-screen { border-radius: 23px; }
+  .lx-story .lx-phone { --pw: 196px; --ph: 400px; --k: .6571; border-radius: 32px; padding: 7px; }
+  .lx-story .lx-screen { border-radius: 26px; }
   .lx-story-text h2 { font-size: 24px; }
   .lx-story-text p { font-size: 14.5px; }
   .lx-story-stage { padding-top: 12px; }
 }
-@media (max-width: 860px) and (max-height: 600px) { .lx-story-text p:not(.lx-story-kicker) { display: none; } }
+@media (max-width: 860px) and (max-height: 600px) { .lx-story-text p:not(.lx-story-kicker) { display: none; } .lx-story .lx-phone { --pw: 170px; --ph: 344px; --k: .5714; border-radius: 28px; padding: 6px; } .lx-story .lx-screen { border-radius: 23px; } }
+/* the step names stay on one line on narrow phones */
+@media (max-width: 400px) { .lx-steps { gap: 9px; flex-wrap: nowrap; } .lx-step { font-size: 12px; } }
 @media (max-width: 360px) { .lx-hero-phone .lx-phone { --pw: 270px; --ph: 556px; --k: .8929; } }
 /* Landscape: the screen's own content is turned a quarter so it reads upright when the phone lies on its side. */
 .lx-land { position: absolute; top: 0; left: 0; width: 600px; height: 280px;
@@ -296,14 +306,18 @@
 .lx-paid { position: absolute; inset: auto 16px 18px; border-radius: 14px; background: #164B1E; color: #fff; padding: 14px;
   display: flex; gap: 10px; align-items: center; font-weight: 600; animation: lxRise 300ms var(--ease-out) 1600ms both; }
 .lx-paid i { width: 28px; height: 28px; border-radius: 50%; background: #A6D92B; color: #0B2410; display: grid; place-items: center; font-style: normal; font-weight: 800; }
-.lx-wa { background: #ECE5DD; height: 100%; }
+.lx-wa { background: #ECE5DD; height: 100%; display: flex; flex-direction: column; }
+.lx-wa-bar { margin: 0 8px 10px; background: #fff; border-radius: 22px; padding: 9px 9px 9px 14px; font-size: 12px; color: #8A948D; display: flex; justify-content: space-between; align-items: center; }
+.lx-wa-bar i { width: 26px; height: 26px; border-radius: 50%; background: #0B5C4E; margin: -4px 0; }
+.lx-msg-photo img { width: 100%; height: 132px; object-fit: cover; object-position: 50% 18%; border-radius: 7px; display: block; margin-bottom: 6px; }
+.lx-s-col { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
 .lx-wa-head { background: #0B5C4E; color: #fff; padding: 46px 14px 10px; font-weight: 600; font-size: 14px; }
 .lx-wa-head small { display: block; font-weight: 400; opacity: .8; font-size: 11.5px; }
-.lx-msgs { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+.lx-msgs { padding: 12px; display: flex; flex-direction: column; gap: 9px; flex: 1; min-height: 0; overflow: hidden; }
 .lx-msg { background: #fff; border-radius: 10px; padding: 9px 11px; max-width: 94%; box-shadow: 0 1px 1px rgba(0, 0, 0, .08); animation: lxRise 300ms var(--ease-out) both; }
 .lx-msg .t { display: block; text-align: right; font-size: 10.5px; color: #7A8480; margin-top: 3px; }
 .lx-msg .lk { color: #0B6EC1; }
-.lx-typing { background: #fff; border-radius: 10px; padding: 10px 12px; width: 52px; display: flex; gap: 4px; animation: lxGone 200ms ease-in 900ms forwards; }
+.lx-typing { background: #fff; border-radius: 10px; padding: 10px 12px; width: 52px; display: flex; gap: 4px; animation: lxGone 200ms ease-in 800ms forwards; }
 .lx-typing i { width: 6px; height: 6px; border-radius: 50%; background: #9AA59C; animation: lxDot 900ms ease-in-out infinite; }
 .lx-typing i:nth-child(2) { animation-delay: 150ms; } .lx-typing i:nth-child(3) { animation-delay: 300ms; }
 .lx-bill { border-top: 1px dashed #CFD6D2; margin: 7px 0; padding-top: 7px; }
@@ -313,11 +327,11 @@
 @keyframes lxDot { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 .lx-reel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .lx-piece { border-radius: 10px; overflow: hidden; border: 1px solid #E3E7E1; animation: lxRise 300ms var(--ease-out) both; }
-.lx-piece .img { height: 118px; position: relative; }
+.lx-piece .img { height: 168px; position: relative; }
 .lx-piece div:last-child { padding: 7px 8px; font-size: 11.5px; }
 .lx-piece b { display: block; font-size: 12.5px; }
 .lx-try { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-.lx-try figure { margin: 0; border-radius: 12px; background: #F2F4EF; height: 300px; position: relative; overflow: hidden; }
+.lx-try figure { margin: 0; border-radius: 12px; background: #F2F4EF; height: 372px; position: relative; overflow: hidden; }
 .lx-try figcaption { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 600; background: #fff; border-radius: 6px; padding: 2px 6px; }
 .lx-drape { animation: lxDrape 1400ms var(--ease-out) 500ms both; }
 @keyframes lxDrape { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }

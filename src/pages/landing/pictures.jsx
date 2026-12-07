@@ -204,7 +204,7 @@ export function WhatsAppScreen() {
       <div className="lx-wa-head">Sri Lakshmi Silks<small>Business account</small></div>
       <div className="lx-msgs">
         <div className="lx-typing"><i /><i /><i /></div>
-        <div className="lx-msg" style={{ animationDelay: '1000ms' }}>Thank you for shopping with us, <b>Kavya</b>.
+        <div className="lx-msg" style={{ animationDelay: '900ms' }}>Thank you for shopping with us, <b>Kavya</b>.
           <div className="lx-bill">
             <div><span>Kanchi pattu, rani pink</span><span>₹12,500</span></div>
             <div><span>Blouse stitching</span><span>₹1,200</span></div>
@@ -212,8 +212,13 @@ export function WhatsAppScreen() {
           </div>
           <span className="lk">View your bill</span><span className="t">6:42 pm</span>
         </div>
-        <div className="lx-msg" style={{ animationDelay: '1700ms' }}>You earned <b>137 points</b>. You have 412 now, worth ₹412 on your next visit.<span className="t">6:42 pm</span></div>
+        <div className="lx-msg" style={{ animationDelay: '1500ms' }}>You earned <b>137 points</b>. You have 412 now, worth ₹412 on your next visit.<span className="t">6:42 pm</span></div>
+        <div className="lx-msg lx-msg-photo" style={{ animationDelay: '2000ms' }}>
+          <img src="/landing/look-banarasi-red.webp" alt="" loading="lazy" decoding="async" />
+          New this week: Banarasi silk, ruby red. <b>₹11,200</b><span className="t">6:43 pm</span>
+        </div>
       </div>
+      <div className="lx-wa-bar"><span>Message</span><i /></div>
     </div>
   );
 }
@@ -245,7 +250,7 @@ function ReelScreen() {
 
 export function TryOnScreen() {
   return (
-    <div className="lx-s-pad">
+    <div className="lx-s-pad lx-s-col">
       <p className="lx-s-title">Try it on</p>
       <div className="lx-s-sub">Banarasi silk saree, coral</div>
       <div className="lx-try">
@@ -253,7 +258,7 @@ export function TryOnScreen() {
         <figure><img src="/landing/tryon-before.webp" alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%', display: 'block' }} /><figcaption>Your photo</figcaption></figure>
         <figure><img src="/landing/tryon-after.webp" alt="" loading="lazy" decoding="async" className="lx-drape" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%', display: 'block' }} /><figcaption>Wearing it</figcaption></figure>
       </div>
-      <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div style={{ marginTop: 'auto', paddingTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div style={{ height: 42, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Add to bag</div>
         <div style={{ height: 42, borderRadius: 99, border: '1px solid #E3E7E1', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Try another</div>
       </div>
@@ -309,11 +314,12 @@ export function StoreScreen({ eager = false }) {
   );
 }
 
+const BOUGHT = [['/landing/thumb-kanchi-rani-pink.webp', 'Kanchi pattu, rani pink', '2 Dec · ₹12,500'], ['/landing/thumb-banarasi-peacock.webp', 'Banarasi georgette, peacock', '18 Nov · ₹8,500']];
 /** ScaleEzy CRM: one customer, everything about them in one place. */
 export function CrmScreen() {
   const rows = [['Bills', '14, last on 2 Dec'], ['Spent with you', '₹1,86,400'], ['Points', '412, worth ₹412'], ['Store credit', '₹1,450'], ['Likes', 'Kanchi silk, pinks, wedding']];
   return (
-    <div className="lx-s-pad">
+    <div className="lx-s-pad lx-s-col">
       <div style={{ width: 52, height: 52, borderRadius: '50%', background: '#F2F4EF', display: 'grid', placeItems: 'center', fontWeight: 700, color: '#164B1E', fontSize: 18 }}>KR</div>
       <p className="lx-s-title" style={{ marginTop: 10 }}>Kavya Reddy</p>
       <div className="lx-s-sub">+91 98480 22301 · Hyderabad</div>
@@ -322,7 +328,14 @@ export function CrmScreen() {
           <div className="lx-s-line" key={k} style={{ animation: 'lxRise 300ms cubic-bezier(.16,1,.3,1) both', animationDelay: `${120 + i * 90}ms` }}><span className="lx-s-sub" style={{ fontSize: 12.5 }}>{k}</span><span style={{ fontWeight: 600 }}>{v}</span></div>
         ))}
       </div>
-      <div style={{ marginTop: 14, height: 44, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Send an offer on WhatsApp</div>
+      <div style={{ marginTop: 14, fontSize: 12.5, fontWeight: 600 }}>Last bought</div>
+      {BOUGHT.map(([src, name, when], i) => (
+        <div key={name} style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8, animation: 'lxRise 300ms cubic-bezier(.16,1,.3,1) both', animationDelay: `${600 + i * 100}ms` }}>
+          <img src={src} alt="" loading="lazy" decoding="async" style={{ width: 44, height: 44, borderRadius: 10, objectFit: 'cover', display: 'block' }} />
+          <span style={{ fontSize: 12.5, lineHeight: 1.3 }}><b style={{ fontWeight: 600, display: 'block' }}>{name}</b><span className="lx-s-sub">{when}</span></span>
+        </div>
+      ))}
+      <div style={{ marginTop: 'auto', height: 44, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Send an offer on WhatsApp</div>
     </div>
   );
 }
@@ -331,7 +344,7 @@ export function CrmScreen() {
 export function LogisticsScreen() {
   const orders = [['SO-1042', 'Meera Iyer, Chennai', 'Shipped', '#1F7A3A'], ['SO-1041', 'Anjali Rao, Pune', 'Packed', '#164B1E'], ['SO-1039', 'Divya Nair, Kochi', 'To pack', '#B45309']];
   return (
-    <div className="lx-s-pad">
+    <div className="lx-s-pad lx-s-col">
       <div className="lx-s-sub">Logistics · today</div>
       <p className="lx-s-title">3 online orders</p>
       <div style={{ marginTop: 12 }}>
@@ -342,7 +355,11 @@ export function LogisticsScreen() {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 14, padding: 12, borderRadius: 12, background: '#F2F4EF', fontSize: 12 }}>Pick the box, print the label, hand it over. The order moves on by itself.</div>
+      <figure style={{ margin: '14px 0 0', borderRadius: 12, overflow: 'hidden', position: 'relative', flex: 1, minHeight: 0 }}>
+        <img src="/landing/parcel.webp" alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+        <figcaption style={{ position: 'absolute', left: 8, bottom: 8, fontSize: 11, fontWeight: 600, background: '#fff', borderRadius: 6, padding: '2px 6px' }}>SO-1041 · packed, label printed</figcaption>
+      </figure>
+      <div style={{ marginTop: 12, padding: 12, borderRadius: 12, background: '#F2F4EF', fontSize: 12 }}>Pick the box, print the label, hand it over. The order moves on by itself.</div>
     </div>
   );
 }

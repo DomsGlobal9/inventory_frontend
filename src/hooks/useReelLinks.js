@@ -30,11 +30,24 @@ export const useNextReelTitle = ({ enabled = true } = {}) => useQuery({
   enabled, staleTime: 0, gcTime: 0
 });
 
-/** Pieces to add, by name, code or SKU; the newest changed first when the box is empty. filter: 'new' | 'instock'. */
-export const usePieceSearch = (q, { enabled = true, filter = null } = {}) => useQuery({
-  queryKey: ['reel-links', 'pieces', q, filter],
-  queryFn: async () => (await api.get('/reel-links/pieces', { params: { q, ...(filter ? { filter } : {}) } })).data,
+/**
+ * Pieces to add, by name, code or SKU; the newest changed first when the box is empty. filter: 'new' | 'instock'.
+ * kind: { type, value } from the shop's Settings lists ("Occasion: Wedding"), 7 Dec 2026.
+ */
+export const usePieceSearch = (q, { enabled = true, filter = null, kind = null } = {}) => useQuery({
+  queryKey: ['reel-links', 'pieces', q, filter, kind?.type ?? null, kind?.value ?? null],
+  queryFn: async () => (await api.get('/reel-links/pieces', { params: { q, ...(filter ? { filter } : {}), ...(kind ? { kindType: kind.type, kindValue: kind.value } : {}) } })).data,
   enabled, staleTime: 15_000, placeholderData: (prev) => prev
+});
+
+/**
+ * The shop's own lists in Settings -> Catalogue (craft, occasion, saree type...) with how many pieces have each value.
+ * Read fresh when the editor opens, so an entry added in Settings is offered at once.
+ */
+export const useReelKinds = ({ enabled = true } = {}) => useQuery({
+  queryKey: ['reel-links', 'kinds'],
+  queryFn: async () => (await api.get('/reel-links/kinds')).data,
+  enabled, staleTime: 0
 });
 
 function useReelMutation(fn) {

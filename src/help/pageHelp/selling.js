@@ -195,7 +195,7 @@ export default {
     icon: 'Film',
     summary: 'One link for each Instagram reel, with only the pieces it shows. Shoppers open it and buy in your online shop.',
     steps: [
-      { b: 'Press New reel link.', t: 'Search or scan the pieces your reel shows, and tap each one.' },
+      { b: 'Press New reel link.', t: 'Search or scan the pieces your reel shows, and tap each one. Or narrow them by a craft, occasion, fabric or saree type, then Add all.' },
       { b: 'Give it a title.', t: 'The shopper sees it. You can add the Instagram reel address too.' },
       { b: 'Save and get link.', t: 'Copy the link, the QR code or the caption line.' },
       { b: 'Share it', t: 'on a story link sticker, your bio link, WhatsApp or direct messages.' }
@@ -204,7 +204,9 @@ export default {
       'Instagram does not let people tap a link in a caption. Use a story sticker or your bio link.',
       'Your bio link lists every reel, newest first. Put it in your Instagram profile once.',
       'A reel link switched off or deleted shows that the look is no longer available, with your new arrivals.',
-      'Reel links need your online shop address first. Set it in Settings, Online shop.'
+      'Reel links need your online shop address first. Set it in Settings, Online shop.',
+      'Everything of one kind: a link that shows every piece of one craft, occasion or saree type (for example all Wedding pieces). New pieces of that kind join by themselves.',
+      'The crafts, occasions and saree types come from Settings, Catalogue. Add one there and it shows here.'
     ]
   },
 

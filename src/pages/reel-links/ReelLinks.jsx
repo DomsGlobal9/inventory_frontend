@@ -155,7 +155,9 @@ function ReelCard({ r, manage, onOpen, onQr, onPlay, onDelete }) {
       <div className={`rl-cover${covers.length <= 1 ? ' one' : covers.length === 2 ? ' two' : ''}`}>
         {covers.length ? covers.map((src, i) => <img key={i} src={src} alt="" loading="lazy" />)
           : <span className="rl-cover-empty">{r.pieces ? 'No photos yet' : 'No pieces yet'}</span>}
-        {number && <span className="rl-tag">Reel {number}</span>}
+        {/* An "everything of one kind" link (7 Dec 2026) says which kind; it keeps itself up to date. */}
+        {r.kind ? <span className="rl-tag" title="Shows every piece of this kind, kept up to date by itself">All {r.kind.label}</span>
+          : number && <span className="rl-tag">Reel {number}</span>}
         {/* The reel itself, playing here (17 Nov): only for an Instagram reel address. */}
         {instagramPlayer(r.reelUrl) && (
           <button type="button" className="rl-play" aria-label={`Play ${r.title}`} onClick={(e) => { e.stopPropagation(); onPlay(r); }}>

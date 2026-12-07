@@ -229,6 +229,21 @@ export const RL_CSS = `
 .rl-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .rl-chip { border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
 .rl-chip.on { background: var(--brand-solid); color: var(--brand-on-solid); border-color: var(--brand-solid); }
+.rl-chip { display: inline-flex; align-items: center; gap: 4px; }
+/* Kinds from the shop's own Settings lists (7 Dec 2026). */
+.rl-mode { margin: 0 0 14px; }
+.rl-kindon { padding-right: 6px; }
+.rl-kindx { display: inline-flex; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px; border-radius: 999px; }
+.rl-kindx:hover { background: rgba(255,255,255,.18); }
+.rl-kinds { min-width: 220px; max-width: 300px; max-height: 320px; overflow: auto; padding: 6px; }
+.rl-kind { display: flex; width: 100%; justify-content: space-between; gap: 12px; border: 0; background: transparent; color: var(--text-primary); font-size: 13.5px; padding: 8px 10px; border-radius: 8px; cursor: pointer; text-align: left; }
+.rl-kind:hover, .rl-kind:focus-visible { background: var(--bg-hover, rgba(0,0,0,.05)); }
+.rl-kind small { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.rl-kind.none { color: var(--text-tertiary, #9ca3af); }
+.rl-kinds-note { margin: 6px 4px 2px; padding-top: 8px; border-top: 1px solid var(--border-light); font-size: 12px; color: var(--text-secondary); }
+.rl-kindsum { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--border-light); border-radius: 10px; margin-bottom: 4px; }
+.rl-kindsum span { font-size: 13px; color: var(--text-secondary); }
+.rl-link { border: 0; background: transparent; padding: 0; color: var(--brand-solid); font-weight: 600; cursor: pointer; font-size: inherit; }
 .rl-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; margin-top: 14px; }
 .rl-tile { all: unset; display: block; cursor: pointer; min-width: 0; }
 .rl-tile .ph { position: relative; border-radius: 10px; overflow: hidden; outline: 3px solid transparent; outline-offset: 2px; transition: outline-color .12s; }

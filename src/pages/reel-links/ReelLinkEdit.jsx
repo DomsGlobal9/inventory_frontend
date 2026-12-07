@@ -2,15 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { QRCodeCanvas } from 'qrcode.react';
-import { ArrowDown, ArrowLeft, ArrowUp, GripVertical, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, GripVertical, X } from 'lucide-react';
 import {
-  useReelLink, useReelOverview, useNextReelTitle, usePieceSearch,
+  useReelLink, useReelOverview, useNextReelTitle, usePieceSearch, useReelKinds,
   useCreateReelLink, useUpdateReelLink, useSwitchReelLink, useDeleteReelLink
 } from '../../hooks/useReelLinks';
 import { usePermission } from '../../hooks/usePermission';
 import PageLoader from '../../components/PageLoader';
 import ConfirmModal from '../../components/ConfirmModal';
 import Select from '../../components/common/Select';
+import Popover from '../../components/common/Popover';
 import { RL_CSS, Thumb, ReelSwitch, QrDialog, ReelVideoDialog, instagramPlayer, copy, priceText, stockText } from './shared';
 import PageHelp from '../../components/common/PageHelp';
 
@@ -28,11 +29,53 @@ function isLight(hex) {
 }
 
 /**
+ * One of the shop's own lists (Settings -> Catalogue: Craft / work, Occasion, Saree type...) as a chip that opens its
+ * values, each with how many pieces have it. A value no piece has yet is shown greyed: it is still the shop's list.
+ */
+function KindGroup({ group, onPick }) {
+  const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button ref={ref} type="button" className="rl-chip" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        {group.label} <ChevronDown size={13} aria-hidden="true" />
+      </button>
+      <Popover anchorRef={ref} open={open} onClose={() => setOpen(false)} label={group.label}>
+        <div className="rl-kinds" role="listbox" aria-label={group.label}>
+          {group.values.map(v => (
+            <button key={v.value} type="button" role="option" aria-selected="false" className={`rl-kind${v.count ? '' : ' none'}`}
+              onClick={() => { setOpen(false); onPick({ type: group.type, value: v.value, label: v.label, typeLabel: group.label, count: v.count }); }}>
+              <span>{v.label}</span><small>{v.count}</small>
+            </button>
+          ))}
+          <p className="rl-kinds-note">This list is in Settings, Catalogue. Add one there and it shows here.</p>
+        </div>
+      </Popover>
+    </>
+  );
+}
+
+/** The chosen kind as one chip ("Occasion: Wedding"), or a chip per list to choose one. */
+function KindChips({ kinds, value, onChange, clearable = true }) {
+  const groups = (kinds ?? []).filter(g => g.values?.length);
+  if (value) {
+    return (
+      <span className="rl-chip on rl-kindon">
+        {value.typeLabel ? `${value.typeLabel}: ` : ''}{value.label}
+        {clearable ? <button type="button" className="rl-kindx" aria-label={`Clear ${value.label}`} onClick={() => onChange(null)}><X size={13} /></button> : null}
+      </span>
+    );
+  }
+  if (!groups.length) return <span className="rl-note">Add crafts, occasions and saree types in Settings, Catalogue to pick by them.</span>;
+  return groups.map(g => <KindGroup key={g.type} group={g} onPick={onChange} />);
+}
+
+/**
  * The shopper's page as it opens (17 Nov 2026, "Frames"): one piece fills the screen, a swipe brings the next, and the
  * last screen lists them all. The shopper's order is the shop's, with what can be bought first and, inside that, a
  * piece that has a photograph before one that has none -- so the reel never opens on an empty screen.
  */
-function PhonePreview({ shop, pieces }) {
+function PhonePreview({ shop, pieces, emptyText = 'Pick pieces to see them here.' }) {
   const rank = (p) => (p.inStock > 0 ? 0 : 2) + (p.photo ? 0 : 1);
   const shown = pieces.filter(p => !p.hidden).map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(x => x.p);
   const [first, next] = shown;
@@ -45,7 +88,7 @@ function PhonePreview({ shop, pieces }) {
           {shown.length > 1 ? <div className="rl-ph-segs" aria-hidden="true">{shown.map((p, i) => <i key={p.productId} className={i === 0 ? 'on' : ''} />)}</div> : null}
           <div className="rl-ph-shop">{shop?.shopName || 'Your shop'}</div>
         </div>
-        {!first ? <p className="rl-ph-empty">Pick pieces to see them here.</p> : (
+        {!first ? <p className="rl-ph-empty">{emptyText}</p> : (
           <>
             <div className={`rl-ph-shot${first.inStock > 0 ? '' : ' gone'}`}>
               {first.photo ? <img src={first.photo} alt="" /> : <span>Photo coming soon</span>}
@@ -140,6 +183,11 @@ function ReelLinkEdit() {
   const [reelUrl, setReelUrl] = useState('');
   const [playing, setPlaying] = useState(false);
   const [pieces, setPieces] = useState([]);
+  // 7 Dec 2026: 'PICK' = hand-picked pieces (up to 12); 'KIND' = everything of one kind from the shop's Settings lists,
+  // kept up to date by itself (kind = { type, value, label, typeLabel }).
+  const [mode, setMode] = useState('PICK');
+  const [kind, setKind] = useState(null);
+  const [titleTouched, setTitleTouched] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -179,7 +227,7 @@ function ReelLinkEdit() {
   }, [dirty]);
 
   // The saved reel link fills the form once; after that the form is the person's until they save.
-  const fillFrom = (d) => { setTitle(d.title); setReelUrl(d.reelUrl || ''); setPieces(d.pieces); };
+  const fillFrom = (d) => { setTitle(d.title); setReelUrl(d.reelUrl || ''); setPieces(d.kind ? [] : d.pieces); setMode(d.kind ? 'KIND' : 'PICK'); setKind(d.kind || null); };
   useEffect(() => {
     if (!isNew && existing.data && !loaded) { fillFrom(existing.data); setLoaded(true); }
   }, [isNew, existing.data, loaded]);
@@ -188,11 +236,22 @@ function ReelLinkEdit() {
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   const [filter, setFilter] = useState(null);
+  // A kind to narrow the picker by (A), separate from the link's own kind (B).
+  const [pickKind, setPickKind] = useState(null);
   useEffect(() => { const t = setTimeout(() => setDebounced(q.trim()), 250); return () => clearTimeout(t); }, [q]);
-  const search = usePieceSearch(debounced, { enabled: manage, filter });
+  const kinds = useReelKinds({ enabled: manage });
+  const search = usePieceSearch(debounced, { enabled: manage && mode === 'PICK', filter, kind: pickKind });
+  // What an "everything of one kind" link shows right now: for the preview beside it.
+  const kindSearch = usePieceSearch('', { enabled: manage && mode === 'KIND' && !!kind, kind });
 
   const position = useMemo(() => new Map(pieces.map((p, i) => [p.productId, i + 1])), [pieces]);
   const change = (fn) => { setPieces(fn); setDirty(true); };
+  const addAll = (list) => change(have => [...have, ...list.filter(p => !have.some(h => h.productId === p.productId)).map(p => ({ ...p, colour: p.colours?.[0] ?? null }))].slice(0, MAX));
+  const chooseKind = (k) => {
+    setKind(k); setDirty(true);
+    // A new link's title follows the kind until the person types their own ("Wedding", "Kalamkari").
+    if (k && (isNew ? !titleTouched : false)) setTitle(k.label);
+  };
   const toggle = (p) => change(list => list.some(x => x.productId === p.productId)
     ? list.filter(x => x.productId !== p.productId)
     : list.length >= MAX ? list : [...list, { ...p, colour: p.colours?.[0] ?? null }]);
@@ -215,7 +274,10 @@ function ReelLinkEdit() {
   const save = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
-    const body = { title, reelUrl, pieces: pieces.map(p => ({ productId: p.productId, colour: p.colour })) };
+    if (mode === 'KIND' && !kind) { inFlight.current = false; toast.error('Choose the kind this link shows, for example an occasion or a craft.'); return; }
+    const body = mode === 'KIND'
+      ? { title, reelUrl, kind: { type: kind.type, value: kind.value } }
+      : { title, reelUrl, pieces: pieces.map(p => ({ productId: p.productId, colour: p.colour })), ...(existing.data?.kind ? { kind: null } : {}) };
     try {
       if (isNew) {
         const made = await create.mutateAsync(body);
@@ -224,13 +286,13 @@ function ReelLinkEdit() {
         navigate(`/reel-links/${made.id}`, { replace: true });
       } else {
         const saved = await update.mutateAsync(body);
-        setPieces(saved.pieces); setDirty(false);
+        setPieces(saved.kind ? [] : saved.pieces); setDirty(false);
         toast.success('Changes saved. The link stays the same.');
       }
     } catch (e) { toast.error(e?.message || 'The reel link could not be saved.'); }
     finally { inFlight.current = false; }
   };
-  const discard = () => { if (existing.data) fillFrom(existing.data); else { setPieces([]); setReelUrl(''); setTitle(next.data?.title ?? ''); } setDirty(false); };
+  const discard = () => { if (existing.data) fillFrom(existing.data); else { setPieces([]); setReelUrl(''); setTitle(next.data?.title ?? ''); setMode('PICK'); setKind(null); } setDirty(false); };
   const switchTo = async (on) => {
     try { await switcher.mutateAsync(on); toast.success(on ? 'Reel link switched on' : 'Reel link switched off'); }
     catch (e) { toast.error(e?.message || 'That did not work. Try again.'); }
@@ -239,6 +301,14 @@ function ReelLinkEdit() {
   const link = !isNew ? existing.data : null;
   const found = search.data ?? [];
   const full = pieces.length >= MAX;
+  // The pieces of the chosen kind not in the reel yet: what "Add all" would add.
+  const notIn = found.filter(f => !position.get(f.productId));
+  // Someone who may only look (no reel_link:manage) sees the saved link's own first pieces instead.
+  // Only for a chosen kind: with none, the search's key is the plain picker's, whose pieces must not show here.
+  const kindShown = !kind ? [] : manage ? (kindSearch.data ?? []) : (link?.kind ? link.pieces ?? [] : []);
+  // How many pieces the kind has: the saved link's count, else the Settings list's count for that value.
+  const kindCount = (link?.kind && kind && link.kind.type === kind.type && link.kind.value === kind.value ? link.kindCount : null) ?? kind?.count ?? kindShown.length;
+  const previewPieces = mode === 'KIND' ? kindShown.slice(0, MAX).map(p => ({ ...p, colour: null })) : pieces;
 
   return (
     <div className="rl-page">
@@ -264,11 +334,53 @@ function ReelLinkEdit() {
       <div className={`rl-studio${manage ? '' : ' view'}`}>
         {manage ? (
           <section className="rl-card rl-a-pick" aria-label="Pick the pieces in the reel">
+            <div className="rl-chips rl-mode" role="group" aria-label="This link shows">
+              <button type="button" className={`rl-chip${mode === 'PICK' ? ' on' : ''}`} aria-pressed={mode === 'PICK'} onClick={() => { if (mode !== 'PICK') { setMode('PICK'); setDirty(true); } }}>Hand-picked pieces</button>
+              <button type="button" className={`rl-chip${mode === 'KIND' ? ' on' : ''}`} aria-pressed={mode === 'KIND'} onClick={() => { if (mode !== 'KIND') { setMode('KIND'); setDirty(true); } }}>Everything of one kind</button>
+            </div>
+            {mode === 'KIND' ? (
+              <>
+                <p className="rl-colh">1. Choose the kind</p>
+                <div className="rl-chips" role="group" aria-label="Kind">
+                  <KindChips kinds={kinds.data} value={kind} onChange={chooseKind} />
+                </div>
+                <p className="rl-note" style={{ marginTop: 10 }}>
+                  The link shows every published piece of this kind, newest first, up to {link?.kindMax ?? 60}. It keeps itself up to date: a new piece of this kind joins by itself, a sold-out one moves to the end, and one you bin or unpublish drops off.
+                </p>
+                {kind && (kindSearch.isLoading ? <p className="rl-note" style={{ marginTop: 14 }}>Finding pieces…</p>
+                  : kindShown.length === 0 ? <p className="rl-note" style={{ marginTop: 14 }}>No published pieces are {kind.label} yet. Give pieces this {kind.typeLabel?.toLowerCase() || 'kind'} on their product page, and they show here.</p>
+                  : (
+                    <div className="rl-pick" aria-live="polite">
+                      {kindShown.map(p => (
+                        <div key={p.productId} className="rl-tile" style={{ cursor: 'default' }}>
+                          <span className="ph" style={{ display: 'block' }}>
+                            <Thumb src={p.photo} size="lg" />
+                            {!(p.inStock > 0) && <span className="so">Out of stock</span>}
+                          </span>
+                          <span className="cap" style={{ display: 'block' }}>{p.title}<small>{priceText(p)}</small></span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+              </>
+            ) : (<>
             <p className="rl-colh">1. Pick the pieces in the reel</p>
             <input className="input-field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, product code or SKU, or scan a barcode" aria-label="Search pieces" />
             <div className="rl-chips" role="group" aria-label="Show">
               {FILTERS.map(f => <button key={f.label} type="button" className={`rl-chip${filter === f.key ? ' on' : ''}`} aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>)}
             </div>
+            {/* Narrow by the shop's own lists (craft, occasion, saree type...), then pick (7 Dec 2026). */}
+            <div className="rl-chips" role="group" aria-label="By kind">
+              <KindChips kinds={kinds.data} value={pickKind} onChange={setPickKind} />
+            </div>
+            {pickKind && notIn.length > 0 && !full && (
+              <p className="rl-note" style={{ margin: '10px 0 0' }}>
+                {found.length} {found.length === 1 ? 'piece is' : 'pieces are'} {pickKind.label}.{' '}
+                <button type="button" className="rl-link" onClick={() => addAll(notIn)}>
+                  {notIn.length + pieces.length > MAX ? `Add the first ${MAX - pieces.length}` : notIn.length === found.length ? 'Add all' : `Add the other ${notIn.length}`}
+                </button>{' '}or tap the ones you want.
+              </p>
+            )}
             {full && <p className="rl-warn" style={{ margin: '10px 0 0' }}>A reel link holds up to {MAX} pieces. Tap a chosen piece to take it out.</p>}
             {search.isLoading ? <p className="rl-note" style={{ marginTop: 14 }}>Finding pieces…</p>
               : found.length === 0 && !pieces.length ? <p className="rl-note" style={{ marginTop: 14 }}>{debounced ? `No published pieces match "${debounced}".` : filter ? 'No published pieces here yet.' : 'No published pieces yet. Publish a product to put it in a reel.'}</p>
@@ -292,10 +404,22 @@ function ReelLinkEdit() {
                   })}
                 </div>
               )}
+            </>)}
           </section>
         ) : null}
 
         <section className="rl-card rl-a-order" aria-label="The reel's pieces in order">
+          {mode === 'KIND' ? (
+            <>
+              <p className="rl-colh">{manage ? '2. ' : ''}What this link shows</p>
+              {kind ? (
+                <div className="rl-kindsum">
+                  <b>{kind.typeLabel ? `${kind.typeLabel}: ` : ''}{kind.label}</b>
+                  <span>{kindCount} {kindCount === 1 ? 'piece' : 'pieces'} now, in stock first. New ones join by themselves.</span>
+                </div>
+              ) : <p className="rl-note" style={{ marginBottom: 14 }}>Choose a kind first: an occasion, a craft, a saree type...</p>}
+            </>
+          ) : (<>
           <p className="rl-colh">{manage ? '2. ' : ''}Order them as they appear ({pieces.length} of {MAX})</p>
           {pieces.length === 0 ? <p className="rl-note" style={{ marginBottom: 14 }}>No pieces yet. Tap the pieces the reel shows{manage ? ' on the left' : ''}.</p> : (
             <div style={{ marginBottom: 8 }}>
@@ -334,8 +458,9 @@ function ReelLinkEdit() {
               ))}
             </div>
           )}
+          </>)}
           <label className="rl-field" style={{ marginTop: 14 }}><span>Title the shopper sees</span>
-            <input className="input-field" value={title} maxLength={80} disabled={!manage} onChange={(e) => { setTitle(e.target.value); setDirty(true); }} placeholder="Reel 12: Diwali silk edit" />
+            <input className="input-field" value={title} maxLength={80} disabled={!manage} onChange={(e) => { setTitle(e.target.value); setTitleTouched(true); setDirty(true); }} placeholder="Reel 12: Diwali silk edit" />
           </label>
           <label className="rl-field" style={{ marginBottom: 0 }}><span>Instagram reel address (optional)</span>
             <div className="rl-urlrow">
@@ -352,7 +477,7 @@ function ReelLinkEdit() {
         </section>
 
         <aside className="rl-sticky rl-a-side">
-          <PhonePreview shop={overview.data} pieces={pieces} />
+          <PhonePreview shop={overview.data} pieces={previewPieces} emptyText={mode === 'KIND' ? 'Choose a kind to see its pieces here.' : undefined} />
           {link ? <SharePanel link={link} manage={manage} busy={switcher.isPending || remove.isPending} onSwitch={switchTo} onDelete={() => setConfirmDelete(true)} onQr={() => setQrOpen(true)} />
             : <div className="rl-card"><b>Link and QR code</b><p className="rl-note" style={{ marginTop: 4 }}>Save to get this reel's link, its QR code and a caption line to copy.</p></div>}
         </aside>

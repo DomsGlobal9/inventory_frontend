@@ -284,23 +284,25 @@ function DayBookScreen() {
   );
 }
 
-/** ScaleEzy Store: one piece on the shop's own website. */
+/** ScaleEzy Store: one piece on the shop's own website. The photo fills the whole screen, edge to edge, the way a
+ *  shopping app shows a piece (owner, 7 Dec: "in the hero it is still not filled"); the details sit on a card. */
 export function StoreScreen() {
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '46px 16px 10px', borderBottom: '1px solid #E3E7E1', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <b style={{ fontSize: 15, letterSpacing: '-.01em' }}>Sri Lakshmi Silks</b><span className="lx-s-sub">Bag (1)</span>
-      </div>
-      {/* The owner's own photo (7 Dec 2026, "use this"): already the shape of this space, so nothing is cut off. */}
+    <div style={{ position: 'absolute', inset: 0, background: '#E9DCCF' }}>
+      {/* The owner's own photo (7 Dec 2026, "use this"). */}
       <img src="/landing/saree-organza-pink.webp" alt="" loading="lazy" decoding="async"
-        style={{ flex: 1, minHeight: 0, width: '100%', objectFit: 'cover', objectPosition: '50% 12%', display: 'block' }} />
-      <div style={{ padding: '14px 16px 18px' }}>
-        <b style={{ fontSize: 17, fontWeight: 650, display: 'block' }}>Organza saree, rose pink</b>
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 18%', display: 'block' }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 110, background: 'linear-gradient(rgba(0,0,0,.34), rgba(0,0,0,0))' }} />
+      <div style={{ position: 'absolute', left: 16, right: 16, top: 50, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', color: '#fff' }}>
+        <b style={{ fontSize: 15, letterSpacing: '-.01em' }}>Sri Lakshmi Silks</b><span style={{ fontSize: 12, opacity: .9 }}>Bag (1)</span>
+      </div>
+      <div style={{ position: 'absolute', left: 10, right: 10, bottom: 12, background: '#fff', borderRadius: 22, padding: '14px 14px 14px', boxShadow: '0 10px 30px -12px rgba(0,0,0,.35)' }}>
+        <b style={{ fontSize: 16, fontWeight: 650, display: 'block' }}>Organza saree, rose pink</b>
         <span className="lx-s-sub">Zari embroidered border · 2 left</span>
-        <div style={{ fontSize: 19, fontWeight: 700, margin: '6px 0 10px' }}>₹9,800</div>
+        <div style={{ fontSize: 19, fontWeight: 700, margin: '4px 0 10px' }}>₹9,800</div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <div style={{ height: 42, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Add to bag</div>
-          <div style={{ height: 42, borderRadius: 99, border: '1px solid #E3E7E1', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Try it on</div>
+          <div style={{ height: 40, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Add to bag</div>
+          <div style={{ height: 40, borderRadius: 99, border: '1px solid #E3E7E1', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Try it on</div>
         </div>
       </div>
     </div>

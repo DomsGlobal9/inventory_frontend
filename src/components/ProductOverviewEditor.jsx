@@ -152,11 +152,11 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
         {field('Dress style', 'dressType')}
         <div>
           <label className="input-label">Fabric</label>
-          <Dropdown value={form.fabric} placeholder="e.g. Pure silk" options={materials} onChange={(v) => setForm((f) => ({ ...f, fabric: v }))} />
+          <Dropdown value={form.fabric} placeholder="e.g. Pure silk" options={materials} clearLabel="Not set" onChange={(v) => setForm((f) => ({ ...f, fabric: v }))} />
         </div>
         <div>
           <label className="input-label">Craft / work</label>
-          <Dropdown value={form.craft} placeholder="e.g. Zari work" options={designTypes} onChange={(v) => setForm((f) => ({ ...f, craft: v }))} />
+          <Dropdown value={form.craft} placeholder="e.g. Zari work" options={designTypes} clearLabel="Not set" onChange={(v) => setForm((f) => ({ ...f, craft: v }))} />
         </div>
         <div style={{ gridColumn: '1 / -1' }}>
           <MoreDetails

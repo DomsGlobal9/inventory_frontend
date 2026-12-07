@@ -6,7 +6,12 @@ import { ChevronDown } from 'lucide-react';
 // never set up opened Product Category onto nothing at all, with no hint where the choices come from.
 const NOTHING_SET_UP = 'Nothing set up yet — add them in Settings → Catalogue.';
 
-export default function Dropdown({ value, onChange, options, placeholder, className = '', emptyText = NOTHING_SET_UP }) {
+/**
+ * clearLabel (7 Dec 2026, owner: "there is no option to unselect"): for an optional field. Once something is chosen,
+ * the list starts with this row ("Not set"), which empties the field again. Leave it out for a field that must be set.
+ */
+export default function Dropdown({ value, onChange, options: given, placeholder, className = '', emptyText = NOTHING_SET_UP, clearLabel }) {
+  const options = clearLabel && value ? [{ value: '', label: clearLabel, clear: true }, ...given] : given;
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -80,7 +85,7 @@ export default function Dropdown({ value, onChange, options, placeholder, classN
               gap: '4px'
             }}
           >
-            {options.length === 0 && (
+            {given.length === 0 && (
               <div role="note" style={{ padding: '8px 12px', fontSize: '13px', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
                 {emptyText}
               </div>
@@ -89,7 +94,8 @@ export default function Dropdown({ value, onChange, options, placeholder, classN
               const optValue = typeof opt === 'string' ? opt : opt.value;
               const optLabel = typeof opt === 'string' ? opt : opt.label;
               const isSelected = optValue === value;
-              
+              const isClear = typeof opt === 'object' && opt.clear;
+
               return (
                 <button
                   key={i}
@@ -104,6 +110,8 @@ export default function Dropdown({ value, onChange, options, placeholder, classN
                     background: isSelected ? 'rgba(255,255,255,0.05)' : 'transparent',
                     border: 'none',
                     borderRadius: '4px',
+                    borderBottom: isClear ? '1px solid var(--border-light)' : 'none',
+                    fontStyle: isClear ? 'italic' : 'normal',
                     color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
                     cursor: 'pointer',
                     fontSize: '14px',

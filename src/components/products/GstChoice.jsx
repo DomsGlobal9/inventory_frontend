@@ -57,11 +57,21 @@ export default function GstChoice({ value, onChange, fabricLike, name = 'gst-kin
     else if (k === 'STITCHED') onChange({ taxSlabbed: true, taxRateBps: '500' });
     else onChange({ taxSlabbed: false, taxRateBps: rate });
   };
+  const clear = () => { setOther(false); onChange({ taxSlabbed: false, taxRateBps: '' }); };
   return (
     <div data-gst-choice>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' }}>
         <label className="input-label" style={{ margin: 0 }}>GST</label>
-        <GstHelp />
+        <span style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {/* Undo a choice (7 Dec 2026, owner: "there is no option to unselect"): back to Not set, as if never picked. */}
+          {kind && (
+            <button type="button" onClick={clear} data-gst-clear
+              style={{ background: 'none', border: 0, padding: '4px 0', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+              Clear
+            </button>
+          )}
+          <GstHelp />
+        </span>
       </div>
       <div role="radiogroup" aria-label="GST for this product" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
         {options.map(o => {

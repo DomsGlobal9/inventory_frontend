@@ -70,7 +70,7 @@ export default function MoreDetails({ value, onChange, isSaree, isFabric }) {
             {shown.map(([key, label, options, placeholder]) => (
               <div key={key} style={{ minWidth: 0 }}>
                 <label className="input-label">{label}</label>
-                <Dropdown value={value[key] ?? ''} placeholder={placeholder} options={value[key] ? [{ value: '', label: 'Not set' }, ...options] : options}
+                <Dropdown value={value[key] ?? ''} placeholder={placeholder} options={options} clearLabel="Not set"
                   onChange={(v) => onChange({ [key]: v || null })} />
               </div>
             ))}

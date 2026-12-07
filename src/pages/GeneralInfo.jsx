@@ -134,6 +134,7 @@ export default function GeneralInfo() {
                 value={productData.dressType}
                 placeholder="Select Dress Type"
                 options={DRESS_TYPES}
+                clearLabel="Not set"
                 emptyText={productData.category ? undefined : 'Choose a Product Category first.'}
                 onChange={chooseDressType}
               />
@@ -147,6 +148,7 @@ export default function GeneralInfo() {
                 value={productData.craft}
                 placeholder="e.g. Zari work"
                 options={designTypes}
+                clearLabel="Not set"
                 onChange={(val) => updateProductData('craft', val)}
               />
             </div>
@@ -157,6 +159,7 @@ export default function GeneralInfo() {
                 value={productData.fabric}
                 placeholder="e.g. Pure silk"
                 options={materials}
+                clearLabel="Not set"
                 onChange={(val) => updateProductData('fabric', val)}
               />
             </div>

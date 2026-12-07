@@ -182,14 +182,14 @@ export default function LandingPage() {
         {/* Stock */}
         <section className="lx-sec lx-rule" aria-labelledby="lx-stock">
           <div className="lx-wrap">
-            <div className="lx-split">
+            <div className="lx-stock-head">
               <Arrive className="lx-split-words">
                 <p className="lx-kicker">ScaleEzy Inventory</p>
                 <h2 className="lx-h2" id="lx-stock">Every piece, counted. Every rack, known.</h2>
                 <p className="lx-lead">Each saree has its own barcode, its own place on a rack, and a history nobody can rub out. Scan it and you know what it cost, what it sells for and how many are left.</p>
               </Arrive>
-              <StockWindow />
             </div>
+            <StockWindow />
             <div className="lx-facts">
               {FACTS.map(([h, p], i) => (
                 <Arrive key={h} className="lx-fact" delay={i * 0.08}><h3>{h}</h3><p>{p}</p></Arrive>

@@ -22,12 +22,17 @@ export function OnSight({ children, className = '', amount = 0.35, as: Tag = 'di
 }
 
 const SAREES = [
-  { name: 'Kanchi pattu, rani pink', colour: '#C2185B', sold: 7, rack: 'B2', cost: 8200, price: 12500, left: '2 of 6', low: true },
-  { name: 'Banarasi georgette, peacock', colour: '#0E6E7A', sold: 5, rack: 'A4', cost: 5600, price: 8500, left: '9' },
-  { name: 'Gadwal cotton, mustard', colour: '#D99A1E', sold: 4, rack: 'C1', cost: 2100, price: 3400, left: '14' },
-  { name: 'Ikat silk, indigo', colour: '#2E3A87', sold: 4, rack: 'B5', cost: 4300, price: 6900, left: '5' }
+  { name: 'Kanchi pattu, rani pink', colour: '#C2185B', img: '/landing/thumb-kanchi-rani-pink.webp', sold: 7, rack: 'B2', cost: 8200, price: 12500, left: '2 of 6', low: true },
+  { name: 'Banarasi georgette, peacock', colour: '#0E6E7A', img: '/landing/thumb-banarasi-peacock.webp', sold: 5, rack: 'A4', cost: 5600, price: 8500, left: '9' },
+  { name: 'Gadwal cotton, mustard', colour: '#D99A1E', img: '/landing/thumb-gadwal-mustard.webp', sold: 4, rack: 'C1', cost: 2100, price: 3400, left: '14' },
+  { name: 'Ikat silk, indigo', colour: '#2E3A87', img: '/landing/thumb-ikat-indigo.webp', sold: 4, rack: 'B5', cost: 4300, price: 6900, left: '5' }
 ];
 const MONTHS = [['Jul', 38], ['Aug', 46], ['Sep', 52], ['Oct', 88], ['Nov', 61, true], ['Dec', 72]];
+
+/** The saree's own photo as a small square; its colour shows behind it while the photo loads. */
+function Thumb({ s, size }) {
+  return <span className="lx-sw" style={{ background: s.colour, ...(size ? { width: size, height: size } : {}) }}>{s.img && <img src={s.img} alt="" loading="lazy" decoding="async" />}</span>;
+}
 
 /** The dashboard, as a computer window: the hero picture on wide screens. */
 export function HeroWindow() {
@@ -58,7 +63,7 @@ export function HeroWindow() {
             <div className="lx-panel">
               <h5>Selling fast this week</h5>
               {SAREES.map(s => (
-                <div className="lx-row" key={s.name}><span><span className="lx-sw" style={{ background: s.colour }} />{s.name}</span><small>{s.sold} sold</small></div>
+                <div className="lx-row" key={s.name}><span><Thumb s={s} />{s.name}</span><small>{s.sold} sold</small></div>
               ))}
             </div>
           </div>
@@ -97,7 +102,7 @@ export function DashboardScreen() {
         <div style={{ fontWeight: 600, margin: '18px 0 4px' }}>Selling fast this week</div>
         {SAREES.map(s => (
           <div className="lx-s-line" key={s.name} style={{ alignItems: 'center' }}>
-            <span style={{ display: 'flex', alignItems: 'center' }}><span className="lx-sw" style={{ background: s.colour, width: 20, height: 26 }} />{s.name}</span>
+            <span style={{ display: 'flex', alignItems: 'center' }}><Thumb s={s} size={24} />{s.name}</span>
             <span className="lx-s-sub">{s.sold}</span>
           </div>
         ))}
@@ -114,28 +119,49 @@ export function HeroPhone() {
   return <Phone><DashboardScreen /></Phone>;
 }
 
-/** Inventory, with a scan line passing over it once and the piece that is running low lighting up. */
+/** The stock section's one moment (7 Dec 2026, owner: "the scanning is not good, the section is too plain"): a phone's
+ *  camera reads the saree's tag, a "found" card slides up on the phone, and the same saree's row lights up in the
+ *  stock table beside it. Plays once when it comes into view; shown finished for anyone who asked for less motion. */
 export function StockWindow() {
+  const hit = SAREES[0];
   return (
-    <OnSight className="lx-win" aria-hidden="true">
-      <div className="lx-bar"><i /><i /><i /><span>Inventory · Main store</span></div>
-      <div className="lx-scanbox">
-        <span className="lx-scan" />
-        <table className="lx-tbl">
-          <thead><tr><th>Product</th><th>Rack</th><th className="wide">Cost</th><th className="wide">Price</th><th className="wide">You make</th><th>Left</th></tr></thead>
-          <tbody>
-            {SAREES.map(s => (
-              <tr key={s.name} className={s.low ? 'low' : ''}>
-                <td><span style={{ display: 'flex', alignItems: 'center' }}><span className="lx-sw" style={{ background: s.colour }} />{s.name}</span></td>
-                <td>{s.rack}</td>
-                <td className="wide">{inr(s.cost)}</td>
-                <td className="wide">{inr(s.price)}</td>
-                <td className="wide">{Math.round((1 - s.cost / s.price) * 100)}%</td>
-                <td>{s.left}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <OnSight className="lx-scanstage" aria-hidden="true" amount={0.3}>
+      <Phone className="lx-scanphone">
+        <div className="lx-cam">
+          <img src={hit.img} alt="" loading="lazy" decoding="async" />
+          <div className="lx-cam-tag">
+            <small>PRD-0482</small>
+            <div className="lx-cam-bars"><i className="lx-laser" /></div>
+            <b>₹12,500</b>
+          </div>
+          <span className="lx-vf tl" /><span className="lx-vf tr" /><span className="lx-vf bl" /><span className="lx-vf br" />
+          <div className="lx-cam-hint">Point at the tag</div>
+          <div className="lx-sheet">
+            <Thumb s={hit} size={54} />
+            <div><b>{hit.name}</b><span>Rack {hit.rack} · {hit.left} left</span></div>
+            <strong>{inr(hit.price)}</strong>
+          </div>
+        </div>
+      </Phone>
+      <div className="lx-win">
+        <div className="lx-bar"><i /><i /><i /><span>Inventory · Main store</span></div>
+        <div className="lx-scanbox">
+          <table className="lx-tbl">
+            <thead><tr><th>Product</th><th>Rack</th><th className="wide">Cost</th><th className="wide">Price</th><th className="wide">You make</th><th>Left</th></tr></thead>
+            <tbody>
+              {SAREES.map((s, i) => (
+                <tr key={s.name} className={`${s.low ? 'low' : ''} ${i === 0 ? 'lx-found' : ''}`}>
+                  <td><span style={{ display: 'flex', alignItems: 'center' }}><Thumb s={s} />{s.name}</span></td>
+                  <td>{s.rack}</td>
+                  <td className="wide">{inr(s.cost)}</td>
+                  <td className="wide">{inr(s.price)}</td>
+                  <td className="wide">{Math.round((1 - s.cost / s.price) * 100)}%</td>
+                  <td>{s.left}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </OnSight>
   );
@@ -192,11 +218,12 @@ export function WhatsAppScreen() {
   );
 }
 
+// The pieces in the reel: real photos (the owner's own, and the looks the owner generated for the launch).
 const PIECES = [
-  ['Organza saree', '₹9,800', null],
-  ['Banarasi georgette', '₹8,500', 'linear-gradient(160deg,#0E6E7A 0 55%,#08525B 55% 60%,#0E6E7A 60%)'],
-  ['Gadwal cotton', '₹3,400', 'linear-gradient(160deg,#D99A1E 0 55%,#A9740E 55% 60%,#D99A1E 60%)'],
-  ['Ikat silk', '₹6,900', 'repeating-linear-gradient(135deg,#2E3A87 0 10px,#EFE6D2 10px 13px,#2E3A87 13px 22px)']
+  ['Organza saree', '₹9,800', '/landing/saree-organza-pink.webp', '50% 18%'],
+  ['Banarasi silk', '₹11,200', '/landing/look-banarasi-red.webp', '50% 12%'],
+  ['Lehenga', '₹24,500', '/landing/look-lehenga-blush.webp', '50% 12%'],
+  ['Anarkali', '₹8,900', '/landing/look-anarkali-teal.webp', '50% 12%']
 ];
 function ReelScreen() {
   return (
@@ -205,10 +232,9 @@ function ReelScreen() {
       <p className="lx-s-title">From our Diwali reel</p>
       <div className="lx-s-sub">4 pieces, tap one to buy or try it on</div>
       <div className="lx-reel-grid">
-        {PIECES.map(([n, p, bg], i) => (
+        {PIECES.map(([n, p, src, pos], i) => (
           <div className="lx-piece" key={n} style={{ animationDelay: `${150 + i * 110}ms` }}>
-            {bg ? <div className="img" style={{ background: bg }} />
-              : <img className="img" src="/landing/saree-organza-pink.webp" alt="" loading="lazy" style={{ width: '100%', objectFit: 'cover', objectPosition: '50% 18%', display: 'block' }} />}
+            <img className="img" src={src} alt="" loading="lazy" decoding="async" style={{ width: '100%', objectFit: 'cover', objectPosition: pos, display: 'block' }} />
             <div><b>{n}</b>{p}{i === 0 ? <span style={{ color: '#B3261E' }}> · 2 left</span> : null}</div>
           </div>
         ))}
@@ -217,24 +243,15 @@ function ReelScreen() {
   );
 }
 
-/** The shopper's own photo, drawn as a plain figure: the try-on result beside it is the real saree. */
-function Figure() {
-  return (
-    <svg viewBox="0 0 120 300" width="100%" height="100%" aria-hidden="true">
-      <circle cx="60" cy="52" r="20" fill="#C9A27E" />
-      <path d="M38 52c0-16 10-28 22-28s22 12 22 28c-4-10-12-14-22-14s-18 4-22 14z" fill="#2B1D14" />
-      <path d="M44 80h32l10 60-6 140H40l-6-140z" fill="#B8C2BA" />
-    </svg>
-  );
-}
 export function TryOnScreen() {
   return (
     <div className="lx-s-pad">
       <p className="lx-s-title">Try it on</p>
       <div className="lx-s-sub">Banarasi silk saree, coral</div>
       <div className="lx-try">
-        <figure><Figure /><figcaption>Your photo</figcaption></figure>
-        <figure><img src="/landing/saree-banarasi-coral.webp" alt="" loading="lazy" className="lx-drape" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 0', display: 'block' }} /><figcaption>Wearing it</figcaption></figure>
+        {/* The same woman, the same photo: first as she took it, then wearing the saree. */}
+        <figure><img src="/landing/tryon-before.webp" alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%', display: 'block' }} /><figcaption>Your photo</figcaption></figure>
+        <figure><img src="/landing/tryon-after.webp" alt="" loading="lazy" decoding="async" className="lx-drape" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 20%', display: 'block' }} /><figcaption>Wearing it</figcaption></figure>
       </div>
       <div style={{ marginTop: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         <div style={{ height: 42, borderRadius: 99, background: '#164B1E', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 600 }}>Add to bag</div>

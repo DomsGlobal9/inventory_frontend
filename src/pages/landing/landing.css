@@ -151,12 +151,46 @@
 .lx-tbl tr:last-child td { border-bottom: 0; }
 .lx-tbl .low td:last-child { color: var(--m-out); font-weight: 600; }
 .lx-scanbox { position: relative; padding: 8px 16px 12px; }
-.lx-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--m-lime);
-  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--m-lime) 55%, transparent); opacity: 0; pointer-events: none; }
-.lx-in .lx-scan { animation: lxScan 1600ms var(--ease-out) 200ms both; }
-@keyframes lxScan { 0% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--scan-h, 260px)); } }
-.lx-in .lx-tbl .low { animation: lxLow 1200ms var(--ease-out) 1500ms both; }
-@keyframes lxLow { 0% { background: transparent; } 30% { background: color-mix(in srgb, var(--m-out) 14%, transparent); } 100% { background: color-mix(in srgb, var(--m-out) 6%, transparent); } }
+.lx-sw { overflow: hidden; border-radius: 6px; flex-shrink: 0; }
+.lx-sw img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lx-tbl .lx-sw { width: 38px; height: 38px; margin-right: 14px; }
+
+/* The scan stage: the phone reads the tag, the table finds the row. */
+.lx-stock-head { max-width: 720px; margin-bottom: clamp(36px, 5vw, 56px); }
+.lx-scanstage { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+.lx-phone.lx-scanphone { --pw: 260px; --ph: 539px; --k: .8714; padding: 8px; border-radius: 40px; }
+.lx-phone.lx-scanphone .lx-screen { border-radius: 33px; background: #111; }
+.lx-cam { position: absolute; inset: 0; overflow: hidden; color: #fff; }
+.lx-cam > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.55) saturate(1.1); transform: scale(1.15); }
+.lx-cam-tag { position: absolute; left: 60px; right: 60px; top: 190px; background: #fff; color: #111712; border-radius: 12px; padding: 12px 14px 10px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.6); transform: rotate(-3deg); }
+.lx-cam-tag small { display: block; font-size: 11px; color: #5B675E; }
+.lx-cam-tag b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin-top: 6px; }
+.lx-cam-bars { position: relative; height: 62px; margin-top: 8px;
+  background: repeating-linear-gradient(90deg, #111712 0 3px, transparent 3px 5px, #111712 5px 6px, transparent 6px 9px, #111712 9px 13px, transparent 13px 15px); }
+.lx-laser { position: absolute; left: -12px; right: -12px; top: 0; height: 3px; background: #FF3B30; border-radius: 2px; box-shadow: 0 0 12px 2px rgba(255,59,48,.75); opacity: 0; }
+.lx-vf { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; border-radius: 6px; }
+.lx-vf.tl { left: 40px; top: 168px; border-right: 0; border-bottom: 0; } .lx-vf.tr { right: 40px; top: 168px; border-left: 0; border-bottom: 0; }
+.lx-vf.bl { left: 40px; top: 352px; border-right: 0; border-top: 0; } .lx-vf.br { right: 40px; top: 352px; border-left: 0; border-top: 0; }
+.lx-cam-hint { position: absolute; left: 0; right: 0; top: 104px; text-align: center; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.lx-sheet { position: absolute; left: 10px; right: 10px; bottom: 12px; background: #fff; color: #111712; border-radius: 22px; padding: 12px;
+  display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+.lx-sheet b { display: block; font-size: 13.5px; font-weight: 650; } .lx-sheet span { display: block; font-size: 11.5px; color: #5B675E; }
+.lx-sheet strong { font-size: 15px; font-weight: 700; }
+.lx-sheet .lx-sw { border-radius: 10px; }
+/* The moment, once, when it comes into view: the laser reads twice, the card slides up, the row lights. */
+.lx-scanstage .lx-sheet { transform: translateY(130%); }
+.lx-in .lx-laser { animation: lxLaser 1700ms ease-in-out 300ms both; }
+.lx-in .lx-sheet { animation: lxSheet 520ms var(--ease-out) 2050ms both; }
+.lx-in .lx-cam-hint { animation: lxGoneSoft 300ms ease-in 1900ms both; }
+.lx-in .lx-found td { animation: lxFound 900ms var(--ease-out) 2250ms both; }
+@keyframes lxLaser { 0% { opacity: 1; transform: translateY(0); } 30% { transform: translateY(59px); } 60% { transform: translateY(0); } 88% { opacity: 1; transform: translateY(40px); } 100% { opacity: 0; transform: translateY(30px); } }
+@keyframes lxSheet { from { transform: translateY(130%); } to { transform: none; } }
+@keyframes lxGoneSoft { to { opacity: 0; } }
+@keyframes lxFound { 0% { background: transparent; } 35% { background: color-mix(in srgb, var(--m-lime) 34%, transparent); } 100% { background: color-mix(in srgb, var(--m-lime) 16%, transparent); } }
+@media (max-width: 860px) {
+  .lx-scanstage { grid-template-columns: 1fr; justify-items: center; }
+  .lx-scanstage > .lx-win { width: 100%; }
+}
 @media (max-width: 719px) { .lx-tbl .wide { display: none; } .lx-tbl td, .lx-tbl th { padding: 11px 8px; } }
 
 .lx-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: clamp(48px, 7vw, 80px); }
@@ -255,7 +289,6 @@
 .lx-reel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .lx-piece { border-radius: 10px; overflow: hidden; border: 1px solid #E3E7E1; animation: lxRise 300ms var(--ease-out) both; }
 .lx-piece .img { height: 118px; position: relative; }
-div.lx-piece .img::after, .lx-piece div.img::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: repeating-linear-gradient(90deg, rgba(255, 215, 90, .9) 0 4px, rgba(170, 120, 20, .9) 4px 6px); }
 .lx-piece div:last-child { padding: 7px 8px; font-size: 11.5px; }
 .lx-piece b { display: block; font-size: 12.5px; }
 .lx-try { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -327,6 +360,8 @@ div.lx-piece .img::after, .lx-piece div.img::after { content: ''; position: abso
 @media (prefers-reduced-motion: reduce) {
   .lx-story-stage { position: relative; height: auto; min-height: 100svh; padding-top: 72px; padding-bottom: 72px; }
   .lx *, .lx *::before, .lx *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-  .lx-scan { display: none; }
+  .lx-scanstage .lx-sheet { transform: none; }
+  .lx-found td { background: color-mix(in srgb, var(--m-lime) 16%, transparent); }
+  .lx-cam-hint { opacity: 0; }
   .lp-drift { animation: none !important; }
 }

@@ -29,8 +29,8 @@ const FAQS = [
     a: 'You enter it as opening stock, with a cost if you know it. If you do not know it yet, the pieces are counted but left unvalued rather than recorded as free, and your first purchase at a real price will not be dragged down by them.'
   },
   {
-    q: 'Can two of my shops share one account?',
-    a: 'Yes. Add a location for each shop. Stock, prices and reorder levels are kept per location, transfers move stock between them, and the dashboard shows both the shop you are standing in and the business as a whole.'
+    q: 'Can two of my stores share one account?',
+    a: 'Yes. Add a location for each store. Stock, prices and reorder levels are kept per location, transfers move stock between them, and the dashboard shows both the store you are standing in and the business as a whole.'
   },
   {
     q: 'Can my staff see everything?',
@@ -41,8 +41,8 @@ const FAQS = [
     a: 'A customer scans a code on the garment and sees it on themselves, from their own photo, in about a minute. It works in any phone browser with no app and no sign-up. You are charged per try-on and can see the count at any time.'
   },
   {
-    q: 'Can I sell online as well as in the shop?',
-    a: 'Yes. Your catalogue becomes a shop page you share as a link. Customers pay online into your own account, or when the parcel arrives, and online orders land in the same Orders list as the counter, with the stock held for them.'
+    q: 'Can I sell online as well as in the store?',
+    a: 'Yes. Your catalogue becomes a store page you share as a link. Customers pay online into your own account, or when the parcel arrives, and online orders land in the same Orders list as the counter, with the stock held for them.'
   },
   {
     q: 'Does it work on a phone?',
@@ -50,7 +50,7 @@ const FAQS = [
   },
   {
     q: 'Is my data separate from other businesses?',
-    a: 'Yes, and it is checked rather than assumed. Every request carries the business it belongs to, and the tests that ship with this product try to reach one shop’s data from another and require it to fail.'
+    a: 'Yes, and it is checked rather than assumed. Every request carries the business it belongs to, and the tests that ship with this product try to reach one store’s data from another and require it to fail.'
   }
 ];
 
@@ -134,11 +134,11 @@ export default function LandingPage() {
   return (
     <div ref={scrollerRef} className="lx lp" style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', position: 'relative' }}>
       <Helmet>
-        <title>Scaleezy: stock, billing, WhatsApp and an online shop for clothing shops</title>
-        <meta name="description" content="Scaleezy runs a saree shop or clothing boutique in one app: stock on every rack, the billing counter with UPI, bills on WhatsApp, an online shop with reel links and try-on, and the Day Book at 10 pm." />
-        <meta name="keywords" content="saree shop software, boutique billing software, clothing inventory, UPI billing, WhatsApp bill, virtual try on" />
-        <meta property="og:title" content="Scaleezy: your whole shop, one app" />
-        <meta property="og:description" content="Stock, the billing counter, WhatsApp and your online shop, made for saree shops and clothing boutiques." />
+        <title>Scaleezy: stock, billing, WhatsApp and an online store for clothing stores</title>
+        <meta name="description" content="Scaleezy runs a saree store or clothing boutique in one app: stock on every rack, the billing counter with UPI, bills on WhatsApp, an online store with reel links and try-on, and the Day Book at 10 pm." />
+        <meta name="keywords" content="saree store software, saree shop software, boutique billing software, clothing inventory, UPI billing, WhatsApp bill, virtual try on" />
+        <meta property="og:title" content="Scaleezy: your whole store, one app" />
+        <meta property="og:description" content="Stock, the billing counter, WhatsApp and your online store, made for saree stores and clothing boutiques." />
       </Helmet>
 
       <SiteNav hidden={navHidden} scrolled={navScrolled} goTo={goTo} />
@@ -150,12 +150,12 @@ export default function LandingPage() {
               <h1 className="lx-h1">
                 {/* The entrance (owner, 7 Dec: "add the smooth landing animation back"): word by word, starting with
                     the first paint and done in about half a second. Plain CSS, so it never waits for a script. */}
-                <span className="lx-h1-line">{['Your', 'whole', 'shop.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}</span>
+                <span className="lx-h1-line">{['Your', 'whole', 'store.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}</span>
                 <br />
                 <span className="lx-h1-line">{['One', 'app.'].map((w, i) => <span key={w} className="lx-word lx-in-word" style={{ '--i': i + 3 }}>{w}</span>).reduce((a, el) => [...a, ' ', el], []).slice(1)}</span>
               </h1>
               <Arrive className="lx-in-up" style={{ '--d': '180ms' }}>
-                <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree shops and clothing boutiques.</p>
+                <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree stores and clothing boutiques.</p>
                 <div className="lx-acts">
                   <Link to="/signup" className="lx-btn">Start free <ArrowRight size={17} aria-hidden="true" /></Link>
                   <button type="button" className="lx-link" onClick={() => goTo('how')}>See how it works</button>
@@ -196,7 +196,7 @@ export default function LandingPage() {
         {/* Made for Indian shops */}
         <section className="lx-sec" aria-labelledby="lx-india">
           <div className="lx-wrap lx-india">
-            <Arrive><h2 className="lx-h2" id="lx-india">Made for how Indian shops work.</h2></Arrive>
+            <Arrive><h2 className="lx-h2" id="lx-india">Made for how Indian stores work.</h2></Arrive>
             <div className="lx-list">
               {INDIA.map(([b, s], i) => (
                 <Arrive key={b} delay={i * 0.06}><b>{b}</b><span>{s}</span></Arrive>
@@ -208,7 +208,7 @@ export default function LandingPage() {
         {/* FAQ */}
         <section className="lx-sec lx-rule" id="faq" aria-labelledby="lx-faq">
           <div className="lx-wrap" style={{ maxWidth: 860 }}>
-            <h2 className="lx-h2" id="lx-faq" style={{ marginBottom: 32 }}>Questions shop owners ask first</h2>
+            <h2 className="lx-h2" id="lx-faq" style={{ marginBottom: 32 }}>Questions store owners ask first</h2>
             <div className="lx-faq">
               {FAQS.map((f, i) => {
                 const open = openFaq === i;
@@ -295,7 +295,7 @@ export default function LandingPage() {
           <div className="lx-foot-grid">
             <div>
               <p className="lx-foot-mark">scale<span>ezy</span></p>
-              <p className="lx-foot-say">Stock, the billing counter, your own online store and WhatsApp, for saree shops and clothing boutiques.</p>
+              <p className="lx-foot-say">Stock, the billing counter, your own online store and WhatsApp, for saree stores and clothing boutiques.</p>
               <Link to="/signup" className="lx-btn">Start free <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
             <div>
@@ -305,7 +305,7 @@ export default function LandingPage() {
             <div>
               <h3>Get going</h3>
               <ul>
-                <li><Link to="/signup">Create your shop</Link></li>
+                <li><Link to="/signup">Create your store</Link></li>
                 <li><Link to="/login">Log in</Link></li>
                 <li><Link to="/help">Help, in 5 languages</Link></li>
               </ul>
@@ -317,7 +317,7 @@ export default function LandingPage() {
           </div>
           <div className="lx-foot-end">
             <span>© {new Date().getFullYear()} ScaleEzy</span>
-            <span>Made for Indian shops.</span>
+            <span>Made for Indian stores.</span>
           </div>
         </div>
       </footer>

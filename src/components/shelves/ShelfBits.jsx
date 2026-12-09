@@ -1,4 +1,5 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
+import { isMeasured, fromBase, toBase, factorOf, unitOf, formatQty } from '../../lib/units';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ScanLine, Loader2, X, Minus, Plus, MapPin, Search, PackagePlus, ArrowRightLeft, TriangleAlert, Settings2, ClipboardList, ClipboardCheck, Boxes, Map as MapIcon, Camera, Store } from 'lucide-react';
 import BarcodeScanner, { scanningSupported } from '../BarcodeScanner';
@@ -45,6 +46,7 @@ export const SHELF_CSS = `
   .sh-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; background: var(--bg-input); }
   .sh-stepper button { width: 44px; height: 44px; border: none; background: transparent; color: var(--text-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .sh-stepper button:disabled { opacity: .35; cursor: default; }
+  .sh-unit { font-size: 14px; font-weight: 600; color: var(--text-secondary); padding-right: 4px; }
   .sh-stepper input { width: 64px; height: 44px; text-align: center; border: none; background: transparent; color: var(--text-primary); font-size: 17px; font-weight: 700; -moz-appearance: textfield; }
   .sh-stepper input::-webkit-outer-spin-button, .sh-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .sh-empty { text-align: center; padding: clamp(28px, 6vw, 56px) 16px; color: var(--text-secondary); display: grid; gap: 10px; justify-items: center; }
@@ -245,32 +247,42 @@ export function ItemThumb({ url, size = 48, label }) {
 const sizeText = (s) => (!s ? null : /free/i.test(s) ? 'Free size' : `Size ${s}`);
 export const itemDetail = (it) => [it.colorName, sizeText(it.size), it.sku].filter(Boolean).join(' · ');
 
-export function Stepper({ value, onChange, min = 1, max = 100000, label = 'Quantity' }) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => { setText(String(value)); }, [value]);
+/**
+ * The number box for "how many". `value`, `min`, `max` are always in the item's STORED unit (pieces; centimetres for
+ * fabric sold by the metre), so screens keep their arithmetic. With `soldBy` = METRE the box shows and takes metres
+ * ("2.5"), and the - / + buttons step by `step` (25 cm unless told otherwise). Pieces work exactly as before.
+ */
+export function Stepper({ value, onChange, min = 1, max = 100000, label = 'Quantity', soldBy, step }) {
+  const measured = isMeasured(soldBy);
+  const by = step ?? (measured ? (soldBy === 'METRE' ? 25 : factorOf(soldBy) / 10) : 1);
+  const show = (v) => (measured ? String(fromBase(v, soldBy)) : String(v));
+  const parse = (raw) => (measured ? toBase(raw, soldBy) : (String(raw).trim() !== '' && Number.isInteger(Number(raw)) ? Number(raw) : null));
+  const [text, setText] = useState(show(value));
+  useEffect(() => { setText(show(value)); }, [value, soldBy]);
   const commit = (raw) => {
-    const n = Math.floor(Number(raw));
-    const next = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : min;
+    const n = typeof raw === 'number' ? raw : parse(raw);
+    const next = n !== null && Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : min;
     onChange(next);
-    setText(String(next));
+    setText(show(next));
   };
   return (
     <div className="sh-stepper" role="group" aria-label={label}>
-      <button type="button" aria-label="One fewer" disabled={value <= min} onClick={() => commit(value - 1)}><Minus size={18} /></button>
-      <input type="number" inputMode="numeric" value={text} min={min} max={max} aria-label={label}
+      <button type="button" aria-label={measured ? 'Less' : 'One fewer'} disabled={value <= min} onClick={() => commit(value - by)}><Minus size={18} /></button>
+      <input type={measured ? 'text' : 'number'} inputMode={measured ? 'decimal' : 'numeric'} value={text} min={measured ? undefined : min} max={measured ? undefined : max} aria-label={measured ? `${label} in ${unitOf(soldBy).many}` : label}
         onChange={(e) => {
           setText(e.target.value);
-          // A whole number in range counts at once, so scanning a shelf right after typing uses it.
-          // Anything else (empty, 0, minus, half a piece) is reported as 0: the box and what the
+          // A good number in range counts at once, so scanning a shelf right after typing uses it.
+          // Anything else (empty, 0, minus, half a piece, too many decimals) is reported as 0: the box and what the
           // screen is about to do must never disagree -- typing 0 and scanning a shelf used to put
           // one piece away, because the last good number was still being held here.
-          const n = Number(e.target.value);
-          if (e.target.value !== '' && Number.isInteger(n) && n >= min && n <= max) onChange(n);
+          const n = parse(e.target.value);
+          if (n !== null && n >= min && n <= max) onChange(n);
           else onChange(0);
         }}
         onBlur={(e) => commit(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(e.currentTarget.value); } }} />
-      <button type="button" aria-label="One more" disabled={value >= max} onClick={() => commit(value + 1)}><Plus size={18} /></button>
+      {measured && <span className="sh-unit" aria-hidden="true">{unitOf(soldBy).short}</span>}
+      <button type="button" aria-label={measured ? 'More' : 'One more'} disabled={value >= max} onClick={() => commit(value + by)}><Plus size={18} /></button>
     </div>
   );
 }
@@ -286,4 +298,5 @@ export function EmptyState({ icon: Icon, title, text, action }) {
   );
 }
 
-export const pieces = (n) => `${n} ${n === 1 ? 'piece' : 'pieces'}`;
+/** "3 pieces"; with soldBy = METRE, "2.50 m" (n is in the stored unit). */
+export const pieces = (n, soldBy) => (isMeasured(soldBy) ? formatQty(n, soldBy) : `${n} ${n === 1 ? 'piece' : 'pieces'}`);

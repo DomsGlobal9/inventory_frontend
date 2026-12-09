@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { qtyShown, formatQty } from '../../lib/units';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -11,6 +12,9 @@ import {
   useSpotTree, useCreateSpot, useUpdateSpot, useRemoveSpot, useSpotHistory, useSpot, SPOT_KINDS, kindLabel
 } from '../../hooks/useShelves';
 import { ShelvesLayout, SpotChip, EmptyState, ItemThumb, itemDetail, pieces } from '../../components/shelves/ShelfBits';
+
+/** Pieces and fabric are never added together: "3 pieces · 18.50 m" (cm is fabric's stored unit). */
+const amount = (pcs = 0, cm = 0) => [pcs || !cm ? pieces(pcs) : null, cm ? formatQty(cm, 'METRE') : null].filter(Boolean).join(' · ');
 import QuickCreate from '../../components/shelves/QuickCreate';
 import DescribeShop from '../../components/shelves/DescribeShop';
 import Select from '../../components/common/Select';
@@ -96,7 +100,7 @@ export default function RackSetup() {
         <div className="sh-split">
           <section className="sh-card" style={{ display: 'grid', gap: 10, alignContent: 'start' }} aria-label="Rack tree">
             <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-              <span className="sh-muted">{tree.data.count} {tree.data.count === 1 ? 'place' : 'places'} · {pieces(totals?.onShelves ?? 0)} on shelves · {pieces(totals?.notShelved ?? 0)} not on a shelf</span>
+              <span className="sh-muted">{tree.data.count} {tree.data.count === 1 ? 'place' : 'places'} · {amount(totals?.onShelves, totals?.cm?.onShelves)} on shelves · {amount(totals?.notShelved, totals?.cm?.notShelved)} not on a shelf</span>
             </div>
             <div className="sh-row" style={{ gap: 6, flexWrap: 'wrap' }}>
               <button type="button" className="btn-primary" onClick={() => { setDescribe(true); setQuick(null); setSelectedId(null); }} style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '6px 12px' }}><Wand2 size={14} /> Step by step</button>
@@ -150,7 +154,7 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect }) {
           <span className="sh-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{node.name || kindLabel(node.kind)}</span>
         </button>
         {depth === 0 && <span className={`sh-tag ${node.isShopFloor ? 'floor' : 'back'}`}>{node.isShopFloor ? 'Floor' : 'Back'}</span>}
-        <span className="sh-muted" style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', minWidth: 28, textAlign: 'right' }} title="Pieces in this branch">{node.branchPieces || ''}</span>
+        <span className="sh-muted" style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', minWidth: 28, textAlign: 'right' }} title="Pieces (and fabric) in this branch">{[node.branchPieces || null, node.branchCm ? formatQty(node.branchCm, 'METRE', { short: true }) : null].filter(Boolean).join(' · ')}</span>
       </div>
       {hasChildren && open && node.children.map(c => (
         <TreeNode key={c.id} node={c} depth={depth + 1} expanded={expanded} toggle={toggle} selectedId={selectedId} onSelect={onSelect} />
@@ -225,7 +229,7 @@ function SpotEditor({ spot, locationId, siblings, onQuick, onAdded, onRemoved })
           <div style={{ display: 'grid', gap: 4 }}>
             <span className="sh-muted">{kindLabel(spot.kind)}{!spot.active ? ' · not in use' : ''}{spot.isTemporary ? ' · temporary' : ''}</span>
             <SpotChip address={spot.address} name={spot.name} colour={spot.colour} isShopFloor={spot.isShopFloor} size="lg" />
-            <span className="sh-muted">{pieces(spot.branchPieces ?? 0)} {holdsStock ? 'here' : 'inside'}{spot.capacity ? ` · holds about ${spot.capacity}` : ''}</span>
+            <span className="sh-muted">{amount(spot.branchPieces ?? 0, spot.branchCm ?? 0)} {holdsStock ? 'here' : 'inside'}{spot.capacity ? ` · holds about ${spot.capacity}` : ''}</span>
           </div>
           <div className="sh-row" style={{ gap: 6 }}>
             <button type="button" className="btn-secondary" title="Earlier in the walk" aria-label="Earlier in the walk" disabled={index <= 0 || update.isPending} onClick={() => shift(-1)} style={{ padding: 8 }}><ChevronUp size={16} /></button>
@@ -297,8 +301,8 @@ function SpotEditor({ spot, locationId, siblings, onQuick, onAdded, onRemoved })
       {spot.depth < 4 && (
         <div className="sh-card" style={{ display: 'grid', gap: 10 }}>
           <h3 className="sh-section-title" style={{ margin: 0 }}>Add inside {spot.address}</h3>
-          {holdsStock && (spot.branchPieces ?? 0) > 0 ? (
-            <p className="sh-muted" style={{ margin: 0 }}>This holds {pieces(spot.branchPieces)}. Move {spot.branchPieces === 1 ? 'it' : 'them'} to another shelf first, then you can add shelves or boxes inside it.</p>
+          {holdsStock && ((spot.branchPieces ?? 0) > 0 || (spot.branchCm ?? 0) > 0) ? (
+            <p className="sh-muted" style={{ margin: 0 }}>This holds {amount(spot.branchPieces, spot.branchCm)}. Move {spot.branchPieces === 1 && !spot.branchCm ? 'it' : 'them'} to another shelf first, then you can add shelves or boxes inside it.</p>
           ) : (
             <>
               <form className="sh-row" style={{ gap: 6, flexWrap: 'wrap' }}
@@ -323,7 +327,7 @@ function SpotEditor({ spot, locationId, siblings, onQuick, onAdded, onRemoved })
             <div key={it.variantId} className="sh-row">
               <ItemThumb url={it.imageUrl} size={36} />
               <span style={{ flex: 1, minWidth: 0 }}><strong style={{ display: 'block' }}>{it.title}</strong><span className="sh-muted">{itemDetail(it)}</span></span>
-              <span className="sh-big-qty" style={{ fontSize: 16 }}>{it.quantity}</span>
+              <span className="sh-big-qty" style={{ fontSize: 16 }}>{qtyShown(it.quantity, it.soldBy)}</span>
             </div>
           ))}
         </div>

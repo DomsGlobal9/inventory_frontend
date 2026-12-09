@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import toast from 'react-hot-toast';
 import { ClipboardCheck, Loader2, RotateCcw, Plus, Minus, CheckCircle2, TriangleAlert } from 'lucide-react';
@@ -144,8 +145,16 @@ function CountSheet({ shelf, onDone }) {
 
   useEffect(() => { setItems(shelf.items.map(i => ({ ...i, counted: null }))); }, [shelf]);
 
-  const bump = (variantId, by) => setItems(list => list.map(i => i.variantId === variantId ? { ...i, counted: Math.max(0, (i.counted ?? 0) + by) } : i));
-  const setCount = (variantId, value) => setItems(list => list.map(i => i.variantId === variantId ? { ...i, counted: value === '' ? null : Math.max(0, Math.floor(Number(value)) || 0) } : i));
+  // Fabric sold by the metre is counted in metres (stored as cm): - / + step 25 cm, the box takes "2.5".
+  const stepOf = (i) => (isMeasured(i.soldBy) ? 25 : 1);
+  const bump = (variantId, by) => setItems(list => list.map(i => i.variantId === variantId ? { ...i, counted: Math.max(0, (i.counted ?? 0) + by * stepOf(i)), typed: undefined } : i));
+  const setCount = (variantId, value) => setItems(list => list.map(i => {
+    if (i.variantId !== variantId) return i;
+    if (value === '') return { ...i, counted: null, typed: undefined };
+    if (isMeasured(i.soldBy)) { const n = toBase(value, i.soldBy); return { ...i, typed: value, counted: n === null ? i.counted : Math.max(0, n) }; }   // keep "2." while typing 2.5
+    const n = Math.floor(Number(value));
+    return { ...i, counted: Math.max(0, Number.isFinite(n) ? n : 0) };
+  }));
 
   const onScan = async (typed) => {
     const known = items.find(i => [i.barcode, i.sku, i.code].some(v => v && v.toLowerCase() === typed.toLowerCase()));
@@ -227,7 +236,7 @@ function CountSheet({ shelf, onDone }) {
               </span>
               <span className="sh-stepper">
                 <button type="button" aria-label="One fewer" disabled={!i.counted} onClick={() => bump(i.variantId, -1)}><Minus size={16} /></button>
-                <input type="number" inputMode="numeric" min={0} value={i.counted ?? ''} placeholder="?" title="Not counted yet: scan it, press +, or type how many" aria-label={`How many ${i.title} you counted`} onChange={(e) => setCount(i.variantId, e.target.value)} />
+                <input type={isMeasured(i.soldBy) ? 'text' : 'number'} inputMode={isMeasured(i.soldBy) ? 'decimal' : 'numeric'} min={0} value={i.typed ?? (i.counted == null ? '' : (isMeasured(i.soldBy) ? fromBase(i.counted, i.soldBy) : i.counted))} placeholder={isMeasured(i.soldBy) ? 'm' : '?'} title="Not counted yet: scan it, press +, or type how many" aria-label={`How many ${i.title} you counted`} onChange={(e) => setCount(i.variantId, e.target.value)} />
                 <button type="button" aria-label="One more" onClick={() => bump(i.variantId, 1)}><Plus size={16} /></button>
               </span>
             </div>

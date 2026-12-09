@@ -1,4 +1,5 @@
 import React from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { Link } from 'react-router-dom';
 import { X, PackageOpen, ArrowRightLeft } from 'lucide-react';
 import { usePermission } from '../../hooks/usePermission';
@@ -8,7 +9,7 @@ import { SpotChip, ItemThumb, EmptyState, itemDetail, pieces } from './ShelfBits
 /** What is on one shelf: shown after a shelf label is scanned. */
 export default function SpotContents({ data, onClose, onFind }) {
   const { can } = usePermission();
-  const { spot, items, total, overCapacity } = data;
+  const { spot, items, total, cm = 0, overCapacity } = data;
   return (
     <section className="sh-card" style={{ display: 'grid', gap: 14 }} aria-label={`Shelf ${spot.address}`}>
       <div className="sh-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -16,7 +17,7 @@ export default function SpotContents({ data, onClose, onFind }) {
           <span className="sh-muted">{kindLabel(spot.kind)} · {spot.location?.name}</span>
           <SpotChip address={spot.address} name={spot.name} colour={spot.colour} isShopFloor={spot.isShopFloor} size="lg" />
           <span className="sh-muted">
-            {pieces(total)}{spot.capacity ? ` of about ${spot.capacity}` : ''}
+            {[total || !cm ? pieces(total) : null, cm ? pieces(cm, 'METRE') : null].filter(Boolean).join(' · ')}{spot.capacity ? ` of about ${spot.capacity}` : ''}
             {overCapacity && <span style={{ color: 'var(--accent-warning)', fontWeight: 600 }}> · over capacity</span>}
             {!spot.active && <span style={{ color: 'var(--accent-danger)', fontWeight: 600 }}> · switched off</span>}
           </span>
@@ -45,7 +46,7 @@ export default function SpotContents({ data, onClose, onFind }) {
                 <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.title}</span>
                 <span className="sh-muted" style={{ display: 'block' }}>{itemDetail(it)}</span>
               </span>
-              <span className="sh-big-qty" style={{ fontSize: 18 }}>{it.quantity}</span>
+              <span className="sh-big-qty" style={{ fontSize: 18 }}>{qtyShown(it.quantity, it.soldBy)}</span>
             </button>
           ))}
         </div>

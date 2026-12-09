@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Search, MapPinned, PackageOpen, Warehouse, ArrowRightLeft } from 'lucide-react';
@@ -113,7 +114,7 @@ function ItemResult({ item, canMove, navigate }) {
         <div key={place.locationId} style={{ display: 'grid', gap: 8 }}>
           <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <span className="sh-row" style={{ gap: 8 }}><Warehouse size={16} /> <strong>{place.location}</strong></span>
-            <span className="sh-muted">{pieces(place.total)} here{place.held ? ` · ${place.held} held for orders` : ''}</span>
+            <span className="sh-muted">{pieces(place.total, item.soldBy)} here{place.held ? ` · ${qtyShown(place.held, item.soldBy)} held for orders` : ''}</span>
           </div>
 
           {place.shelves.map((s, i) => (
@@ -125,7 +126,7 @@ function ItemResult({ item, canMove, navigate }) {
             }}>
               <SpotChip address={s.address} name={s.name} colour={s.colour} isShopFloor={s.isShopFloor} size="lg" />
               <span className="sh-row" style={{ gap: 10 }}>
-                <span className="sh-big-qty">{s.quantity}</span>
+                <span className="sh-big-qty">{qtyShown(s.quantity, item.soldBy)}</span>
                 {canMove && (
                   <button type="button" className="btn-secondary" style={{ padding: '6px 10px', display: 'flex', gap: 6, alignItems: 'center' }}
                     onClick={() => navigate(`/shelves/move?spot=${s.spotId}&variant=${item.variantId}`)}>

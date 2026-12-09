@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -65,7 +66,7 @@ export default function MoveStock() {
     if (quantity < 1) { toast.error('Type how many to move, at least 1.'); return; }
     if (toSpot && toSpot.id === fromId) { toast.error('The pieces are already on that shelf.'); return; }
     sending.current = true;
-    move.mutate({ locationId, variantId: item.variantId, fromSpotId: fromId, toSpotId: toSpot?.id, quantity }, {
+    move.mutate({ locationId, variantId: item.variantId, fromSpotId: fromId, toSpotId: toSpot?.id, quantity, soldBy: item.soldBy }, {
       onSuccess: () => { setToScan(''); setVariantId(null); },
       onSettled: () => { sending.current = false; }
     });
@@ -127,13 +128,13 @@ export default function MoveStock() {
                           <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.title}</span>
                           <span className="sh-muted" style={{ display: 'block' }}>{itemDetail(it)}</span>
                         </span>
-                        <span className="sh-big-qty" style={{ fontSize: 18 }}>{it.quantity}</span>
+                        <span className="sh-big-qty" style={{ fontSize: 18 }}>{qtyShown(it.quantity, it.soldBy)}</span>
                       </button>
                     ))}
                   </div>
                   {items.length > 1 && (
                     <button type="button" className="btn-secondary" onClick={() => setConfirmAll({ to: null })} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
-                      <Layers size={16} /> Move everything on this shelf ({pieces(from.data.total)})
+                      <Layers size={16} /> Move everything on this shelf ({[from.data.total || !from.data.cm ? pieces(from.data.total) : null, from.data.cm ? pieces(from.data.cm, 'METRE') : null].filter(Boolean).join(' · ')})
                     </button>
                   )}
                 </>
@@ -171,8 +172,8 @@ export default function MoveStock() {
                 </div>
               </div>
               <div className="sh-row" style={{ flexWrap: 'wrap' }}>
-                <Stepper value={quantity} onChange={setQuantity} min={1} max={item.quantity} />
-                {quantity !== item.quantity && <button type="button" className="btn-secondary" onClick={() => setQuantity(item.quantity)}>All {item.quantity}</button>}
+                <Stepper value={quantity} onChange={setQuantity} min={1} max={item.quantity} soldBy={item.soldBy} />
+                {quantity !== item.quantity && <button type="button" className="btn-secondary" onClick={() => setQuantity(item.quantity)}>All {qtyShown(item.quantity, item.soldBy)}</button>}
               </div>
               <ScanInput ref={toRef} value={toScan} onChange={setToScan} onSubmit={scanTo} busy={busy || move.isPending} autoFocus={false} placeholder="Scan the shelf label — it moves straight away" label="Scan the shelf it goes to" />
               <details>
@@ -198,7 +199,7 @@ export default function MoveStock() {
           setVariantId(null);
         }}
         title="Move everything?"
-        message={`Every item on ${from.data?.spot.address ?? ''} (${pieces(from.data?.total ?? 0)}) moves to ${confirmAll?.to?.address ?? ''}.`}
+        message={`Every item on ${from.data?.spot.address ?? ''} (${from.data ? [from.data.total || !from.data.cm ? pieces(from.data.total) : null, from.data.cm ? pieces(from.data.cm, 'METRE') : null].filter(Boolean).join(' · ') : ''}) moves to ${confirmAll?.to?.address ?? ''}.`}
         confirmText="Move everything"
       />
     </ShelvesLayout>

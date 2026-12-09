@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { Link } from 'react-router-dom';
 import {
   Boxes, Check, ChevronRight, Loader2, SkipForward, Trash2, TriangleAlert, PartyPopper, RotateCcw, Flag
@@ -66,7 +67,7 @@ export default function FillShelves() {
     setLines(old => {
       const at = old.findIndex(l => l.variantId === variantId);
       if (at >= 0) return old.map((l, i) => (i === at ? { ...l, quantity: Number(l.quantity || 0) + 1, problem: null } : l));
-      return [...old, { variantId, title: item.title, detail: itemDetail(item), imageUrl: item.imageUrl, quantity: 1, problem: null }];
+      return [...old, { variantId, title: item.title, detail: itemDetail(item), imageUrl: item.imageUrl, soldBy: item.soldBy, quantity: isMeasured(item.soldBy) ? 100 : 1, problem: null }];
     });
     setQuery('');
   };
@@ -138,7 +139,7 @@ export default function FillShelves() {
                   <span className="sh-muted"> · {[data.shelves.inProgress && `${data.shelves.inProgress} started`, data.shelves.skipped && `${data.shelves.skipped} skipped`].filter(Boolean).join(' · ')}</span>
                 )}
               </span>
-              <span className="sh-muted">{pieces(data.piecesWaiting)} not on a shelf yet</span>
+              <span className="sh-muted">{[data.piecesWaiting || !data.cmWaiting ? pieces(data.piecesWaiting) : null, data.cmWaiting ? pieces(data.cmWaiting, 'METRE') : null].filter(Boolean).join(' and ')} not on a shelf yet</span>
             </div>
             <div style={{ height: 8, borderRadius: 999, background: 'var(--bg-input)', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${total ? Math.round((done / total) * 100) : 0}%`, background: 'var(--accent-success, #16a34a)' }} />
@@ -197,7 +198,7 @@ export default function FillShelves() {
                 <div style={{ display: 'grid', gap: 4 }}>
                   <span className="sh-muted">Already recorded on this shelf</span>
                   {shelf.alreadyOnIt.map(it => (
-                    <span key={it.variantId} className="sh-muted" style={{ fontSize: 13 }}>{it.quantity} × {it.title}{it.size && it.size !== 'Free' ? ` · ${it.size}` : ''}</span>
+                    <span key={it.variantId} className="sh-muted" style={{ fontSize: 13 }}>{qtyShown(it.quantity, it.soldBy)} × {it.title}{it.size && it.size !== 'Free' ? ` · ${it.size}` : ''}</span>
                   ))}
                   <span className="sh-muted" style={{ fontSize: 12 }}>Add only what is not in this list yet.</span>
                 </div>
@@ -244,7 +245,7 @@ export default function FillShelves() {
                           <strong style={{ display: 'block' }}>{l.title}</strong>
                           <span className="sh-muted" style={{ fontSize: 12 }}>{l.detail}</span>
                         </span>
-                        <Stepper value={Number(l.quantity)} min={1}
+                        <Stepper value={Number(l.quantity)} min={1} soldBy={l.soldBy}
                           onChange={(v) => setLines(old => old.map((x, j) => (j === i ? { ...x, quantity: v, problem: null } : x)))} />
                         <button type="button" className="sh-iconbtn" aria-label={`Remove ${l.title}`}
                           onClick={() => setLines(old => old.filter((_, j) => j !== i))}><Trash2 size={16} /></button>

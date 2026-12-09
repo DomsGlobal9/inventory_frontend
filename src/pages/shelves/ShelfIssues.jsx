@@ -87,7 +87,7 @@ function IssueCard({ issue, canResolve, canMove }) {
         </div>
         <span className="sh-row" style={{ gap: 8 }}>
           {issue.address && <SpotChip address={issue.address} showTag={false} />}
-          <span className="sh-big-qty" style={{ fontSize: 18 }}>{pieces(issue.quantity)}</span>
+          <span className="sh-big-qty" style={{ fontSize: 18 }}>{pieces(issue.quantity, issue.item?.soldBy)}</span>
         </span>
       </div>
       <p style={{ margin: 0, lineHeight: 1.5 }}>{issue.message}</p>

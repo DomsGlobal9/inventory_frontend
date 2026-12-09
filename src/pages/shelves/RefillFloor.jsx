@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { Link } from 'react-router-dom';
 import { Store, Printer, Check, ArrowRight, Loader2, PartyPopper, Settings2 } from 'lucide-react';
 import { useLocationContext } from '../../contexts/LocationContext';
@@ -34,7 +35,8 @@ export default function RefillFloor() {
     }
     return out;
   }, [list.data]);
-  const total = (list.data?.lines ?? []).reduce((t, l) => t + l.quantity, 0);
+  const total = (list.data?.lines ?? []).reduce((t, l) => t + (l.soldBy === 'METRE' ? 0 : l.quantity), 0);
+  const totalCm = (list.data?.lines ?? []).reduce((t, l) => t + (l.soldBy === 'METRE' ? l.quantity : 0), 0);
 
   if (!can('shelf:putaway')) {
     return <ShelvesLayout title="Refill the shop floor" icon={Store}><div className="sh-card"><EmptyState icon={Store} title="You cannot move stock between shelves" text="Ask whoever manages your team for the shelf work permission (put away, pick, move and count)." /></div></ShelvesLayout>;
@@ -55,7 +57,7 @@ export default function RefillFloor() {
           <Stepper value={min} onChange={changeMin} min={1} max={50} label="Pieces to keep on the floor" />
           <span style={{ fontWeight: 600 }}>of each item on the floor</span>
         </div>
-        {list.data?.lines?.length > 0 && <span className="sh-muted">{pieces(total)} to carry, {list.data.lines.length} {list.data.lines.length === 1 ? 'line' : 'lines'}</span>}
+        {list.data?.lines?.length > 0 && <span className="sh-muted">{[total || !totalCm ? pieces(total) : null, totalCm ? pieces(totalCm, 'METRE') : null].filter(Boolean).join(' and ')} to carry, {list.data.lines.length} {list.data.lines.length === 1 ? 'line' : 'lines'}</span>}
       </div>
 
       {list.isLoading ? (
@@ -96,7 +98,7 @@ function RefillLine({ line, locationId }) {
 
   const moved = () => {
     if (!to || move.isPending) return;
-    move.mutate({ locationId, variantId: line.variantId, fromSpotId: line.from.spotId, toSpotId: to.spotId, quantity });
+    move.mutate({ locationId, variantId: line.variantId, fromSpotId: line.from.spotId, toSpotId: to.spotId, quantity, soldBy: line.soldBy });
   };
 
   return (
@@ -112,7 +114,7 @@ function RefillLine({ line, locationId }) {
           </div>
         </div>
         <div className="sh-row" style={{ flexWrap: 'wrap', gap: 8 }}>
-          <span className="sh-big-qty" aria-label={`Carry ${line.quantity}`}>{line.quantity}</span>
+          <span className="sh-big-qty" aria-label={`Carry ${qtyShown(line.quantity, line.soldBy)}`}>{qtyShown(line.quantity, line.soldBy)}</span>
           <ArrowRight size={18} className="sh-muted" />
           {to ? (
             <button type="button" onClick={() => setChoosing(c => !c)} title="Put it on another floor shelf" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
@@ -130,9 +132,9 @@ function RefillLine({ line, locationId }) {
         </div>
       )}
       <div className="sh-row sh-noprint" style={{ justifyContent: 'flex-end', flexWrap: 'wrap', gap: 8 }}>
-        {line.quantity > 1 && <Stepper value={quantity} onChange={setQuantity} min={1} max={line.quantity} label="Pieces carried" />}
+        {line.quantity > 1 && <Stepper value={quantity} onChange={setQuantity} min={1} max={line.quantity} label={isMeasured(line.soldBy) ? 'Length carried' : 'Pieces carried'} soldBy={line.soldBy} />}
         <button type="button" className="btn-primary" disabled={!to || move.isPending} onClick={moved}
-          title={to ? `Records ${pieces(quantity)} moved from ${line.from.address} to ${to.address}` : 'Choose the floor shelf first'}
+          title={to ? `Records ${pieces(quantity, line.soldBy)} moved from ${line.from.address} to ${to.address}` : 'Choose the floor shelf first'}
           style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           {move.isPending ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Moved
         </button>

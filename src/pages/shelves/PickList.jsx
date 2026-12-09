@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import toast from 'react-hot-toast';
 import { ClipboardList, CheckCircle2, Circle, Loader2, PackageX, Truck, RotateCcw, SearchX } from 'lucide-react';
@@ -194,7 +195,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
     <div style={{ display: 'grid', gap: 14 }}>
       <div className="sh-card" style={{ display: 'grid', gap: 10, position: 'sticky', top: 0, zIndex: 3 }}>
         <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <span><strong>{done} of {tasks.length}</strong> <span className="sh-muted">picks · {pieces(data.pieces)} for {data.orders.length} {data.orders.length === 1 ? 'order' : 'orders'}</span></span>
+          <span><strong>{done} of {tasks.length}</strong> <span className="sh-muted">picks · {[data.pieces || !data.cm ? pieces(data.pieces) : null, data.cm ? pieces(data.cm, 'METRE') : null].filter(Boolean).join(' and ')} for {data.orders.length} {data.orders.length === 1 ? 'order' : 'orders'}</span></span>
           <button type="button" className="btn-secondary" onClick={onBack} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><RotateCcw size={14} /> {backLabel}</button>
         </div>
         <div style={{ height: 6, borderRadius: 999, background: 'var(--bg-input)', overflow: 'hidden' }}>
@@ -206,7 +207,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
       {data.short.length > 0 && (
         <div className="sh-card" style={{ borderLeft: '4px solid var(--accent-danger)' }}>
           <strong>Not enough here</strong>
-          {data.short.map(s => <div key={s.salesOrderItemId} className="sh-muted">{s.orderNumber}: {s.quantity} × {s.item.title} ({s.item.sku})</div>)}
+          {data.short.map(s => <div key={s.salesOrderItemId} className="sh-muted">{s.orderNumber}: {qtyShown(s.quantity, s.item.soldBy)} × {s.item.title} ({s.item.sku})</div>)}
         </div>
       )}
 
@@ -259,9 +260,9 @@ function PickRow({ task, picked, confirm, notHere, busy }) {
       <span style={{ flex: 1, minWidth: 160 }}>
         <strong style={{ display: 'block' }}>{task.item.title}</strong>
         <span className="sh-muted">{itemDetail(task.item)} · {task.orderNumber}</span>
-        {missing > 0 && <span style={{ display: 'block', color: 'var(--accent-danger)', fontSize: 13 }}>{missing} not found — reported</span>}
+        {missing > 0 && <span style={{ display: 'block', color: 'var(--accent-danger)', fontSize: 13 }}>{qtyShown(missing, task.item.soldBy)} not found — reported</span>}
       </span>
-      <span className="sh-big-qty" style={{ fontSize: 20 }}>{Math.max(0, got - missing)}/{task.quantity}</span>
+      <span className="sh-big-qty" style={{ fontSize: 20 }}>{isMeasured(task.item.soldBy) ? `${fromBase(Math.max(0, got - missing), task.item.soldBy)}/${qtyShown(task.quantity, task.item.soldBy)}` : `${Math.max(0, got - missing)}/${task.quantity}`}</span>
       {!complete && (
         <span className="sh-row" style={{ gap: 6 }}>
           <button type="button" className="btn-primary" onClick={() => confirm(task)} style={{ minHeight: 40 }}>Picked</button>

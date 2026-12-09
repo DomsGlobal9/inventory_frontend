@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
+import { qtyShown } from '../lib/units';
 import { invalidateDerivedViews } from '../lib/invalidate';
 
 /**
@@ -214,16 +215,17 @@ export const useRemoveSpot = mutation(
 );
 
 export const usePutAway = mutation(
-  async (body) => (await api.post('/shelves/putaway', body)).data,
-  { success: (r, v) => `${v.quantity} put away on ${r.legs?.find(l => l.quantity > 0)?.address ?? 'the shelf'}.`, fail: 'Could not put that away.' }
+  // soldBy is for the message only (fabric reads "12.5 m", not "1250"); it is not sent.
+  async ({ soldBy, ...body }) => (await api.post('/shelves/putaway', body)).data,
+  { success: (r, v) => `${qtyShown(v.quantity, v.soldBy)} put away on ${r.legs?.find(l => l.quantity > 0)?.address ?? 'the shelf'}.`, fail: 'Could not put that away.' }
 );
 
 export const useMoveStock = mutation(
-  async (body) => (await api.post('/shelves/move', body)).data,
+  async ({ soldBy, ...body }) => (await api.post('/shelves/move', body)).data,
   {
     success: (r, v) => r.kind === 'TAKEN_OFF_SHELF'
-      ? `${v.quantity} taken off the shelf.`
-      : `${v.quantity} moved to ${r.legs?.find(l => l.quantity > 0)?.address ?? 'the shelf'}.`,
+      ? `${qtyShown(v.quantity, v.soldBy)} taken off the shelf.`
+      : `${qtyShown(v.quantity, v.soldBy)} moved to ${r.legs?.find(l => l.quantity > 0)?.address ?? 'the shelf'}.`,
     fail: 'Could not move that.'
   }
 );

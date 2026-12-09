@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { PackagePlus, PackageCheck, Settings2, ScanLine, CheckCircle2, Loader2 } from 'lucide-react';
@@ -108,8 +109,8 @@ export default function PutAway() {
                         <span className="sh-muted" style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{itemDetail(i)}</span>
                       </span>
                       <span style={{ textAlign: 'right' }}>
-                        <span className="sh-big-qty" style={{ fontSize: 18, display: 'block' }}>{i.notShelved}</span>
-                        <span className="sh-muted" style={{ fontSize: 11 }}>of {i.total}</span>
+                        <span className="sh-big-qty" style={{ fontSize: 18, display: 'block' }}>{qtyShown(i.notShelved, i.soldBy)}</span>
+                        <span className="sh-muted" style={{ fontSize: 11 }}>of {qtyShown(i.total, i.soldBy)}</span>
                       </span>
                     </button>
                   ))}
@@ -210,7 +211,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
     if (!target || sending.current || put.isPending || quantity < 1 || quantity > waiting) return;
     sending.current = true;
     // One key per press: a retry of this same press (slow line) is never a second put-away.
-    put.mutate({ locationId, variantId, spotId: target.id, quantity, saveKey: (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`) }, {
+    put.mutate({ locationId, variantId, spotId: target.id, quantity, soldBy: item?.soldBy, saveKey: (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`) }, {
       onSuccess: () => { onDone?.(waiting - quantity); setSpot(null); },
       onSettled: () => { sending.current = false; }
     });
@@ -227,7 +228,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 19, fontWeight: 700 }}>{item.title}</div>
           <div className="sh-muted">{itemDetail(item)}</div>
-          <div style={{ marginTop: 6 }}><strong>{pieces(waiting)}</strong> <span className="sh-muted">not on a shelf · {place?.total ?? 0} here in all</span></div>
+          <div style={{ marginTop: 6 }}><strong>{pieces(waiting, item?.soldBy)}</strong> <span className="sh-muted">not on a shelf · {qtyShown(place?.total ?? 0, item?.soldBy)} here in all</span></div>
         </div>
       </div>
 
@@ -240,7 +241,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
           <div style={{ display: 'grid', gap: 8 }}>
             <h3 className="sh-section-title">1 · How many</h3>
             <div className="sh-row" style={{ flexWrap: 'wrap' }}>
-              <Stepper value={quantity} onChange={setQuantity} min={1} max={waiting} />
+              <Stepper value={quantity} onChange={setQuantity} min={1} max={waiting} soldBy={item?.soldBy} />
               {quantity !== waiting && <button type="button" className="btn-secondary" onClick={() => setQuantity(waiting)}>All {waiting}</button>}
             </div>
           </div>
@@ -269,7 +270,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
                 <button key={s.spotId} type="button" className={`sh-list-btn${spot?.id === s.spotId ? ' selected' : ''}`} style={{ border: '1px solid var(--border-light)' }}
                   onClick={() => { setScanRefused(false); setSpot({ id: s.spotId, address: s.address, name: s.name, colour: s.colour, isShopFloor: s.isShopFloor }); }}>
                   <span style={{ flex: 1 }}><SpotChip address={s.address} name={s.name} colour={s.colour} isShopFloor={s.isShopFloor} /></span>
-                  <span className="sh-muted">{s.quantity} there</span>
+                  <span className="sh-muted">{qtyShown(s.quantity, item?.soldBy)} there</span>
                 </button>
               ))}
             </div>

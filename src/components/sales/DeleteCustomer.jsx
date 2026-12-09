@@ -68,10 +68,10 @@ export default function DeleteCustomer({ customer }) {
       </button>
 
       {open && createPortal(
-        <div role="dialog" aria-modal="true" aria-labelledby="del-cust-title" style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+        <div role="dialog" aria-modal="true" data-no-sheet aria-labelledby="del-cust-title" style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
           onClick={(e) => { if (e.target === e.currentTarget && !busy) setOpen(false); }}>
           {/* width 100% + maxWidth: a grid/auto-sized parent would let a fixed 440px spill off a phone. */}
-          <div className="card" style={{ width: '100%', maxWidth: '440px', boxSizing: 'border-box', padding: '22px', borderRadius: '16px', background: 'var(--bg-card)' }}>
+          <div className="card" data-sheet style={{ width: '100%', maxWidth: '440px', boxSizing: 'border-box', padding: '22px', borderRadius: '16px', background: 'var(--bg-card)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
               <h3 id="del-cust-title" style={{ margin: 0, fontSize: '19px', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertTriangle size={18} color="var(--accent-danger)" /> Delete {customer.name}?</h3>
               <button type="button" aria-label="Close" onClick={() => setOpen(false)} disabled={busy} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={18} /></button>

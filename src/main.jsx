@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider, QueryCache } from '@tanstack/react-qu
 import { Toaster } from 'react-hot-toast';
 import './index.css';
 import App from './App.jsx';
+import { watchTypingInPopups } from './lib/sheet';
+
+// A popup typed in keeps its typing on a stray tap outside (lib/sheet.js).
+watchTypingInPopups();
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './contexts/ThemeContext.jsx';
 import toast from 'react-hot-toast';

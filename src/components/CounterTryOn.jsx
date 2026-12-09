@@ -186,7 +186,7 @@ export default function CounterTryOn({ product, onClose }) {
   ) : null;
 
   return (
-    createPortal(<div role="dialog" aria-modal="true" aria-label={`See ${product.title} on a customer`}
+    createPortal(<div role="dialog" aria-modal="true" data-no-sheet aria-label={`See ${product.title} on a customer`}
       style={{
         position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center',
         background: 'rgba(10,12,16,.55)', padding: '16px'

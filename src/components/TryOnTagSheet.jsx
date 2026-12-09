@@ -59,7 +59,7 @@ export default function TryOnTagSheet({ product, onClose }) {
   const shopName = branding?.businessName || '';
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Print try-on tags"
+    <div role="dialog" aria-modal="true" data-no-sheet aria-label="Print try-on tags"
       style={{
         position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center',
         background: 'rgba(10,12,16,.55)', padding: '16px'

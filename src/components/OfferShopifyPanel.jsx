@@ -68,11 +68,11 @@ export default function OfferShopifyPanel({ offer, onClose }) {
   );
 
   return (
-    createPortal(<div role="dialog" aria-modal="true" aria-labelledby="offer-shopify-title" style={{
+    createPortal(<div role="dialog" aria-modal="true" data-no-sheet aria-labelledby="offer-shopify-title" style={{
       position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
     }} onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <div className="card" style={{ width: '560px', maxWidth: '100%', padding: 0, maxHeight: 'calc(100vh - 32px)', display: 'flex', flexDirection: 'column' }}>
+      <div data-sheet className="card" style={{ width: '560px', maxWidth: '100%', padding: 0, maxHeight: 'calc(100vh - 32px)', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '10px' }}>
           <Store size={18} />
           <h3 id="offer-shopify-title" style={{ margin: 0, fontSize: '17px', fontWeight: 600, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

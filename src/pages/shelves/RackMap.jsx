@@ -63,8 +63,8 @@ export default function RackMap() {
         )}
 
       {openSpot && spot.data && (
-        createPortal(<div role="dialog" aria-modal="true" onClick={() => setOpenSpot(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 1000, display: 'grid', placeItems: 'center', padding: 16 }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: 'min(560px, 100%)', maxHeight: '85vh', overflowY: 'auto' }}>
+        createPortal(<div role="dialog" aria-modal="true" data-no-sheet onClick={() => setOpenSpot(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.55)', zIndex: 1000, display: 'grid', placeItems: 'center', padding: 16 }}>
+          <div data-sheet onClick={(e) => e.stopPropagation()} style={{ width: 'min(560px, 100%)', maxHeight: '85vh', overflowY: 'auto', background: 'var(--bg-card)' }}>
             <SpotContents data={spot.data} onClose={() => setOpenSpot(null)} onFind={(it) => { setOpenSpot(null); setText(it.sku); }} />
           </div>
         </div>, document.body)

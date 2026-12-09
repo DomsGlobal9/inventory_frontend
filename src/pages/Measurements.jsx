@@ -218,8 +218,8 @@ export default function Measurements() {
       
       {/* Size Chart Modal */}
       {showSizeChart && (
-        createPortal(<div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="glass-panel" style={{ width: '600px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '32px', backgroundColor: 'var(--bg-card)' }}>
+        createPortal(<div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }} onClick={(e) => { if (e.target === e.currentTarget) setShowSizeChart(false); }}>
+          <div className="glass-panel" data-sheet role="dialog" aria-modal="true" aria-label="Size chart" style={{ width: '600px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '32px', backgroundColor: 'var(--bg-card)' }}>
             <h2 style={{ fontSize: '24px', marginBottom: '4px' }}>{sizeChart.title} (Inches)</h2>
             <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: 0, marginBottom: '16px' }}>
               A starting point, not a standard. Your own sizes live in Settings under Catalog

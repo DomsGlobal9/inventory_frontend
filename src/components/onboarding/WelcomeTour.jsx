@@ -205,6 +205,7 @@ export default function WelcomeTour() {
         onClick={(e) => e.stopPropagation()}   // pressing the card itself is not "outside"
         role="dialog"
         aria-modal="true"
+        data-no-sheet
         aria-label={step.title}
         style={{
           position: 'fixed', left: pos.left, top: pos.top, width: CARD_WIDTH, maxWidth: 'calc(100vw - 32px)',

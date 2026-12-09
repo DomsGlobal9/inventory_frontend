@@ -384,7 +384,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
 
   return createPortal(<>
     <div onClick={close} className="bp-veil" />
-    <div className="bp" role="dialog" aria-modal="true" aria-labelledby="bp-title">
+    <div className="bp" role="dialog" aria-modal="true" data-no-sheet aria-labelledby="bp-title">
       <div className="bp-head">
         <div>
           {/* From a sheet the photos are already placed (the sheet said where): the naming tip does not apply. */}

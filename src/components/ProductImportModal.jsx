@@ -190,7 +190,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
   return (
     createPortal(<>
       <div onClick={close} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 1000 }} />
-      <div style={{
+      <div data-sheet data-sheet-fixed role="dialog" aria-modal="true" aria-label="Import products and photos" style={{
         position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
         width: '680px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto',
         background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '16px', zIndex: 1000

@@ -1,4 +1,5 @@
 import PageHelp from '../components/common/PageHelp';
+import { backdropClose } from '../lib/sheet';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../lib/formGuard';
@@ -174,8 +175,9 @@ export default function Suppliers() {
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
             style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
+            onClick={(e) => backdropClose(e, () => setShowAddModal(false))}
           >
-            <motion.div 
+            <motion.div data-sheet role="dialog" aria-modal="true" aria-label="Add supplier"
               initial={{ scale: 0.95, opacity: 0 }} 
               animate={{ scale: 1, opacity: 1 }} 
               exit={{ scale: 0.95, opacity: 0 }}

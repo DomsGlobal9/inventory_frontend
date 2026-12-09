@@ -790,6 +790,7 @@ function PhotoViewer({ images, startAt, onClose }) {
     <div
       role="dialog"
       aria-modal="true"
+      data-no-sheet
       aria-label="Photograph"
       onClick={onClose}
       onTouchStart={(e) => { touchX.current = e.touches[0]?.clientX ?? null; }}

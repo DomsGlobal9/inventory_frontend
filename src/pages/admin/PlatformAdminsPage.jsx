@@ -135,7 +135,7 @@ function ResetDialog({ admin, busy, onCancel, onConfirm }) {
   return (
     createPortal(<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
       onClick={busy ? undefined : onCancel}>
-      <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '460px' }}
+      <div data-sheet role="dialog" aria-modal="true" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '460px' }}
         onClick={e => e.stopPropagation()}>
         <h3 style={{ margin: '0 0 6px', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <KeyRound size={18} color="var(--accent-gold)" /> New password for {admin.name}

@@ -39,7 +39,7 @@ function DeleteDialog({ clientId, preview, busy, onCancel, onConfirm }) {
   return (
     createPortal(<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
       onClick={busy ? undefined : onCancel}>
-      <div onClick={e => e.stopPropagation()} style={{
+      <div data-sheet role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
         background: 'var(--bg-card)', border: '1px solid var(--accent-danger, #ef4444)',
         borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '520px', maxHeight: '85vh', overflowY: 'auto'
       }}>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { backdropClose } from '../../lib/sheet';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../../lib/formGuard';
 import { api } from '../../lib/api';
@@ -287,8 +288,8 @@ export default function StockLocationsPage() {
 
       {isModalOpen && (
         createPortal(<>
-          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 1000 }} onClick={() => setIsModalOpen(false)} />
-          <div className="card" style={{
+          <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 1000 }} onClick={(e) => backdropClose(e, () => setIsModalOpen(false))} />
+          <div className="card" data-sheet data-sheet-fixed role="dialog" aria-modal="true" style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
             width: 'calc(100% - 32px)', maxWidth: '480px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', zIndex: 1000, padding: '32px',
             boxShadow: 'var(--shadow-modal)', borderRadius: '16px'

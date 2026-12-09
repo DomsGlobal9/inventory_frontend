@@ -2213,3 +2213,33 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* On a phone the "big enough to tap" rule grew the small x over the middle of each More photo, so tapping the photo
    to mark it Border/Work removed it instead (found by the robot, 9 Dec). The x stays a corner button. */
 .sp-thumb .sp-thumb-x { min-width: 0 !important; min-height: 0 !important; width: 26px; height: 26px; top: 3px; right: 3px; }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Popups as sheets (owner 9 Dec: "all popups sliding from the bottom; when I click outside it should go").
+   Any popup panel marked aria-modal="true" or data-sheet (lib/sheet.js has the outside tap):
+     phone   docked to the bottom, rounded on top, never taller than the screen, scrolls inside, slides UP
+     bigger  in the middle as before, fades in
+   data-no-sheet: full-screen tools (camera, scanner, photo viewer, try-on, the tour, the bulk photo screen).
+   `translate` (not transform) is animated, so a panel's own transform -- centring, framer-motion -- is left alone.
+   --------------------------------------------------------------------------------------------------------------- */
+@keyframes sheet-up { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes sheet-pop { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes sheet-nudge { 0%, 100% { translate: 0 0; } 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
+.sheet-nudge { animation: sheet-nudge 260ms ease-in-out !important; }
+@media (max-width: 600px) {
+  :is(div, form):has(> :is([aria-modal="true"], [data-sheet]):not([data-no-sheet])) {
+    align-items: flex-end !important; justify-content: center !important; place-items: end center !important; padding: 0 !important;
+  }
+  :is([aria-modal="true"], [data-sheet]):not([data-no-sheet]) {
+    width: 100% !important; max-width: 100% !important; margin: 0 !important; box-sizing: border-box;
+    border-radius: 18px 18px 0 0 !important; max-height: 92dvh !important; overflow-y: auto !important; overscroll-behavior: contain;
+    animation: sheet-up 280ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+  [data-sheet-fixed]:not([data-no-sheet]) { top: auto !important; bottom: 0 !important; left: 0 !important; right: 0 !important; transform: none !important; }
+}
+@media (min-width: 601px) {
+  :is([aria-modal="true"], [data-sheet]):not([data-no-sheet]) { animation: sheet-pop 180ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is([aria-modal="true"], [data-sheet]), .sheet-nudge { animation: none !important; }
+}

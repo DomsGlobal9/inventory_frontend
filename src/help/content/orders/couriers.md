@@ -76,3 +76,7 @@ While Logistics is on, every packed order goes to Logistics. Switch it off in **
 :::faq Where are my couriers, address slips and Mark delivered?
 They are for shops that send parcels themselves, so they show when Logistics is off. With Logistics on, Logistics books the courier, makes the label and marks the parcel delivered. See [Send parcels yourself](/help/orders/ship-yourself).
 :::
+
+:::faq The customer wants to collect it at the shop
+Click **Customer will collect** on the order, then **Mark as collected**. Nothing goes to Logistics, and the order is marked delivered.
+:::

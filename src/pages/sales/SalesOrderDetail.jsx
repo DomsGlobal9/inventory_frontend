@@ -599,7 +599,8 @@ export default function SalesOrderDetail() {
                     Ship this order
                   </button>
                 )}
-                {can('dispatch:create') && !onLogistics && logistics.isSuccess && (
+                {/* Also with Logistics on (9 Dec): a customer collecting at the shop sends nothing, so Logistics has no part. */}
+                {can('dispatch:create') && logistics.isSuccess && (
                   <button type="button" className="btn-secondary" style={{ width: '100%', padding: '12px', fontSize: '15px' }} onClick={() => handleOpenDispatch('PICKUP')}>
                     Customer will collect
                   </button>
@@ -777,7 +778,9 @@ export default function SalesOrderDetail() {
             </table>
 
             {/* Who carries it (owner 9 Dec): a courier and its number, the shop's own delivery, or collected here. */}
-            <ShipHow value={shipHow} onChange={setShipHow} />
+            {onLogistics
+              ? <p className="sh-note">The customer collects it at the shop. Nothing goes to ScaleEzy Logistics, and it counts as delivered when you press the button below.</p>
+              : <ShipHow value={shipHow} onChange={setShipHow} />}
             {shipHow.method !== 'PICKUP' && (
               <div className="sh-to">
                 <span>To: {(order.shippingAddress || 'no delivery address yet').split('\n').join(', ')}</span>

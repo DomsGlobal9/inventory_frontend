@@ -2282,3 +2282,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .oa-form .oa-check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .oa-foot { display: flex; justify-content: flex-end; gap: 8px; }
 .pc-number { display: flex; gap: 8px; flex-wrap: wrap; } .pc-number input { flex: 1; min-width: 160px; font-family: var(--font-mono); }
+
+/* Orders list: tick boxes (OrdersBulkBar), 9 Dec. */
+.order-tick { display: flex; align-items: center; padding: 0 4px; cursor: pointer; }
+.order-tick input { width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent-primary); }

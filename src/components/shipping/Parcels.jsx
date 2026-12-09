@@ -92,8 +92,11 @@ export default function Parcels({ order }) {
                 )}
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                {own && !p.pickup && (
+                  <a className="btn-secondary" href={`/dispatches/${p.id}/label`} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Address slip</a>
+                )}
                 {l?.labelUrl && (
-                  <a className="btn-secondary" href={l.labelUrl} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Print label</a>
+                  <a className="btn-secondary" href={l.labelUrl} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Address slip</a>
                 )}
                 {p.trackingUrl && (
                   <button type="button" className="btn-secondary" onClick={() => track(p)} style={small}><ExternalLink size={14} /> Track</button>

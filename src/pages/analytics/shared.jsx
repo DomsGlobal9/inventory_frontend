@@ -262,9 +262,9 @@ button.an-row-name { background: none; border: 0; padding: 0; font: inherit; fon
   .an-head { gap: 12px; }
   .an-head h1 { font-size: 22px; }
   .an-tools { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .an-seg-wrap { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
-  .an-seg-wrap::-webkit-scrollbar { display: none; }
-  .an-seg { display: inline-flex; }
+  /* every date choice in view: they wrap onto a second line instead of hiding Custom range off the side */
+  .an-seg-wrap { overflow: visible; }
+  .an-seg { display: flex; flex-wrap: wrap; white-space: normal; gap: 6px; }
   .an-seg button { min-height: 40px; padding: 8px 14px; }
   .an-tools .an-select, .an-tools .custom-select-container.an-select { width: 100%; }
   .an-select .custom-select-trigger { min-height: 44px; font-size: 14px; }

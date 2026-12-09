@@ -1,4 +1,5 @@
 import React from 'react';
+import FilterBar from '../common/FilterBar';
 import { ChevronDown, Check, X, CalendarDays } from 'lucide-react';
 import { Menu, useOutside } from '../products/ProductFilters';
 import { ORDER_STATUS } from '../sales/labels';
@@ -91,7 +92,7 @@ export default function OrderFilters({ facets, value, onChange }) {
   );
 
   return (
-    <div className="pf-bar" role="group" aria-label="Filter orders">
+    <FilterBar label="Filter orders">
       <span className="pf-btn" data-pf-keep>
         {button('date', dateOn ? dateLabel(value.from, value.to) : 'Any date', dateOn ? 1 : 0, CalendarDays)}
         {open === 'date' && (
@@ -155,7 +156,7 @@ export default function OrderFilters({ facets, value, onChange }) {
           </Menu>
         )}
       </span>
-    </div>
+    </FilterBar>
   );
 }
 

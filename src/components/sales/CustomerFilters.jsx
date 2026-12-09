@@ -1,4 +1,5 @@
 import React from 'react';
+import FilterBar from '../common/FilterBar';
 import { ChevronDown, Check, X } from 'lucide-react';
 import { Menu, useOutside } from '../products/ProductFilters';
 
@@ -37,8 +38,7 @@ export default function CustomerFilters({ value, groups = [], onChange }) {
 
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap', minWidth: 0 }}>
-      {/* maxWidth: on a phone the buttons slide sideways inside this row, instead of pushing the whole page sideways. */}
-      <div className="pf-bar" role="group" aria-label="Filter customers" style={{ minWidth: 0, maxWidth: '100%' }}>
+      <FilterBar label="Filter customers" style={{ minWidth: 0, maxWidth: '100%' }}>
         {groups.length > 0 && (
           <span className="pf-btn" data-pf-keep>
             {button('group', 'Group', !!value.group)}
@@ -64,7 +64,7 @@ export default function CustomerFilters({ value, groups = [], onChange }) {
             )}
           </span>
         ))}
-      </div>
+      </FilterBar>
       <span className="pf-btn" data-pf-keep>
         {button('sort', `Sort: ${SORTS[value.sort] ?? SORTS.new}`, false, 'pf-sort')}
         {open === 'sort' && (

@@ -1205,6 +1205,8 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after { transit
 .ov-pill.ok { background: color-mix(in srgb, var(--accent-success) 14%, transparent); border-color: transparent; color: var(--accent-success); }
 .ov a:focus-visible, .ov button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: 8px; }
 @media (max-width: 1180px) { .ov-row1 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-hello { grid-column: 1 / -1; } .ov-row2, .ov-row3 { grid-template-columns: minmax(0, 1fr); } .ov-sellers { grid-template-columns: repeat(5, minmax(110px, 1fr)); overflow-x: auto; padding-bottom: 4px; } }
+/* Phone: the five best sellers in two rows (3 + 2), all in view, instead of a row that hid three of them off the side. */
+@media (max-width: 600px) { .ov-sellers, .ov-row3.one .ov-sellers { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; } }
 @media (max-width: 640px) { .ov-row1 { grid-template-columns: minmax(0, 1fr); } .ov-hello h1 { font-size: 25px; } .ov-chart { height: 240px; } }
 @media (prefers-reduced-motion: reduce) { .ov-live, .ov-skel { animation: none; } .ov-bar { transition: none; } .ov-ph img { transition: none; } }
 
@@ -1240,7 +1242,20 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after { transit
 .pf-count-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; flex-shrink: 0; color: var(--text-secondary); font-size: 13.5px; }
 .pf-more { display: flex; justify-content: center; padding: 16px 0 4px; }
 @media (max-width: 600px) {
-  .pf-bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  /* Phone: no sideways row. One "Filters" button opens every filter as a tile (components/common/FilterBar). */
+  .pf-phone-btn { display: flex; width: 100%; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); font: inherit; cursor: pointer; text-align: left; }
+  .pf-phone-btn.on { border-color: var(--brand-solid); }
+  .pf-phone-now { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; }
+  .pf-phone-all { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--brand-ink); white-space: nowrap; }
+  .pf-tiles-back:not([hidden]) { position: fixed; inset: 0; z-index: 34; background: rgba(9, 9, 11, .45); display: flex; align-items: flex-end; }
+  .pf-tiles-sheet { position: relative; z-index: 35; width: 100%; max-height: 85vh; overflow-y: auto; background: var(--bg-card); border-radius: 18px 18px 0 0; padding: 10px 16px max(16px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+  .pf-tiles-grip { width: 40px; height: 4px; border-radius: 999px; background: var(--border-light); margin: 0 auto; }
+  .pf-tiles-sheet h2 { margin: 0; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+  .pf-tiles-x { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text-secondary); cursor: pointer; }
+  .pf-bar.pf-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pf-tiles .pf-btn > button { width: 100%; min-height: 56px; justify-content: space-between; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 600; background: var(--bg-input); white-space: normal; text-align: left; }
+  .pf-tiles .pf-btn > button.on { background: color-mix(in srgb, var(--brand) 18%, var(--bg-card)); }
+  .pf-tiles-done { width: 100%; min-height: 46px; }
   .pf-backdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .35); }
   .pf-pop, .pf-pop.right { position: fixed; z-index: 40; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: 72vh; border-radius: 16px 16px 0 0;
     padding: 12px max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }

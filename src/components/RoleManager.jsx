@@ -107,8 +107,8 @@ export default function RoleManager() {
   if (!editing) {
     return (
       <div>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, marginBottom: 20 }}>
-          <div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, rowGap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
             <div className="page-title-row">
               <h3 style={{ fontSize: 18, margin: 0, color: 'var(--text-primary)' }}>Roles</h3>
               <PageHelp id="settings-roles" />
@@ -118,7 +118,7 @@ export default function RoleManager() {
               who has that role.
             </p>
           </div>
-          <button onClick={startNew} style={btnPrimary}>
+          <button onClick={startNew} style={{ ...btnPrimary, whiteSpace: 'nowrap' }}>
             <Plus size={15} /> New role
           </button>
         </div>
@@ -141,7 +141,7 @@ export default function RoleManager() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0, marginLeft: 'auto' }}>
                 <span
                   style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}
                   title={role.memberCount === 1 ? '1 person has this role' : `${role.memberCount} people have this role`}
@@ -356,7 +356,8 @@ const btnGhost = {
   fontSize: 13, cursor: 'pointer'
 };
 const card = {
-  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16,
+  // wraps: on a phone the counts and buttons go under the name instead of off the right edge (UI check 9 Dec)
+  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, rowGap: 10, flexWrap: 'wrap',
   padding: '14px 16px', borderRadius: 12, border: '1px solid var(--border-light)',
   background: 'var(--bg-card)'
 };

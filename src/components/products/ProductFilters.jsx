@@ -1,4 +1,5 @@
 import React from 'react';
+import FilterBar from '../common/FilterBar';
 import { ChevronDown, Check, X } from 'lucide-react';
 // Whole rupees: a filter says "₹5,000 to ₹15,000", not "₹5,000.00 to ₹15,000.00".
 const formatRupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString('en-IN')}`;
@@ -108,7 +109,7 @@ export default function ProductFilters({ facets, value, onChange }) {
   const priceOn = value.min !== undefined || value.max !== undefined;
 
   return (
-    <div className="pf-bar" role="group" aria-label="Filter products">
+    <FilterBar label="Filter products">
       {FILTERS.map(({ k, label }) => {
         if (k === 'price') {
           if (!(price.hi > price.lo) && !priceOn) return null;
@@ -161,7 +162,7 @@ export default function ProductFilters({ facets, value, onChange }) {
           </span>
         );
       })}
-    </div>
+    </FilterBar>
   );
 }
 

@@ -8,7 +8,8 @@ import {
 } from '../lib/photoSets';
 import { usePhotoJobs, useStartPhotoJobs, useCancelPhotoJob } from '../hooks/usePhotoJobs';
 import PhotoJobOutcome from './PhotoJobOutcome';
-import PhotoLimitWarning from './PhotoLimitWarning';
+import ConfirmModal from './ConfirmModal';
+import { usePhotoLimit } from '../hooks/usePhotoJobs';
 import { usePermission } from '../hooks/usePermission';
 import Select from './common/Select';
 
@@ -200,9 +201,14 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
 
   // colourName is passed explicitly, because "make them again" runs a colour that is deliberately
   // NOT the panel's current target -- a finished one.
-  const run = async (sourceImageId, colourName, kind = 'VIEWS') => {
+  // This month's photo limit (owner 9 Dec: a popup, not a box that makes the screen longer): asked before queuing.
+  const { data: photoLimit } = usePhotoLimit();
+  const [limitAsk, setLimitAsk] = useState(null);
+  const run = async (sourceImageId, colourName, kind = 'VIEWS', queueAnyway = false) => {
     const name = colourName ?? target?.name;
     if (!name) return;
+    const limitWhy = kind === 'SHOTS' ? photoLimit?.shots : photoLimit?.views;
+    if (limitWhy && !queueAnyway) { setLimitAsk({ why: limitWhy, args: [sourceImageId, colourName, kind] }); return; }
     const colour = colours.find(c => c.name === name);
     // A refusal (a limit reached, for one) is said once, by the start hook; nothing more is shown here.
     const result = await start.mutateAsync({
@@ -290,7 +296,6 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
           {madeSoFar > 0 ? 'Finish the catalog views' : 'Make the three catalog views'}
         </h3>
       </div>
-      <PhotoLimitWarning kind="views" style={{ margin: '8px 0 12px' }} />
 
       <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 14px' }}>
         {/*
@@ -493,6 +498,15 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
         doneText={(made) => made.length === 1
           ? `${made[0].colourName} is done. The other colours can be made from it now.`
           : `Made: ${made.map(j => j.colourName).join(', ')}. The other colours can be made from these now.`}
+      />
+      <ConfirmModal
+        isOpen={!!limitAsk}
+        onClose={() => setLimitAsk(null)}
+        onConfirm={() => { const a = limitAsk?.args ?? []; setLimitAsk(null); run(a[0], a[1], a[2], true); }}
+        title={limitAsk?.why ?? ''}
+        message="If you go ahead, these photos wait in line and are made by themselves once ScaleEzy raises the limit, or when the next month starts. Nothing is charged while they wait. To get them sooner, ask ScaleEzy (Settings > Help and support) to raise the limit."
+        confirmText="Queue them"
+        confirmStyle="warning"
       />
     </div>
   );

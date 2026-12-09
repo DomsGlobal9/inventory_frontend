@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import PhotoLimitWarning from './PhotoLimitWarning';
 import { isImageFile, imageFilesFrom } from '../utils/imageFile';
 import { useIsTouchDevice } from '../hooks/useIsTouchDevice';
 import { AlertCircle, CheckCircle, X, Image as ImageIcon, Eye, Camera } from "lucide-react";
@@ -696,7 +695,6 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
               <span style={{ display: 'block', fontSize: '12px', color: '#B45309', marginTop: '6px' }}>
                 Each colour counts towards your shop's monthly photo limit.
               </span>
-              <PhotoLimitWarning kind="views" style={{ marginTop: '8px' }} />
             </>)}
             {wantViews && missingSource && (
               <span style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', fontSize: '12px', color: '#B45309', marginTop: '8px' }}>

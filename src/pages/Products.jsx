@@ -438,7 +438,6 @@ export default function Products() {
           </div>
         </div>
       )}
-      {canEdit && selected.size > 0 && <div className="bulk-spacer" aria-hidden="true" />}
 
       {/*
         The switch. Two buttons rather than a dropdown: there are two choices, both are one
@@ -597,6 +596,9 @@ export default function Products() {
           </button>
         </div>
       )}
+
+      {/* Room at the END of the page for the tick bar pinned over the bottom on a phone (above the list it left a gap). */}
+      {canEdit && selected.size > 0 && <div className="bulk-spacer" aria-hidden="true" />}
 
       <ConfirmModal
         isOpen={confirmState.isOpen}

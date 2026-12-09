@@ -63,6 +63,10 @@ A green message says how many orders were sent out, and you are back at the orde
 
 ![The order list after sending. Only SO-000005 is still waiting, with the words partly sent marked 1.](5-sent.webp "Sent orders also show as sent in Orders.")
 
+:::tip Fabric sold by the metre
+A fabric line shows the length to cut, like 2.50 m.
+:::
+
 ## Common problems
 
 :::faq Nothing waiting to go out

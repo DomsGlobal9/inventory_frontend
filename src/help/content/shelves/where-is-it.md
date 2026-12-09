@@ -54,6 +54,10 @@ Tick [[1]] **Look in every location, not just Main Store**. Each store that has 
 It only looks. Your stock and your shelves stay as they are.
 :::
 
+:::tip Fabric sold by the metre
+Fabric shows its length, like 18.50 m. Everything else shows the number of pieces.
+:::
+
 ## Common problems
 
 :::faq Nothing matches

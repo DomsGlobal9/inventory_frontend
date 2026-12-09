@@ -66,6 +66,10 @@ On the order page you can see which shelves the pieces came off, under [[1]] **T
 
 Other stock going out works the same way when nobody chose a shelf, for example damage written off or a transfer: ScaleEzy uses **Not shelved** first, then shelves, and tells you when it had to take from a shelf.
 
+:::tip Fabric sold by the metre
+Pieces and fabric are counted apart: a shelf with 3 sarees and 18.5 m of silk shows 3 pieces · 18.50 m. Refill the floor keeps fabric by length: set how many metres of each fabric to keep on the floor (2 m to start).
+:::
+
 ## Problems are shown, never hidden
 
 When the shelves and your stock do not agree, ScaleEzy does not quietly fix the numbers. It lists the problem in **Shelf issues** so a person can look. For example:

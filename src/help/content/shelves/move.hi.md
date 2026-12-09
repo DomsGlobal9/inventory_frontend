@@ -61,6 +61,10 @@ keywords: शेल्फ़ बदलें हटाएँ रैक जगह
 
 ![Move everything सवाल: FLOOR-C1-1 का हर आइटम, 9 पीस, STORE-R1-2 पर जाएगा। Move everything बटन पर 1 का निशान है।](5-move-everything.webp "गलत शेल्फ़ चुनी हो तो Cancel दबाएँ। अभी कुछ नहीं हटा है।")
 
+:::tip मीटर में बिकने वाला कपड़ा
+लंबाई मीटर में लिखें, जैसे 2.75। − और + बटन 25 cm कम या ज़्यादा करते हैं।
+:::
+
 ## आम समस्याएँ
 
 :::faq "The pieces are already on that shelf." लिखा आ रहा है

@@ -112,6 +112,10 @@ It shows the newest first: the last 100 movements and the last 50 address change
 
 Like the rest of **Racks & shelves**, only the owner, an admin or an inventory manager can open it. Shelf moves are not in the stock ledger, because they do not change how much you have. See [Stock history](/help/inventory/stock-history).
 
+:::tip Fabric sold by the metre
+Totals count pieces and fabric apart, for example 3 pieces · 18.50 m.
+:::
+
 ## Common problems
 
 :::faq I don't see Racks & shelves

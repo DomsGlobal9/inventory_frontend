@@ -77,6 +77,10 @@ After it is finished, a till sale goes back to taking from shop-floor shelves fi
 
 Reorganised the whole shop later? The owner can tap **Fill again** and walk round once more.
 
+:::tip Fabric sold by the metre
+Type how many metres are on the shelf, like 12.5.
+:::
+
 ## Common problems
 
 :::faq It says ScaleEzy has none of these left to put on a shelf

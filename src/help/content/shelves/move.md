@@ -62,6 +62,10 @@ Emptying a shelf, or swapping two racks around?
 
 ![The Move everything question: every item on FLOOR-C1-1, 9 pieces, moves to STORE-R1-2. The Move everything button is marked 1.](5-move-everything.webp "Press Cancel if you chose the wrong shelf. Nothing has moved yet.")
 
+:::tip Fabric sold by the metre
+Type the length in metres, like 2.75. The − and + buttons change it by 25 cm.
+:::
+
 ## Common problems
 
 :::faq The pieces are already on that shelf.

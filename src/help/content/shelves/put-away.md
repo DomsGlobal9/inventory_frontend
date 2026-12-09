@@ -52,6 +52,10 @@ Open the **Where is it?** tab and scan the same tag. [[1]] The shelf now shows t
 It only records *where* the pieces are. Pieces on shelves + Not shelved = your stock.
 :::
 
+:::tip Fabric sold by the metre
+Type the length in metres, like 2.5. The − and + buttons change it by 25 cm.
+:::
+
 ## Common problems
 
 :::faq The item is not in the list

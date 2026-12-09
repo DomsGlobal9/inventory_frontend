@@ -51,6 +51,10 @@ What a difference [[2]] means:
 | **Fewer** than recorded | The shelf is set to your count. The missing pieces become **Not shelved**, because they are somewhere in the store. A shelf issue **Not found on the shelf** asks someone to find them. |
 | **More** than recorded | The extra pieces are taken from **Not shelved**. If the store's stock is too low to allow that, a shelf issue asks you to correct the stock first, then count the shelf again. |
 
+:::tip Fabric sold by the metre
+Measure it, then type the length in metres, like 8.5.
+:::
+
 ## Common problems
 
 :::faq "… has shelves inside it. Count one of those."

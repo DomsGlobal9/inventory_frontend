@@ -235,7 +235,7 @@ export default {
       'Not shelved means the pieces are in this store but on no shelf yet. Look where deliveries are unpacked.',
       'Scan a shelf label, or type its address like FLOOR-C1-1, to see what is on that shelf.',
       'The shelf says 3 but you find 2? Look on nearby shelves, then count the shelf so the difference is recorded.',
-      'This page only looks. It never changes your stock or your shelves.'
+      'Fabric sold by the metre shows its length, like 18.50 m. Everything else shows the number of pieces.'
     ],
     guide: '/help/shelves/where-is-it'
   },
@@ -246,7 +246,7 @@ export default {
     summary: 'New stock starts as Not shelved. Put it on a shelf so anyone in the shop can find it.',
     steps: [
       { b: 'Choose the item.', t: 'Scan its price tag, or click it in the list.' },
-      { b: 'Set how many', t: 'go on this shelf with − and +.' },
+      { b: 'Set how many', t: 'go on this shelf with − and +. For fabric, type the length in metres, like 2.5.' },
       { b: 'Scan the label on the shelf.', t: 'It saves at once.' },
       { b: 'No scanner?', t: 'Click a shelf under Already kept on, or open Or choose another shelf, then press Put away.' }
     ],
@@ -266,7 +266,7 @@ export default {
     steps: [
       { b: 'Scan the shelf the pieces are on now.', t: 'No scanner? Use Or choose the shelf.' },
       { b: 'Click the item you are moving.', t: 'If the shelf holds only one item, it is chosen for you.' },
-      { b: 'Set how many', t: 'with − and +. All takes every piece of it on this shelf.' },
+      { b: 'Set how many', t: 'with − and +. All takes every piece of it on this shelf. Fabric is in metres: − and + change it by 25 cm.' },
       { b: 'Scan the shelf they are going to.', t: 'The move saves at once, so check the number first.' }
     ],
     good: [
@@ -301,7 +301,7 @@ export default {
     icon: 'Store',
     summary: 'What to carry from the back room to the shop floor before the floor runs out.',
     steps: [
-      { b: 'Set Keep at least', t: 'to how many of each item you want on the floor.' },
+      { b: 'Set Keep at least', t: 'to how many pieces of each item you want on the floor. If you sell fabric, also set how many metres of each fabric.' },
       { b: 'Walk the list from top to bottom.', t: 'It is grouped by the back room shelf you pick up from.' },
       { b: 'Carry the pieces to the floor shelf shown.', t: 'Tap that shelf to choose another floor shelf.' },
       { b: 'Press Moved on each line.', t: 'The line leaves the list once the floor has enough.' }
@@ -328,7 +328,7 @@ export default {
     good: [
       'A piece is not on the shelf? Press Not here. It is reported as a shelf problem and not sent.',
       'Ticks are not saved until the orders are sent. If you close the page, pick again. Nothing is sent twice.',
-      'Only confirmed orders from the store at the top are listed.',
+      'Only confirmed orders from the store at the top are listed. Fabric lines show the length to cut, like 2.50 m.',
       'An inventory manager can pick but not send out. The owner, an admin or the stock room finishes it.'
     ],
     guide: '/help/shelves/pick'
@@ -340,7 +340,7 @@ export default {
     summary: 'Count what is really on one shelf. Differences are fixed on the shelf and listed as problems.',
     steps: [
       { b: 'Scan the shelf label,', t: 'or click the shelf under Or choose it.' },
-      { b: 'Scan every piece on the shelf.', t: 'Each scan counts one. Or type the number, or use − and +.' },
+      { b: 'Scan every piece on the shelf.', t: 'Each scan counts one. Or type the number, or use − and +. For fabric, type the length you measured in metres, like 8.5.' },
       { b: 'Keep I counted the whole shelf ticked', t: 'if you checked it all. Untick it if you counted only some items.' },
       { b: 'Press Save count', t: 'and read the result for each item.' }
     ],
@@ -359,7 +359,7 @@ export default {
     summary: 'A one-time walk round the shop to record what is already on each shelf. Your stock does not change.',
     steps: [
       { b: 'Go to the shelf shown', t: 'and tap I\'m at this shelf, or scan its label.' },
-      { b: 'Scan each item on the shelf', t: 'or type its name or SKU, then type how many are there.' },
+      { b: 'Scan each item on the shelf', t: 'or type its name or SKU, then type how many are there (for fabric, how many metres).' },
       { b: 'Tap Done with this shelf.', t: 'Everything on it is saved together, and you move to the next shelf.' },
       { b: 'Carry on until every shelf is done.', t: 'The walk then finishes by itself.' }
     ],
@@ -399,7 +399,7 @@ export default {
       'Every shelf gets an address like FLOOR-C1-1. Changing it later does not break printed labels.',
       'The up and down arrows set the walking order. Pick lists and counter sales follow it.',
       'A rack or shelf can be removed or switched off only when nothing is on it.',
-      'Print one label first and scan it in Where is it? to test it.'
+      'Totals count pieces and fabric apart, for example 3 pieces · 18.50 m. Centimetres of fabric are never added to pieces.'
     ],
     guide: '/help/shelves/set-up-racks'
   }

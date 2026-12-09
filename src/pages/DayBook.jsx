@@ -279,6 +279,8 @@ export default function DayBook() {
               {locations.map(l => <option key={l.id} value={l.id}>{l.code ? `${l.name} (${l.code})` : l.name}</option>)}
             </Select>
           </div>
+          {/* PDF and Share as one pair, pushed to the right: on a tablet Share wrapped alone onto a second row (9 Dec). */}
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto' }}>
           <button className="btn-secondary" onClick={downloadPdf} disabled={printing || !d || isFetching}
             style={{
               display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13px',
@@ -297,6 +299,7 @@ export default function DayBook() {
               fallbackHref={waUrl}
             />
           )}
+          </div>
         </div>
       </div>
 

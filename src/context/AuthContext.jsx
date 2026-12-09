@@ -19,6 +19,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser);
   const [isLoading, setIsLoading] = useState(true);
 
+  // How many times in a row the session check could not be answered (not a refusal): asked again a few seconds later.
+  const unanswered = React.useRef(0);
   const checkSession = useCallback(async () => {
     try {
       const res = await api.get('/auth/session');
@@ -33,9 +35,23 @@ export function AuthProvider({ children }) {
         setUser(null);
         localStorage.removeItem(STORAGE_KEY);
       }
+      unanswered.current = 0;
     } catch (e) {
-      setUser(null);
-      localStorage.removeItem(STORAGE_KEY);
+      /*
+       * Only "you are not signed in" signs a person out (a 401 also sends them to /login from the api client). Found
+       * 9 Dec: ANY failure here -- a dropped connection, a timeout, a busy server, too many requests -- signed people
+       * out, so shaky shop wifi threw staff to the login page mid-work. Now they stay signed in as they were and the
+       * check is asked again shortly; the server still refuses anything their session may not do.
+       */
+      const refused = e?.statusCode === 401 || e?.statusCode === 403;
+      if (refused || !readStoredUser()) {
+        setUser(null);
+        localStorage.removeItem(STORAGE_KEY);
+      } else if (unanswered.current < 3) {
+        // Asked again after 3, 6 and 9 seconds; after that the next page or tab focus asks. Never a sign-out.
+        unanswered.current += 1;
+        setTimeout(() => { checkSession(); }, 3000 * unanswered.current);
+      }
     } finally {
       setIsLoading(false);
     }

@@ -85,10 +85,9 @@ const CSS = `
   .hub-card li .hub-link { font-size: 14px; font-weight: 600; }
   .hub-hint { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--text-secondary); text-align: left; }
   .hub-eyebrow { font-size: 13px; color: var(--text-secondary); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-  .hub-help { position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border-light); background: var(--brand-deep); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+  .hub-help { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-light); background: var(--brand-deep); color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; min-height: 36px; }
   .hub-help:hover { filter: brightness(1.08); }
   @media (max-width: 720px) {
-    .hub-help { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
     .hub-profile { grid-template-columns: 1fr; }
     .hub-facts { grid-template-columns: 1fr; row-gap: 4px; }
     .hub-facts .hub-k { margin-top: 8px; }
@@ -118,9 +117,14 @@ export default function SettingsHub({ open, canOpen }) {
     <div>
       <style>{CSS}</style>
 
-      <div className="page-title-row" style={{ marginBottom: '10px' }}>
+      {/* Help and support sits up here, in the page itself: as a floating button it covered the last links on a
+          tablet (UI check 9 Dec). */}
+      <div className="page-title-row" style={{ marginBottom: '10px', flexWrap: 'wrap' }}>
         <p className="hub-eyebrow" style={{ margin: 0 }}>Your profile</p>
         <PageHelp id="settings" />
+        <button type="button" className="hub-help" style={{ marginLeft: 'auto' }} onClick={() => open('SUPPORT')}>
+          <LifeBuoy size={16} /> Help and support
+        </button>
       </div>
       <section className="hub-profile" aria-label="Your profile">
         <div className="hub-who">
@@ -171,10 +175,6 @@ export default function SettingsHub({ open, canOpen }) {
       </section>
 
       <p className="hub-eyebrow" style={{ marginTop: '28px' }}>Shop settings</p>
-      {/* Floats in the corner, so it is there wherever the page has been scrolled to. */}
-      <button type="button" className="hub-help" onClick={() => open('SUPPORT')}>
-        <LifeBuoy size={16} /> Help and support
-      </button>
       <div className="hub-cards">
         {cards.map(g => {
           const Icon = g.icon;

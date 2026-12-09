@@ -160,7 +160,7 @@ export default function MoveStock() {
               </div>
             </>
           ) : !item ? (
-            <EmptyState icon={ArrowDown} title="Choose what to move" text="First choose the shelf (step 1) and the item on it (step 2), on the left." />
+            <EmptyState icon={ArrowDown} title="Choose what to move" text="First choose the shelf (step 1) and the item on it (step 2)." />
           ) : (
             <>
               <div className="sh-row">

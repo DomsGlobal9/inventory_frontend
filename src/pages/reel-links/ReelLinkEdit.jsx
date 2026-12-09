@@ -430,7 +430,7 @@ function ReelLinkEdit() {
             </>
           ) : (<>
           <p className="rl-colh">{manage ? '2. ' : ''}Order them as they appear ({pieces.length} of {MAX})</p>
-          {pieces.length === 0 ? <p className="rl-note" style={{ marginBottom: 14 }}>No pieces yet. Tap the pieces the reel shows{manage ? ' on the left' : ''}.</p> : (
+          {pieces.length === 0 ? <p className="rl-note" style={{ marginBottom: 14 }}>No pieces yet. Tap the pieces the reel shows{manage ? ' in your products' : ''}.</p> : (
             <div style={{ marginBottom: 8 }}>
               {pieces.map((p, i) => (
                 <div key={p.productId} className={`rl-line${dragFrom === i ? ' drag' : ''}${dragOver === i && dragFrom !== i ? ' over' : ''}`}

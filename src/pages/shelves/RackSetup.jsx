@@ -123,7 +123,7 @@ export default function RackSetup() {
                 onRemoved={() => setSelectedId(selected.parent?.id ?? null)} />
             ) : (
               <div className="sh-card">
-                <EmptyState icon={FolderTree} title="Choose a place on the left" text="Click an area, rack or shelf to rename it, move it up or down the walking order, add shelves inside it or print its labels." />
+                <EmptyState icon={FolderTree} title="Choose a place" text="Click an area, rack or shelf in the list to rename it, move it up or down the walking order, add shelves inside it or print its labels." />
               </div>
             )}
           </section>
@@ -143,7 +143,8 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect }) {
           aria-label={open ? 'Collapse' : 'Expand'} onClick={() => toggle(node.id)}>
           {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </button>
-        <button type="button" onClick={() => onSelect(node.id)} style={{ all: 'unset', cursor: 'pointer', flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+        {/* The whole row height is the target (min 32px), not just the 16px of text: easy to tap on a phone. */}
+        <button type="button" onClick={() => onSelect(node.id)} style={{ all: 'unset', cursor: 'pointer', flex: 1, minWidth: 0, minHeight: 32, alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: 8 }}>
           {node.colour && <span className="sh-dot" style={{ background: node.colour }} />}
           <span className="sh-addr" style={{ fontSize: 13 }}>{node.code}</span>
           <span className="sh-muted" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{node.name || kindLabel(node.kind)}</span>

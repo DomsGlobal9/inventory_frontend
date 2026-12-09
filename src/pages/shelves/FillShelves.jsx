@@ -144,7 +144,7 @@ export default function FillShelves() {
               <div style={{ height: '100%', width: `${total ? Math.round((done / total) * 100) : 0}%`, background: 'var(--accent-success, #16a34a)' }} />
             </div>
             {data.needStockCheck > 0 && (
-              <Link to="/inventory" style={{ display: 'flex', gap: 8, alignItems: 'center', color: 'var(--accent-warning)', textDecoration: 'none' }}>
+              <Link to="/inventory" style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 36, color: 'var(--accent-warning)', textDecoration: 'none' }}>
                 <TriangleAlert size={15} />
                 {data.needStockCheck} {data.needStockCheck === 1 ? 'item needs' : 'items need'} a stock check: their numbers do not add up.
               </Link>

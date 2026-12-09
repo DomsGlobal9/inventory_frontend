@@ -131,7 +131,7 @@ export default function PutAway() {
                 onDone={(left) => { if (left === 0) { selectItem(null); setText(''); setTimeout(() => scanRef.current?.focus(), 50); } }} />
             ) : (
               <div className="sh-card">
-                <EmptyState icon={ScanLine} title="Scan or choose an item" text="Pick something from the list on the left, or scan its price tag." />
+                <EmptyState icon={ScanLine} title="Scan or choose an item" text="Pick something from the list of items to put away, or scan its price tag." />
               </div>
             )}
           </section>

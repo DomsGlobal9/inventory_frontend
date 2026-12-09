@@ -172,7 +172,7 @@ export default function OnlineShopSettings() {
         {shop.url ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
             <a href={shop.url} target="_blank" rel="noopener noreferrer"
-              style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '36px' }}>
               {shop.url} <ExternalLink size={13} />
             </a>
             <button className="btn-secondary" onClick={copy} style={{ padding: '4px 10px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>

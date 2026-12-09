@@ -27,7 +27,7 @@ html[data-theme='dark'] .hp-root { --hp-brand-ink: #A6D92B; --hp-tint: rgba(166,
 
 /* header */
 .hp-header { position: sticky; top: 0; z-index: 30; height: var(--hp-header-h); display: flex; align-items: center; gap: 16px; padding: 0 24px; background: color-mix(in srgb, var(--hp-page) 90%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--hp-line); }
-.hp-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+.hp-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; align-self: stretch; } /* the whole header height is the tap target */
 .hp-brand-sep { width: 1px; height: 22px; background: var(--hp-line); }
 .hp-brand-label { font-size: 15px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
 .hp-search-btn { flex: 1; max-width: 440px; margin: 0 auto; height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--hp-line); border-radius: 10px; background: var(--bg-input); color: var(--text-muted); font: inherit; font-size: 14px; cursor: pointer; text-align: left; transition: border-color .15s; }
@@ -215,6 +215,7 @@ html[data-theme='dark'] .hp-box-warning .hp-box-title { color: #fcd34d; }
 .hp-card li a:hover { color: var(--hp-brand-ink); }
 .hp-card li a svg { color: var(--text-muted); flex-shrink: 0; }
 .hp-card .hp-more { font-size: 13.5px; color: var(--hp-brand-ink); text-decoration: none; font-weight: 600; margin-top: auto; }
+@media (pointer: coarse) { .hp-card .hp-more { display: inline-flex; align-items: center; min-height: 36px; } }
 
 /* search dialog */
 .hp-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(9, 9, 11, .45); backdrop-filter: blur(2px); display: flex; justify-content: center; align-items: flex-start; padding: 10vh 16px 16px; }
@@ -268,13 +269,14 @@ html[data-theme='dark'] .hp-box-warning .hp-box-title { color: #fcd34d; }
    the right edge with no way to reach it (28 Oct). A narrower logo and a slimmer button make it fit. */
 @media (max-width: 420px) {
   .hp-header { gap: 6px; }
-  .hp-brand svg, .hp-brand img { max-width: 78px; }
+  /* The logo is a fixed-width box (BrandLockup width=118); scale the box itself, not the pictures inside it. */
+  .hp-brand > span { zoom: 0.68; }
   .hp-header .hp-cta { padding: 0 10px; font-size: 12.5px; gap: 0; }
   .hp-header .hp-cta svg { display: none; }
 }
 @media (max-width: 380px) {
   .hp-header { gap: 4px; padding: 0 8px; }
-  .hp-brand svg, .hp-brand img { max-width: 64px; }
+  .hp-brand > span { zoom: 0.56; }
   .hp-header .hp-icon-btn, .hp-header .hp-search-btn { width: 34px; height: 34px; flex-basis: 34px; }
   .hp-article-wrap { padding: 20px 16px 64px; }
   .hp-home { padding: 32px 16px 64px; }

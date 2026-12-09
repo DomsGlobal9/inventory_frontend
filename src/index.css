@@ -1983,3 +1983,11 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .sidebar-tag { animation: none; }
 }
 
+
+/* Touch screens (phones, tablets): links that act as buttons get a finger-sized target (UI check 9 Dec).
+   The look on a computer with a mouse is unchanged. */
+@media (pointer: coarse) {
+  .ov-report-link { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; }
+  .rl-crumb { min-height: 36px; }
+  .an-row-name { display: inline-flex; align-items: center; min-height: 32px; }
+}

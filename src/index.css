@@ -2125,3 +2125,58 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .sp-pickers.two { grid-template-columns: 1fr 1fr; }
 .sp-pickers .sp-choose { width: 100%; }
 @media (max-width: 380px) { .sp-pickers.two .sp-choose { padding: 12px; font-size: 14px; } .sp-pickers.two .sp-choose small { font-size: 11.5px; } }
+
+/* Product page header, per device (ProductDetails, 9 Dec). */
+.pd-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-shrink: 0; }
+.pd-head-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.pd-head-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pd-back { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+.pd-title { margin: 0; font-size: 26px; line-height: 1.2; letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere; }
+.pd-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--text-secondary); padding-left: 52px; }
+.pd-meta > span:not(.pd-status) + span::before { content: ''; }
+.pd-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--bg-input); color: var(--text-secondary); }
+.pd-status::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
+.pd-status.s-active { background: color-mix(in srgb, var(--accent-success, #16a34a) 12%, transparent); color: var(--accent-success, #16a34a); }
+.pd-status.s-draft { background: color-mix(in srgb, #F59E0B 14%, transparent); color: #B45309; }
+.pd-status.s-trashed { background: color-mix(in srgb, var(--accent-danger, #dc2626) 10%, transparent); color: var(--accent-danger, #dc2626); }
+.pd-missing { align-self: flex-start; margin-left: 52px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, #F59E0B 50%, transparent); background: color-mix(in srgb, #F59E0B 10%, var(--bg-card)); color: var(--text-primary); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.pd-missing svg { color: #B45309; flex-shrink: 0; }
+.pd-missing b { color: #B45309; white-space: nowrap; }
+.pd-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.pd-actions > button { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.pd-quiet-danger { background: none !important; border-color: transparent !important; color: var(--accent-danger, #dc2626) !important; }
+.pd-quiet-danger:hover { background: color-mix(in srgb, var(--accent-danger, #dc2626) 8%, transparent) !important; }
+.pd-why { flex-basis: 100%; text-align: right; font-size: 12px; color: var(--text-muted); max-width: 320px; margin-left: auto; }
+@media (max-width: 1024px) { .pd-title { font-size: 22px; } }
+@media (max-width: 600px) {
+  .pd-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  .pd-back { width: 36px; height: 36px; border-radius: 10px; }
+  .pd-title { font-size: 20px; }
+  .pd-meta, .pd-missing { padding-left: 0; margin-left: 0; }
+  .pd-missing { align-self: stretch; }
+  .pd-missing b { margin-left: auto; }
+  .pd-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .pd-actions > :only-child { grid-column: 1 / -1; }
+  .pd-actions > button { min-height: 44px; }
+  .pd-why { grid-column: 1 / -1; text-align: left; max-width: none; }
+}
+/* A phone turned sideways (short screen): the photo boxes shorter, so the boxes and "Other photos" show together (9 Dec). */
+@media (max-height: 520px) {
+  .sp-sheet { max-height: 96vh; gap: 10px; padding-top: 10px; }
+  .sp-frame { aspect-ratio: auto; height: 96px; }
+  .sp-choose { padding: 10px 14px; }
+  .sp-more-row { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+  .sp-foot { padding: 8px 0 10px; }
+}
+/* The missing-photo note sits in the status row as a pill, How it works last (owner 9 Dec). */
+.pd-meta .pd-missing { margin-left: 0; align-self: auto; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; gap: 6px; }
+.pd-meta .pd-missing svg { width: 13px; height: 13px; }
+@media (max-width: 600px) { .pd-meta .pd-missing { align-self: auto; } .pd-meta .pd-missing b { margin-left: 0; } }
+/* Smaller screens: the photo note shorter and How it works just its ? in the product header row (9 Dec). */
+.pd-miss-short { display: none; }
+@media (max-width: 1024px) {
+  .pd-meta .pd-miss-long { display: none; }
+  .pd-meta .pd-miss-short { display: inline; }
+  .pd-meta .hiw-btn { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 999px; }
+  .pd-meta .hiw-btn .hiw-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

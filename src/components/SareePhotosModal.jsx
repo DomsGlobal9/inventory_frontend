@@ -4,7 +4,7 @@ import { CameraButton } from './PhotoCamera';
 import { useIsTouchDevice } from '../hooks/useIsTouchDevice';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
-import { putImageBytes, registerImage, MAX_PICK_BYTES, NOT_A_PHOTO } from '../services/image.service';
+import { putImageBytes, registerImage, MAX_PICK_BYTES, NOT_A_PHOTO, isHeic, asJpegIfHeic, HEIC_WORDS } from '../services/image.service';
 
 /*
  * Add photos to one colour of a saree, the way Add Product asks for them (owner 9 Dec: "a popup for a variant: saree,
@@ -49,37 +49,66 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
     return false;
   };
   const newId = () => Math.random().toString(36).slice(2);
+  /*
+   * An iPhone HEIC photo is turned into a JPEG here, when it is picked, where the browser can open it (Safari); where it
+   * cannot, it is left out and said in words at once -- not found out on Save as "could not be saved" (9 Dec).
+   */
+  const usable = async (list) => {
+    const out = [];
+    for (const f of [...list]) {
+      if (!fits(f)) continue;
+      if (!isHeic(f)) { out.push(f); continue; }
+      try { out.push(await asJpegIfHeic(f)); } catch { toast.error(`"${f.name}" ${HEIC_WORDS}`, { duration: 9000 }); }
+    }
+    return out;
+  };
   /** Several at once: the first fills Saree if it is empty, the rest are just photos until tapped. */
-  const addMany = (list) => setPhotos(ps => {
-    const next = [...ps];
-    for (const file of [...list].filter(fits)) next.push({ id: newId(), file, slot: next.some(p => p.slot === 'saree') ? null : 'saree' });
-    return next;
-  });
+  const addMany = async (list) => {
+    const files = await usable(list);
+    setPhotos(ps => {
+      const next = [...ps];
+      for (const file of files) next.push({ id: newId(), file, slot: next.some(p => p.slot === 'saree') ? null : 'saree' });
+      return next;
+    });
+  };
   /** One photo straight into a box (what was there before becomes just a photo). */
-  const addTo = (slot, file) => { if (!file || !fits(file)) return; setPhotos(ps => [...ps.map(p => (p.slot === slot ? { ...p, slot: null } : p)), { id: newId(), file, slot }]); };
+  const addTo = async (slot, picked) => {
+    if (!picked) return;
+    const [file] = await usable([picked]);
+    if (file) setPhotos(ps => [...ps.map(p => (p.slot === slot ? { ...p, slot: null } : p)), { id: newId(), file, slot }]);
+  };
   /** Say what a photo shows; a box holds one, so the photo that was in it becomes just a photo. */
   const setSlot = (id, slot) => { setPhotos(ps => ps.map(p => (p.id === id ? { ...p, slot } : slot && p.slot === slot ? { ...p, slot: null } : p))); setOpen(null); };
   const remove = (id) => { setPhotos(ps => ps.filter(p => p.id !== id)); setOpen(null); };
   const inBox = (slot) => photos.find(p => p.slot === slot);
-  const hadNone = group.images.length === 0;
+  // Whether this colour has a main photo yet. Updated after a save, so Save-again after a failure never hands "main"
+  // to the retried photo (found by the worst-case robot, 9 Dec).
+  const noMainYet = useRef(group.images.length === 0);
+  // Set the instant Save is pressed: a double tap must not start a second save before the button turns off.
+  const saving = useRef(false);
 
   const save = async () => {
-    if (!photos.length || busy) return;
+    if (!photos.length || busy || saving.current) return;
+    saving.current = true;
     // The drape first: it is the main photo when the colour had none.
     const order = [...photos].sort((a, b) => (a.slot === 'saree' ? -1 : b.slot === 'saree' ? 1 : 0));
     setBusy({ done: 0, total: order.length });
     let added = 0, palluRow = null;
     const failed = [];
-    for (const [n, { slot, file }] of order.entries()) {
+    const savedIds = [];
+    for (const [n, { id, slot, file }] of order.entries()) {
       try {
         const stored = await putImageBytes(productId, file);
         for (const variantId of group.variantIds) {
-          const row = await registerImage(productId, stored, { variantId, isPrimary: hadNone && n === 0, orderIndex: group.images.length + n, ...(slot ? { slot } : {}) });
+          const row = await registerImage(productId, stored, { variantId, isPrimary: noMainYet.current && added === 0, orderIndex: group.images.length + n, ...(slot ? { slot } : {}) });
           if (slot === 'pallu') palluRow = palluRow ?? (row?.data ?? row)?.id ?? null;
         }
         added++;
+        savedIds.push(id);
+        noMainYet.current = false;
       } catch (e) {
-        failed.push(String(e?.message || '').includes(NOT_A_PHOTO) ? `"${file.name}" ${NOT_A_PHOTO}` : `"${file.name}" could not be saved just now.`);
+        const m = String(e?.message || '');
+        failed.push(m.includes(NOT_A_PHOTO) || m.includes(HEIC_WORDS) || m.includes('larger than 15 MB') ? m : `"${file.name}" could not be saved just now. Check the connection and press Save again.`);
       }
       setBusy({ done: n + 1, total: order.length });
     }
@@ -88,6 +117,9 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
     if (added) toast.success(`${added} photo${added === 1 ? '' : 's'} added to ${(group.title || group.name)}.`);
     if (failed.length) toast.error(failed.join(' '), { duration: 9000 });
     setBusy(null);
+    saving.current = false;
+    // What was saved leaves the popup, so pressing Save again sends only what failed -- never a photo twice (9 Dec).
+    setPhotos(ps => ps.filter(p => !savedIds.includes(p.id)));
     await onDone?.();
     if (!failed.length) onClose();
   };

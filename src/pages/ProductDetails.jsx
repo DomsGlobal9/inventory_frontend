@@ -5,7 +5,9 @@ import toast from 'react-hot-toast';
 import { formatRupees, countable } from '../utils/money';
 import CountUp from '../components/common/CountUp';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Package, Box, History, Image as ImageIcon, ImageOff, Copy, CheckCircle2, Shirt, Pencil, Printer } from 'lucide-react';
+import { ArrowLeft, Package, Box, History, Image as ImageIcon, ImageOff, Copy, CheckCircle2, Shirt, Pencil, Printer, Archive, Trash2 } from 'lucide-react';
+import MoreActions from '../components/common/MoreActions';
+import { bulkDeleteProductsForever } from '../services/product.service';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import ProductOverviewEditor from '../components/ProductOverviewEditor';
@@ -38,11 +40,14 @@ import GoogleBox from '../components/products/GoogleBox';
 /** A count shown as the plain number it always was (no grouping), whole while it counts up. */
 const whole = (v) => String(Math.round(v));
 
+/** The status in words, not capitals (9 Dec). */
+const STATUS_WORDS = { ACTIVE: 'Live', DRAFT: 'Draft', ARCHIVED: 'Archived', TRASHED: 'In the Trash' };
+
 export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const goBack = useGoBack('/products');
-  const { can } = usePermission();
+  const { can, isOwner } = usePermission();
   const canEdit = can('product:update');
   const canRemove = can('product:delete');
   const canSeeStock = can('inventory:view');
@@ -198,6 +203,23 @@ export default function ProductDetails() {
         });
         break;
       }
+      case 'forever': {
+        setConfirmState({
+          isOpen: true,
+          title: `Delete ${product.title} forever?`,
+          message: 'Its photos, stock and stock history go too, for good. This cannot be undone. If it is on a bill or a purchase order it is kept, for your records.',
+          confirmText: 'Delete forever',
+          confirmStyle: 'danger',
+          requireTypeToConfirm: 'DELETE',
+          onConfirm: async () => {
+            const r = await bulkDeleteProductsForever([id]).catch((e) => { toast.error(e?.message || 'It could not be deleted just now.'); return null; });
+            if (!r) return;
+            if (r.deleted) { toast.success(`${product.title} deleted forever.`); navigate('/products?status=TRASHED'); }
+            else { toast.error(r.kept?.[0]?.why || 'It could not be deleted.'); setConfirmState({ isOpen: false }); }
+          }
+        });
+        break;
+      }
       case 'hardDelete': {
         const variants = product.variantSummary?.variantCount || 0;
         setConfirmState({
@@ -255,123 +277,69 @@ export default function ProductDetails() {
     <motion.div variants={container} initial="hidden" animate="show" className="page-scroll"
       style={{ display: 'flex', flexDirection: 'column', gap: '24px', minHeight: '100%' }}>
       
-      {/* Header */}
-      <motion.div variants={item} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, gap: '16px', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <button className="btn-secondary" onClick={goBack} style={{ padding: '8px' }}>
-            <ArrowLeft size={16} />
-          </button>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-              <h1 style={{ fontSize: '24px', margin: 0 }}>{product.title}</h1>
-              <span style={{ 
-                padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', textTransform: 'uppercase',
-                backgroundColor: product.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.05)',
-                color: product.status === 'ACTIVE' ? 'var(--accent-success)' : 'var(--text-secondary)'
-              }}>
-                {product.status}
-              </span>
-
-              {/*
-                How many sizes and colours have no photograph of their own.
-
-                At the top, in red, because it is the thing somebody needs to know BEFORE they
-                press Publish -- not after a customer picks blue and is shown the red saree.
-                "This product has 5 photos" hid it completely: all five can be of one colour.
-
-                A button rather than a label: the only useful response is to go and look, so
-                it takes you to the Images tab, which lists exactly which ones are missing.
-              */}
-              {product.variantSummary?.variantsWithoutImages > 0 && (
-                <button
-                  onClick={() => setActiveTab('images')}
-                  title="See which sizes and colours have no photo"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '5px',
-                    padding: '4px 8px', borderRadius: '4px',
-                    fontSize: '10px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.02em',
-                    background: 'rgba(239, 68, 68, 0.1)', color: 'var(--accent-danger)',
-                    border: '1px solid rgba(239, 68, 68, 0.35)', cursor: 'pointer'
-                  }}
-                >
-                  <ImageOff size={11} />
-                  {product.variantSummary.variantsWithoutImages}
-                  {product.variantSummary.variantsWithoutImages === 1 ? ' variant has' : ' variants have'} no image
-                </button>
-              )}
-              <PageHelp id="product" />
-            </div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{product.productCode} • {product.category}</span>
+      {/*
+        The header, one layout per device (owner 9 Dec: "redesign this", "according to device"). It had a back arrow
+        floating apart from the name, three badge styles (ACTIVE, a red capitals "1 VARIANT HAS NO IMAGE", How it works)
+        and three buttons that wrapped unevenly with Move to Trash as loud as the safe ones.
+          phone    back + name on one line; status . code . kind . help; the photo warning; [main action][More]
+          tablet / computer  the same on the left, the actions on one row on the right; Trash a quiet red word
+        The owner deletes forever from here with the same rule as the Products list (in the Trash, never anything on a
+        bill or purchase order); everyone else keeps the old rule and its reason.
+      */}
+      <motion.div variants={item} className="pd-head">
+        <div className="pd-head-main">
+          <div className="pd-head-top">
+            <button type="button" className="pd-back" onClick={goBack} aria-label="Back"><ArrowLeft size={18} /></button>
+            <h1 className="pd-title">{product.title}</h1>
+          </div>
+          <div className="pd-meta">
+            <span className={`pd-status s-${String(product.status).toLowerCase()}`}>{STATUS_WORDS[product.status] ?? product.status}</span>
+            <span>{product.productCode}</span>
+            {product.category && <span>{String(product.category).charAt(0) + String(product.category).slice(1).toLowerCase()}</span>}
+          {/*
+              How many sizes and colours have no photograph of their own -- the thing to know BEFORE Publish, not after a
+              customer picks blue and is shown the red saree. A line that takes you to the Images tab, which lists them.
+            */}
+            {product.variantSummary?.variantsWithoutImages > 0 && (
+              <button type="button" className="pd-missing" onClick={() => setActiveTab('images')} title="See which sizes and colours have no photo">
+                <ImageOff size={15} />
+                <span className="pd-miss-long">{product.variantSummary.variantsWithoutImages} {product.variantSummary.variantsWithoutImages === 1 ? 'size or colour has' : 'sizes or colours have'} no photo</span>
+              <span className="pd-miss-short">{product.variantSummary.variantsWithoutImages} without photo</span>
+                <b>Add photo</b>
+              </button>
+            )}
+            <PageHelp id="product" />
           </div>
         </div>
 
-        {/* Actions Menu */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {/*
-            Publish, which had no button anywhere in the application.
-            A product became ACTIVE only at the end of the Add Product wizard. Anything that
-            arrived another way -- and every bulk-imported product arrives as a DRAFT, because
-            a spreadsheet carries no photographs -- could never be made live: this page offered
-            Archive, Restore and Trash and nothing else. A shop could import two hundred sarees
-            and sell none of them. The backend already accepted it; only the button was missing.
-          */}
+        <div className="pd-actions">
+          {/* Publish for a draft (a bulk import arrives as drafts and had no way to go live); Unpublish for a live one;
+              Restore for one archived or in the Trash. The one main action; the rest under More on a phone. */}
           {canEdit && product.status === 'DRAFT' && (
-            <button
-              className="btn-primary"
-              disabled={updateMutation.isPending}
-              onClick={() => handleAction('publish')}
-            >
+            <button className="btn-primary" disabled={updateMutation.isPending} onClick={() => handleAction('publish')}>
               {updateMutation.isPending ? 'Publishing…' : 'Publish'}
             </button>
           )}
           {canEdit && product.status === 'ACTIVE' && (
-            <button
-              className="btn-secondary"
-              disabled={updateMutation.isPending}
-              onClick={() => handleAction('unpublish')}
-              title="Take it off the storefront, keeping the product and its stock"
-            >
+            <button className="btn-secondary" disabled={updateMutation.isPending} onClick={() => handleAction('unpublish')}
+              title="Take it off the storefront, keeping the product and its stock">
               {updateMutation.isPending ? 'Working…' : 'Unpublish'}
             </button>
           )}
-          {canRemove && (product.status === 'ACTIVE' || product.status === 'DRAFT') && (
-            <button className="btn-secondary" onClick={() => handleAction('archive')}>
-              Archive
-            </button>
-          )}
           {canRemove && (product.status === 'ARCHIVED' || product.status === 'TRASHED') && (
-            <button className="btn-secondary" onClick={() => handleAction('restore')}>
-              Restore
-            </button>
+            <button className="btn-secondary" onClick={() => handleAction('restore')}>Restore</button>
           )}
-          {canRemove && product.status !== 'TRASHED' && (
-            <button className="btn-secondary" style={{ color: 'var(--accent-warning)', borderColor: 'var(--accent-warning)' }} onClick={() => handleAction('trash')}>
-              Move to Trash
-            </button>
-          )}
-          {canRemove && product.canHardDelete && product.status === 'TRASHED' && (
-            <button className="btn-danger" onClick={() => handleAction('hardDelete')}>
-              Permanently Delete
-            </button>
-          )}
-          {canRemove && !product.canHardDelete && product.status === 'TRASHED' && (
-            // Grey and really disabled, with the reason written under it -- and, while it is only
-            // the seven days in the Trash, the date it can go. It used to be pressable and answer
-            // with a toast, which made it look like a button that works and then refuses.
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-              <button
-                className="btn-secondary"
-                disabled
-                aria-describedby="hard-delete-reason"
-                style={{ opacity: 0.5, cursor: 'not-allowed' }}
-              >
-                Permanently Delete
-              </button>
-              <span id="hard-delete-reason" style={{ fontSize: '11px', color: 'var(--text-muted)', maxWidth: '220px' }}>
-                {product.hardDeleteReason || 'This product cannot be deleted yet.'}
-                {deletableFrom && <>{' '}You can delete it from <strong>{deletableFrom}</strong>.</>}
-              </span>
-            </div>
+          <MoreActions title={product.title} label="More" items={[
+            canRemove && (product.status === 'ACTIVE' || product.status === 'DRAFT') && { key: 'archive', label: 'Archive', icon: Archive, onClick: () => handleAction('archive'), hint: 'Out of the way, kept as it is' },
+            canRemove && product.status !== 'TRASHED' && { key: 'trash', label: 'Move to Trash', icon: Trash2, onClick: () => handleAction('trash'), hint: 'Can be restored', danger: true, className: 'pd-quiet-danger' },
+            canRemove && product.status === 'TRASHED' && (isOwner || product.canHardDelete) && { key: 'forever', label: 'Delete forever', icon: Trash2, onClick: () => handleAction(isOwner ? 'forever' : 'hardDelete'), hint: 'Cannot be undone', danger: true }
+          ]} />
+          {canRemove && product.status === 'TRASHED' && !isOwner && !product.canHardDelete && (
+            // Not pressable, with the reason under it -- and, while it is only the days in the Trash, the date it can go.
+            <span id="hard-delete-reason" className="pd-why">
+              Only the shop owner can delete it forever{product.hardDeleteReason ? `: ${product.hardDeleteReason}` : '.'}
+              {deletableFrom && <>{' '}From <strong>{deletableFrom}</strong>.</>}
+            </span>
           )}
         </div>
       </motion.div>

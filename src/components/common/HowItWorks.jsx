@@ -22,8 +22,8 @@ export default function HowItWorks({ title, id, label = 'How it works', summary,
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" data-how-it-works={id} onClick={() => setOpen(true)} className="hiw-btn">
-        <HelpCircle size={14} aria-hidden="true" /> {label}
+      <button type="button" data-how-it-works={id} onClick={() => setOpen(true)} className="hiw-btn" aria-label={label}>
+        <HelpCircle size={14} aria-hidden="true" /> <span className="hiw-label">{label}</span>
       </button>
       {open && (
         <Dialog title={title} id={id} summary={summary} Icon={Icon} steps={steps} good={good} guide={guide} onClose={() => setOpen(false)}>

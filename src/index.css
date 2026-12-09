@@ -2180,3 +2180,21 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .pd-meta .hiw-btn { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 999px; }
   .pd-meta .hiw-btn .hiw-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+/* The box IS the choice (owner 9 Dec): tap a box -> "Upload from gallery / Take a photo" from the bottom, for that box. */
+.sp-frame em { font-style: normal; font-size: 12px; margin-top: 4px; }
+.sp-frame { display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+.sp-add { aspect-ratio: 3 / 4; width: auto; height: auto; }
+.sp-thumb { position: relative; }
+.sp-thumb button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 999px; border: 0; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.sp-ask-back { position: fixed; inset: 0; z-index: 70; background: rgba(9, 9, 11, .35); display: flex; align-items: flex-end; justify-content: center; }
+.sp-ask { width: min(480px, 100%); background: var(--bg-card); border-radius: 18px 18px 0 0; padding: 8px 14px max(14px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.sp-ask h3 { margin: 4px 2px 2px; font-size: 16px; }
+.sp-ask-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.sp-ask-opt small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+.sp-ask-opt.danger { color: var(--accent-danger, #dc2626); }
+.sp-ask-cancel { min-height: 48px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+@media (min-width: 601px) { .sp-ask-back { align-items: center; } .sp-ask { border-radius: 18px; } }
+/* The "+" for More photos looks like a tile you can tap; a tapped box shows no outline unless reached by keyboard. */
+.sp-more-row .sp-add { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 10px; border: 1.5px dashed var(--border-light); background: var(--bg-input); color: var(--text-secondary); cursor: pointer; padding: 0; }
+.sp-box:focus { outline: none; }
+.sp-box:focus-visible .sp-frame { outline: 2px solid var(--text-primary); outline-offset: 2px; }

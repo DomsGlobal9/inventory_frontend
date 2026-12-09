@@ -23,7 +23,7 @@ export const SHELF_KEYS = {
   issues: (status, locationId, page) => ['shelves', 'issues', status, locationId ?? 'all', page],
   labels: (locationId, ids) => ['shelves', 'labels', locationId, ids ?? 'all'],
   fill: (locationId) => ['shelves', 'fill', locationId],
-  refill: (locationId, min) => ['shelves', 'refill', locationId, min]
+  refill: (locationId, min, minCm) => ['shelves', 'refill', locationId, min, minCm]
 };
 
 const refresh = (queryClient) => {
@@ -80,9 +80,10 @@ export const useNotShelved = (locationId, page = 1) => useQuery({
 });
 
 /** What to carry from the back room to the shop floor. A suggestion: each line is done with an ordinary move. */
-export const useRefillList = (locationId, min) => useQuery({
-  queryKey: SHELF_KEYS.refill(locationId, min),
-  queryFn: async () => (await api.get(`/shelves/locations/${locationId}/refill`, { params: { min } })).data,
+// minCm: fabric's own floor minimum (cm), sent as metres; pieces and fabric are never compared with one number.
+export const useRefillList = (locationId, min, minCm) => useQuery({
+  queryKey: SHELF_KEYS.refill(locationId, min, minCm),
+  queryFn: async () => (await api.get(`/shelves/locations/${locationId}/refill`, { params: { min, minMetres: minCm ? minCm / 100 : undefined } })).data,
   enabled: !!locationId,
   staleTime: 5_000,
   placeholderData: (previous) => previous

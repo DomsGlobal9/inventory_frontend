@@ -11,6 +11,9 @@ import SpotPicker from '../../components/shelves/SpotPicker';
 const MIN_KEY = 'scaleezy_refill_min';
 const onFloor = (s) => s.isShopFloor;
 const savedMin = () => { try { const n = Number(localStorage.getItem(MIN_KEY)); return Number.isInteger(n) && n >= 1 ? n : 2; } catch { return 2; } };
+// Fabric is kept on the floor by length (stored in cm, typed in metres): 2 m unless changed.
+const MIN_CM_KEY = 'scaleezy_refill_min_cm';
+const savedMinCm = () => { try { const n = Number(localStorage.getItem(MIN_CM_KEY)); return Number.isInteger(n) && n >= 25 ? n : 200; } catch { return 200; } };
 
 /**
  * Refill the shop floor: carry from the back room before the floor runs out, so a till sale never has
@@ -22,8 +25,10 @@ export default function RefillFloor() {
   const { can } = usePermission();
   const locationId = currentLocation?.id;
   const [min, setMin] = useState(savedMin);
-  const list = useRefillList(locationId, min);
+  const [minCm, setMinCm] = useState(savedMinCm);
+  const list = useRefillList(locationId, min, minCm);
   const changeMin = (n) => { setMin(n); try { localStorage.setItem(MIN_KEY, String(n)); } catch { /* not kept */ } };
+  const changeMinCm = (n) => { if (n < 25) return; setMinCm(n); try { localStorage.setItem(MIN_CM_KEY, String(n)); } catch { /* not kept */ } };
 
   // Lines grouped by the back-room shelf they are picked up from, in walking order (the server's order).
   const groups = useMemo(() => {
@@ -56,6 +61,13 @@ export default function RefillFloor() {
           <span style={{ fontWeight: 600 }}>Keep at least</span>
           <Stepper value={min} onChange={changeMin} min={1} max={50} label="Pieces to keep on the floor" />
           <span style={{ fontWeight: 600 }}>of each item on the floor</span>
+          {list.data?.sellsFabric && (
+            <>
+              <span style={{ fontWeight: 600 }}>and</span>
+              <Stepper value={minCm} onChange={changeMinCm} min={25} max={100000} label="Length of each fabric to keep on the floor" soldBy="METRE" />
+              <span style={{ fontWeight: 600 }}>of each fabric</span>
+            </>
+          )}
         </div>
         {list.data?.lines?.length > 0 && <span className="sh-muted">{[total || !totalCm ? pieces(total) : null, totalCm ? pieces(totalCm, 'METRE') : null].filter(Boolean).join(' and ')} to carry, {list.data.lines.length} {list.data.lines.length === 1 ? 'line' : 'lines'}</span>}
       </div>
@@ -71,7 +83,7 @@ export default function RefillFloor() {
             action={can('shelf:manage') && <Link to="/shelves/setup" className="btn-primary">Set up racks</Link>} />
         </div>
       ) : groups.length === 0 ? (
-        <div className="sh-card"><EmptyState icon={PartyPopper} title="The floor is stocked" text={`Every item that has pieces in the back room has at least ${pieces(min)} on the floor.`} /></div>
+        <div className="sh-card"><EmptyState icon={PartyPopper} title="The floor is stocked" text={`Every item that has pieces in the back room has at least ${pieces(min)} on the floor${list.data?.sellsFabric ? `, and every fabric at least ${pieces(minCm, 'METRE')}` : ''}.`} /></div>
       ) : (
         <div style={{ display: 'grid', gap: 14 }}>
           {groups.map(g => (

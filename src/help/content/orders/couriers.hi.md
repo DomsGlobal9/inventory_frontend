@@ -7,9 +7,9 @@ appLabel: Shipping
 keywords: शिपिंग भेजना कूरियर लॉजिस्टिक्स ट्रैकिंग नंबर पार्सल लेबल डिब्बा डिब्बे का साइज़ वज़न तौलना पैक पैक हुआ रास्ते में डिलीवर हुआ वापस आया shipping ship courier couriers logistics scaleezy logistics shiprocket delhivery blue dart dtdc tracking number awb track parcel label print label box box size weight weigh pack packed pick and pack on the way delivered out for delivery returned rto lost whatsapp send number delivery filter
 ---
 
-ScaleEzy में अब कूरियर की लिस्ट नहीं है। **ScaleEzy Logistics** आपके लिए कूरियर बुक करता है। आप पार्सल पैक करते हैं और तौलते हैं, और Logistics कूरियर, ट्रैकिंग नंबर और लेबल वापस ऑर्डर पर भेज देता है।
+**ScaleEzy Logistics** के साथ आपको खुद कूरियर बुक नहीं करना पड़ता। आप पार्सल पैक करते हैं और तौलते हैं, और Logistics कूरियर, ट्रैकिंग नंबर और लेबल वापस ऑर्डर पर भेज देता है, और खुद ही उसे डिलीवर हुआ मार्क करता है।
 
-जो दुकान Logistics इस्तेमाल नहीं करती, वह अपने पार्सल पहले की तरह ही भेजती है, ऑर्डर पर **Create Dispatch** से। [ऑनलाइन ऑर्डर भेजें](/help/orders/send-online-orders) देखें।
+जो दुकान Logistics इस्तेमाल नहीं करती, वह अपने पार्सल खुद भेजती है, ऑर्डर पर **Ship this order** से। [पार्सल खुद भेजें](/help/orders/ship-yourself) देखें।
 
 ## 1. ScaleEzy Logistics चालू करें
 
@@ -69,9 +69,9 @@ ScaleEzy में अब कूरियर की लिस्ट नहीं
 :::
 
 :::faq मैं एक पार्सल खुद भेजना चाहता हूँ, Logistics के बिना
-जब तक Logistics चालू है, हर पैक हुआ ऑर्डर Logistics को जाता है। जब कोई पार्सल Logistics के पास न हो, तब **Settings → Shipping** में इसे बंद करें, और **Create Dispatch** इस्तेमाल करें।
+जब तक Logistics चालू है, हर पैक हुआ ऑर्डर Logistics को जाता है। जब कोई पार्सल Logistics के पास न हो, तब **Settings → Shipping** में इसे बंद करें, और **Ship this order** इस्तेमाल करें। [पार्सल खुद भेजें](/help/orders/ship-yourself) देखें।
 :::
 
-:::faq मेरे कूरियर, लेबल और Mark delivered कहाँ गए?
-इन्हें 28 अक्टूबर 2026 को हटा दिया गया। अब Logistics कूरियर बुक करता है, लेबल बनाता है और पार्सल को डिलीवर हुआ मार्क करता है। उससे पहले भेजे गए पार्सल पर उनका कूरियर और ट्रैकिंग नंबर बना रहता है।
+:::faq मेरे कूरियर, एड्रेस स्लिप और Mark delivered कहाँ हैं?
+ये उन दुकानों के लिए हैं जो पार्सल खुद भेजती हैं, इसलिए Logistics बंद होने पर दिखते हैं। Logistics चालू हो तो Logistics कूरियर बुक करता है, लेबल बनाता है और पार्सल को डिलीवर हुआ मार्क करता है। [पार्सल खुद भेजें](/help/orders/ship-yourself) देखें।
 :::

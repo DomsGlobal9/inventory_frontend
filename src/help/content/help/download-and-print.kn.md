@@ -24,6 +24,8 @@ ScaleEzy ಯಲ್ಲಿ "ಎಲ್ಲವನ್ನೂ ಎಕ್ಸ್‌ಪೋ�
 | ಒಂದು ಖರೀದಿ ಆರ್ಡರ್ | **Download receipt PDF**, **Receipt PDF** | ಒಂದು ಡೆಲಿವರಿಯ ಗೂಡ್ಸ್ ರಸೀದಿ (goods receipt) | [ಡೆಲಿವರಿ ಸ್ವೀಕರಿಸಿ](/help/purchase-orders/receive-a-delivery) |
 | **Orders** | **Export to Excel** | ನಿಮ್ಮ ಹುಡುಕಾಟ ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಎಲ್ಲಾ ಆರ್ಡರ್‌ಗಳ Excel ಫೈಲ್, ಕೊರಿಯರ್ ಮತ್ತು ಟ್ರ್ಯಾಕಿಂಗ್ ನಂಬರ್ ಜೊತೆಗೆ | [ಆರ್ಡರ್ ಹುಡುಕಿ](/help/orders/find-an-order) |
 | ScaleEzy Logistics ಮೂಲಕ ಕಳುಹಿಸಿದ ಆರ್ಡರ್, **Parcel** | **Print label** | ಆ ಬಾಕ್ಸ್‌ಗೆ ಕೊರಿಯರ್‌ನ ಲೇಬಲ್, Logistics ಮಾಡಿದ್ದು | [ScaleEzy Logistics ಮೂಲಕ ಪಾರ್ಸೆಲ್ ಕಳುಹಿಸುವುದು](/help/orders/couriers) |
+| ನಿಮ್ಮ ಅಂಗಡಿ ಕಳುಹಿಸಿದ ಆರ್ಡರ್, **Parcel** | **Address slip** | ಗ್ರಾಹಕರ ವಿಳಾಸ ಮತ್ತು ನಿಮ್ಮ ವಿಳಾಸ ಇರುವ ಸ್ಲಿಪ್, ಬಾಕ್ಸ್ ಮೇಲೆ ಅಂಟಿಸಲು | [ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ನೀವೇ ಕಳುಹಿಸಿ](/help/orders/ship-yourself) |
+| **Orders**, ಆರ್ಡರ್‌ಗಳನ್ನು ಟಿಕ್ ಮಾಡಿದ ನಂತರ | **Print address slips** | ಕಳುಹಿಸಿದ ಪ್ರತಿ ಪಾರ್ಸೆಲ್‌ಗೆ ಒಂದು ಅಡ್ರೆಸ್ ಸ್ಲಿಪ್, ಲೇಬಲ್ ಪ್ರಿಂಟರ್‌ನಲ್ಲಿ ಅಥವಾ A4 ಶೀಟ್‌ನಲ್ಲಿ ನಾಲ್ಕು | [ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ನೀವೇ ಕಳುಹಿಸಿ](/help/orders/ship-yourself) |
 | ಒಂದು ಕೌಂಟರ್ ಮಾರಾಟ | **Print receipt** | ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಿಂದ ಪ್ರಿಂಟ್ ಆಗುವ 80 mm ರಸೀದಿ | [ರಸೀದಿ ಪ್ರಿಂಟ್ ಮಾಡಿ](/help/orders/receipts) |
 | ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸುವ ಕೋಡ್‌ಗಳಿರುವ ಆಫರ್ | **CSV**, **Copy unused** | ಎಲ್ಲಾ ಕೋಡ್‌ಗಳ ಸ್ಪ್ರೆಡ್‌ಶೀಟ್, ಅಥವಾ ಬಳಸದ ಕೋಡ್‌ಗಳ ಕಾಪಿ | [ಆಫರ್ ಕೋಡ್‌ಗಳು](/help/offers/offer-codes) |
 | **Shelves → Racks & shelves** | **Print all labels**, **Labels** | ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಿಂದ ಪ್ರಿಂಟ್ ಆಗುವ, ಕ್ಯೂಆರ್ ಕೋಡ್ ಇರುವ ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು | [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) |

@@ -6,6 +6,12 @@ minutes: 2
 keywords: updates release changes new features announcements latest
 ---
 
+## December 2026
+
+### Send parcels yourself, without ScaleEzy Logistics
+
+A shop that sends its own parcels can again keep a list of couriers and type the tracking number when it ships. **Ship this order** now asks how the order goes: by **Courier**, by **Our delivery** or by the customer coming to **Collect** it. Each order shows **Deliver to**, and **Change** sends it to another saved address, or to someone else as a gift. The Parcel card has **Mark delivered**, WhatsApp messages ready to send, **Came back** and an **Address slip**. In **Orders**, tick many orders to mark them delivered or print their address slips together. See [Send parcels yourself](/help/orders/ship-yourself).
+
 ## November 2026
 
 ### The POS till is switched on by ScaleEzy

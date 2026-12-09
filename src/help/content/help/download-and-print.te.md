@@ -24,6 +24,8 @@ ScaleEzy లో "అన్నీ ఎక్స్‌పోర్ట్ చేయ�
 | ఒక పర్చేస్ ఆర్డర్ | **Download receipt PDF**, **Receipt PDF** | ఒక డెలివరీ గూడ్స్ రసీదు | [డెలివరీ రిసీవ్ చేసుకోండి](/help/purchase-orders/receive-a-delivery) |
 | **Orders** | **Export to Excel** | మీ సెర్చ్, ఫిల్టర్లకు సరిపోయే ప్రతి ఆర్డర్ Excel ఫైల్, కొరియర్ మరియు ట్రాకింగ్ నంబర్‌తో | [ఆర్డర్ వెతకండి](/help/orders/find-an-order) |
 | ScaleEzy Logistics తో పంపిన ఆర్డర్, **Parcel** | **Print label** | ఆ బాక్స్ కోసం కొరియర్ లేబుల్, Logistics తయారు చేసింది | [ScaleEzy Logistics తో పార్సెల్ పంపడం](/help/orders/couriers) |
+| మీ షాప్ పంపిన ఆర్డర్, **Parcel** | **Address slip** | కస్టమర్ అడ్రస్, మీ అడ్రస్ ఉన్న స్లిప్, బాక్స్ మీద అతికించడానికి | [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) |
+| **Orders**, ఆర్డర్‌లు టిక్ చేశాక | **Print address slips** | పంపిన ప్రతి పార్సెల్‌కు ఒక అడ్రస్ స్లిప్, లేబుల్ ప్రింటర్ మీద లేదా A4 షీట్ మీద నాలుగు | [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) |
 | ఒక కౌంటర్ సేల్ | **Print receipt** | మీ బ్రౌజర్ నుండి ప్రింట్ చేసే 80 mm రసీదు | [రసీదు ప్రింట్ చేయండి](/help/orders/receipts) |
 | సింగిల్-యూజ్ కోడ్‌లు ఉన్న ఆఫర్ | **CSV**, **Copy unused** | ప్రతి కోడ్ ఒక స్ప్రెడ్‌షీట్‌లో, లేదా వాడని కోడ్‌లు కాపీ | [ఆఫర్ కోడ్‌లు](/help/offers/offer-codes) |
 | **Shelves → Racks & shelves** | **Print all labels**, **Labels** | మీ బ్రౌజర్ నుండి ప్రింట్ చేసే QR కోడ్ షెల్ఫ్ లేబుల్స్ | [ర్యాక్‌లు సెటప్ చేయండి](/help/shelves/set-up-racks) |

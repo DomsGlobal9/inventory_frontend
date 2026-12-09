@@ -45,6 +45,7 @@ keywords: glossary meaning dictionary term definition what does mean sku variant
 |---|---|
 | **Shelf address** | The name on a shelf, for example *FLOOR-C1-1*: area FLOOR, cupboard C1, shelf 1. |
 | **Label** | The sticker on a shelf with its address and a QR code to scan. |
+| **Address slip** | A slip with a parcel's To and From addresses, to stick on the box beside the courier's own label. |
 | **Shop floor** | Shelves where customers shop. Counter sales take from these first. |
 | **Back room** | Store room or godown shelves, out of customers' sight. |
 | **Not shelved** | Pieces that are in the store but not on any shelf yet. Shelves + Not shelved = your stock. |

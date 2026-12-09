@@ -32,7 +32,7 @@ Each row shows:
    - **Where from**: *POS till*, *Online shop*, *Shopify*, *Counter* or *Typed in*.
    - **Kept orders**: *Waiting for collection*, *Past the promised date* or *Handed over*.
    - **Store** (when you have more than one) and **Amount**.
-   - **Delivery**: *On the way* or *Delivered*. **Courier**: one courier's parcels. See [Shipping with ScaleEzy Logistics](/help/orders/couriers).
+   - **Delivery**: *On the way* or *Delivered*. **Courier**: one courier's parcels. See [Send parcels yourself](/help/orders/ship-yourself).
 3. [[3]] The line under the filters says how many orders match, what they come to **in sales** (cancelled orders and drafts are left out) and how much of it is still **due**.
 4. **Sort** puts them newest first, oldest first, by amount, or **Most due first**: the orders owing the most at the top.
 
@@ -72,7 +72,7 @@ What you can do next depends on the order:
 
 - A bill made at Inventory's own counter: [Print or reprint a receipt](/help/orders/receipts). A till bill is printed by the till.
 - A confirmed order: [Send out an online order](/help/orders/send-online-orders). An online order waiting to go out from a store that uses shelves also has **Pick from shelves**: see [Pick online orders](/help/shelves/pick).
-- A sent order: its **Parcel** card has the courier and tracking number. Sent with ScaleEzy Logistics, it also has **Print label**, **Track** and where the parcel is now. See [Shipping with ScaleEzy Logistics](/help/orders/couriers).
+- A sent order: its **Parcel** card has the courier and tracking number, **Track** and where the parcel is now. Sent by your shop, it also has **Address slip** and **Mark delivered**: see [Send parcels yourself](/help/orders/ship-yourself). Sent with ScaleEzy Logistics, it has **Print label**: see [Shipping with ScaleEzy Logistics](/help/orders/couriers).
 - An order that is not needed: [Cancel an order](/help/orders/cancel-an-order).
 
 ## 5. Record money collected later

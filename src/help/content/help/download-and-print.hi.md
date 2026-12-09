@@ -24,6 +24,8 @@ ScaleEzy में "सब कुछ एक्सपोर्ट करें" �
 | कोई परचेज़ ऑर्डर | **Download receipt PDF**, **Receipt PDF** | एक डिलीवरी की माल रसीद (goods receipt) | [डिलीवरी लें](/help/purchase-orders/receive-a-delivery) |
 | **Orders** | **Export to Excel** | आपकी सर्च और फ़िल्टर से मिलने वाले हर ऑर्डर की Excel फ़ाइल, कूरियर और ट्रैकिंग नंबर के साथ | [ऑर्डर ढूँढें](/help/orders/find-an-order) |
 | ScaleEzy Logistics से भेजा गया ऑर्डर, **Parcel** | **Print label** | उस डिब्बे का कूरियर का लेबल, Logistics का बनाया हुआ | [ScaleEzy Logistics से शिपिंग](/help/orders/couriers) |
+| आपकी दुकान का भेजा ऑर्डर, **Parcel** | **Address slip** | ग्राहक और आपके पते वाली स्लिप, डिब्बे पर चिपकाने के लिए | [पार्सल खुद भेजें](/help/orders/ship-yourself) |
+| **Orders**, ऑर्डर पर टिक करने के बाद | **Print address slips** | भेजे गए हर पार्सल की एक एड्रेस स्लिप, लेबल प्रिंटर पर या A4 शीट पर चार | [पार्सल खुद भेजें](/help/orders/ship-yourself) |
 | कोई काउंटर बिक्री | **Print receipt** | 80 mm की रसीद, आपके ब्राउज़र से प्रिंट होती है | [रसीद प्रिंट करें](/help/orders/receipts) |
 | एक बार इस्तेमाल होने वाले कोड वाला ऑफ़र | **CSV**, **Copy unused** | सारे कोड एक स्प्रेडशीट में, या बिना इस्तेमाल हुए कोड कॉपी | [ऑफ़र कोड](/help/offers/offer-codes) |
 | **Shelves → Racks & shelves** | **Print all labels**, **Labels** | QR कोड वाले शेल्फ़ लेबल, आपके ब्राउज़र से प्रिंट होते हैं | [रैक सेट करें](/help/shelves/set-up-racks) |

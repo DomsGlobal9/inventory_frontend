@@ -31,7 +31,7 @@ keywords: ऑर्डर सर्च ढूँढें बिक्री ब
    - **Where from**: *POS till*, *Online shop*, *Shopify*, *Counter* या *Typed in*।
    - **Kept orders**: *Waiting for collection*, *Past the promised date* या *Handed over*।
    - **Store** (जब एक से ज़्यादा हों) और **Amount**।
-   - **Delivery** (डिलीवरी): *On the way* या *Delivered*। **Courier**: किसी एक कूरियर के पार्सल। [ScaleEzy Logistics से शिपिंग](/help/orders/couriers) देखें।
+   - **Delivery** (डिलीवरी): *On the way* या *Delivered*। **Courier**: किसी एक कूरियर के पार्सल। [पार्सल खुद भेजें](/help/orders/ship-yourself) देखें।
 3. [[3]] फ़िल्टर के नीचे की लाइन बताती है कि कितने ऑर्डर मिले, वे **in sales** कितने के हैं (कैंसल और ड्राफ़्ट ऑर्डर नहीं गिने जाते) और उसमें से कितना अभी **due** है।
 4. **Sort** उन्हें नए पहले, पुराने पहले, रकम के हिसाब से, या **Most due first** लगाता है: जिन पर सबसे ज़्यादा बकाया है वे ऊपर।
 
@@ -71,7 +71,7 @@ Orders लिस्ट में, डिलीवरी पर पैसे व�
 
 - Inventory के अपने काउंटर पर बना बिल: [रसीद छापें या दोबारा छापें](/help/orders/receipts)। टिल का बिल टिल से छपता है।
 - कन्फ़र्म ऑर्डर: [ऑनलाइन ऑर्डर भेजें](/help/orders/send-online-orders)। शेल्फ़ इस्तेमाल करने वाले स्टोर से जाने के लिए रुके ऑनलाइन ऑर्डर पर **Pick from shelves** भी होता है: [ऑनलाइन ऑर्डर का माल शेल्फ़ से निकालें](/help/shelves/pick) देखें।
-- भेजा गया ऑर्डर: उसके **Parcel** कार्ड में कूरियर और ट्रैकिंग नंबर होते हैं। ScaleEzy Logistics से भेजा गया हो, तो उसमें **Print label**, **Track** और पार्सल अभी कहाँ है, यह भी होता है। [ScaleEzy Logistics से शिपिंग](/help/orders/couriers) देखें।
+- भेजा गया ऑर्डर: उसके **Parcel** कार्ड में कूरियर और ट्रैकिंग नंबर, **Track** और पार्सल अभी कहाँ है, दिखता है। आपकी दुकान ने भेजा हो तो उसमें **Address slip** और **Mark delivered** भी होते हैं: [पार्सल खुद भेजें](/help/orders/ship-yourself) देखें। ScaleEzy Logistics से भेजा हो तो उसमें **Print label** होता है: [ScaleEzy Logistics से शिपिंग](/help/orders/couriers) देखें।
 - जिस ऑर्डर की ज़रूरत नहीं: [ऑर्डर कैंसल करें](/help/orders/cancel-an-order)।
 
 ## 5. बाद में मिला पैसा दर्ज करें

@@ -7,9 +7,9 @@ appLabel: Shipping
 keywords: షిప్పింగ్ పంపు కొరియర్ కొరియర్లు లాజిస్టిక్స్ ట్రాకింగ్ నంబర్ పార్సెల్ లేబుల్ ప్రింట్ బాక్స్ బాక్స్ సైజు బరువు తూకం ప్యాక్ ప్యాక్ అయింది దారిలో ఉంది డెలివరీ అయింది తిరిగి వచ్చింది పోయింది వాట్సాప్ shipping ship courier couriers logistics scaleezy logistics shiprocket delhivery blue dart dtdc tracking number awb track parcel label print label box box size weight weigh pack packed pick and pack on the way delivered out for delivery returned rto lost whatsapp send number delivery filter
 ---
 
-ScaleEzy లో ఇక కొరియర్ల లిస్ట్ ఉండదు. **ScaleEzy Logistics** మీ కోసం కొరియర్ బుక్ చేస్తుంది. మీరు పార్సెల్ ప్యాక్ చేసి తూకం వేస్తారు, Logistics కొరియర్, ట్రాకింగ్ నంబర్, లేబుల్‌ను ఆర్డర్‌కు తిరిగి పంపుతుంది.
+**ScaleEzy Logistics** తో మీరు కొరియర్‌లు మీరే బుక్ చేయక్కర్లేదు. మీరు పార్సెల్ ప్యాక్ చేసి తూకం వేస్తారు, Logistics కొరియర్, ట్రాకింగ్ నంబర్, లేబుల్ ఆర్డర్‌కు తిరిగి పంపి, తానే డెలివర్ అయినట్టు మార్క్ చేస్తుంది.
 
-Logistics వాడని షాప్ ఎప్పటిలాగే, ఆర్డర్ మీద **Create Dispatch** తో పార్సెల్‌లు పంపుతుంది. [ఆన్‌లైన్ ఆర్డర్ పంపండి](/help/orders/send-online-orders) చూడండి.
+Logistics వాడని షాప్ తన పార్సెల్‌లు తానే పంపుతుంది, ఆర్డర్ మీద **Ship this order** తో. [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) చూడండి.
 
 ## 1. ScaleEzy Logistics ఆన్ చేయండి
 
@@ -69,9 +69,9 @@ Logistics వాడని షాప్ ఎప్పటిలాగే, ఆర్
 :::
 
 :::faq ఒక పార్సెల్ Logistics లేకుండా నేనే పంపాలి
-Logistics ఆన్‌లో ఉన్నంత వరకు, ప్యాక్ చేసిన ప్రతి ఆర్డర్ Logistics కే వెళ్తుంది. ఏ పార్సెల్ Logistics దగ్గర లేనప్పుడు **Settings → Shipping** లో దాన్ని ఆఫ్ చేసి, **Create Dispatch** వాడండి.
+Logistics ఆన్‌లో ఉన్నంత వరకు, ప్యాక్ చేసిన ప్రతి ఆర్డర్ Logistics కే వెళ్తుంది. ఏ పార్సెల్ Logistics దగ్గర లేనప్పుడు **Settings → Shipping** లో దాన్ని ఆఫ్ చేసి, **Ship this order** వాడండి. [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) చూడండి.
 :::
 
-:::faq నా కొరియర్లు, లేబుల్స్, Mark delivered ఎక్కడికి వెళ్లాయి?
-అవి 28 అక్టోబర్ 2026 న తీసేశారు. ఇప్పుడు Logistics కొరియర్ బుక్ చేస్తుంది, లేబుల్ తయారు చేస్తుంది, పార్సెల్ డెలివరీ అయినట్టు గుర్తిస్తుంది. అంతకు ముందు పంపిన పార్సెల్‌లకు వాటి కొరియర్, ట్రాకింగ్ నంబర్ అలాగే ఉంటాయి.
+:::faq నా కొరియర్‌లు, అడ్రస్ స్లిప్‌లు, Mark delivered ఎక్కడ?
+ఇవి పార్సెల్‌లు తామే పంపే షాప్‌ల కోసం, అందుకే Logistics ఆఫ్‌లో ఉన్నప్పుడు కనిపిస్తాయి. Logistics ఆన్‌లో ఉంటే, Logistics కొరియర్ బుక్ చేసి, లేబుల్ తయారు చేసి, పార్సెల్‌ను డెలివర్ అయినట్టు మార్క్ చేస్తుంది. [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) చూడండి.
 :::

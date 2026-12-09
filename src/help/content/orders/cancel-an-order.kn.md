@@ -15,7 +15,7 @@ keywords: ಕ್ಯಾನ್ಸಲ್ ಆರ್ಡರ್ ಡಿಲೀಟ್ ತ�
 2. ಅದು [[1]] **Confirmed** ಆಗಿದೆಯೇ ಎಂದು ನೋಡಿ. (ಅದರಲ್ಲಿ ಸ್ವಲ್ಪ ಈಗಾಗಲೇ ಕಳುಹಿಸಿದ್ದರೆ, ಬಟನ್ ಹೆಸರು ಬದಲಿಗೆ **Close rest of order** ಆಗಿರುತ್ತದೆ.)
 3. [[2]] **Cancel Order** ಒತ್ತಿರಿ.
 
-![Farah Khan ಅವರ ಕನ್ಫರ್ಮ್ ಆದ ಆರ್ಡರ್. Confirmed ಲೇಬಲ್ 1 ಎಂದು, ಕೆಂಪು Cancel Order ಬಟನ್ 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](1-cancel-order.webp "Cancel Order ಬಟನ್ Create Dispatch ಕೆಳಗೆ ಇದೆ.")
+![Anitha Reddy ಅವರ ಕನ್ಫರ್ಮ್ ಆದ ಆರ್ಡರ್. Confirmed ಲೇಬಲ್ 1 ಎಂದು, ಕೆಂಪು Cancel Order ಬಟನ್ 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](1-cancel-order.webp "Cancel Order ಬಟನ್ Ship this order ಕೆಳಗೆ ಇದೆ.")
 
 ## 2. ಹೌದು ಎನ್ನಿ
 

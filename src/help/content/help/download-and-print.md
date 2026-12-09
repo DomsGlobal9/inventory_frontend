@@ -24,6 +24,8 @@ ScaleEzy doesn't have one big "export everything" button. Each screen that can g
 | A purchase order | **Download receipt PDF**, **Receipt PDF** | The goods receipt for one delivery | [Receive a delivery](/help/purchase-orders/receive-a-delivery) |
 | **Orders** | **Export to Excel** | An Excel file of every order that matches your search and filters, with courier and tracking number | [Find an order](/help/orders/find-an-order) |
 | An order sent with ScaleEzy Logistics, **Parcel** | **Print label** | The courier's label for that box, made by Logistics | [Shipping with ScaleEzy Logistics](/help/orders/couriers) |
+| An order your shop sent, **Parcel** | **Address slip** | A slip with the customer's address and yours, to stick on the box | [Send parcels yourself](/help/orders/ship-yourself) |
+| **Orders**, after ticking orders | **Print address slips** | One address slip for each parcel sent, on a label printer or four to an A4 sheet | [Send parcels yourself](/help/orders/ship-yourself) |
 | A counter sale | **Print receipt** | An 80 mm receipt, printed from your browser | [Print a receipt](/help/orders/receipts) |
 | An offer with single-use codes | **CSV**, **Copy unused** | Every code in a spreadsheet, or the unused codes copied | [Offer codes](/help/offers/offer-codes) |
 | **Shelves → Racks & shelves** | **Print all labels**, **Labels** | Shelf labels with QR codes, printed from your browser | [Set up racks](/help/shelves/set-up-racks) |

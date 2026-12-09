@@ -15,7 +15,7 @@ keywords: ஆர்டர் கேன்சல் ரத்து டெலீ�
 2. அது [[1]] **Confirmed** ஆக உள்ளதா என்று பாருங்கள். (ஒரு பகுதி ஏற்கனவே அனுப்பப்பட்டிருந்தால், பட்டனின் பெயர் **Close rest of order** என்று இருக்கும்.)
 3. [[2]] **Cancel Order** அழுத்துங்கள்.
 
-![Farah Khan-க்கான கன்ஃபர்ம் ஆன ஆர்டர். Confirmed லேபிள் 1 எனவும், சிவப்பு Cancel Order பட்டன் 2 எனவும் குறிக்கப்பட்டுள்ளன.](1-cancel-order.webp "Cancel Order பட்டன் Create Dispatch-க்குக் கீழே உள்ளது.")
+![Anitha Reddy-க்கான கன்ஃபர்ம் ஆன ஆர்டர். Confirmed லேபிள் 1 எனவும், சிவப்பு Cancel Order பட்டன் 2 எனவும் குறிக்கப்பட்டுள்ளன.](1-cancel-order.webp "Cancel Order பட்டன் Ship this order-க்குக் கீழே உள்ளது.")
 
 ## 2. சரி என்று சொல்லுங்கள்
 

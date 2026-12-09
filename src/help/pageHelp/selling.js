@@ -104,10 +104,12 @@ export default {
     summary: 'One order: its items, discounts and payments, and what to do next.',
     steps: [
       { b: 'Confirm Order.', t: 'A draft holds no stock. Confirming holds the stock for this order.' },
-      { b: 'Create Dispatch.', t: 'When the parcel is packed, type how many of each item go now, then press Dispatch Items.' },
-      { b: 'Send the rest later.', t: 'Press Create Dispatch again, or Close rest of order if the rest will never be sent.' }
+      { b: 'Ship this order.', t: 'When the parcel is packed, say how many of each item go now and how: Courier, Our delivery or Collect. Then press Mark as sent.' },
+      { b: 'Follow the parcel.', t: 'The Parcel card has Track, WhatsApp messages ready to send, Mark delivered, Came back and an Address slip.' },
+      { b: 'Send the rest later.', t: 'Press Ship this order again, or Close rest of order if the rest will never be sent.' }
     ],
     good: [
+      'Deliver to shows where the order goes; Change sends it to another address or person until it leaves. With ScaleEzy Logistics on, the order has Pick and pack instead.',
       'Record payment adds money collected later, like cash on delivery. A till bill is paid on the till.',
       'Cancel Order cannot be undone. The held stock goes back on sale. Only admins and the owner can cancel.',
       'An order paid online through Razorpay is refunded in full by itself when cancelled, in 5–7 working days.',

@@ -8,9 +8,9 @@ appLabel: Shipping
 keywords: shipping ship courier couriers logistics scaleezy logistics shiprocket delhivery blue dart dtdc tracking number awb track parcel label print label box box size weight weigh pack packed pick and pack on the way delivered out for delivery returned rto lost whatsapp send number delivery filter
 ---
 
-ScaleEzy does not have a list of couriers any more. **ScaleEzy Logistics** books the courier for you. You pack the parcel and weigh it, and Logistics sends the courier, the tracking number and the label back to the order.
+With **ScaleEzy Logistics**, you don't book couriers yourself. You pack the parcel and weigh it, and Logistics sends the courier, the tracking number and the label back to the order, and marks it delivered by itself.
 
-A shop that does not use Logistics sends its parcels as it always has, with **Create Dispatch** on the order. See [Send out an online order](/help/orders/send-online-orders).
+A shop that does not use Logistics sends its parcels itself, with **Ship this order** on the order. See [Send parcels yourself](/help/orders/ship-yourself).
 
 ## 1. Switch on ScaleEzy Logistics
 
@@ -70,9 +70,9 @@ Type the weight from the scale before pressing **Packed — send to Logistics**.
 :::
 
 :::faq I want to send one parcel myself, without Logistics
-While Logistics is on, every packed order goes to Logistics. Switch it off in **Settings → Shipping** when no parcel is with Logistics, and use **Create Dispatch**.
+While Logistics is on, every packed order goes to Logistics. Switch it off in **Settings → Shipping** when no parcel is with Logistics, and use **Ship this order**. See [Send parcels yourself](/help/orders/ship-yourself).
 :::
 
-:::faq Where did my couriers, labels and Mark delivered go?
-They were taken out on 28 October 2026. Logistics now books the courier, makes the label and marks the parcel delivered. Parcels sent before then keep their courier and tracking number.
+:::faq Where are my couriers, address slips and Mark delivered?
+They are for shops that send parcels themselves, so they show when Logistics is off. With Logistics on, Logistics books the courier, makes the label and marks the parcel delivered. See [Send parcels yourself](/help/orders/ship-yourself).
 :::

@@ -7,9 +7,9 @@ appLabel: Shipping
 keywords: ಶಿಪ್ಪಿಂಗ್ ಕಳುಹಿಸು ಕೊರಿಯರ್ ಲಾಜಿಸ್ಟಿಕ್ಸ್ ಟ್ರ್ಯಾಕಿಂಗ್ ನಂಬರ್ ಪಾರ್ಸೆಲ್ ಲೇಬಲ್ ಪ್ರಿಂಟ್ ಬಾಕ್ಸ್ ಬಾಕ್ಸ್ ಸೈಜ್ ತೂಕ ಪ್ಯಾಕ್ ದಾರಿಯಲ್ಲಿದೆ ಡೆಲಿವರಿ ಆಗಿದೆ ವಾಪಸ್ ಬಂತು shipping ship courier couriers logistics scaleezy logistics shiprocket delhivery blue dart dtdc tracking number awb track parcel label print label box box size weight weigh pack packed pick and pack on the way delivered out for delivery returned rto lost whatsapp send number delivery filter
 ---
 
-ScaleEzy ಯಲ್ಲಿ ಈಗ ಕೊರಿಯರ್‌ಗಳ ಪಟ್ಟಿ ಇಲ್ಲ. **ScaleEzy Logistics** ನಿಮಗಾಗಿ ಕೊರಿಯರ್ ಬುಕ್ ಮಾಡುತ್ತದೆ. ನೀವು ಪಾರ್ಸೆಲ್ ಪ್ಯಾಕ್ ಮಾಡಿ ತೂಕ ಮಾಡುತ್ತೀರಿ, ಮತ್ತು Logistics ಕೊರಿಯರ್, ಟ್ರ್ಯಾಕಿಂಗ್ ನಂಬರ್ ಮತ್ತು ಲೇಬಲ್ ಅನ್ನು ಆರ್ಡರ್‌ಗೆ ವಾಪಸ್ ಕಳುಹಿಸುತ್ತದೆ.
+**ScaleEzy Logistics** ಜೊತೆ ನೀವೇ ಕೊರಿಯರ್ ಬುಕ್ ಮಾಡಬೇಕಿಲ್ಲ. ನೀವು ಪಾರ್ಸೆಲ್ ಪ್ಯಾಕ್ ಮಾಡಿ ತೂಕ ಮಾಡುತ್ತೀರಿ, Logistics ಕೊರಿಯರ್, ಟ್ರ್ಯಾಕಿಂಗ್ ನಂಬರ್ ಮತ್ತು ಲೇಬಲ್ ಅನ್ನು ಆರ್ಡರ್‌ಗೆ ಹಿಂತಿರುಗಿಸಿ, ತಾನೇ ಡೆಲಿವರ್ ಆಯಿತು ಎಂದು ಗುರುತಿಸುತ್ತದೆ.
 
-Logistics ಬಳಸದ ಅಂಗಡಿ ಯಾವಾಗಲೂ ಕಳುಹಿಸುವಂತೆಯೇ, ಆರ್ಡರ್ ಮೇಲಿನ **Create Dispatch** ಮೂಲಕ ಪಾರ್ಸೆಲ್ ಕಳುಹಿಸುತ್ತದೆ. [ಆನ್‌ಲೈನ್ ಆರ್ಡರ್ ಕಳುಹಿಸಿ](/help/orders/send-online-orders) ನೋಡಿ.
+Logistics ಬಳಸದ ಅಂಗಡಿ ತನ್ನ ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ತಾನೇ ಕಳುಹಿಸುತ್ತದೆ, ಆರ್ಡರ್‌ನಲ್ಲಿ **Ship this order** ಮೂಲಕ. [ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ನೀವೇ ಕಳುಹಿಸಿ](/help/orders/ship-yourself) ನೋಡಿ.
 
 ## 1. ScaleEzy Logistics ಆನ್ ಮಾಡಿ
 
@@ -69,9 +69,9 @@ Logistics ಬಳಸದ ಅಂಗಡಿ ಯಾವಾಗಲೂ ಕಳುಹಿಸ�
 :::
 
 :::faq ಒಂದು ಪಾರ್ಸೆಲ್ ಅನ್ನು Logistics ಇಲ್ಲದೆ ನಾನೇ ಕಳುಹಿಸಬೇಕು
-Logistics ಆನ್ ಇರುವವರೆಗೆ, ಪ್ಯಾಕ್ ಆದ ಪ್ರತಿ ಆರ್ಡರ್ Logistics ಗೆ ಹೋಗುತ್ತದೆ. ಯಾವುದೇ ಪಾರ್ಸೆಲ್ Logistics ಬಳಿ ಇಲ್ಲದಿದ್ದಾಗ **Settings → Shipping** ನಲ್ಲಿ ಅದನ್ನು ಆಫ್ ಮಾಡಿ, ಮತ್ತು **Create Dispatch** ಬಳಸಿ.
+Logistics ಆನ್ ಇರುವವರೆಗೆ, ಪ್ಯಾಕ್ ಆದ ಪ್ರತಿ ಆರ್ಡರ್ Logistics ಗೆ ಹೋಗುತ್ತದೆ. ಯಾವುದೇ ಪಾರ್ಸೆಲ್ Logistics ಬಳಿ ಇಲ್ಲದಿದ್ದಾಗ **Settings → Shipping** ನಲ್ಲಿ ಅದನ್ನು ಆಫ್ ಮಾಡಿ, ಮತ್ತು **Ship this order** ಬಳಸಿ. [ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ನೀವೇ ಕಳುಹಿಸಿ](/help/orders/ship-yourself) ನೋಡಿ.
 :::
 
-:::faq ನನ್ನ ಕೊರಿಯರ್‌ಗಳು, ಲೇಬಲ್‌ಗಳು ಮತ್ತು Mark delivered ಎಲ್ಲಿ ಹೋದವು?
-ಅವನ್ನು 28 ಅಕ್ಟೋಬರ್ 2026 ರಂದು ತೆಗೆಯಲಾಯಿತು. ಈಗ Logistics ಕೊರಿಯರ್ ಬುಕ್ ಮಾಡುತ್ತದೆ, ಲೇಬಲ್ ಮಾಡುತ್ತದೆ ಮತ್ತು ಪಾರ್ಸೆಲ್ ಡೆಲಿವರಿ ಆಗಿದೆ ಎಂದು ಗುರುತಿಸುತ್ತದೆ. ಅದಕ್ಕಿಂತ ಮೊದಲು ಕಳುಹಿಸಿದ ಪಾರ್ಸೆಲ್‌ಗಳಲ್ಲಿ ಅವುಗಳ ಕೊರಿಯರ್ ಮತ್ತು ಟ್ರ್ಯಾಕಿಂಗ್ ನಂಬರ್ ಹಾಗೆಯೇ ಇರುತ್ತವೆ.
+:::faq ನನ್ನ ಕೊರಿಯರ್‌ಗಳು, ಅಡ್ರೆಸ್ ಸ್ಲಿಪ್‌ಗಳು ಮತ್ತು Mark delivered ಎಲ್ಲಿ?
+ಇವು ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ತಾವೇ ಕಳುಹಿಸುವ ಅಂಗಡಿಗಳಿಗಾಗಿ, ಆದ್ದರಿಂದ Logistics ಆಫ್ ಆಗಿದ್ದಾಗ ಕಾಣುತ್ತವೆ. Logistics ಆನ್ ಆಗಿದ್ದರೆ, Logistics ಕೊರಿಯರ್ ಬುಕ್ ಮಾಡಿ, ಲೇಬಲ್ ಮಾಡಿ, ಪಾರ್ಸೆಲ್ ಅನ್ನು ಡೆಲಿವರ್ ಆಯಿತು ಎಂದು ಗುರುತಿಸುತ್ತದೆ. [ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ನೀವೇ ಕಳುಹಿಸಿ](/help/orders/ship-yourself) ನೋಡಿ.
 :::

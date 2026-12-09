@@ -15,7 +15,7 @@ keywords: క్యాన్సల్ ఆర్డర్ రద్దు డి�
 2. అది [[1]] **Confirmed** అని ఉందో చెక్ చేయండి. (అందులో కొంత ఇప్పటికే పంపేసి ఉంటే, బటన్ పేరు బదులుగా **Close rest of order** అని ఉంటుంది.)
 3. [[2]] **Cancel Order** నొక్కండి.
 
-![Farah Khan కోసం కన్ఫర్మ్ అయిన ఆర్డర్. Confirmed లేబుల్ 1 గా, ఎరుపు Cancel Order బటన్ 2 గా గుర్తించబడ్డాయి.](1-cancel-order.webp "Cancel Order బటన్ Create Dispatch కింద ఉంటుంది.")
+![Anitha Reddy కోసం కన్ఫర్మ్ అయిన ఆర్డర్. Confirmed లేబుల్ 1 గా, ఎరుపు Cancel Order బటన్ 2 గా గుర్తించబడ్డాయి.](1-cancel-order.webp "Cancel Order బటన్ Ship this order కింద ఉంటుంది.")
 
 ## 2. సరే అనండి
 

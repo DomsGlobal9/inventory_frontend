@@ -27,27 +27,28 @@ keywords: ऑनलाइन ऑर्डर shopify वेबसाइट ड�
 
 ![Confirm this order? बॉक्स। Confirm order बटन पर 1 का निशान है।](2-confirm-dialog.webp "इस ऑर्डर का स्टॉक अब किसी और को नहीं बेचा जा सकता।")
 
-## 3. Create Dispatch खोलें
+## 3. Ship this order
 
-पार्सल पैक हो जाने पर **Confirmed** [[1]] ऑर्डर खोलें और [[2]] **Create Dispatch** दबाएँ।
+पार्सल पैक हो जाने पर **Confirmed** [[1]] ऑर्डर खोलें और [[2]] **Ship this order** दबाएँ। अगर ग्राहक इसे दुकान से ले जाएगा, तो [[3]] **Customer will collect** दबाएँ।
 
-![Farah Khan का कन्फ़र्म ऑर्डर SO-000003। Confirmed लेबल पर 1 और Create Dispatch बटन पर 2 का निशान है।](3-create-dispatch.webp "स्टॉक रूम स्टाफ़, एडमिन और मालिक को Create Dispatch दिखता है।")
+![Anitha Reddy का कन्फ़र्म ऑर्डर SO-000339। Confirmed लेबल पर 1, Ship this order पर 2 और Customer will collect पर 3 का निशान है।](3-ship-this-order.webp "स्टॉक रूम स्टाफ़, एडमिन और मालिक को ये बटन दिखते हैं।")
 
 :::tip शेल्फ़ इस्तेमाल करते हैं?
-पहले पीस उनकी शेल्फ़ से निकालें। ऑनलाइन ऑर्डर पर **Pick from shelves** (**Create Dispatch** के नीचे) सिर्फ़ इसी ऑर्डर की चलने की लिस्ट खोलता है; या एक साथ कई ऑर्डर निकालने के लिए [ऑनलाइन ऑर्डर का माल शेल्फ़ से निकालें](/help/shelves/pick) देखें। पिक लिस्ट पूरी होने पर ऑर्डर आपके लिए भेज भी सकती है।
+पहले पीस उनकी शेल्फ़ से निकालें। ऑनलाइन ऑर्डर पर **Pick from shelves** (**Ship this order** के नीचे) सिर्फ़ इसी ऑर्डर की चलने की लिस्ट खोलता है; या एक साथ कई ऑर्डर निकालने के लिए [ऑनलाइन ऑर्डर का माल शेल्फ़ से निकालें](/help/shelves/pick) देखें। पिक लिस्ट पूरी होने पर ऑर्डर आपके लिए भेज भी सकती है।
 :::
 
-## 4. अभी कितने जा रहे हैं बताएँ, फिर Dispatch Items
+## 4. अभी कितने और कैसे जा रहे हैं बताएँ, फिर Mark as sent
 
 1. [[1]] **DISPATCH NOW** में टाइप करें कि पार्सल में हर आइटम के कितने हैं। **REMAINING** बताता है कि अभी कितने भेजने बाकी हैं।
-2. [[2]] **Dispatch Items** दबाएँ।
+2. [[2]] **Courier**, **Our delivery** या **Collect** चुनें। कूरियर हो तो उस पर टैप करें और ट्रैकिंग नंबर टाइप करें।
+3. [[3]] **Mark as sent** दबाएँ।
 
-![Create Dispatch बॉक्स। SKU, REMAINING और DISPATCH NOW वाली टेबल पर 1 का निशान है, दोनों आइटम के लिए 1 टाइप है। Dispatch Items पर 2 का निशान है।](4-dispatch-items.webp "अगर कोई आइटम इस पार्सल में नहीं है तो उसे 0 पर रहने दें।")
+![Ship this order बॉक्स। SKU, REMAINING और DISPATCH NOW वाली टेबल पर 1 का निशान है, 2 में से 1 टाइप है। Courier, Our delivery और Collect पर 2 और Mark as sent पर 3 का निशान है।](4-ship-box.webp "अगर कोई आइटम इस पार्सल में नहीं है तो उसे 0 पर रहने दें।")
 
-पीस तुरंत आपके स्टॉक से कम हो जाते हैं। अब ऑर्डर पर एक **Parcel** कार्ड दिखता है।
+पीस तुरंत आपके स्टॉक से कम हो जाते हैं। अब ऑर्डर पर एक **Parcel** कार्ड दिखता है। कूरियर, ट्रैकिंग नंबर, एड्रेस स्लिप और Mark delivered के लिए [पार्सल खुद भेजें](/help/orders/ship-yourself) देखें।
 
 :::tip ScaleEzy Logistics इस्तेमाल करते हैं?
-तब ऑर्डर पर **Create Dispatch** की जगह **Pick and pack** होता है, और Logistics कूरियर बुक करता है और लेबल और ट्रैकिंग वापस भेजता है। [ScaleEzy Logistics से शिपिंग](/help/orders/couriers) देखें।
+तब ऑर्डर पर **Ship this order** की जगह **Pick and pack** होता है, और Logistics कूरियर बुक करता है और लेबल और ट्रैकिंग वापस भेजता है। [ScaleEzy Logistics से शिपिंग](/help/orders/couriers) देखें।
 :::
 
 ## 5. अगर सिर्फ़ कुछ हिस्सा भेजा गया
@@ -55,15 +56,15 @@ keywords: ऑनलाइन ऑर्डर shopify वेबसाइट ड�
 अगर कुछ पीस अभी भेजने बाकी हैं, तो ऑर्डर पर **Partly sent** दिखता है (Orders लिस्ट में भी यही) और वह बाकी का इंतज़ार करता है।
 
 1. [[1]] **Line Items** बताता है कि हर आइटम के कितने अभी रोके हुए हैं (**RESERVED**) और कितने भेजे गए (**DISPATCHED**)।
-2. [[2]] बाकी पैक हो जाए, तो फिर से **Create Dispatch** दबाएँ।
+2. [[2]] बाकी पैक हो जाए, तो फिर से **Ship this order** दबाएँ।
 3. [[3]] अगर बाकी कभी नहीं भेजा जाएगा, तो एडमिन या मालिक **Close rest of order** दबाता है। जो भेजा गया वह बिक्री ही रहता है। जो पीस नहीं भेजे गए, वे फिर से बिक्री पर आ जाते हैं।
 
-![आधा भेजा गया ऑर्डर। Line Items पर 1, Create Dispatch पर 2 और Close rest of order पर 3 का निशान है।](5-part-sent.webp "सब कुछ भेज दिए जाने पर ऑर्डर Dispatched हो जाता है।")
+![आधा भेजा गया ऑर्डर। Line Items पर 1, Ship this order पर 2 और Close rest of order पर 3 का निशान है।](5-part-sent.webp "सब कुछ भेज दिए जाने पर ऑर्डर Dispatched हो जाता है।")
 
 ## आम समस्याएँ
 
-:::faq मुझे Create Dispatch नहीं दिख रहा
-ऑर्डर पहले **Confirmed** या आधा भेजा हुआ होना चाहिए। साथ ही, सिर्फ़ स्टॉक रूम स्टाफ़, एडमिन और मालिक ऑर्डर भेज सकते हैं।
+:::faq मुझे Ship this order नहीं दिख रहा
+ऑर्डर पहले **Confirmed** या आधा भेजा हुआ होना चाहिए। साथ ही, सिर्फ़ स्टॉक रूम स्टाफ़, एडमिन और मालिक ऑर्डर भेज सकते हैं। ScaleEzy Logistics चालू हो तो ऑर्डर पर इसकी जगह **Pick and pack** होता है।
 :::
 
 :::faq "Enter a quantity greater than 0 for at least one item." लिखा आ रहा है

@@ -31,7 +31,7 @@ keywords: ఆర్డర్ సెర్చ్ వెతకండి అమ్�
    - **Where from**: *POS till*, *Online shop*, *Shopify*, *Counter* లేదా *Typed in*.
    - **Kept orders**: *Waiting for collection*, *Past the promised date* లేదా *Handed over*.
    - **Store** (ఒకటి కంటే ఎక్కువ ఉంటే) మరియు **Amount**.
-   - **Delivery** (డెలివరీ): *On the way* లేదా *Delivered*. **Courier**: ఒక్క కొరియర్ పార్సెల్‌లు మాత్రమే. [ScaleEzy Logistics తో పార్సెల్ పంపడం](/help/orders/couriers) చూడండి.
+   - **Delivery** (డెలివరీ): *On the way* లేదా *Delivered*. **Courier**: ఒక్క కొరియర్ పార్సెల్‌లు మాత్రమే. [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) చూడండి.
 3. [[3]] ఫిల్టర్ల కింద లైన్ ఎన్ని ఆర్డర్లు సరిపోయాయో, అవి **in sales** ఎంత (రద్దయినవి మరియు డ్రాఫ్ట్‌లు లెక్కలోకి రావు) మరియు అందులో ఇంకా ఎంత **due** ఉందో చెబుతుంది.
 4. **Sort** వాటిని కొత్తవి ముందు, పాతవి ముందు, మొత్తం బట్టి, లేదా **Most due first**: ఎక్కువ బాకీ ఉన్నవి పైన.
 
@@ -71,7 +71,7 @@ Orders లిస్ట్‌లో, డెలివరీ మీద చెల్
 
 - Inventory సొంత కౌంటర్‌లో చేసిన బిల్: [రసీదు ప్రింట్ లేదా మళ్లీ ప్రింట్ చేయండి](/help/orders/receipts). టిల్ బిల్‌ను టిల్ ప్రింట్ చేస్తుంది.
 - కన్ఫర్మ్ అయిన ఆర్డర్: [ఆన్‌లైన్ ఆర్డర్ పంపండి](/help/orders/send-online-orders). షెల్ఫ్‌లు వాడే స్టోర్ నుంచి పంపాల్సిన ఆన్‌లైన్ ఆర్డర్‌లో **Pick from shelves** కూడా ఉంటుంది: [ఆన్‌లైన్ ఆర్డర్లు పిక్ చేయండి](/help/shelves/pick) చూడండి.
-- పంపిన ఆర్డర్: దాని **Parcel** కార్డ్‌లో కొరియర్, ట్రాకింగ్ నంబర్ ఉంటాయి. ScaleEzy Logistics తో పంపితే, **Print label**, **Track**, పార్సెల్ ఇప్పుడు ఎక్కడ ఉందో కూడా ఉంటాయి. [ScaleEzy Logistics తో పార్సెల్ పంపడం](/help/orders/couriers) చూడండి.
+- పంపిన ఆర్డర్: దాని **Parcel** కార్డ్‌లో కొరియర్, ట్రాకింగ్ నంబర్, **Track**, పార్సెల్ ఇప్పుడు ఎక్కడ ఉందో ఉంటాయి. మీ షాప్ పంపితే, అందులో **Address slip**, **Mark delivered** కూడా ఉంటాయి: [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) చూడండి. ScaleEzy Logistics తో పంపితే, అందులో **Print label** ఉంటుంది: [ScaleEzy Logistics తో పార్సెల్ పంపడం](/help/orders/couriers) చూడండి.
 - అవసరం లేని ఆర్డర్: [ఆర్డర్ రద్దు చేయండి](/help/orders/cancel-an-order).
 
 ## 5. తర్వాత వచ్చిన డబ్బు నమోదు చేయండి

@@ -15,7 +15,7 @@ keywords: कैंसल ऑर्डर रद्द हटाएँ स्ट
 2. देखें कि वह [[1]] **Confirmed** है। (अगर उसका कुछ हिस्सा पहले ही भेजा जा चुका है, तो बटन का नाम इसकी जगह **Close rest of order** होता है।)
 3. [[2]] **Cancel Order** दबाएँ।
 
-![Farah Khan का कन्फ़र्म ऑर्डर। Confirmed लेबल पर 1 और लाल Cancel Order बटन पर 2 का निशान है।](1-cancel-order.webp "Cancel Order, Create Dispatch के नीचे है।")
+![Anitha Reddy का कन्फ़र्म ऑर्डर। Confirmed लेबल पर 1 और लाल Cancel Order बटन पर 2 का निशान है।](1-cancel-order.webp "Cancel Order, Ship this order के नीचे है।")
 
 ## 2. हाँ कहें
 

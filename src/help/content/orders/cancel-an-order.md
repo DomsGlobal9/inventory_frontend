@@ -16,7 +16,7 @@ Only admins and the owner can cancel an order.
 2. Check it is [[1]] **Confirmed**. (If part of it was already sent, the button is called **Close rest of order** instead.)
 3. Click [[2]] **Cancel Order**.
 
-![A confirmed order for Farah Khan. The Confirmed label is marked 1 and the red Cancel Order button is marked 2.](1-cancel-order.webp "Cancel Order is under Create Dispatch.")
+![A confirmed order for Anitha Reddy. The Confirmed label is marked 1 and the red Cancel Order button is marked 2.](1-cancel-order.webp "Cancel Order is under Ship this order.")
 
 ## 2. Say yes
 

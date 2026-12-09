@@ -2243,3 +2243,42 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 @media (prefers-reduced-motion: reduce) {
   :is([aria-modal="true"], [data-sheet]), .sheet-nudge { animation: none !important; }
 }
+
+/* Shipping without ScaleEzy Logistics (9 Dec): the Ship popup, Deliver to, picking an order's address. */
+.sh-how { display: grid; gap: 8px; margin: 0 0 18px; }
+.sh-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sh-methods button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.sh-methods button.on { border: 2px solid var(--text-primary); background: var(--bg-card); }
+.sh-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 6px; }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sh-chips button { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sh-chips button.on { background: var(--text-primary); color: var(--bg-card); border-color: transparent; }
+.sh-chips button.idea { color: var(--text-secondary); border-style: dashed; font-weight: 500; }
+.sh-other { display: flex; gap: 8px; } .sh-other input { flex: 1; min-width: 0; }
+.sh-number { font-family: var(--font-mono); width: 100%; }
+.sh-note { margin: 4px 0 0; font-size: 13px; color: var(--text-secondary); }
+.sh-to { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: var(--bg-input); font-size: 13px; }
+.oa-change { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.oa-card { padding: 18px 20px; }
+.oa-card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 600; }
+.oa-card-h > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.oa-locked { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.oa-text { white-space: pre-line; margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+.oa-muted { color: var(--text-muted); }
+.oa-warn { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: #B45309; }
+.oa-back { position: fixed; inset: 0; z-index: 1100; background: rgba(9, 9, 11, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.oa-sheet { width: min(480px, 100%); max-height: 90vh; overflow-y: auto; background: var(--bg-card); border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
+.oa-head { display: flex; align-items: center; justify-content: space-between; } .oa-head h3 { margin: 0; font-size: 17px; }
+.oa-opt { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 13.5px; cursor: pointer; }
+.oa-opt:disabled { opacity: .6; cursor: default; }
+.oa-opt em { font-style: normal; font-size: 12px; color: #B45309; display: inline-flex; gap: 4px; align-items: center; }
+.oa-line { color: var(--text-secondary); }
+.oa-new { grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; font-weight: 600; }
+.oa-new small { grid-column: 2; font-weight: 400; color: var(--text-secondary); }
+.oa-none { margin: 4px 0; font-size: 13px; color: var(--text-secondary); }
+.oa-form { display: grid; gap: 10px; } .oa-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.oa-form .input-field { width: 100%; box-sizing: border-box; }
+.oa-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.oa-form .oa-check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.oa-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.pc-number { display: flex; gap: 8px; flex-wrap: wrap; } .pc-number input { flex: 1; min-width: 160px; font-family: var(--font-mono); }

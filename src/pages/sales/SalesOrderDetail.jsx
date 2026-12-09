@@ -26,6 +26,8 @@ import WhatsAppSendButton from '../../components/whatsapp/WhatsAppSendButton';
 import RecordPaymentModal from '../../components/sales/RecordPaymentModal';
 import { useLogistics } from '../../components/logistics/PackOrders';
 import Parcels from '../../components/shipping/Parcels';
+import OrderAddressCard, { AddressPicker } from '../../components/shipping/OrderAddress';
+import ShipHow, { courierForDispatch } from '../../components/shipping/ShipHow';
 import ShopifyUpdates from '../../components/shipping/ShopifyUpdates';
 import UndoPaymentModal from '../../components/sales/UndoPaymentModal';
 import { useAuth } from '../../context/AuthContext';
@@ -79,6 +81,9 @@ export default function SalesOrderDetail() {
   const confirmMutation = useConfirmOrder();
   const cancelMutation = useCancelOrder();
   const dispatchMutation = useCreateDispatch();
+  // How it leaves the shop (9 Dec): courier + number, our delivery, or the customer collects; and picking its address.
+  const [shipHow, setShipHow] = useState({ method: 'COURIER', courierId: null, trackingNumber: '' });
+  const [pickingAddress, setPickingAddress] = useState(false);
 
   const [isDispatching, setIsDispatching] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -192,13 +197,15 @@ export default function SalesOrderDetail() {
   };
   const orderDiscounts = order.discounts || [];
 
-  const handleOpenDispatch = () => {
+  // Everything still to send is filled in: "ship the whole order" is one tap (9 Dec). Fewer for a part shipment.
+  const handleOpenDispatch = (method = 'COURIER') => {
     dispatchInFlight.current = false;
     const initialQs = {};
     (order.items || []).forEach(item => {
-      initialQs[item.id] = 0;
+      initialQs[item.id] = remainingQty(item);
     });
     setDispatchQuantities(initialQs);
+    setShipHow({ method, courierId: null, trackingNumber: '' });
     setIsDispatching(true);
   };
 
@@ -226,6 +233,12 @@ export default function SalesOrderDetail() {
       }
     });
 
+    if (shipHow.method === 'COURIER' && !shipHow.courierId) {
+      dispatchInFlight.current = false;
+      toast.error('Choose the courier, or pick Our delivery or Collect.');
+      return;
+    }
+
     if (itemsToDispatch.length === 0) {
       // Nothing was sent, so the guard has to come back off or the button is dead until the
       // modal is reopened.
@@ -234,7 +247,7 @@ export default function SalesOrderDetail() {
       return;
     }
 
-    dispatchMutation.mutate({ salesOrderId: id, items: itemsToDispatch }, {
+    dispatchMutation.mutate({ salesOrderId: id, items: itemsToDispatch, courier: courierForDispatch(shipHow) }, {
       onSuccess: () => setIsDispatching(false),
       // Released on failure only. After a success the modal closes, and handleOpenDispatch
       // clears it again the next time it is opened.
@@ -461,6 +474,7 @@ export default function SalesOrderDetail() {
           {/* Each dispatch with its courier, tracking number and delivery, under the lines it carried: the
               wide column had room, while the right one had grown into a long scroll (24 Oct). None for a
               till or counter bill. */}
+          {!order.atCounter && order.sourceSystem !== 'SCALEEZY_POS' && <OrderAddressCard order={order} />}
           {!order.atCounter && order.sourceSystem !== 'SCALEEZY_POS' && <Parcels order={order} />}
           {/* A Shopify order: what the store has been told (shipped, delivered, paid) and anything to do. */}
           {order.sourceSystem === 'SHOPIFY' && <ShopifyUpdates order={order} canRetry={can('sales_order:update')} />}
@@ -579,10 +593,15 @@ export default function SalesOrderDetail() {
                   <button
                     className="btn-primary"
                     style={{ width: '100%', padding: '12px', fontSize: '15px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}
-                    onClick={handleOpenDispatch}
+                    onClick={() => handleOpenDispatch('COURIER')}
                   >
                     <Truck size={18} />
-                    Create Dispatch
+                    Ship this order
+                  </button>
+                )}
+                {can('dispatch:create') && !onLogistics && logistics.isSuccess && (
+                  <button type="button" className="btn-secondary" style={{ width: '100%', padding: '12px', fontSize: '15px' }} onClick={() => handleOpenDispatch('PICKUP')}>
+                    Customer will collect
                   </button>
                 )}
                 {/* An online order: pick it off the shelves from here (only where the store uses shelves). */}
@@ -710,7 +729,7 @@ export default function SalesOrderDetail() {
           <div ref={dispatchDialogRef} role="dialog" aria-modal="true" aria-labelledby="create-dispatch-title" tabIndex={-1}
             className="card" style={{ width: '600px', maxWidth: '90vw', padding: '24px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
             <div className="table-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <h3 id="create-dispatch-title" style={{ margin: 0, fontSize: '20px' }}>Create Dispatch</h3>
+              <h3 id="create-dispatch-title" style={{ margin: 0, fontSize: '20px' }}>{shipHow.method === 'PICKUP' ? 'Customer collects' : 'Ship this order'} · {order.orderNumber}</h3>
               <button type="button" aria-label="Close" onClick={closeDispatch} style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
                 <XCircle size={24} color="var(--text-secondary)" />
               </button>
@@ -757,7 +776,15 @@ export default function SalesOrderDetail() {
               </tbody>
             </table>
 
-            <p style={{ margin: '0 0 24px', fontSize: 13, color: 'var(--text-secondary)' }}>Couriers are booked by ScaleEzy Logistics, not here.</p>
+            {/* Who carries it (owner 9 Dec): a courier and its number, the shop's own delivery, or collected here. */}
+            <ShipHow value={shipHow} onChange={setShipHow} />
+            {shipHow.method !== 'PICKUP' && (
+              <div className="sh-to">
+                <span>To: {(order.shippingAddress || 'no delivery address yet').split('\n').join(', ')}</span>
+                {can('sales_order:update') && <button type="button" className="oa-change" onClick={() => setPickingAddress(true)}>Change</button>}
+              </div>
+            )}
+            {pickingAddress && <AddressPicker orderId={order.id} onClose={() => setPickingAddress(false)} />}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
               <button type="button" className="btn-secondary" onClick={closeDispatch}>Cancel</button>
@@ -768,7 +795,7 @@ export default function SalesOrderDetail() {
                 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               >
                 {dispatchMutation.isPending && <Loader2 size={16} className="animate-spin" />}
-                Dispatch Items
+                {shipHow.method === 'PICKUP' ? 'Mark as collected' : 'Mark as sent'}
               </button>
             </div>
           </div>

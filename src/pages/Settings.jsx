@@ -1,4 +1,5 @@
 import Dropdown from '../components/Dropdown';
+import CouriersPanel from '../components/shipping/CouriersPanel';
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tag, Palette, Scissors, Layers, Hexagon, Grid, ShoppingBag, Store, Users, Key, Shield, MapPin, LifeBuoy, BookOpen, Globe, MessageCircle, Gift, Undo2, CreditCard, Monitor, ArrowLeft, Truck } from 'lucide-react';
@@ -312,7 +313,8 @@ export default function Settings() {
           {activeDomain === 'COURIERS' && (
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
               <LogisticsSwitch />
-              {logistics.data?.on === true ? <BoxSizesPanel /> : null}
+              {/* On Logistics: box sizes for packing. Off (9 Dec): the shop's own couriers, used when it ships an order itself. */}
+              {logistics.data?.on === true ? <BoxSizesPanel /> : logistics.isSuccess ? <CouriersPanel /> : null}
             </div>
           )}
 

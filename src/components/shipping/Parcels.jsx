@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Truck, ExternalLink, Copy, MessageCircle, Printer, Loader2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Truck, ExternalLink, Copy, MessageCircle, Printer, Loader2, CheckCircle2, Undo2, RotateCcw } from 'lucide-react';
 import { buildWhatsAppUrl } from '../../utils/whatsappUtils';
+import { useParcelChange } from '../../hooks/useShipping';
+import { usePermission } from '../../hooks/usePermission';
 
 /**
  * An order's parcels, read-only (28 Oct 2026).
@@ -26,7 +29,14 @@ const LOGISTICS_WORDS = {
 
 export default function Parcels({ order }) {
   const parcels = order.parcels ?? [];
+  const navigate = useNavigate();
+  const { can } = usePermission();
+  const change = useParcelChange(order.id);
+  const [numberFor, setNumberFor] = useState(null);   // the parcel whose tracking number is being typed
+  const [number, setNumber] = useState('');
   if (!parcels.length) return null;
+  // A parcel the shop sent itself (no ScaleEzy Logistics): marked delivered, numbered and reported back by the shop (9 Dec).
+  const mayMark = can('dispatch:create');
   const phone = order.customerPhone || order.customer?.phone;
   const name = order.customerName || order.customer?.name;
 
@@ -37,7 +47,9 @@ export default function Parcels({ order }) {
     }
     window.open(p.trackingUrl, '_blank', 'noopener');
   };
-  const message = (p) => `Hello${name ? ` ${name}` : ''}, your order ${order.orderNumber} is on its way with ${p.courierName}.`
+  const message = (p) => p.status === 'DELIVERED'
+    ? `Hello${name ? ` ${name}` : ''}, your order ${order.orderNumber} has been delivered. Thank you for shopping with us!`
+    : `Hello${name ? ` ${name}` : ''}, your order ${order.orderNumber} is on its way with ${p.courierName}.`
     + (p.trackingNumber ? ` Tracking number: ${p.trackingNumber}.` : '')
     + (p.trackingUrl ? ` Track it here: ${p.trackingUrl}` : '');
   const small = { padding: '6px 10px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' };
@@ -50,7 +62,8 @@ export default function Parcels({ order }) {
       {parcels.map((p, i) => {
         const delivered = p.status === 'DELIVERED';
         const l = p.logistics;
-        const wa = p.courierName && buildWhatsAppUrl(phone, message(p));
+        const wa = p.courierName && !p.pickup && buildWhatsAppUrl(phone, message(p));
+        const own = !l && !!p.courierName;   // sent by the shop itself
         return (
           <div key={p.id} data-parcel={p.dispatchNumber} style={{ padding: '12px 0', borderTop: i ? '1px solid var(--border-light)' : 'none', display: 'grid', gap: 8, fontSize: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -86,10 +99,28 @@ export default function Parcels({ order }) {
                   <button type="button" className="btn-secondary" onClick={() => track(p)} style={small}><ExternalLink size={14} /> Track</button>
                 )}
                 {wa && (
-                  <a className="btn-secondary" href={wa} target="_blank" rel="noopener noreferrer" style={small}><MessageCircle size={14} /> Send on WhatsApp</a>
+                  <a className="btn-secondary" href={wa} target="_blank" rel="noopener noreferrer" style={small}><MessageCircle size={14} /> {delivered ? 'WhatsApp: delivered' : 'WhatsApp: on its way'}</a>
+                )}
+                {mayMark && own && !delivered && p.needsNumber && !p.trackingNumber && numberFor !== p.id && (
+                  <button type="button" className="btn-secondary" style={small} onClick={() => { setNumberFor(p.id); setNumber(''); }}>Add tracking number</button>
+                )}
+                {mayMark && own && !p.pickup && (
+                  delivered
+                    ? <button type="button" className="btn-secondary" style={small} disabled={change.isPending} onClick={() => change.mutate({ id: p.id, delivered: false })}><Undo2 size={14} /> Not delivered yet</button>
+                    : <button type="button" className="btn-primary" style={small} disabled={change.isPending} onClick={() => change.mutate({ id: p.id, delivered: true }, { onSuccess: () => toast.success('Marked delivered') })}><CheckCircle2 size={14} /> Mark delivered</button>
+                )}
+                {mayMark && own && !p.pickup && !delivered && (
+                  <button type="button" className="btn-secondary" style={small} onClick={() => navigate(`/returns/new?order=${order.id}`)} title="The courier brought it back: take the pieces back in as a return"><RotateCcw size={14} /> Came back</button>
                 )}
               </div>
             </div>
+            {numberFor === p.id && (
+              <form className="pc-number" onSubmit={(e) => { e.preventDefault(); change.mutate({ id: p.id, trackingNumber: number }, { onSuccess: () => { setNumberFor(null); toast.success('Tracking number saved'); } }); }}>
+                <input className="input-field" autoFocus maxLength={40} placeholder={`${p.courierName} tracking number`} value={number} onChange={(e) => setNumber(e.target.value)} />
+                <button type="button" className="btn-secondary" onClick={() => setNumberFor(null)}>Cancel</button>
+                <button type="submit" className="btn-primary" disabled={!number.trim() || change.isPending}>Save</button>
+              </form>
+            )}
           </div>
         );
       })}

@@ -41,7 +41,7 @@ export const GROUPS = [
   ] },
   { id: 'ONLINE', label: 'Selling online', icon: Globe, links: [
     { label: 'Online shop', section: 'ONLINE_SHOP', hint: 'Orders and delivery, customer accounts, banners, sharing' },
-    { label: 'Shipping with ScaleEzy Logistics', section: 'COURIERS' },
+    { label: 'Shipping and couriers', section: 'COURIERS' },
     { label: 'Connected websites', section: 'STOREFRONT' }
   ] },
   { id: 'MONEY', label: 'Money', icon: IndianRupee, links: [

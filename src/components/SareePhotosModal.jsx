@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Images, ImagePlus, Loader2, Camera, Plus, Trash2 } from 'lucide-react';
+import { X, Images, ImagePlus, Loader2, Camera, Plus, Trash2, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { CameraButton } from './PhotoCamera';
@@ -23,10 +23,21 @@ const BOXES = [
   { slot: 'pallu', label: 'Pallu', hint: 'Optional' },
 ];
 const NAME = { saree: 'Saree', blouse: 'Blouse', pallu: 'Pallu', more: 'More photos' };
+/*
+ * What a "more photos" picture shows (owner 9 Dec, "add border, work tag"): the catalog studio is given a Border photo
+ * as THE border (its width and pattern are checked) and a Work photo for heavy embroidery or zari. Optional; Other = none.
+ */
+const TAGS = [
+  { slot: 'border', label: 'Border' },
+  { slot: 'work', label: 'Work', hint: 'Embroidery, zari' },
+  { slot: null, label: 'Other' },
+];
+const BOX_SLOTS = ['saree', 'blouse', 'pallu'];
 
 export default function SareePhotosModal({ productId, group, onClose, onDone }) {
   const [photos, setPhotos] = useState([]);       // [{ id, file, slot }] -- slot null = "more photos"
   const [asking, setAsking] = useState(null);     // the box whose "gallery or camera" sheet is open: a slot or 'more'
+  const [tagging, setTagging] = useState(null);   // the "more photos" picture whose Border / Work / Other sheet is open
   const [busy, setBusy] = useState(null);         // { done, total }
   const isTouch = useIsTouchDevice();
   const pickOne = useRef(null);
@@ -43,13 +54,14 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
     // Escape closes the top-most thing only: the camera (it handles itself), then the gallery/camera sheet, then this.
     const onKey = (e) => {
       if (e.key !== 'Escape' || busy) return;
-      if (document.querySelectorAll('[role=dialog]').length > (asking ? 2 : 1)) return;   // the camera is open
+      if (document.querySelectorAll('[role=dialog]').length > (asking || tagging ? 2 : 1)) return;   // the camera is open
       if (asking) { setAsking(null); return; }
+      if (tagging) { setTagging(null); return; }
       onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [busy, onClose, asking]);
+  }, [busy, onClose, asking, tagging]);
 
   const newId = () => Math.random().toString(36).slice(2);
   /* A file far bigger than a photo is refused; an iPhone HEIC is turned into a JPEG where the browser can, or said. */
@@ -72,8 +84,10 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
       : [...ps.filter(p => p.slot !== where), { id: newId(), file: files[0], slot: where }]));
   };
   const inBox = (slot) => photos.find(p => p.slot === slot);
-  const more = photos.filter(p => !p.slot);
-  const remove = (id) => { setPhotos(ps => ps.filter(p => p.id !== id)); setAsking(null); };
+  // More photos: anything not in a box -- untagged, or tagged Border / Work.
+  const more = photos.filter(p => !BOX_SLOTS.includes(p.slot));
+  const remove = (id) => { setPhotos(ps => ps.filter(p => p.id !== id)); setAsking(null); setTagging(null); };
+  const setTag = (id, slot) => { setPhotos(ps => ps.map(p => (p.id === id ? { ...p, slot } : p))); setTagging(null); };
   const openGallery = (where) => { target.current = where; (where === 'more' ? pickMany : pickOne).current?.click(); };
   /** Tap a box: a phone or tablet asks gallery or camera; a computer opens the picker (a filled box: replace / remove). */
   const tapBox = (where) => {
@@ -85,7 +99,11 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
   const save = async () => {
     if (!photos.length || busy || saving.current) return;
     saving.current = true;
-    const order = [...photos].sort((a, b) => (a.slot === 'saree' ? -1 : b.slot === 'saree' ? 1 : 0));   // the drape leads
+    // The drape leads, then plain photos, then the blouse and the parts. The main photo (when the colour has none) is the
+    // Saree, else a plain photo -- never a close-up of the pallu, border or work unless there is nothing else.
+    const rank = (s) => ['saree', null, 'blouse', 'pallu', 'border', 'work'].indexOf(s ?? null);
+    const order = [...photos].sort((a, b) => rank(a.slot) - rank(b.slot));
+    const mainId = order[0]?.id;
     setBusy({ done: 0, total: order.length });
     let added = 0, palluRow = null;
     const failed = [], savedIds = [];
@@ -93,10 +111,11 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
       try {
         const stored = await putImageBytes(productId, file);
         for (const variantId of group.variantIds) {
-          const row = await registerImage(productId, stored, { variantId, isPrimary: noMainYet.current && added === 0, orderIndex: group.images.length + n, ...(slot ? { slot } : {}) });
+          const row = await registerImage(productId, stored, { variantId, isPrimary: noMainYet.current && id === mainId, orderIndex: group.images.length + n, ...(slot ? { slot } : {}) });
           if (slot === 'pallu') palluRow = palluRow ?? (row?.data ?? row)?.id ?? null;
         }
-        added++; savedIds.push(id); noMainYet.current = false;
+        added++; savedIds.push(id);
+        if (id === mainId) noMainYet.current = false;
       } catch (e) {
         const m = String(e?.message || '');
         failed.push(m.includes(NOT_A_PHOTO) || m.includes(HEIC_WORDS) || m.includes('larger than 15 MB') ? m : `"${file.name}" could not be saved just now. Check the connection and press Save again.`);
@@ -118,7 +137,7 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
   const askingPhoto = asking && asking !== 'more' ? inBox(asking) : null;
 
   return (
-    <div className="sp-back" onClick={() => !busy && !asking && onClose()}>
+    <div className="sp-back" onClick={() => !busy && !asking && !tagging && onClose()}>
       <div className="sp-sheet" role="dialog" aria-modal="true" aria-label={`Add photos: ${group.title || group.name}`} onClick={(e) => e.stopPropagation()}>
         <div className="sp-grip" aria-hidden="true" />
         <div className="sp-head">
@@ -142,12 +161,16 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
         </div>
 
         <div className="sp-more">
-          <div className="sp-more-h"><strong>More photos</strong><small>Optional: close-ups, border, the fall</small></div>
+          <div className="sp-more-h"><strong>More photos</strong><small>Optional. Tap one to mark it Border or Work</small></div>
           <div className="sp-more-row">
             {more.map(p => (
               <div key={p.id} className="sp-thumb">
-                <img src={urls[p.id]} alt="" />
-                {!busy && <button type="button" aria-label={`Remove ${p.file.name}`} onClick={() => remove(p.id)}><X size={12} /></button>}
+                <button type="button" className="sp-thumb-pick" disabled={!!busy} onClick={() => setTagging(p.id)}
+                  aria-label={`${p.file.name}${p.slot ? `: ${NAME[p.slot] ?? p.slot}` : ''}. Tap to say what it shows`}>
+                  <img src={urls[p.id]} alt="" />
+                  {p.slot && <span className="sp-tag">{p.slot === 'border' ? 'Border' : 'Work'}</span>}
+                </button>
+                {!busy && <button type="button" className="sp-thumb-x" aria-label={`Remove ${p.file.name}`} onClick={() => remove(p.id)}><X size={12} /></button>}
               </div>
             ))}
             <button type="button" className="sp-add" onClick={() => tapBox('more')} disabled={!!busy} aria-label="Add more photos"><Plus size={20} /></button>
@@ -165,6 +188,28 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
           </button>
         </div>
       </div>
+
+      {/* What a "more photos" picture shows: Border / Work / Other, from the bottom. */}
+      {tagging && (() => {
+        const p = photos.find(x => x.id === tagging);
+        if (!p) return null;
+        return (
+          <div className="sp-ask-back" onClick={(e) => { e.stopPropagation(); setTagging(null); }}>
+            <div className="sp-ask" role="dialog" aria-modal="true" aria-label="This photo shows" onClick={(e) => e.stopPropagation()}>
+              <div className="sp-grip" aria-hidden="true" />
+              <div className="sp-ask-photo"><img src={urls[p.id]} alt="" /><h3>This photo shows</h3></div>
+              {TAGS.map(t => (
+                <button key={t.label} type="button" className={`sp-ask-opt${(p.slot ?? null) === t.slot ? ' on' : ''}`} onClick={() => setTag(p.id, t.slot)} aria-pressed={(p.slot ?? null) === t.slot}>
+                  {(p.slot ?? null) === t.slot ? <Check size={20} /> : <span className="sp-ask-dot" aria-hidden="true" />} {t.label}
+                  {t.hint && <small>{t.hint}</small>}
+                </button>
+              ))}
+              <button type="button" className="sp-ask-opt danger" onClick={() => remove(p.id)}><Trash2 size={20} /> Remove this photo</button>
+              <button type="button" className="sp-ask-cancel" onClick={() => setTagging(null)}>Cancel</button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Gallery or camera, for the box tapped: a sheet from the bottom. */}
       {asking && (

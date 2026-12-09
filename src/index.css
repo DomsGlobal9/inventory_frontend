@@ -2198,3 +2198,18 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .sp-more-row .sp-add { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 10px; border: 1.5px dashed var(--border-light); background: var(--bg-input); color: var(--text-secondary); cursor: pointer; padding: 0; }
 .sp-box:focus { outline: none; }
 .sp-box:focus-visible .sp-frame { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+/* More photos: tap one to mark it Border or Work (owner 9 Dec). */
+.sp-thumb-pick { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
+.sp-thumb-pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp-tag { position: absolute; left: 4px; bottom: 4px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--accent-gold, #c9a227); color: #111; }
+.sp-thumb .sp-thumb-x { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 999px; border: 0; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; cursor: pointer; z-index: 1; }
+.sp-ask-photo { display: flex; align-items: center; gap: 12px; }
+.sp-ask-photo img { width: 44px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; }
+.sp-ask-photo h3 { margin: 0; }
+.sp-ask-opt.on { border-color: var(--text-primary); background: var(--bg-card); }
+.sp-ask-dot { width: 20px; height: 20px; border-radius: 999px; border: 2px solid var(--border-light); flex-shrink: 0; }
+/* The photo fills its More tile (an older ".sp-thumb button" rule for the small x made it a 24 px corner box). */
+.sp-thumb .sp-thumb-pick { position: static; top: auto; right: auto; width: 100%; height: 100%; border-radius: 0; background: none; display: block; }
+/* On a phone the "big enough to tap" rule grew the small x over the middle of each More photo, so tapping the photo
+   to mark it Border/Work removed it instead (found by the robot, 9 Dec). The x stays a corner button. */
+.sp-thumb .sp-thumb-x { min-width: 0 !important; min-height: 0 !important; width: 26px; height: 26px; top: 3px; right: 3px; }

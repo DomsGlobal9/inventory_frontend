@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import usePhone from '../hooks/usePhone';
+import MoreActions from '../components/common/MoreActions';
 import LoadFailed from '../components/LoadFailed';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Minus, Settings2, History, Search, BellRing, ClipboardCheck, ArrowLeftRight } from 'lucide-react';
@@ -36,6 +38,7 @@ const COST_NOTE = {
 const costNote = (v) => COST_NOTE[v.costBasis] ?? '';
 
 export default function InventoryOverview() {
+  const phone = usePhone();
   const navigate = useNavigate();
   const { can } = usePermission();
   // Cost and stock value are for people who may see what was paid; the server leaves them out for anyone else.
@@ -112,38 +115,19 @@ export default function InventoryOverview() {
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>Manage stock levels, valuations, and adjustments.</p>
         </div>
-        <div className="mobile-col" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-          {/* Alerts were only reachable from the bell, and stock counts from nowhere at all. */}
-          <button
-            className="btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={() => navigate('/inventory/alerts')}
-          >
-            <BellRing size={16} />
-            Stock alerts
-          </button>
-          {can('stock_count:view') && (
-            <button
-              className="btn-secondary"
-              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-              onClick={() => navigate('/inventory/audits')}
-            >
-              <ClipboardCheck size={16} />
-              Stock counts
-            </button>
-          )}
-          <button
-            className="btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={() => navigate('/inventory/ledger')}
-          >
-            <History size={16} />
-            View Ledger
-          </button>
+        {/* Alerts were only reachable from the bell, and stock counts from nowhere at all. On a phone the three
+            look-up pages are one "More" button beside Move stock: four stacked buttons pushed the stock off the
+            first screen (9 Dec). */}
+        <div className="inv-actions">
+          <MoreActions title="Inventory: more" items={[
+            { key: 'alerts', label: 'Stock alerts', icon: BellRing, onClick: () => navigate('/inventory/alerts'), hint: 'Running low and out of stock' },
+            can('stock_count:view') && { key: 'counts', label: 'Stock counts', icon: ClipboardCheck, onClick: () => navigate('/inventory/audits'), hint: 'Count everything, fix the differences' },
+            { key: 'ledger', label: 'View Ledger', icon: History, onClick: () => navigate('/inventory/ledger'), hint: 'Every piece in and out' }
+          ]} />
           {can('inventory:transfer') && (
             <button
               className="btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', whiteSpace: 'nowrap' }}
               onClick={() => setModalState({ type: 'MOVE', variant: null })}
             >
               <ArrowLeftRight size={16} />
@@ -266,6 +250,15 @@ export default function InventoryOverview() {
                           <Minus size={16} />
                         </button>
                       )}
+                      {/* On a phone each card showed five named buttons in three rows; there the less used three are
+                          one "More" (9 Dec). On a computer: the same five icons as before. */}
+                      {phone ? (
+                        <MoreActions title={variant.productTitle ?? variant.sku ?? 'This item'} items={[
+                          can('inventory:adjust') && { key: 'adjust', label: 'Adjust Stock', icon: Settings2, onClick: () => setModalState({ type: 'ADJUST', variant }), hint: 'Set it to what you counted' },
+                          can('inventory:transfer') && { key: 'move', label: 'Move to another location', icon: ArrowLeftRight, onClick: () => setModalState({ type: 'MOVE', variant }), hint: 'To another store or the godown' },
+                          { key: 'ledger', label: 'View Ledger', icon: History, onClick: () => navigate(`/inventory/ledger?variantId=${variant.variantId}`), hint: 'Every piece in and out' }
+                        ]} />
+                      ) : (<>
                       {can('inventory:adjust') && (
                         <button title="Adjust Stock" className="btn-icon" onClick={() => setModalState({ type: 'ADJUST', variant })}>
                           <Settings2 size={16} />
@@ -279,6 +272,7 @@ export default function InventoryOverview() {
                       <button title="View Ledger" className="btn-icon" onClick={() => navigate(`/inventory/ledger?variantId=${variant.variantId}`)}>
                         <History size={16} />
                       </button>
+                      </>)}
                     </div>
                   </td>
                 </motion.tr>

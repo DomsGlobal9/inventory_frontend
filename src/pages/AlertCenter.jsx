@@ -81,18 +81,18 @@ export default function AlertCenter() {
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Review items that need immediate attention.</p>
           </div>
         </div>
-        <button className="btn-secondary" onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <button className="btn-secondary" onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}>
           <Download size={16} /> Export Report
         </button>
       </motion.div>
 
       {/* Tabs */}
-      <motion.div variants={item} style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
+      <motion.div variants={item} style={{ display: 'flex', flexWrap: 'wrap', gap: '0 4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
         <button
           onClick={() => setActiveTab('out_of_stock')}
           style={{
             display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '12px 24px',
+            padding: '12px clamp(8px, 2.5vw, 24px)', whiteSpace: 'nowrap', fontSize: 'clamp(13px, 3.4vw, 14px)',
             background: 'transparent',
             borderBottom: `2px solid ${activeTab === 'out_of_stock' ? 'var(--accent-danger)' : 'transparent'}`,
             color: activeTab === 'out_of_stock' ? 'var(--accent-danger)' : 'var(--text-secondary)',
@@ -108,7 +108,7 @@ export default function AlertCenter() {
           onClick={() => setActiveTab('low_stock')}
           style={{
             display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '12px 24px',
+            padding: '12px clamp(8px, 2.5vw, 24px)', whiteSpace: 'nowrap', fontSize: 'clamp(13px, 3.4vw, 14px)',
             background: 'transparent',
             borderBottom: `2px solid ${activeTab === 'low_stock' ? 'var(--accent-gold)' : 'transparent'}`,
             color: activeTab === 'low_stock' ? 'var(--accent-gold)' : 'var(--text-secondary)',
@@ -125,7 +125,7 @@ export default function AlertCenter() {
             onClick={() => setActiveTab('other')}
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              padding: '12px 24px',
+              padding: '12px clamp(8px, 2.5vw, 24px)', whiteSpace: 'nowrap', fontSize: 'clamp(13px, 3.4vw, 14px)',
               background: 'transparent',
               borderBottom: `2px solid ${activeTab === 'other' ? 'var(--accent-success, #16a34a)' : 'transparent'}`,
               color: activeTab === 'other' ? 'var(--accent-success, #16a34a)' : 'var(--text-secondary)',

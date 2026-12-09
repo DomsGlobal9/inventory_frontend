@@ -1,4 +1,5 @@
 import React from 'react';
+import MoreActions from '../components/common/MoreActions';
 import { isMeasured, formatQty, formatPrice } from '../lib/units';
 import LoadFailed from '../components/LoadFailed';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -321,7 +322,7 @@ export default function Products() {
 
       <div className="pp-actions">
           <Select
-            className="input-field pp-wide"
+            className="input-field"
             style={{ width: '150px' }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -338,41 +339,14 @@ export default function Products() {
             <option value="ARCHIVED">Archived</option>
             <option value="TRASHED">Trash</option>
           </Select>
-          <button 
-            className="btn-secondary" 
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={handleExport}
-            disabled={!products.length}
-          >
-            {/* Out of the app: an arrow leaving a page (24 Oct, the user's choice over the download tray). */}
-            <FileOutput size={16} />
-            Export
-          </button>
-          {can('inventory:adjust') && (
-          <button 
-            className="btn-secondary" 
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={() => setIsBulkUpdateModalOpen(true)}
-          >
-            <FileInput size={16} />
-            Import Updates
-          </button>
-          )}
-          {/* Two imports, deliberately separate. "Import Updates" edits stock and prices on
-              variants that already exist, matched on SKU. "Import Products" creates and
-              updates whole products from one file. Merging them would mean one screen whose
-              behaviour depends on which columns happen to be present. */}
-          {(can('product:create') || canEdit) && (
-          <button 
-            className="btn-secondary pp-wide" 
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-            onClick={() => setIsImportOpen(true)}
-            data-import-products=""
-          >
-            <FileSpreadsheet size={16} />
-            Import Products &amp; Photos
-          </button>
-          )}
+          {/* On a phone these three are one "More" button (tiles in a sheet): stacked, they pushed the list off the
+              first screen (9 Dec). Two imports, deliberately separate: "Import Updates" edits stock and prices on
+              variants that already exist, matched on SKU; "Import Products" creates and updates whole products. */}
+          <MoreActions title="Products: more" items={[
+            { key: 'export', label: 'Export', icon: FileOutput, onClick: handleExport, disabled: !products.length, hint: 'Download the list for Excel' },
+            can('inventory:adjust') && { key: 'updates', label: 'Import Updates', icon: FileInput, onClick: () => setIsBulkUpdateModalOpen(true), hint: 'New stock or reorder levels from a file' },
+            (can('product:create') || canEdit) && { key: 'import', label: 'Import Products & Photos', icon: FileSpreadsheet, onClick: () => setIsImportOpen(true), hint: 'Many products from a sheet', data: { 'data-import-products': '' } }
+          ]} />
           {/* "Add photos" was a second button for the same job (2 Dec 2026, owner: "add photos also should be in
               import products, all one functionality -- separate is confusing for the client"). Photos dropped on
               the import alone go on the products you already have, matched by SKU or product code. */}

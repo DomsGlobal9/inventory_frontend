@@ -1,5 +1,6 @@
 import React from 'react';
 import { SlidersHorizontal, ChevronDown, X } from 'lucide-react';
+import usePhone from '../../hooks/usePhone';
 
 /**
  * The row of filter buttons (Products, Orders, Customers). On a computer: the row, as before. On a phone the row
@@ -8,19 +9,6 @@ import { SlidersHorizontal, ChevronDown, X } from 'lucide-react';
  * opens that filter's own list exactly as before (its sheet opens on top of this one).
  * It counts the filters and the ones switched on by itself, from the buttons inside it.
  */
-const PHONE = '(max-width: 600px)';
-function usePhone() {
-  const [phone, setPhone] = React.useState(() => typeof window !== 'undefined' && window.matchMedia?.(PHONE).matches);
-  React.useEffect(() => {
-    const mq = window.matchMedia?.(PHONE);
-    if (!mq) return undefined;
-    const on = () => setPhone(mq.matches);
-    mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
-  }, []);
-  return phone;
-}
-
 export default function FilterBar({ label, children, style }) {
   const phone = usePhone();
   const [show, setShow] = React.useState(false);

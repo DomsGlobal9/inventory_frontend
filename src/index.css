@@ -2006,3 +2006,17 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .rl-crumb { min-height: 36px; }
   .an-row-name { display: inline-flex; align-items: center; min-height: 32px; }
 }
+
+/* "More" on a phone: secondary page buttons as tiles in a bottom sheet (components/common/MoreActions, 9 Dec). */
+.ma-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.ma-back { position: fixed; inset: 0; z-index: 60; background: rgba(9, 9, 11, .45); display: flex; align-items: flex-end; }
+.ma-sheet { width: 100%; max-height: 85vh; overflow-y: auto; background: var(--bg-card); border-radius: 18px 18px 0 0; padding: 10px 16px max(18px, env(safe-area-inset-bottom, 0px)); }
+.ma-grip { width: 40px; height: 4px; border-radius: 999px; background: var(--border-light); margin: 0 auto 12px; }
+.ma-sheet h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+.ma-x { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text-secondary); cursor: pointer; }
+.ma-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ma-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 80px; padding: 12px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.ma-tile small { font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+.ma-tile:disabled { opacity: .45; cursor: default; }
+.inv-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 600px) { .inv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } }

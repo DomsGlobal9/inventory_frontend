@@ -66,7 +66,7 @@ export default function AuditList() {
           className="btn-primary" 
           onClick={handleCreate}
           disabled={isCreating}
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}
         >
           {isCreating ? <Clock size={16} className="animate-spin" /> : <Plus size={16} />} 
           New Audit

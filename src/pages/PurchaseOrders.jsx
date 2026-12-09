@@ -187,7 +187,7 @@ function PurchaseOrdersList() {
           <button
             onClick={() => navigate('/inventory/purchase-orders/new')}
             className="btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}
           >
             <Plus size={16} />
             Create PO

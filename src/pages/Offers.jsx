@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Select from '../components/common/Select';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus, Play, Pause, Archive, Tag, Search, CalendarClock, Store, CopyPlus, SlidersHorizontal , AlertTriangle } from 'lucide-react';
 import { useOffers, useCreateOffer, useUpdateOffer, useSetOfferStatus, useDuplicateOffer } from '../hooks/useOffers';
@@ -204,15 +205,22 @@ export default function Offers() {
       </div>
 
       <div className="mobile-col" style={{ display: 'flex', gap: '12px', marginBottom: '20px', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          {FILTERS.map(f => (
-            <button key={f} onClick={() => setStatus(f)}
-              className={status === f ? 'btn-primary' : 'btn-secondary'}
-              style={{ padding: '6px 14px', fontSize: '13px' }}>
-              {f === 'ALL' ? 'All' : (OFFER_TONE[f]?.label ?? f)}
-            </button>
-          ))}
-        </div>
+        {/* On a phone the seven status buttons filled two rows before a single offer showed (9 Dec): one box there. */}
+        {phone ? (
+          <Select className="input-field" aria-label="Show offers" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: '100%' }}>
+            {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All offers' : (OFFER_TONE[f]?.label ?? f)}</option>)}
+          </Select>
+        ) : (
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            {FILTERS.map(f => (
+              <button key={f} onClick={() => setStatus(f)}
+                className={status === f ? 'btn-primary' : 'btn-secondary'}
+                style={{ padding: '6px 14px', fontSize: '13px' }}>
+                {f === 'ALL' ? 'All' : (OFFER_TONE[f]?.label ?? f)}
+              </button>
+            ))}
+          </div>
+        )}
         <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
           <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input className="input-field" placeholder="Search by name or code"

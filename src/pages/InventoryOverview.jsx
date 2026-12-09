@@ -239,7 +239,7 @@ export default function InventoryOverview() {
                     </td>
                   )}
                   <td className="phone-actions">
-                    <div style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
+                    <div className="inv-row-actions" style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
                       {can('inventory:receive') && (
                         <button title="Receive Stock" className="btn-icon" onClick={() => setModalState({ type: 'IN', variant })}>
                           <Plus size={16} />

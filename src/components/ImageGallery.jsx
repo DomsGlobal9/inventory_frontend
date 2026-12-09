@@ -319,6 +319,24 @@ export default function ImageGallery({ productId, dressType }) {
   const hideFromShop = (photo) => onAll(photo, id => api.patch(`/products/images/${id}`, { imageType: 'RAW_UPLOAD' }), 'The photo could not be changed just now.');
 
   // Counted as photos, not rows: a photo on six sizes is one photo.
+  /*
+   * Which photo shows the pallu (owner 9 Dec, "add pallu photo mark"): the catalog studio copies the real pallu from it
+   * instead of guessing. Sarees only, the shop's own photos only. One call: the server marks every size's copy and moves
+   * the colour's mark to this photo.
+   */
+  const isSaree = /saree/i.test(dressType || '');
+  const PIECES = ['blouse', 'top', 'top-front', 'top-back', 'bottom', 'saree', 'full-dress'];
+  const canMarkPallu = (image) => isSaree && canEdit && !image.generated && !PIECES.includes(image.slot || '');
+  const togglePallu = async (photo) => {
+    const on = photo.slot === 'pallu';
+    setWorking(photo.id);
+    try {
+      await api.post(`/products/images/${photo.id}/part`, { part: on ? null : 'pallu' });
+      toast.success(on ? 'Pallu mark removed.' : 'Marked as the pallu photo. The catalog views copy the pallu from it.');
+    } catch (e) { toast.error(e?.response?.data?.message || 'The pallu mark could not be saved just now.'); }
+    finally { setWorking(null); await refresh(); }
+  };
+
   const allPhotos = groups.flatMap(g => g.images);
   const referenceCount = allPhotos.filter(i => i.imageType === 'RAW_UPLOAD').length;
 
@@ -412,6 +430,15 @@ export default function ImageGallery({ productId, dressType }) {
             Show it
           </button>}
         </div>
+      )}
+      {(canMarkPallu(image) || (isSaree && image.slot === 'pallu')) && (
+        <button type="button" className={`pallu-pill${image.slot === 'pallu' ? ' on' : ''}`}
+          onClick={canMarkPallu(image) ? () => togglePallu(image) : undefined} disabled={working === image.id || !canMarkPallu(image)}
+          aria-pressed={image.slot === 'pallu'}
+          title={image.slot === 'pallu' ? 'This photo shows the pallu. Tap to remove the mark.' : 'Tap if this photo shows the pallu: the catalog views copy the real pallu from it.'}
+          style={{ bottom: (isReference(image) || (group && group.variantIds.length > 1 && image.on && image.on.size < group.variantIds.length)) ? '36px' : '8px' }}>
+          {image.slot === 'pallu' ? '✓ Pallu' : 'Pallu?'}
+        </button>
       )}
       <div className="photo-actions" style={{
         position: 'absolute', top: 0, left: 0, right: 0,
@@ -543,6 +570,7 @@ export default function ImageGallery({ productId, dressType }) {
               <HowItWorks.P>Every photo except the faded ones marked <b>NOT IN YOUR SHOP</b>. Those are flat-lays kept for the studio to work from. Tap <b>Show it</b> on one to put it in your shop too.</HowItWorks.P>
               <HowItWorks.H>4. A photo for each colour</HowItWorks.H>
               <HowItWorks.P>Add photos under the colour they show, so a customer who picks Red sees the red one. A photo added to a colour is used for every size of it, and is shown here once. Photos under "Not tied to a colour" show for every colour.</HowItWorks.P>
+              {/saree/i.test(dressType || '') && <HowItWorks.P>Saree: tap <b>Pallu?</b> on the photo that shows the pallu. The catalog views then copy the real pallu from it instead of guessing. One pallu photo per colour.</HowItWorks.P>}
             </HowItWorks>
           </div>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>

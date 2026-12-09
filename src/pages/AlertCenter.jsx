@@ -87,7 +87,7 @@ export default function AlertCenter() {
       </motion.div>
 
       {/* Tabs */}
-      <motion.div variants={item} style={{ display: 'flex', flexWrap: 'wrap', gap: '0 4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
+      <motion.div variants={item} className="alert-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '0 4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0 }}>
         <button
           onClick={() => setActiveTab('out_of_stock')}
           style={{

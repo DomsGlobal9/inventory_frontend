@@ -3,7 +3,7 @@ import MoreActions from '../components/common/MoreActions';
 import { isMeasured, formatQty, formatPrice } from '../lib/units';
 import LoadFailed from '../components/LoadFailed';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Package, FileOutput, FileInput, FileSpreadsheet, LayoutGrid, List, Search, Images } from 'lucide-react';
+import { Plus, Package, FileOutput, FileInput, FileSpreadsheet, LayoutGrid, List, Search, Images, Clapperboard, Camera, Globe, EyeOff, Trash2, RotateCcw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useProductSearch, useBulkSetProductStatus, useBulkSetSellOnline, useBulkTrashProducts, useBulkRestoreProducts, useBulkDeleteProductsForever } from '../hooks/useProducts';
@@ -400,64 +400,32 @@ export default function Products() {
 
       {/* Appears only when something is chosen, and says what it will do to what. A bar that
           is always there with "0 selected" is a bar that is always in the way. */}
+      {/* The tick bar (redone 9 Dec, owner: "not in good layout"): what is ticked and Clear on one line, then the
+          actions -- on a phone one "Actions" button opening them as tiles, with Publish beside it, and the bar
+          pinned to the bottom of the screen so it stays in reach while ticking further down the list. */}
       {canEdit && selected.size > 0 && (
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', flexShrink: 0,
-          padding: '12px 16px', borderRadius: '10px',
-          background: 'var(--bg-input)', border: '1px solid var(--border-light)'
-        }}>
-          <span style={{ fontSize: '14px', color: 'var(--text-primary)', fontWeight: 500 }}>
-            {selected.size} selected
-          </span>
-          <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-            {draftsSelected.length > 0 && `${draftsSelected.length} draft${draftsSelected.length === 1 ? '' : 's'}`}
-            {draftsSelected.length > 0 && liveSelected.length > 0 && ' · '}
-            {liveSelected.length > 0 && `${liveSelected.length} published`}
-            {binnedSelected.length > 0 && `${(draftsSelected.length || liveSelected.length) ? ' · ' : ''}${binnedSelected.length} in Trash`}
-          </span>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <button className="btn-secondary" onClick={() => setSelected(new Set())}>Clear</button>
-            {/* Only published pieces: a shopper could not see a draft. */}
-            {can('reel_link:manage') && onlineSelected.length > 0 && (
-              <button className="btn-secondary" onClick={() => setReelOpen(true)}>
-                Add {onlineSelected.length} to reel link
-              </button>
-            )}
-            {can('tryon:generate') && sareesSelected.length > 0 && (
-              <button className="btn-secondary" onClick={runShots} disabled={shotsBusy}>
-                {shotsBusy ? 'Starting…' : `Make product photos (${sareesSelected.length})`}
-              </button>
-            )}
-            {onlineSelected.length > 0 && (
-              <button className="btn-secondary" onClick={() => runOnline(false)} disabled={bulkOnline.isPending}>
-                Stop selling {onlineSelected.length} online
-              </button>
-            )}
-            {tillOnlySelected.length > 0 && (
-              <button className="btn-secondary" onClick={() => runOnline(true)} disabled={bulkOnline.isPending}>
-                {bulkOnline.isPending ? 'Saving…' : `Sell ${tillOnlySelected.length} online`}
-              </button>
-            )}
-            {liveSelected.length > 0 && (
-              <button className="btn-secondary" onClick={() => runBulk('DRAFT')} disabled={bulkStatus.isPending}>
-                Unpublish {liveSelected.length}
-              </button>
-            )}
-            {can('product:delete') && binnableSelected.length > 0 && (
-              <button className="btn-secondary" onClick={runTrash} disabled={bulkTrash.isPending}>
-                {bulkTrash.isPending ? 'Moving…' : `Move ${binnableSelected.length} to Trash`}
-              </button>
-            )}
-            {can('product:delete') && binnedSelected.length > 0 && (
-              <button className="btn-secondary" onClick={runRestore} disabled={bulkRestore.isPending}>
-                {bulkRestore.isPending ? 'Restoring…' : `Restore ${binnedSelected.length}`}
-              </button>
-            )}
-            {isOwner && binnedSelected.length > 0 && (
-              <button className="btn-danger" onClick={runForever} disabled={bulkForever.isPending}>
-                {bulkForever.isPending ? 'Deleting…' : `Delete ${binnedSelected.length} forever`}
-              </button>
-            )}
+        <div className="bulk-bar" role="region" aria-label="Ticked products">
+          <div className="bulk-head">
+            <strong>{selected.size} selected</strong>
+            <span>
+              {[draftsSelected.length > 0 && `${draftsSelected.length} draft${draftsSelected.length === 1 ? '' : 's'}`,
+                liveSelected.length > 0 && `${liveSelected.length} published`,
+                binnedSelected.length > 0 && `${binnedSelected.length} in Trash`].filter(Boolean).join(' · ')}
+            </span>
+            <button type="button" className="bulk-clear" onClick={() => setSelected(new Set())}>Clear</button>
+          </div>
+          <div className="bulk-actions">
+            <MoreActions title={`${selected.size} selected`} label="Actions" items={[
+              /* Only published pieces: a shopper could not see a draft. */
+              can('reel_link:manage') && onlineSelected.length > 0 && { key: 'reel', label: `Add ${onlineSelected.length} to reel link`, icon: Clapperboard, onClick: () => setReelOpen(true), hint: 'One link to these pieces' },
+              can('tryon:generate') && sareesSelected.length > 0 && { key: 'shots', label: shotsBusy ? 'Starting…' : `Make product photos (${sareesSelected.length})`, icon: Camera, onClick: runShots, disabled: shotsBusy, hint: 'The 3 saree views' },
+              onlineSelected.length > 0 && { key: 'off', label: `Stop selling ${onlineSelected.length} online`, icon: Globe, onClick: () => runOnline(false), disabled: bulkOnline.isPending, hint: 'Till only' },
+              tillOnlySelected.length > 0 && { key: 'on', label: bulkOnline.isPending ? 'Saving…' : `Sell ${tillOnlySelected.length} online`, icon: Globe, onClick: () => runOnline(true), disabled: bulkOnline.isPending, hint: 'Till and online' },
+              liveSelected.length > 0 && { key: 'draft', label: `Unpublish ${liveSelected.length}`, icon: EyeOff, onClick: () => runBulk('DRAFT'), disabled: bulkStatus.isPending, hint: 'Back to draft' },
+              can('product:delete') && binnableSelected.length > 0 && { key: 'trash', label: bulkTrash.isPending ? 'Moving…' : `Move ${binnableSelected.length} to Trash`, icon: Trash2, onClick: runTrash, disabled: bulkTrash.isPending, hint: 'Can be restored' },
+              can('product:delete') && binnedSelected.length > 0 && { key: 'restore', label: bulkRestore.isPending ? 'Restoring…' : `Restore ${binnedSelected.length}`, icon: RotateCcw, onClick: runRestore, disabled: bulkRestore.isPending, hint: 'Back as they were' },
+              isOwner && binnedSelected.length > 0 && { key: 'forever', label: bulkForever.isPending ? 'Deleting…' : `Delete ${binnedSelected.length} forever`, icon: Trash2, onClick: runForever, disabled: bulkForever.isPending, danger: true, hint: 'Cannot be undone' }
+            ]} />
             {draftsSelected.length > 0 && (
               <button className="btn-primary" onClick={() => runBulk('ACTIVE')} disabled={bulkStatus.isPending}>
                 {bulkStatus.isPending ? 'Publishing…' : `Publish ${draftsSelected.length}`}
@@ -466,6 +434,7 @@ export default function Products() {
           </div>
         </div>
       )}
+      {canEdit && selected.size > 0 && <div className="bulk-spacer" aria-hidden="true" />}
 
       {/*
         The switch. Two buttons rather than a dropdown: there are two choices, both are one

@@ -113,7 +113,7 @@ export default function ProductDetails() {
     { id: 'overview', label: 'Overview', icon: Package },
     { id: 'variants', label: 'Variants', icon: Box },
     { id: 'images', label: 'Images', icon: ImageIcon },
-    canSeeStock && { id: 'inventory', label: 'Inventory History', icon: History }
+    canSeeStock && { id: 'inventory', label: 'Inventory History', short: 'History', icon: History }
   ].filter(Boolean);
 
   const handleAction = (type) => {
@@ -418,7 +418,8 @@ export default function ProductDetails() {
       </motion.div>
 
       {/* Tabs */}
-      <motion.div variants={item} style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-light)', flexShrink: 0, overflowX: 'auto' }}>
+      {/* On a phone the four fit one row (they scrolled sideways, and "Inventory History" broke onto two lines; 9 Dec). */}
+      <motion.div variants={item} className="pd-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-light)', flexShrink: 0, overflowX: 'auto' }}>
         {tabs.map(tab => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -438,7 +439,7 @@ export default function ProductDetails() {
               }}
             >
               <Icon size={16} />
-              {tab.label}
+              {tab.short ? <><span className="pd-tab-long">{tab.label}</span><span className="pd-tab-short">{tab.short}</span></> : tab.label}
               {isActive && (
                 <motion.div layoutId="activeTab" style={{ position: 'absolute', bottom: -2, left: 0, right: 0, height: 2, background: 'var(--text-primary)' }} />
               )}

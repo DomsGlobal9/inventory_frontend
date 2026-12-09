@@ -25,7 +25,7 @@ export default function PurchaseOrders() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', height: '100%', minHeight: 0 }}>
-      <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0, flexWrap: 'wrap' }}>
+      <div className="po-tabs" style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--border-light)', flexShrink: 0, flexWrap: 'wrap' }}>
         <button
           onClick={() => navigate('/inventory/purchase-orders')}
           className="btn-tab"

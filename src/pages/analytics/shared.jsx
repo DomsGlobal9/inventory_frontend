@@ -264,8 +264,10 @@ button.an-row-name { background: none; border: 0; padding: 0; font: inherit; fon
   .an-tools { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   /* every date choice in view: they wrap onto a second line instead of hiding Custom range off the side */
   .an-seg-wrap { overflow: visible; }
-  .an-seg { display: flex; flex-wrap: wrap; white-space: normal; gap: 6px; }
-  .an-seg button { min-height: 40px; padding: 8px 14px; }
+  /* An even grid of two (9 Dec: 4 + 1 looked broken); an odd last one takes the whole row. */
+  .an-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); white-space: nowrap; gap: 6px; }
+  .an-seg button { min-height: 40px; padding: 8px 10px; }
+  .an-seg button:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .an-tools .an-select, .an-tools .custom-select-container.an-select { width: 100%; }
   .an-select .custom-select-trigger { min-height: 44px; font-size: 14px; }
   .an-more { min-height: 44px; }

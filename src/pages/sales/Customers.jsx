@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import MoreActions from '../../components/common/MoreActions';
 import LoadFailed from '../../components/LoadFailed';
 import { useCustomers } from '../../hooks/useCustomers';
 import { Search, Plus, Gift, Upload } from 'lucide-react';
@@ -113,17 +114,12 @@ export default function Customers() {
           </div>
           <p style={{ color: 'var(--text-secondary)' }}>Manage your customer database and view order history.</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {can('voucher:view') && (
-            <button className="btn-secondary" onClick={() => navigate('/customers/gift-vouchers')} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Gift size={16} /> Gift vouchers
-            </button>
-          )}
-          {can('customer:create') && (
-            <button className="btn-secondary" onClick={() => setImporting(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-              <Upload size={16} /> Import customers
-            </button>
-          )}
+        <div className="cust-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {/* On a phone the two are one "More" beside Add customer (they wrapped 2 + 1; 9 Dec). */}
+          <MoreActions title="Customers: more" items={[
+            can('voucher:view') && { key: 'vouchers', label: 'Gift vouchers', icon: Gift, onClick: () => navigate('/customers/gift-vouchers'), hint: 'Sold, used and still owed' },
+            can('customer:create') && { key: 'import', label: 'Import customers', icon: Upload, onClick: () => setImporting(true), hint: 'Many from a sheet' }
+          ]} />
           {can('customer:create') && (
             <button className="btn-primary" onClick={() => setAdding(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <Plus size={16} /> Add customer

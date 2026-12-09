@@ -59,6 +59,12 @@ export async function startProductShots(productIds: string[]): Promise<{ made: n
   return res?.data ?? res;
 }
 
+/** This month's photo limit: the words when it is reached, null when not (9 Dec). */
+export async function photoLimit(): Promise<{ views: string | null; shots: string | null }> {
+  const r: any = await api.get('/photo-jobs/limit');
+  return r?.data ?? r;
+}
+
 export async function listPhotoJobs(productId: string): Promise<{ active: PhotoJob[]; recent: PhotoJob[] }> {
   const res: any = await api.get('/photo-jobs', { params: { productId } });
   return res?.data ?? res;

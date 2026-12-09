@@ -1,4 +1,6 @@
 import React from 'react';
+import { limitToast } from '../components/PhotoLimitWarning';
+import { usePhotoLimit } from '../hooks/usePhotoJobs';
 import MoreActions from '../components/common/MoreActions';
 import { isMeasured, formatQty, formatPrice } from '../lib/units';
 import LoadFailed from '../components/LoadFailed';
@@ -118,6 +120,8 @@ export default function Products() {
   const bulkTrash = useBulkTrashProducts();
   const bulkRestore = useBulkRestoreProducts();
   const bulkForever = useBulkDeleteProductsForever();
+  // This month's photo limit (9 Dec): the Make product photos action says up front that they will wait.
+  const { data: photoLimit } = usePhotoLimit();
 
   // With a colour, price or stock filter on, each product carries only the colours that matched, so
   // the photo view shows the blue ones when Blue was picked rather than whichever colour comes first.
@@ -184,7 +188,7 @@ export default function Products() {
       }
       // A limit reached (30 Nov 2026): queued and waiting -- made by themselves once it is raised.
       if (r?.waiting && r?.made) {
-        toast(`Product photos for ${r.made} ${r.made === 1 ? 'colour are' : 'colours are'} waiting: ${r.waiting}`, { id: 'product-shots', duration: 9000 });
+        limitToast(`Product photos for ${r.made} ${r.made === 1 ? 'colour are' : 'colours are'} waiting. ${r.waiting}`, 'product-shots');
         setSelected(new Set());
         return;
       }
@@ -418,7 +422,7 @@ export default function Products() {
             <MoreActions title={`${selected.size} selected`} label="Actions" items={[
               /* Only published pieces: a shopper could not see a draft. */
               can('reel_link:manage') && onlineSelected.length > 0 && { key: 'reel', label: `Add ${onlineSelected.length} to reel link`, icon: Clapperboard, onClick: () => setReelOpen(true), hint: 'One link to these pieces' },
-              can('tryon:generate') && sareesSelected.length > 0 && { key: 'shots', label: shotsBusy ? 'Starting…' : `Make product photos (${sareesSelected.length})`, icon: Camera, onClick: runShots, disabled: shotsBusy, hint: 'The 3 saree views' },
+              can('tryon:generate') && sareesSelected.length > 0 && { key: 'shots', label: shotsBusy ? 'Starting…' : `Make product photos (${sareesSelected.length})`, icon: Camera, onClick: runShots, disabled: shotsBusy, hint: photoLimit?.shots ? 'Limit reached: they will wait' : 'The 3 saree views' },
               onlineSelected.length > 0 && { key: 'off', label: `Stop selling ${onlineSelected.length} online`, icon: Globe, onClick: () => runOnline(false), disabled: bulkOnline.isPending, hint: 'Till only' },
               tillOnlySelected.length > 0 && { key: 'on', label: bulkOnline.isPending ? 'Saving…' : `Sell ${tillOnlySelected.length} online`, icon: Globe, onClick: () => runOnline(true), disabled: bulkOnline.isPending, hint: 'Till and online' },
               liveSelected.length > 0 && { key: 'draft', label: `Unpublish ${liveSelected.length}`, icon: EyeOff, onClick: () => runBulk('DRAFT'), disabled: bulkStatus.isPending, hint: 'Back to draft' },

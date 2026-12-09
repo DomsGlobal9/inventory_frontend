@@ -1,4 +1,5 @@
 import { resolveTryOnCategory } from '../lib/photoSets';
+import { limitToast } from '../components/PhotoLimitWarning';
 import React, { useState, useMemo, useEffect } from 'react';
 import TickWarning from '../components/common/TickWarning';
 import { useNavigate } from 'react-router-dom';
@@ -501,7 +502,7 @@ export default function ProductPreview() {
           const started = result?.made?.length ?? 0;
           // A limit reached: queued, and they WAIT -- made by themselves once it is raised (30 Nov 2026).
           if (started > 0 && result?.waiting) {
-            toast(`The catalog views are waiting: ${result.waiting}`, { duration: 10000 });
+            limitToast(`The catalog views are waiting. ${result.waiting}`, 'views-waiting');
           } else if (started > 0) {
             toast.success(
               started === 1

@@ -2072,3 +2072,10 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .pallu-pill.on { background: var(--accent-gold, #c9a227); color: #111; border-color: transparent; }
 .pallu-pill:disabled { cursor: default; }
 @media (pointer: coarse) { .pallu-pill { min-height: 32px; } }
+
+/* This month's photo limit, as a warning (PhotoLimitWarning, 9 Dec). */
+.photo-limit-warn { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, #F59E0B 14%, var(--bg-card)); border: 1px solid color-mix(in srgb, #F59E0B 55%, transparent); color: var(--text-primary); font-size: 13px; line-height: 1.5; }
+.photo-limit-warn > svg { color: #B45309; flex-shrink: 0; margin-top: 2px; }
+.photo-limit-warn strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.photo-limit-warn a { color: #B45309; font-weight: 600; }
+.photo-job-row.waiting-limit { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #F59E0B 10%, var(--bg-card)); border: 1px solid color-mix(in srgb, #F59E0B 45%, transparent); }

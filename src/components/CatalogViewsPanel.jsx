@@ -8,6 +8,7 @@ import {
 } from '../lib/photoSets';
 import { usePhotoJobs, useStartPhotoJobs, useCancelPhotoJob } from '../hooks/usePhotoJobs';
 import PhotoJobOutcome from './PhotoJobOutcome';
+import PhotoLimitWarning from './PhotoLimitWarning';
 import { usePermission } from '../hooks/usePermission';
 import Select from './common/Select';
 
@@ -289,6 +290,7 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
           {madeSoFar > 0 ? 'Finish the catalog views' : 'Make the three catalog views'}
         </h3>
       </div>
+      <PhotoLimitWarning kind="views" style={{ margin: '8px 0 12px' }} />
 
       <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 14px' }}>
         {/*
@@ -363,7 +365,8 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
 
       {/* Every set being made, not only the colour picked above: one being made again is not that colour. */}
       {mine.map(job => (
-        <div key={job.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginTop: '10px' }}>
+        <div key={job.id} className={job.status === 'QUEUED' && job.notBefore && /limit|allowance/i.test(job.message || '') ? 'photo-job-row waiting-limit' : 'photo-job-row'}
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginTop: '10px' }}>
           <p style={{ fontSize: '14px', margin: 0 }}>
             {/*
               Our words, not the far end's. It reports things like "Starting AI Generation
@@ -381,8 +384,11 @@ export default function CatalogViewsPanel({ productId, dressType, variants, imag
             <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
               {job.kind === 'SHOTS'
                 ? `${job.shotsDone ?? 0} of 3 done.`
-                : `${(job.viewsDone ?? 0) + (job.productShots ? (job.shotsDone ?? 0) : 0)} of ${(job.viewsTotal ?? 3) + (job.productShots ? 3 : 0)} done.`} <b>You can leave this page</b> &mdash; we
-              will tell you when they are ready.
+                : `${(job.viewsDone ?? 0) + (job.productShots ? (job.shotsDone ?? 0) : 0)} of ${(job.viewsTotal ?? 3) + (job.productShots ? 3 : 0)} done.`}{' '}
+              {/* Waiting on the month's limit: not "we will tell you when they are ready" -- they wait for ScaleEzy (9 Dec). */}
+              {job.status === 'QUEUED' && job.notBefore && /limit|allowance/i.test(job.message || '')
+                ? <b>Waiting for the limit to be raised: made by themselves then.</b>
+                : <><b>You can leave this page</b> &mdash; we will tell you when they are ready.</>}
             </span>
           </p>
           {canMake && <button type="button" className="btn" onClick={() => cancel.mutate(job.id)}

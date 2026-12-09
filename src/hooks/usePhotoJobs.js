@@ -1,9 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { limitToast } from '../components/PhotoLimitWarning';
 import { usePermission } from './usePermission';
 import {
-  startPhotoJobs, listPhotoJobs, photoJobNotices, cancelPhotoJob, markPhotoJobsSeen
+  startPhotoJobs, listPhotoJobs, photoJobNotices, cancelPhotoJob, markPhotoJobsSeen, photoLimit
 } from '../services/photoJobs.service';
+
+/** Is this month's photo limit reached? Asked once a minute at most; a failure shows nothing (9 Dec). */
+export const usePhotoLimit = () => useQuery({ queryKey: ['photo-jobs', 'limit'], queryFn: photoLimit, staleTime: 60_000, retry: false });
 
 /**
  * Watching photographs being made, without holding them open.
@@ -73,7 +77,7 @@ export const useStartPhotoJobs = (productId) => {
       // An id per colour and reason: a double tap, or the same answer twice, never stacks a second message.
       for (const r of result?.refused ?? []) toast.error(`${r.colour}: ${r.why}`, { id: `photo-refused-${productId}-${r.colour}-${r.why}` });
       // A limit reached (30 Nov 2026): the photos are queued and WAIT -- said once, plainly, never "we are making them".
-      if (result?.waiting && result?.made?.length) toast(`Photos are waiting: ${result.waiting}`, { id: `photo-waiting-${productId}`, duration: 9000 });
+      if (result?.waiting && result?.made?.length) limitToast(`Photos are waiting. ${result.waiting}`, `photo-waiting-${productId}`);
     },
     onError: (error) => toast.error(error?.message || 'Those photographs could not be started.', { id: `photo-start-failed-${productId}` })
   });

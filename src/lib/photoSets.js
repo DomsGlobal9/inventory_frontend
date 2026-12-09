@@ -112,9 +112,13 @@ export function canWorkAlone(colour) {
  * The server works this out again for itself, because it runs with nobody here. The two must stay
  * the same, or the picture named on screen and the picture the job used would be different ones.
  */
+/** Parts of a saree a shop photo can show (slot), in the order the studio is given them (9 Dec). */
+const PARTS = ['pallu', 'border', 'work'];
+
 export function sourceForViews(colour) {
   const own = ownPhotosOf(colour.images);
-  const notBlouse = own.filter(i => i.slot !== 'blouse');
+  // A photo of a part (pallu, border, work) is not the whole saree: used only if there is nothing else (9 Dec).
+  const notBlouse = [...own.filter(i => i.slot !== 'blouse' && !PARTS.includes(i.slot)), ...own.filter(i => PARTS.includes(i.slot))];
   return own.find(i => i.slot === 'saree' || i.slot === 'full-dress')
     ?? notBlouse.find(i => i.imageType === 'RAW_UPLOAD')
     ?? notBlouse.find(i => i.isPrimary)
@@ -131,7 +135,9 @@ const PIECE_SLOTS = ['blouse', 'top', 'top-front', 'top-back', 'bottom'];
 
 /** The shop's own photographs of this colour that views can be made from, for them to choose between. */
 export function photosToChooseFrom(colour) {
-  return ownPhotosOf(colour?.images).filter(i => !PIECE_SLOTS.includes(i.slot));
+  // The pallu first, then border and work, then the rest as before: the first three are sent with the views by default.
+  const rank = (s) => { const i = PARTS.indexOf(s); return i < 0 ? PARTS.length : i; };
+  return ownPhotosOf(colour?.images).filter(i => !PIECE_SLOTS.includes(i.slot)).sort((a, b) => rank(a.slot) - rank(b.slot));
 }
 
 /**

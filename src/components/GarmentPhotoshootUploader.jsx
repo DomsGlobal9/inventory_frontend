@@ -180,6 +180,9 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
       return [
         { key: "saree", label: "Saree", hint: "Full drape (required)", required: true },
         { key: "blouse", label: "Blouse", hint: "Blouse piece (optional)", required: false },
+        // Owner 9 Dec: "give an upload box for the pallu pic, then it goes with the pallu tag". Saved as slot 'pallu':
+        // the catalog studio copies the real pallu from it instead of guessing.
+        { key: "pallu", label: "Pallu", hint: "Pallu close-up (optional)", required: false },
       ];
     }
     return [

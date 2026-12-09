@@ -14,6 +14,7 @@ import ColourVariantsPanel from './ColourVariantsPanel';
 import CatalogViewsPanel from './CatalogViewsPanel';
 import { usePermission } from '../hooks/usePermission';
 import { api } from '../lib/api';
+import SareePhotosModal from './SareePhotosModal';
 import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_PHOTO, MAX_PICK_BYTES } from '../services/image.service';
 
 /**
@@ -43,6 +44,8 @@ export default function ImageGallery({ productId, dressType }) {
   // Which section the file picker was opened from, so the upload lands where it was asked
   // for. null means the product as a whole.
   const [uploadTarget, setUploadTarget] = useState(null);
+  // The saree colour whose boxes popup is open (SareePhotosModal, 9 Dec).
+  const [sareeFor, setSareeFor] = useState(null);
 
   const { data, isLoading, isError, error, refetch } = useImages(productId);
   const { data: variantData } = useVariants(productId);
@@ -173,8 +176,12 @@ export default function ImageGallery({ productId, dressType }) {
   const colourGroups = groups.filter(g => !g.readOnly);
   const missingCount = colourGroups.filter(g => g.images.length === 0).length;
 
-  const openPicker = (groupKey) => {
+  // slot 'pallu': the "Add pallu photo" button (owner 9 Dec) -- the photo goes in already marked as the pallu.
+  const uploadSlot = useRef(null);
+  const openPicker = (groupKey, slot = null) => {
     setUploadTarget(groupKey);
+    uploadSlot.current = slot;
+    if (fileInputRef.current) fileInputRef.current.multiple = !slot;
     fileInputRef.current?.click();
   };
   // The counts on the products list follow the photos, and this list is read again.
@@ -228,9 +235,13 @@ export default function ImageGallery({ productId, dressType }) {
     if (!group || !group.variantIds.length) return;
     const hadNone = group.images.length === 0;
 
+    const slot = uploadSlot.current;
+    uploadSlot.current = null;
+    if (slot) usable.splice(1);   // one pallu photo per colour
     setBatch({ done: 0, total: usable.length });
     setUploading(true);
     let added = 0;
+    let firstRow = null;
     const notPhotos = [];
     try {
       for (const file of usable) {
@@ -240,12 +251,15 @@ export default function ImageGallery({ productId, dressType }) {
         catch (e) { if (String(e?.message).includes(NOT_A_PHOTO)) { notPhotos.push(file.name); continue; } throw e; }
         for (const variantId of group.variantIds) {
           // After the colour's photos already there (order 0 put a new photo level with the main one).
-          await registerImage(productId, stored, { isPrimary: hadNone && added === 0, variantId, orderIndex: group.images.length + added });
+          const row = await registerImage(productId, stored, { isPrimary: hadNone && added === 0 && !slot, variantId, orderIndex: group.images.length + added, ...(slot ? { slot } : {}) });
+          firstRow = firstRow ?? (row?.data ?? row)?.id ?? null;
         }
         added++;
         setBatch({ done: added + notPhotos.length, total: usable.length });
       }
-      if (added) toast.success(added === 1 ? 'Photo added.' : `${added} photos added.`);
+      // A new pallu photo takes the colour's pallu mark from any older one (the server moves it).
+      if (slot && firstRow) await api.post(`/products/images/${firstRow}/part`, { part: slot }).catch(() => undefined);
+      if (added) toast.success(slot === 'pallu' ? 'Pallu photo added. The catalog views copy the pallu from it.' : added === 1 ? 'Photo added.' : `${added} photos added.`);
       if (notPhotos.length) toast.error(notPhotos.length === 1 ? `"${notPhotos[0]}" ${NOT_A_PHOTO}` : `${notPhotos.length} files could not be opened as photos and were skipped: ${notPhotos.join(', ')}.`, { duration: 8000 });
     } catch (err) {
       toast.error(added > 0 ? `${added} of ${usable.length} photos added. The rest could not be saved just now.` : 'The photo could not be saved just now. Please try again.');
@@ -595,6 +609,7 @@ export default function ImageGallery({ productId, dressType }) {
             )}
           </p>
         </div>
+        {sareeFor && <SareePhotosModal productId={productId} group={sareeFor} onClose={() => setSareeFor(null)} onDone={refresh} />}
         <input
           type="file"
           ref={fileInputRef}
@@ -659,7 +674,8 @@ export default function ImageGallery({ productId, dressType }) {
               {canEdit && !group.readOnly && (
                 <button
                   className="btn-secondary"
-                  onClick={() => openPicker(group.key)}
+                  // A saree: the boxes popup (saree, blouse, pallu, more), like Add Product (owner 9 Dec).
+                  onClick={() => (isSaree ? setSareeFor(group) : openPicker(group.key))}
                   disabled={uploading}
                   style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}
                 >
@@ -669,6 +685,7 @@ export default function ImageGallery({ productId, dressType }) {
                     : <><Upload size={15} /> Add photos</>}
                 </button>
               )}
+
             </div>
 
             {group.images.length === 0 ? (

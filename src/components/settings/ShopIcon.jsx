@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { shrinkForUpload, MAX_PICK_BYTES } from '../../services/image.service';
 import { Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useSetShopIcon, useClearShopIcon } from '../../hooks/useOnlineShop';
@@ -65,14 +66,16 @@ export default function ShopIcon({ shop }) {
   const isOwnIcon = Boolean(shop?.iconUrl);
 
   const choose = async (e) => {
-    const file = e.target.files?.[0];
+    const picked = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-    // Said here, before a long upload; the server checks again.
-    if (file.size > MAX_BYTES) return toast.error('That picture is larger than 15 MB. Choose a smaller one.');
-    if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) {
+    if (!picked) return;
+    if (picked.size > MAX_PICK_BYTES) return toast.error('That file is far bigger than a photo. Save it as a JPEG and choose it again.');
+    if (/heic|heif/i.test(picked.type) || /\.(heic|heif)$/i.test(picked.name)) {
       return toast.error('This is an iPhone HEIC photo. Share it as a JPEG (or set the camera to "Most Compatible") and choose it again.');
     }
+    // A big photo is made smaller here instead of being refused (owner 9 Dec); the server still checks 15 MB.
+    const file = await shrinkForUpload(picked);
+    if (file.size > MAX_BYTES) return toast.error('That picture is still larger than 15 MB after making it smaller. Save it as a JPEG and choose it again.');
     try { set.mutate(await readAsDataUrl(file)); }
     catch (err) { toast.error(err?.message || 'That picture could not be read.'); }
   };

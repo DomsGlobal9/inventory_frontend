@@ -14,7 +14,7 @@ import ColourVariantsPanel from './ColourVariantsPanel';
 import CatalogViewsPanel from './CatalogViewsPanel';
 import { usePermission } from '../hooks/usePermission';
 import { api } from '../lib/api';
-import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_PHOTO } from '../services/image.service';
+import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_PHOTO, MAX_PICK_BYTES } from '../services/image.service';
 
 /**
  * Photographs, arranged by the thing they are photographs OF.
@@ -199,10 +199,10 @@ export default function ImageGallery({ productId, dressType }) {
     if (!chosen.length) return;
 
     // Said once for the whole batch, naming what was left out rather than just refusing.
-    // 15 MB like Add photos (2 Dec 2026): big phone photos are made smaller before they go up, so the old 5 MB rule
-    // only turned away good 6-8 MB camera photos. An iPhone HEIC is turned into a JPEG where this browser can open
-    // it (Safari) and skipped in words where it cannot.
-    const tooBig = chosen.filter(f => f.size > 15 * 1024 * 1024);
+    // Any size is taken and made smaller before it goes up (owner 9 Dec: "we need to take it and resize"); only a
+    // file far bigger than any camera photo (80 MB) is left out. An iPhone HEIC is turned into a JPEG where this
+    // browser can open it (Safari) and skipped in words where it cannot.
+    const tooBig = chosen.filter(f => f.size > MAX_PICK_BYTES);
     const heicAll = chosen.filter(f => !tooBig.includes(f) && isHeic(f));
     const heicBad = [];
     const usable = [];
@@ -218,7 +218,7 @@ export default function ImageGallery({ productId, dressType }) {
         : `${heicBad.length} iPhone HEIC photos were skipped: this browser cannot open them. Share them as JPEGs (on the iPhone: Settings > Camera > Formats > Most Compatible) and add them again.`, { duration: 8000 });
     }
     if (tooBig.length) {
-      toast.error(`${tooBig.length} ${tooBig.length === 1 ? 'photo is' : 'photos are'} larger than 15 MB and ${tooBig.length === 1 ? 'was' : 'were'} skipped.`);
+      toast.error(`${tooBig.length} ${tooBig.length === 1 ? 'file is' : 'files are'} over 80 MB, far bigger than a photo, and ${tooBig.length === 1 ? 'was' : 'were'} skipped.`);
     }
     if (!usable.length) return;
 

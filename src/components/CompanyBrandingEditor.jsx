@@ -1,4 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { shrinkForUpload } from '../services/image.service';
 import { Loader2, Upload, Trash2, Save, Building2, RotateCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useBranding, useSetBusinessName, useUploadLogo, useRemoveLogo, useSetBrandingDetails } from '../hooks/useBranding';
@@ -80,7 +81,7 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
   const saving = setName.isPending || saveDetails.isPending;
   const logoBusy = uploadLogo.isPending || removeLogo.isPending;
 
-  const accept = (file) => {
+  const accept = async (file) => {
     if (!file) return;
     // isImageFile rather than file.type: a picture chosen on a phone can arrive with no type
     // at all, and rejecting it here is the bug that helper exists to avoid.
@@ -88,11 +89,13 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
       toast.error('That file is not an image. Choose a PNG, JPG or SVG.');
       return;
     }
-    if (file.size > MAX_BYTES) {
-      toast.error('That image is larger than 2MB. Use a smaller one.');
+    // A big picture is made smaller first instead of being refused (owner 9 Dec); SVGs go as they are.
+    const small = await shrinkForUpload(file);
+    if (small.size > MAX_BYTES) {
+      toast.error('That image is still larger than 2MB after making it smaller. Use a smaller one.');
       return;
     }
-    uploadLogo.mutate(file);
+    uploadLogo.mutate(small);
   };
 
   // Each part is cleared only once its own save succeeds, so a refused GSTIN leaves the typed

@@ -30,7 +30,8 @@ import { usePermission } from '../hooks/usePermission';
  */
 
 const PHOTO = /\.(jpe?g|png|webp)$/i;
-const MAX_BYTES = 15 * 1024 * 1024;
+// Any photo is made smaller before it goes up (9 Dec); only a file far bigger than any camera photo is refused here.
+const MAX_BYTES = 80 * 1024 * 1024;
 const MAX_PHOTOS = 400;
 const MAX_ROWS = 200;
 /** Photos one colour takes in one go (the import's limit for one row). */
@@ -235,7 +236,7 @@ export default function AddMany() {
     const ok = [], no = [];
     for (const f of got) {
       if (/^\./.test(f.name) || /thumbs\.db$/i.test(f.name)) continue;
-      if (f.size > MAX_BYTES) { no.push({ name: f.name, why: `Bigger than 15 MB (${(f.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` }); continue; }
+      if (f.size > MAX_BYTES) { no.push({ name: f.name, why: `${(f.size / 1048576).toFixed(0)} MB is far bigger than a photo. Save it as a JPEG and add it again.` }); continue; }
       if (isHeic(f)) {
         try { const j = await asJpegIfHeic(f); const jf = new File([j], j.name, { type: j.type, lastModified: f.lastModified }); try { Object.defineProperty(jf, 'relPath', { value: f.relPath || f.webkitRelativePath || '' }); } catch { /* no folders */ } ok.push(jf); }
         catch (e) { no.push({ name: f.name, why: 'An iPhone HEIC photo this browser cannot open. Save it as a JPEG (on the iPhone: Settings > Camera > Formats > Most Compatible).' }); }
@@ -490,7 +491,7 @@ export default function AddMany() {
           >
             {reading ? <Loader2 size={28} className="animate-spin" /> : <Images size={28} />}
             <div className="am-drop-t">Drop a folder or photos here</div>
-            <div className="am-drop-s">JPG, PNG or WebP, up to 15 MB each · iPhone photos are turned into JPEG where your browser can</div>
+            <div className="am-drop-s">JPG, PNG or WebP, any size (big ones are made smaller) · iPhone photos are turned into JPEG where your browser can</div>
             <div className="am-drop-tip">Best: one folder for each product, a folder for each colour inside it. The folder names become the names and colours.</div>
             <div className="pim-choose">
               <button type="button" className="btn-secondary" onClick={() => folderRef.current?.click()}><FolderOpen size={14} /> Choose a folder</button>

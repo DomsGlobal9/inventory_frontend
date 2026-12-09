@@ -220,7 +220,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 <HowItWorks.H>4. Drop the sheet and the photo folder together</HowItWorks.H>
                 <HowItWorks.P>Or drop the sheet, then press <b>Add the photo folder</b>. The screen says how many of the named photos it found, and lists the missing ones. Missing photos never stop the import: add them later on the product's <b>Images</b> tab.</HowItWorks.P>
                 <HowItWorks.H>5. What happens to each photo</HowItWorks.H>
-                <HowItWorks.Row k="Big photo" v="Made smaller before it goes up (up to 15 MB)" />
+                <HowItWorks.Row k="Big photo" v="Any size: made smaller before it goes up" />
                 <HowItWorks.Row k="Sideways phone photo" v="Turned the right way up" />
                 <HowItWorks.Row k="iPhone HEIC photo" v="Save it as JPEG first (on the iPhone: Settings > Camera > Formats > Most Compatible)" />
                 <HowItWorks.Row k="Not really a photo" v="Skipped, and named on the screen" />

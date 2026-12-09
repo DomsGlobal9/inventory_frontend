@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Package, FileOutput, FileInput, FileSpreadsheet, LayoutGrid, List, Search, Images } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { useProductSearch, useBulkSetProductStatus, useBulkSetSellOnline } from '../hooks/useProducts';
+import { useProductSearch, useBulkSetProductStatus, useBulkSetSellOnline, useBulkTrashProducts, useBulkRestoreProducts, useBulkDeleteProductsForever } from '../hooks/useProducts';
 import { startProductShots } from '../services/photoJobs.service';
 import ProductFilters, { ActiveFilters, SortMenu, LIST_KEYS } from '../components/products/ProductFilters';
 import { useProduct } from '../context/ProductContext';
@@ -27,7 +27,7 @@ import PageHelp from '../components/common/PageHelp';
 export default function Products() {
   const navigate = useNavigate();
   const { resumePath } = useProduct();
-  const { can } = usePermission();
+  const { can, isOwner } = usePermission();
   const canEdit = can('product:update');
 
   /*
@@ -115,6 +115,9 @@ export default function Products() {
   const [confirmState, setConfirmState] = React.useState({ isOpen: false });
   const bulkStatus = useBulkSetProductStatus();
   const bulkOnline = useBulkSetSellOnline();
+  const bulkTrash = useBulkTrashProducts();
+  const bulkRestore = useBulkRestoreProducts();
+  const bulkForever = useBulkDeleteProductsForever();
 
   // With a colour, price or stock filter on, each product carries only the colours that matched, so
   // the photo view shows the blue ones when Blue was picked rather than whichever colour comes first.
@@ -130,6 +133,38 @@ export default function Products() {
   const selectedProducts = products.filter(p => selected.has(p.id));
   const draftsSelected = selectedProducts.filter(p => p.status === 'DRAFT');
   const liveSelected = selectedProducts.filter(p => p.status === 'ACTIVE');
+  // Many at once (owner 9 Dec, "we can't delete bulk products"): to the Trash, then Restore or Delete forever there.
+  const binnedSelected = selectedProducts.filter(p => p.status === 'TRASHED');
+  const binnableSelected = selectedProducts.filter(p => p.status !== 'TRASHED');
+  const nProducts = (n) => `${n} ${n === 1 ? 'product' : 'products'}`;
+  // Said once: how many went, and the first one that could not with its reason (and how many more).
+  const sayResult = (r, word) => {
+    const n = r?.deleted ?? r?.done ?? 0;
+    const kept = r?.kept ?? [];
+    if (!kept.length) toast.success(`${nProducts(n)} ${word}.`);
+    else toast.error(`${nProducts(n)} ${word}. ${kept.length} kept: ${kept[0].title ? `"${kept[0].title}": ` : ''}${kept[0].why}${kept.length > 1 ? ` (and ${kept.length - 1} more)` : ''}`, { duration: 9000 });
+    setSelected(new Set());
+    setConfirmState({ isOpen: false });
+  };
+  const runTrash = () => {
+    const ids = binnableSelected.map(p => p.id);
+    setConfirmState({
+      isOpen: true, title: `Move ${nProducts(ids.length)} to the Trash?`,
+      message: 'They come off the shop, the till and any website straight away. You can restore them from the Trash (Show: Trash) at any time.',
+      confirmText: `Move ${ids.length} to Trash`, confirmStyle: 'warning',
+      onConfirm: () => bulkTrash.mutate(ids, { onSuccess: (r) => sayResult(r, 'moved to the Trash') })
+    });
+  };
+  const runRestore = () => bulkRestore.mutate(binnedSelected.map(p => p.id), { onSuccess: (r) => sayResult(r, 'restored') });
+  const runForever = () => {
+    const ids = binnedSelected.map(p => p.id);
+    setConfirmState({
+      isOpen: true, title: `Delete ${nProducts(ids.length)} forever?`,
+      message: 'Their photos, stock and stock history go too, for good. This cannot be undone. Any that are on a bill or a purchase order are kept, for your records.',
+      confirmText: `Delete ${ids.length} forever`, confirmStyle: 'danger', requireTypeToConfirm: 'DELETE',
+      onConfirm: () => bulkForever.mutate(ids, { onSuccess: (r) => sayResult(r, 'deleted forever') })
+    });
+  };
   // Sell online (PLAN-sell-online.md): only published products have a choice; the server skips what cannot go online.
   const onlineSelected = liveSelected.filter(p => p.sellOnline !== false && p.sellInShop !== false);
   const tillOnlySelected = liveSelected.filter(p => p.sellOnline === false && p.sellInShop !== false);
@@ -378,6 +413,7 @@ export default function Products() {
             {draftsSelected.length > 0 && `${draftsSelected.length} draft${draftsSelected.length === 1 ? '' : 's'}`}
             {draftsSelected.length > 0 && liveSelected.length > 0 && ' · '}
             {liveSelected.length > 0 && `${liveSelected.length} published`}
+            {binnedSelected.length > 0 && `${(draftsSelected.length || liveSelected.length) ? ' · ' : ''}${binnedSelected.length} in Trash`}
           </span>
           <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button className="btn-secondary" onClick={() => setSelected(new Set())}>Clear</button>
@@ -405,6 +441,21 @@ export default function Products() {
             {liveSelected.length > 0 && (
               <button className="btn-secondary" onClick={() => runBulk('DRAFT')} disabled={bulkStatus.isPending}>
                 Unpublish {liveSelected.length}
+              </button>
+            )}
+            {can('product:delete') && binnableSelected.length > 0 && (
+              <button className="btn-secondary" onClick={runTrash} disabled={bulkTrash.isPending}>
+                {bulkTrash.isPending ? 'Moving…' : `Move ${binnableSelected.length} to Trash`}
+              </button>
+            )}
+            {can('product:delete') && binnedSelected.length > 0 && (
+              <button className="btn-secondary" onClick={runRestore} disabled={bulkRestore.isPending}>
+                {bulkRestore.isPending ? 'Restoring…' : `Restore ${binnedSelected.length}`}
+              </button>
+            )}
+            {isOwner && binnedSelected.length > 0 && (
+              <button className="btn-danger" onClick={runForever} disabled={bulkForever.isPending}>
+                {bulkForever.isPending ? 'Deleting…' : `Delete ${binnedSelected.length} forever`}
               </button>
             )}
             {draftsSelected.length > 0 && (
@@ -582,6 +633,7 @@ export default function Products() {
         message={confirmState.message}
         confirmText={confirmState.confirmText}
         confirmStyle={confirmState.confirmStyle}
+        requireTypeToConfirm={confirmState.requireTypeToConfirm ?? null}
       />
 
       <BulkUpdateModal 

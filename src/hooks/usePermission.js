@@ -18,7 +18,10 @@ export function usePermission() {
 
   const canAny = (perms = []) => perms.some(can);
 
-  return { can, canAny, permissions };
+  // The account owner (the '*' grant): a few things are theirs alone, e.g. deleting products forever (9 Dec).
+  const isOwner = holdsEverything({ permissions, roles });
+
+  return { can, canAny, permissions, isOwner };
 }
 
 // The server's rule for taking a return at the counter: return:counter alone, or create + complete.

@@ -62,6 +62,17 @@ export interface ImageOpts {
  */
 const SHRINK_ABOVE = 1.5 * 1024 * 1024;
 const MAX_SIDE = 3000;
+/*
+ * Big photos are taken and made smaller, never refused for their size (owner 9 Dec: "it's showing a size limit -- we
+ * need to take it and resize"). What storage and the server accept is 15 MB AFTER shrinking, which a 3000 px photo
+ * never comes near. Only a file far bigger than any phone or camera photo is turned away before it is opened, so a
+ * browser on a phone does not run out of memory redrawing it.
+ */
+export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+export const MAX_PICK_BYTES = 80 * 1024 * 1024;
+/** Kept a few MB: a second, smaller pass when the first is still bigger than this. */
+const TARGET_BYTES = 4 * 1024 * 1024;
+const shrunk = new WeakSet<File>();
 
 /*
  * A JPEG's "turn me" note (EXIF orientation, 2 Dec 2026). A phone camera often stores the picture sideways and adds a
@@ -129,26 +140,35 @@ export async function asJpegIfHeic(file: File): Promise<File> {
 
 export async function shrinkForUpload(file: File): Promise<File> {
   // A HEIC becomes a JPEG here or is refused in words (never stored as HEIC).
+  if (shrunk.has(file)) return file;
   if (isHeic(file)) return shrinkForUpload(await asJpegIfHeic(file));
-  if (!file?.type?.startsWith('image/') || file.type === 'image/gif') return file;
+  if (!file?.type?.startsWith('image/') || file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
   const turned = /jpe?g/i.test(file.type) && (await jpegOrientation(file)) > 1;
   if (!turned && file.size <= SHRINK_ABOVE) return file;
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' } as any);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close?.();
     const big = file.size > SHRINK_ABOVE;
     const type = big ? 'image/webp' : 'image/jpeg';
-    const blob: Blob | null = await new Promise(r => canvas.toBlob(r, type, big ? 0.9 : 0.92));
-    canvas.width = 0; canvas.height = 0;
+    // First pass 3000 px; still over a few MB (a very detailed or noisy photo), a second at 2000 px.
+    const draw = async (side: number, q: number): Promise<Blob | null> => {
+      const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const out: Blob | null = await new Promise(r => canvas.toBlob(r, type, q));
+      canvas.width = 0; canvas.height = 0;
+      return out;
+    };
+    let blob = await draw(MAX_SIDE, big ? 0.9 : 0.92);
+    if (blob && blob.size > TARGET_BYTES) blob = (await draw(2000, 0.85)) ?? blob;
+    bitmap.close?.();
     if (!blob || blob.type !== type) return file;
     // A shrink that saved nothing is not worth it -- unless the photo had to be turned upright.
     if (!turned && blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + (big ? '.webp' : '.jpg'), { type, lastModified: Date.now() });
+    const out = new File([blob], file.name.replace(/\.[a-z0-9]+$/i, '') + (big ? '.webp' : '.jpg'), { type, lastModified: Date.now() });
+    shrunk.add(out);
+    return out;
   } catch {
     return file;
   }
@@ -170,6 +190,7 @@ export async function canOpenPhoto(file: Blob): Promise<boolean> {
 
 export async function putImageBytes(productId: string, original: File) {
   const file = await shrinkForUpload(original);
+  if (file.size > MAX_PHOTO_BYTES) throw new Error(`"${original.name || 'This photo'}" is still larger than 15 MB after making it smaller. Save it as a JPEG and add it again.`);
   if (!(await canOpenPhoto(file))) throw new Error(`"${original.name || 'This photo'}" ${NOT_A_PHOTO}`);
   const prepared: any = await api.post(`/products/${productId}/images/upload-url`, { fileName: file.name });
   const { storagePath, signedUrl, publicUrl } = prepared?.data ?? prepared;

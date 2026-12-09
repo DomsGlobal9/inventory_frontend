@@ -26,7 +26,8 @@ import { usePermission } from '../hooks/usePermission';
  */
 
 const MAX_FILES = 1000;
-const MAX_BYTES = 15 * 1024 * 1024;
+// Any photo is made smaller before it goes up (9 Dec); only a file far bigger than any camera photo is refused here.
+const MAX_BYTES = 80 * 1024 * 1024;
 const AT_ONCE = 3;
 /** System files a folder carries that nobody means as photos. */
 const JUNK = /^(\.|thumbs\.db$|desktop\.ini$)/i;
@@ -149,7 +150,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
         const already = (s.already || []).some(x => String(x).toLowerCase() === String(name).toLowerCase());
         fileRows.push({
           file, status: 'waiting', include: !tooBig && !already,
-          problem: tooBig ? `Bigger than 15 MB (${(file.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` : null,
+          problem: tooBig ? `${(file.size / 1048576).toFixed(0)} MB is far bigger than a photo. Save it as a JPEG and add it again.` : null,
           match: { status: 'MATCHED', productId: s.productId, productTitle: s.productTitle, productCode: '', productStatus: s.productStatus,
             colour: s.colour, variantIds: s.variantIds || [], position: (s.urls?.length || 0) + i + 1, hasPhotos: !!s.hasPhotos, already, dressType: s.dressType ?? null }
         });
@@ -266,7 +267,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
           file, match: m,
           // Already added (same file name on that product) is left out unless ticked back in.
           include: m.status === 'MATCHED' && !tooBig && !m.already,
-          problem: tooBig ? `Bigger than 15 MB (${(file.size / 1048576).toFixed(1)} MB). Make it smaller and add it again.` : (m.status !== 'MATCHED' ? m.reason : null),
+          problem: tooBig ? `${(file.size / 1048576).toFixed(0)} MB is far bigger than a photo. Save it as a JPEG and add it again.` : (m.status !== 'MATCHED' ? m.reason : null),
           status: 'waiting'
         };
       }));
@@ -433,7 +434,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
               <button className="btn-primary" disabled={phase === 'reading'} onClick={() => folderRef.current?.click()}><FolderOpen size={15} /> Choose a folder</button>
               <button className="btn-secondary" disabled={phase === 'reading'} onClick={() => filesRef.current?.click()}><Images size={15} /> Choose photos</button>
             </div>
-            <div className="bp-muted">JPG, PNG or WebP, up to 15 MB each, up to {MAX_FILES} at a time. Nothing uploads until you have checked the list.</div>
+            <div className="bp-muted">JPG, PNG or WebP, any size (big ones are made smaller), up to {MAX_FILES} at a time. Nothing uploads until you have checked the list.</div>
             <input ref={folderRef} type="file" multiple webkitdirectory="" directory="" style={{ display: 'none' }} onChange={(e) => { accept(e.target.files || []); e.target.value = ''; }} />
             <input ref={filesRef} type="file" multiple accept="image/jpeg,image/png,image/webp,.heic,.heif" style={{ display: 'none' }} onChange={(e) => { accept(e.target.files || []); e.target.value = ''; }} />
           </div>

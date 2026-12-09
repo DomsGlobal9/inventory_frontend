@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
-import { getProducts, getProductById, createProduct, updateProduct, archiveProduct, trashProduct, restoreProduct, hardDeleteProduct, bulkSetProductStatus, bulkSetSellOnline } from '../services/product.service';
+import { getProducts, getProductById, createProduct, updateProduct, archiveProduct, trashProduct, restoreProduct, hardDeleteProduct, bulkSetProductStatus, bulkSetSellOnline, bulkTrashProducts, bulkRestoreProducts, bulkDeleteProductsForever } from '../services/product.service';
 import { queryKeys } from '../lib/queryKeys';
 import { toast } from 'react-hot-toast';
 import { invalidateDerivedViews } from '../lib/invalidate';
@@ -313,3 +313,19 @@ export const useSameNameProducts = (title: string, exceptId?: string) => {
   if (settled.length < 2 || settled.toLowerCase() !== name.toLowerCase()) return [];
   return (data || []).filter((p: any) => p.id !== exceptId && String(p.title || '').trim().toLowerCase() === name.toLowerCase());
 };
+
+/** Trash, restore or delete forever many products at once (9 Dec). The screen says what happened from the result. */
+const useBulkProducts = (fn: (ids: string[]) => Promise<any>, fallback: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => fn(ids),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.products });
+      invalidateDerivedViews(queryClient);
+    },
+    onError: (error: any) => { toast.error(error?.response?.data?.message || error?.message || fallback); }
+  });
+};
+export const useBulkTrashProducts = () => useBulkProducts(bulkTrashProducts, 'Could not move those products to the Trash');
+export const useBulkRestoreProducts = () => useBulkProducts(bulkRestoreProducts, 'Could not restore those products');
+export const useBulkDeleteProductsForever = () => useBulkProducts(bulkDeleteProductsForever, 'Could not delete those products');

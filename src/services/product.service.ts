@@ -39,6 +39,12 @@ export const bulkSetSellOnline = async (ids: string[], on: boolean) => {
   return response?.data ?? response;
 };
 
+/** Many products at once (9 Dec): to the Trash, back out of it, or deleted forever (owner only). */
+export type BulkResult = { done?: number; deleted?: number; photos?: number; kept: { id: string; title: string; why: string }[] };
+export const bulkTrashProducts = async (ids: string[]): Promise<BulkResult> => { const r: any = await api.post('/products/bulk-trash', { ids }); return r?.data ?? r; };
+export const bulkRestoreProducts = async (ids: string[]): Promise<BulkResult> => { const r: any = await api.post('/products/bulk-restore', { ids }); return r?.data ?? r; };
+export const bulkDeleteProductsForever = async (ids: string[]): Promise<BulkResult> => { const r: any = await api.post('/products/bulk-delete-forever', { ids }); return r?.data ?? r; };
+
 export const bulkSetProductStatus = async (ids: string[], status: 'ACTIVE' | 'DRAFT') => {
   const response: any = await api.post('/products/bulk-status', { ids, status });
   return response?.data ?? response;

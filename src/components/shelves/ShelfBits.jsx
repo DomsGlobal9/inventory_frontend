@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { isMeasured, fromBase, toBase, factorOf, unitOf, formatQty } from '../../lib/units';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ScanLine, Loader2, X, Minus, Plus, MapPin, Search, PackagePlus, ArrowRightLeft, TriangleAlert, Settings2, ClipboardList, ClipboardCheck, Boxes, Map as MapIcon, Camera, Store } from 'lucide-react';
+import { ScanLine, Loader2, X, Minus, Plus, ChevronDown, MapPin, Search, PackagePlus, ArrowRightLeft, TriangleAlert, Settings2, ClipboardList, ClipboardCheck, Boxes, Map as MapIcon, Camera, Store } from 'lucide-react';
 import BarcodeScanner, { scanningSupported } from '../BarcodeScanner';
 import { usePermission } from '../../hooks/usePermission';
 import { useLocationContext } from '../../contexts/LocationContext';
@@ -21,8 +21,24 @@ export const SHELF_CSS = `
   .sh-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
   .sh-loc { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border-light); font-size: 13px; color: var(--text-secondary); }
   .sh-loc strong { color: var(--text-primary); font-weight: 600; }
-  .sh-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; border-bottom: 1px solid var(--border-light); }
-  .sh-tabs::-webkit-scrollbar { display: none; }
+  /* Every task is always in view: the tabs wrap onto a second row instead of scrolling sideways, where nobody
+     found Put away, Pick or Count (owner 9 Dec). On a phone they become one "All shelf tasks" button + sheet. */
+  .sh-tabs { display: flex; flex-wrap: wrap; gap: 2px 6px; border-bottom: 1px solid var(--border-light); }
+  .sh-switch { display: none; width: 100%; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); font: inherit; cursor: pointer; text-align: left; }
+  .sh-switch .sh-switch-now { flex: 1; min-width: 0; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .sh-switch .sh-switch-all { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--brand-ink, var(--accent-primary)); white-space: nowrap; }
+  .sh-sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(9, 9, 11, .45); display: flex; align-items: flex-end; }
+  .sh-sheet { width: 100%; max-height: 85vh; overflow-y: auto; background: var(--bg-card); border-radius: 18px 18px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
+  .sh-sheet-grip { width: 40px; height: 4px; border-radius: 999px; background: var(--border-light); margin: 0 auto 12px; }
+  .sh-sheet h2 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; justify-content: space-between; }
+  .sh-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sh-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 76px; padding: 12px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .sh-tile.active { border-color: var(--accent-primary); background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card)); }
+  .sh-tile .sh-count { position: absolute; top: 10px; right: 10px; }
+  @media (max-width: 640px) {
+    .sh-tabs { display: none; }
+    .sh-switch { display: flex; }
+  }
   .sh-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px 10px 0 0; color: var(--text-secondary); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .sh-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
   .sh-tab.active { color: var(--text-primary); border-bottom-color: var(--accent-primary); font-weight: 600; }
@@ -90,6 +106,50 @@ const TABS = [
   { to: '/shelves/setup', label: 'Set up racks', icon: Settings2, permission: 'shelf:manage', help: 'shelves-setup' }
 ];
 
+/**
+ * On a phone: one wide button saying where you are and "All shelf tasks", which opens every task as big tiles in a
+ * sheet from the bottom. Nothing hides off the side of the screen.
+ */
+function TaskSwitcher({ tabs, current, open }) {
+  const [show, setShow] = useState(false);
+  const firstRef = useRef(null);
+  const { pathname } = useLocation();
+  useEffect(() => { setShow(false); }, [pathname]);
+  useEffect(() => {
+    if (!show) return undefined;
+    firstRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') setShow(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [show]);
+  const Now = current?.icon ?? Boxes;
+  return (
+    <>
+      <button type="button" className="sh-switch sh-noprint" aria-haspopup="dialog" aria-expanded={show} onClick={() => setShow(true)}>
+        <span className="sh-switch-now"><Now size={18} /> {current?.label ?? 'Shelves'}</span>
+        <span className="sh-switch-all">All shelf tasks · {tabs.length} <ChevronDown size={16} /></span>
+      </button>
+      {show && (
+        <div className="sh-sheet-back sh-noprint" onClick={() => setShow(false)}>
+          <div className="sh-sheet" role="dialog" aria-modal="true" aria-label="All shelf tasks" onClick={(e) => e.stopPropagation()}>
+            <div className="sh-sheet-grip" aria-hidden="true" />
+            <h2>All shelf tasks <button type="button" className="sh-iconbtn" aria-label="Close" onClick={() => setShow(false)}><X size={18} /></button></h2>
+            <div className="sh-tiles">
+              {tabs.map((t, i) => (
+                <NavLink key={t.to} to={t.to} end={t.end} ref={i === 0 ? firstRef : undefined} className={({ isActive }) => `sh-tile${isActive ? ' active' : ''}`}>
+                  <t.icon size={22} />
+                  {t.label}
+                  {t.badge && open > 0 && <span className="sh-count" aria-label={`${open} open`}>{open > 99 ? '99+' : open}</span>}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 /** Header, current location and tabs for every shelves screen. The "How it works" button is the current tab's. */
 export function ShelvesLayout({ title, subtitle, icon: Icon, actions, children, needsLocation = true }) {
   const { can } = usePermission();
@@ -98,7 +158,9 @@ export function ShelvesLayout({ title, subtitle, icon: Icon, actions, children, 
   const issues = useShelfIssues('OPEN', currentLocation?.id, 1);
   const open = issues.data?.open ?? 0;
   const path = pathname.replace(/\/+$/, '') || '/';
-  const helpId = TABS.find(t => t.to === path)?.help;
+  const tabs = TABS.filter(t => can(t.permission));
+  const current = TABS.find(t => t.to === path);
+  const helpId = current?.help;
   return (
     <div className="sh-page">
       <ShelfStyles />
@@ -120,13 +182,14 @@ export function ShelvesLayout({ title, subtitle, icon: Icon, actions, children, 
         </div>
       </div>
       <nav className="sh-tabs sh-noprint" aria-label="Shelves">
-        {TABS.filter(t => can(t.permission)).map(t => (
+        {tabs.map(t => (
           <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `sh-tab${isActive ? ' active' : ''}`}>
             <t.icon size={16} /> {t.label}
             {t.badge && open > 0 && <span className="sh-count" aria-label={`${open} open`}>{open > 99 ? '99+' : open}</span>}
           </NavLink>
         ))}
       </nav>
+      <TaskSwitcher tabs={tabs} current={current} open={open} />
       {needsLocation && !currentLocation ? (
         <div className="sh-card">
           <EmptyState icon={MapPin} title="Choose a location" text="Pick the store or godown you are working in from the top bar." />

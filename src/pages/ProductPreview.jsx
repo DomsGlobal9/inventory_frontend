@@ -465,7 +465,8 @@ export default function ProductPreview() {
        * photographs to belong to, so there is nothing to generate against either.
        */
       // can(): a tick saved in a draft by someone who could make them must not fire for someone who cannot.
-      const asked = can('tryon:generate') ? photoPayload.colours.filter(c => c.wantViews && c.code) : [];
+      // Only for a garment the studio makes: the dress type may have been changed after the tick.
+      const asked = can('tryon:generate') && resolveTryOnCategory(productData.dressType) ? photoPayload.colours.filter(c => c.wantViews && c.code) : [];
       // By default (nothing chosen) for a dress type the studio makes: started wherever a photo was saved, silently skipped
       // where none was (that is not something the shop asked for).
       const byDefault = can('tryon:generate') && resolveTryOnCategory(productData.dressType)
@@ -660,7 +661,7 @@ export default function ProductPreview() {
   const isPending = isSubmitting || createMutation.isPending || updateMutation.isPending;
   // Ticked, or never decided (on by default since 30 Nov 2026) for a dress type the studio makes.
   const wantsViews = can('tryon:generate') && Object.values(productData.variantPhotos || {})
-    .some(v => v?.wantViews === true || (v?.wantViews === undefined && !!resolveTryOnCategory(productData.dressType)));
+    .some(v => v?.wantViews !== false && !!resolveTryOnCategory(productData.dressType));
   // Closing or reloading the tab while the product or its photos are saving: the browser asks first.
   useEffect(() => {
     if (!isPending) return undefined;

@@ -147,8 +147,7 @@ function UsageAndLimit({ clientId, service }) {
 
       {catalog && <CatalogUsageTiles usage={u} />}
 
-      {/* The allowance counts completed AND failed runs (it always has); only the Gateway's
-          bill leaves failures out. Said under the bar so the two numbers do not look wrong. */}
+      {/* Since 10 Dec 2026 the allowance counts what the Gateway bills: the runs that finished. */}
       {catalog && limited && (
         <div style={{ marginTop: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '12.5px', marginBottom: '6px', flexWrap: 'wrap' }}>
@@ -159,11 +158,12 @@ function UsageAndLimit({ clientId, service }) {
             <div style={{ width: `${fraction * 100}%`, height: '100%', background: tone, transition: 'width .3s' }} />
           </div>
           <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-            Completed and failed runs count against the allowance.
+            Failed tries are not counted. Every shop is on <Link to="/platformconsole/photo-limits">Photo limits</Link>.
           </p>
         </div>
       )}
 
+      {catalog && u.productPhotos > 0 && <p style={{ margin: '10px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>Product photos only: {u.productPhotos}, not counted.</p>}
       {catalog && <ChargesLine charges={data.charges} />}
 
       {/* Unlimited is a real state, and a quiet one -- try-on is GPU work, so a client with no

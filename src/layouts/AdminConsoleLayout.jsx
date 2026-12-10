@@ -1,7 +1,7 @@
 import React, { useState, Suspense } from 'react';
 import PageLoading from '../components/common/PageLoading';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Building2, Users, Rocket, HeartPulse, ScrollText, Bug, LifeBuoy, LogOut, ShieldCheck, Sun, Moon, Inbox, Menu, X, BadgePercent, Link2, MessageCircle, Receipt } from 'lucide-react';
+import { Building2, Users, Rocket, HeartPulse, ScrollText, Bug, LifeBuoy, LogOut, ShieldCheck, Sun, Moon, Inbox, Menu, X, BadgePercent, Link2, MessageCircle, Receipt, Gauge } from 'lucide-react';
 import { usePlatformAdmin } from '../context/PlatformAdminContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAdminTryOnFailures } from '../hooks/admin/useAdminConsole';
@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { name: 'Till link', path: '/platformconsole/till-health', icon: Receipt },
   { name: 'Errors', path: '/platformconsole/errors', icon: Bug },
   { name: 'Support', path: '/platformconsole/support', icon: LifeBuoy },
+  { name: 'Photo limits', path: '/platformconsole/photo-limits', icon: Gauge },
   { name: 'Short Links', path: '/platformconsole/short-links', icon: Link2 },
   { name: 'WhatsApp', path: '/platformconsole/whatsapp', icon: MessageCircle },
   { name: 'Audit Log', path: '/platformconsole/audit-log', icon: ScrollText },

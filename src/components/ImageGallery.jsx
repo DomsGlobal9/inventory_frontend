@@ -38,7 +38,7 @@ import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_P
 
 /** What a photo shows, under it: the studio's own views by name, the shop's by the box it was added in (10 Dec 2026). */
 const VIEW_WORD = { front: 'Front', left: 'Left side', right: 'Right side', back: 'Back', closeup: 'Close-up', folded: 'Folded', table: 'Table' };
-const SLOT_WORD = { saree: 'Saree', 'full-dress': 'Full dress', blouse: 'Blouse', pallu: 'Pallu', border: 'Border', work: 'Work', top: 'Top', 'top-front': 'Top', 'top-back': 'Top, back', bottom: 'Bottom', folded: 'Folded' };
+const SLOT_WORD = { saree: 'Saree', 'full-dress': 'Full outfit', blouse: 'Blouse', pallu: 'Pallu', border: 'Border', work: 'Work', top: 'Top', 'top-front': 'Top', 'top-back': 'Top, back', bottom: 'Bottom', folded: 'Folded' };
 const wordFor = (image) => (image.generated ? VIEW_WORD[image.view] : SLOT_WORD[image.slot]) ?? (image.generated ? 'Catalog photo' : 'Your photo');
 
 const describeVariant = (v) =>

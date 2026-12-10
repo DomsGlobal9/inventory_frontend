@@ -15,7 +15,7 @@ const same = (a, b) => a.name === b.name && a.size === b.size && a.lastModified 
 
 export const SLOT_LABEL = {
   saree: 'Saree', blouse: 'Blouse', pallu: 'Pallu', border: 'Border', work: 'Work',
-  'full-dress': 'Full dress', top: 'Top', 'top-front': 'Top', 'top-back': 'Top, back', bottom: 'Bottom'
+  'full-dress': 'Full outfit', top: 'Top', 'top-front': 'Top', 'top-back': 'Top, back', bottom: 'Bottom'
 };
 
 export function uploadsOf(set) {

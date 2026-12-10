@@ -33,7 +33,7 @@ import BottomSheet from './common/BottomSheet';
  * work happens on the server: this card asks for it and watches.
  */
 
-const SLOT_WORD = { saree: 'Saree', 'full-dress': 'Full dress', folded: 'Folded', pallu: 'Pallu', border: 'Border', work: 'Work' };
+const SLOT_WORD = { saree: 'Saree', 'full-dress': 'Full outfit', folded: 'Folded', pallu: 'Pallu', border: 'Border', work: 'Work' };
 const MAX_EXTRAS = 3;
 /** The server keeps at most this many waiting for one shop; asking for more refuses them all. */
 const MAX_AT_ONCE = 10;

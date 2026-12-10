@@ -2,7 +2,7 @@ import MoreDetails from '../components/products/MoreDetails';
 import ServiceHelp from '../components/products/ServiceHelp';
 import GstChoice from '../components/products/GstChoice';
 import React from 'react';
-import TickWarning from '../components/common/TickWarning';
+import ConfirmModal from '../components/ConfirmModal';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -17,6 +17,7 @@ import { useFabrics } from '../hooks/useFabrics';
 
 
 export default function GeneralInfo() {
+  const [askService, setAskService] = React.useState(false);
   const navigate = useNavigate();
   const { productData, updateProductData } = useProduct();
   const { dressByCategory, designTypes, materials, productTypes, categories } = useCatalogData();
@@ -105,9 +106,7 @@ export default function GeneralInfo() {
               onChange={(e) => updateProductData('title', e.target.value)}
             />
             {sameName.length > 0 && (
-              <p role="status" style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--accent-gold)' }}>
-                You already have a product called "{sameName[0].title}"{sameName[0].productCode ? ` (${sameName[0].productCode})` : ''}. Saving adds a second one. Change the name if it is not a different product.
-              </p>
+              <p role="status" style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--accent-gold)' }}>You already have this name.</p>
             )}
           </div>
 
@@ -272,17 +271,16 @@ export default function GeneralInfo() {
             <input
                 type="checkbox"
                 checked={productData.isService}
-                onChange={(e) => updateProductData('isService', e.target.checked)}
+                onChange={(e) => (e.target.checked ? setAskService(true) : updateProductData('isService', false))}
               />
               This is a service (no stock)
             </label>
             <ServiceHelp />
             </div>
-            <TickWarning show={!!productData.isService}>
-              {productData.dressType ? <><b>{productData.dressType}</b> is a product you sell from stock, so this is probably not what you want. </> : null}
-              This product will keep no stock: it will not show in Inventory, and any stock you add is not recorded. Use this only for work you charge for, like fall &amp; pico or stitching. A saree, or anything you keep on a shelf, is not a service.
-            </TickWarning>
-            <p style={{ margin: '4px 0 0 24px', fontSize: '12px', color: 'var(--text-muted)' }}>A service such as fall &amp; pico or stitching: sold at the till for its price, with no stock counted. Put its SAC code in the HSN box.</p>
+            {/* Asked in a popup (owner, 10 Dec): a saree once became a service by an accidental tick, and its stock was dropped. */}
+            <ConfirmModal isOpen={askService} onClose={() => setAskService(false)} onConfirm={() => { updateProductData('isService', true); setAskService(false); }}
+              title="Is this a service?" confirmText="Yes, a service"
+              message={`${productData.dressType ? `${productData.dressType} is usually sold from stock. ` : ''}A service keeps no stock and does not show in Inventory. Use it for work you charge for, like fall and pico or stitching, with its SAC code in the HSN box.`} />
           </div>}
         </div>
       </div>
@@ -319,7 +317,7 @@ export default function GeneralInfo() {
             navigate('/add/measurements');
           }}
         >
-          CONTINUE
+          Continue
           <ChevronRight size={16} />
         </button>
       </div>

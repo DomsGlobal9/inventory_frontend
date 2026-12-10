@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Check, ArrowLeft, CheckCircle, Images } from 'lucide-react';
+import { Check, ArrowLeft, CheckCircle, Images } from 'lucide-react';
 import { useProduct } from '../context/ProductContext';
 import { useCatalogData } from '../hooks/useCatalogConfig';
 import { colorInfoFor } from '../utils/colorOptions';
@@ -38,52 +38,13 @@ function countPhotos(photos) {
   return { uploaded, generated, total: uploaded + generated };
 }
 
-/**
- * One colour's card.
- *
- * A button rather than a div with an onClick, so it is reachable by keyboard and announces
- * itself -- this is the only way to reach a colour's photographs, and a list of colours
- * only a mouse can open is a list half the people cannot use.
- */
-function ColourCard({ info, counts, selected, onPick }) {
-  const done = counts.total > 0;
+/** One colour: its name, and a tick once it has a photo. A row to swipe on a phone, so ten colours are still one line. */
+function ColourChip({ info, done, selected, onPick }) {
+  const me = useRef(null);
+  useEffect(() => { if (selected) me.current?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [selected]);
   return (
-    <button
-      type="button"
-      onClick={onPick}
-      aria-pressed={selected}
-      style={{
-        display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px',
-        borderRadius: '12px', cursor: 'pointer', textAlign: 'left', minWidth: 0,
-        background: selected ? 'var(--bg-hover)' : 'var(--bg-card)',
-        border: `1px solid ${selected ? 'var(--accent-gold)' : 'var(--border-light)'}`,
-        // The selected card is the one being worked on, so it carries the only shadow --
-        // outlining every card in gold made the row read as five selected things at once.
-        boxShadow: selected ? '0 0 0 1px var(--accent-gold)' : 'none',
-        transition: 'background-color 0.14s, border-color 0.14s'
-      }}
-    >
-      <span
-        aria-hidden="true"
-        style={{
-          width: '26px', height: '26px', borderRadius: '50%', flexShrink: 0,
-          background: info.value,
-          // A white or cream saree on a white card is an invisible swatch, so every swatch
-          // carries its own hairline regardless of how pale it is.
-          border: '1px solid rgba(0,0,0,0.18)'
-        }}
-      />
-      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '14px', overflowWrap: 'anywhere' }}>
-          {info.name}
-        </span>
-        <span style={{ fontSize: '12px', color: done ? 'var(--accent-success)' : 'var(--text-muted)' }}>
-          {done
-            ? `${counts.total} photo${counts.total === 1 ? '' : 's'}`
-            : 'No photos yet'}
-        </span>
-      </span>
-      {done && <Check size={16} style={{ color: 'var(--accent-success)', flexShrink: 0, marginLeft: 'auto' }} />}
+    <button ref={me} type="button" onClick={onPick} aria-pressed={selected} className={`up-colour${selected ? ' on' : ''}`} aria-label={`${info.name}, ${done ? 'has a photo' : 'no photo yet'}`}>
+      <i style={{ background: info.value }} aria-hidden="true" />{info.name}{done && <Check size={16} aria-hidden="true" />}
     </button>
   );
 }
@@ -117,35 +78,11 @@ export default function UploadPhotos() {
   return (
     <div className="animate-fade-in up-step">
       {showColourRow && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-            <div>
-              <h2 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Camera size={18} style={{ color: 'var(--accent-gold)' }} />
-                Photos, colour by colour
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-                Pick a colour and photograph it. You can leave any of them for later.
-              </p>
-            </div>
-            <span style={{ fontSize: '13px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-              {withPhotos} of {colourList.length} done
-            </span>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Choose a colour to photograph"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: '10px' }}
-          >
+        <div className="up-colours">
+          <div><h2>Photos by colour</h2><span>{withPhotos} of {colourList.length} done</span></div>
+          <div className="up-colour-row" role="group" aria-label="Choose a colour to photograph">
             {colourList.map(({ code, info }) => (
-              <ColourCard
-                key={code}
-                info={info}
-                counts={countPhotos(photosFor(code))}
-                selected={code === current.code}
-                onPick={() => setPicked(code)}
-              />
+              <ColourChip key={code} info={info} done={countPhotos(photosFor(code)).total > 0} selected={code === current.code} onPick={() => setPicked(code)} />
             ))}
           </div>
         </div>
@@ -182,16 +119,10 @@ export default function UploadPhotos() {
         */}
         <span className="up-foot-say">
           <Images size={15} aria-hidden="true" />
-          {/*
-            Nothing here is a locked door, and now there is somewhere better to send them: the
-            product's Images tab can fill the remaining colours from a finished one without
-            anybody photographing anything, and without waiting.
-          */}
-          {withPhotos === colourList.length
-            ? 'Every colour has a photo.'
-            : withPhotos === 0
-              ? 'No photos yet — you can add them any time from the product.'
-              : `${colourList.length - withPhotos} colour${colourList.length - withPhotos === 1 ? '' : 's'} still without a photo — the product's Images tab can fill them from a finished colour once we have made one.`}
+          {/* Nothing here is a locked door: a colour left empty can be made from a finished one later, on the product. */}
+          {withPhotos === colourList.length ? (showColourRow ? 'Every colour has a photo' : 'Photo added')
+            : withPhotos === 0 ? 'You can add photos later too'
+              : `${colourList.length - withPhotos} colour${colourList.length - withPhotos === 1 ? '' : 's'} without a photo. You can add ${colourList.length - withPhotos === 1 ? 'it' : 'them'} later`}
         </span>
         <div className="up-foot-go">
           <button type="button" className="btn-secondary" onClick={() => navigate(-1)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>

@@ -30,6 +30,7 @@ const InventoryHealthPage = lazy(() => import('./pages/admin/InventoryHealthPage
 const OffersHealthPage = lazy(() => import('./pages/admin/OffersHealthPage'));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage'));
 const ShortLinksPage = lazy(() => import('./pages/admin/ShortLinksPage'));
+const PhotoLimitsPage = lazy(() => import('./pages/admin/PhotoLimitsPage'));
 const WhatsAppPage = lazy(() => import('./pages/admin/WhatsAppPage'));
 const TillHealthPage = lazy(() => import('./pages/admin/TillHealthPage'));
 const ClientErrorsPage = lazy(() => import('./pages/admin/ClientErrorsPage'));
@@ -141,6 +142,7 @@ function App() {
               <Route path="errors" element={<ClientErrorsPage />} />
               <Route path="support" element={<SupportTicketsPage />} />
               <Route path="short-links" element={<ShortLinksPage />} />
+              <Route path="photo-limits" element={<PhotoLimitsPage />} />
               <Route path="whatsapp" element={<WhatsAppPage />} />
               <Route path="audit-log" element={<AuditLogPage />} />
               <Route path="platform-admins" element={<PlatformAdminsPage />} />

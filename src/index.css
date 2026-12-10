@@ -2281,7 +2281,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* Add product, step 3: Upload photos (10 Dec 2026, owner: "stretched boxes, best for each device"). The boxes are tall
    like a garment (3:4) at every size: the main one large, the other two beside it. A computer puts the rest next to
    them; a tablet and a phone put it under. GarmentPhotoshootUploader, pages/UploadPhotos. */
-.up-step { display: flex; flex-direction: column; gap: 20px; max-width: 1120px; width: 100%; }
+.up-step { container: up / inline-size; display: flex; flex-direction: column; gap: 20px; width: 100%; }
 .up-page { display: flex; flex-direction: column; gap: 24px; }
 .up-col { display: flex; flex-direction: column; min-width: 0; }
 .up-h { margin: 0; font-size: 18px; font-weight: 600; color: var(--text-primary); }
@@ -2312,7 +2312,6 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* The index-wide 44px touch rule would cover half of a small box: the cross keeps its size, with room around it. */
 .up-box .up-x, .up-tile .up-x { position: absolute; top: 6px; right: 6px; z-index: 1; width: 30px; height: 30px; min-width: 0 !important; min-height: 0 !important; padding: 0; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .up-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 100px)); gap: 10px; }
-.up-tiles.large { grid-template-columns: repeat(auto-fill, minmax(150px, 190px)); gap: 14px; }
 .up-tile { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; width: 100%; height: auto; }
 .up-tile.add { border: 1.5px dashed var(--border-focus); background: var(--bg-card); }
 .up-tile .up-tag { left: 5px; bottom: 5px; padding: 2px 8px; font-size: 11px; }
@@ -2339,6 +2338,10 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 @media (max-width: 768px) {
   .wizard-content .mobile-sticky-footer, .pv-foot { --under: calc(16px + env(safe-area-inset-bottom, 0px)); bottom: calc(0px - var(--under)) !important; margin: 16px -12px calc(0px - var(--under)) !important; padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px)) !important; }
   .pv-foot { margin-top: auto !important; }
+  /* A step shorter than the screen still has its bar at the bottom, not floating above it. */
+  .content-container:has(> * > .wizard-content), .content-container > :has(> .wizard-content), .wizard-content { flex: 1 0 auto !important; }
+  .wizard-content > .up-step, .wizard-content > .ms { flex: 1 0 auto; }
+  .wizard-content > .up-step > .mobile-sticky-footer, .wizard-content > .ms > .mobile-sticky-footer { margin-top: auto !important; }
 }
 @media (max-width: 480px) { .wizard-help-phone .hiw-btn > .hiw-label { display: none; } }
 @media (min-width: 1000px) {
@@ -2351,8 +2354,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .up-board { gap: 8px; }
   .up-sub { margin-bottom: 10px; }
   .up-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-  .up-tiles.large { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .up-foot-say { flex-basis: 100%; }
+    .up-foot-say { flex-basis: 100%; }
   .up-foot-go { width: 100%; margin: 0; }
   .up-foot-go .btn-primary { flex: 1; padding-left: 10px; padding-right: 10px; font-size: 13px; }
 }
@@ -2363,7 +2365,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* As tall as the screen at least, so the pinned bar is at the bottom even when there is little to show. */
 .page-scroll.pv-page { width: 100%; display: flex; flex-direction: column; padding-bottom: 0; }
 @media (max-width: 768px) { .page-scroll.pv-page, .content-container:has(> .pv-page) { flex: 1 0 auto !important; } }
-.pv { flex: 1 0 auto; display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 1240px; padding-top: 4px; }
+.pv { flex: 1 0 auto; display: flex; flex-direction: column; gap: 18px; width: 100%; padding-top: 4px; }
 .pv-top { display: flex; align-items: center; gap: 14px; }
 .pv-top > button { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .pv-top h1 { margin: 0; font-size: 20px; }
@@ -2598,3 +2600,183 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .ph-btns button svg { display: none; }
   .ph-act { min-height: 52px; font-size: 16px; padding: 8px 4px; }
 }
+
+/* ---------- Add product, step 2: price, sizes, colours, stock (Measurements, 10 Dec 2026) ---------- */
+.ms { container: ms / inline-size; display: flex; flex-direction: column; gap: 20px; width: 100%; }
+.ms section, .ms-near { min-width: 0; }
+.ms p { margin: 0; text-align: left; }
+.ms h2, .up-colours h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text-primary); }
+.ms-grid { display: grid; gap: 28px; min-width: 0; }
+.ms-col { display: grid; gap: 28px; align-content: start; min-width: 0; }
+.ms-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; min-height: 28px; }
+.ms section > h2 { margin-bottom: 12px; }
+.ms-link { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.ms-count { font-size: 13px; color: var(--text-secondary); }
+.ms-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ms-prices label > span, .ms-supplier > span, .ms-fill > span { display: block; margin-bottom: 6px; font-size: 13.5px; color: var(--text-primary); }
+.ms-supplier small { font-size: 12.5px; color: var(--text-secondary); margin-left: 4px; }
+.ms-prices .input-field { height: 48px; font-size: 17px; font-weight: 600; width: 100%; min-width: 0; }
+.ms-prices .input-field::placeholder { font-weight: 400; font-size: 15px; }
+.ms-hint, .ms-bad { font-size: 13px; line-height: 1.5; color: var(--text-secondary); padding-top: 8px; } .ms-hint b { color: var(--text-primary); font-weight: 600; }
+.ms-bad { color: var(--accent-danger, #dc2626); }
+.ms-supplier { margin-top: 16px; }
+.ms-sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; }
+.ms-sizes button { height: 48px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--border-focus); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color .12s, color .12s; }
+.ms-sizes button:hover { border-color: var(--text-primary); }
+.ms-sizes button.on { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-card); font-weight: 600; }
+.ms-one { font-size: 14px; color: var(--text-secondary); } .ms-one b { color: var(--text-primary); font-weight: 600; margin-right: 8px; }
+.ms-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 14px 6px; }
+.ms-sw { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; line-height: 1.25; text-align: center; color: var(--text-secondary); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.ms-sw i { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .16); transition: transform .12s; }
+.ms-sw.pale i { color: #18181b; }
+.ms-sw:hover i { transform: scale(1.05); }
+.ms-sw.on { color: var(--text-primary); font-weight: 600; }
+.ms-sw.on i { box-shadow: 0 0 0 3px var(--bg-card), 0 0 0 5px var(--text-primary); }
+.ms-near { margin-top: 16px; padding: 14px; border-radius: 14px; background: var(--bg-hover); animation: cp-fade .15s ease-out; }
+.ms-near p { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px !important; }
+.ms-near > div { display: flex; flex-wrap: wrap; gap: 12px 6px; }
+.ms-near .ms-sw { width: 68px; flex: 0 0 68px; } .ms-near .ms-sw i { width: 38px; height: 38px; }
+.ms-near .ms-sw.on i, [data-theme='dark'] .ms-near .ms-sw.on i { box-shadow: 0 0 0 3px var(--bg-hover), 0 0 0 5px var(--text-primary); }
+.ms-sw.more i { background: var(--bg-hover); color: var(--text-primary); box-shadow: none; }
+[data-theme='dark'] .ms-sw:not(.more) i { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+[data-theme='dark'] .ms-sw.on i { box-shadow: 0 0 0 3px var(--bg-card), 0 0 0 5px var(--text-primary); }
+.ms button:focus-visible, .up-colour:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; border-radius: 12px; }
+.ms-stock > section { padding: 18px; border-radius: 16px; background: var(--bg-card); box-shadow: 0 0 0 1px var(--border-light); }
+.ms-row { padding: 0 0 18px; }
+.ms-name { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; min-width: 0; overflow-wrap: anywhere; }
+.ms-name i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--border-focus); flex: 0 0 14px; }
+.ms-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px 8px; }
+.ms-boxes.one { grid-template-columns: minmax(90px, 130px); }
+.ms-boxes label > span { display: block; text-align: center; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 4px; }
+.ms-boxes .input-field { width: 100%; min-width: 0; height: 46px; padding: 0 4px; text-align: center; font-size: 16px; font-weight: 600; }
+.ms-boxes .input-field.ms-price { height: 38px; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+.ms-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--text-secondary); } .ms-total b { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+.ms-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; min-height: 130px; text-align: center !important; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.ms-tick { display: flex; align-items: flex-start; gap: 10px; margin-top: 18px; font-size: 14px; line-height: 1.45; color: var(--text-primary); cursor: pointer; }
+.ms-tick input { width: 20px; height: 20px; } .ms-tick small { display: block; font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+.ms-shades h4 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.ms-chart { width: 100%; border-collapse: collapse; font-size: 15px; } .ms-chart th { text-align: left; font-size: 13px; font-weight: 500; color: var(--text-secondary); padding: 6px 4px; } .ms-chart td { padding: 9px 4px; color: var(--text-primary); } .ms-chart td:first-child { font-weight: 600; }
+.ms-fill .input-field { width: 100%; height: 56px; text-align: center; font-size: 22px; font-weight: 600; }
+/* A tablet: the colour's name beside its boxes. */
+@container ms (min-width: 560px) {
+  .ms-row { display: grid; grid-template-columns: minmax(84px, 130px) minmax(0, 1fr); gap: 14px; align-items: end; }
+  .ms-row:has(.flat) { align-items: center; padding-bottom: 10px; }
+  .ms-row .ms-name { margin: 0 0 12px; } .ms-row:has(.flat) .ms-name { margin: 0; }
+  .ms-row:has(.flat) ~ .ms-row .flat label > span { display: none; }   /* up to six sizes: their names are said once */
+  .ms-h + .ms-row:has(.flat) { align-items: end; } .ms-h + .ms-row:has(.flat) .ms-name { margin-bottom: 12px; }
+}
+@container up (min-width: 620px) and (max-width: 940px) {
+  .up-board { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; max-width: none; }
+  .up-box, .up-box:first-child { grid-row: auto; aspect-ratio: 3 / 4; }
+}
+/* A computer: what you choose on the left, the stock it makes on the right, in view while you choose. */
+@container ms (min-width: 860px) {
+  .ms-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 44px; align-items: start; }
+  .ms-stock { position: sticky; top: 0; }
+  .ms-stock > section { padding: 22px 24px; }
+}
+/* ---------- Photos by colour: one row of colours, to swipe on a phone ---------- */
+.up-colours > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.up-colours span { font-size: 13.5px; color: var(--text-secondary); white-space: nowrap; }
+.up-colour-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.up-colour { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--border-focus); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 14.5px; font-weight: 500; white-space: nowrap; cursor: pointer; flex: 0 0 auto; }
+.up-colour i { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, .5); flex: 0 0 20px; }
+.up-colour svg { color: #16A34A; }
+.up-colour.on { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-card); font-weight: 600; } .up-colour.on svg { color: inherit; }
+@media (max-width: 640px) {
+  .ms { gap: 22px; } .ms-grid, .ms-col { gap: 30px; }
+  .ms-stock > section { padding: 0; background: none; box-shadow: none; }
+  .ms-sizes { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+  .up-colour-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 12px; scroll-padding: 12px; overscroll-behavior-x: contain; }
+  .ms .up-foot-say:empty { display: none; }
+  .ms-near > div { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 5px 14px; overscroll-behavior-x: contain; }
+}
+/* Nothing added yet: one wide place to drop photos or press, not a small box in a lot of empty space. */
+.up-tiles:has(> .add:only-child) { display: block; }
+.up-tile.add:only-child { aspect-ratio: auto; width: 100%; height: 132px; gap: 2px; }
+.up-tile.add:only-child span { font-size: 14.5px; font-weight: 600; color: var(--text-primary); }
+.up-tile.add:not(:only-child) small { display: none; }
+@media (hover: none) { .up-tile.add small { display: none; } }
+@media (max-width: 640px) { .up-tile.add:only-child { height: 64px; flex-direction: row; gap: 8px; } .up-tile.add:only-child svg { margin: 0; } }
+/* ---------- A wide computer screen: the whole width is used (owner, 10 Dec 2026: "why did you leave space on desktop") ---------- */
+@container up (min-width: 1300px) {
+  .up-page.split { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 44px; }
+  .up-board { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto; gap: 16px; }
+  .up-box, .up-box:first-child { grid-row: auto; aspect-ratio: 3 / 4; max-height: max(340px, calc(100vh - 430px)); width: 100%; }
+  .up-box .up-pick strong, .up-box:first-child .up-pick strong { font-size: 16px; }
+  .up-box .up-pick small, .up-box .up-pick em { font-size: 13px; }
+  .up-tile.add:only-child { height: 190px; }
+  .up-tiles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+@container ms (min-width: 1300px) {
+  .ms-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.45fr); grid-template-rows: auto 1fr; gap: 36px 52px; }
+  .ms-col:not(.ms-stock) { display: contents; }
+  .ms-col:not(.ms-stock) > section { grid-column: 1; }
+  .ms-col:not(.ms-stock) > section:last-child { grid-column: 2; grid-row: 1 / span 2; }
+  .ms-stock { grid-column: 3; grid-row: 1 / span 2; }
+  .ms-swatches { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 18px 8px; }
+  .ms-sw { font-size: 13px; } .ms-sw i { width: 52px; height: 52px; }
+  .ms-sizes { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+}
+@container (min-width: 1300px) {
+  .pv-grid { grid-template-columns: minmax(300px, 420px) minmax(0, 1fr) 320px; gap: 48px; }
+  .pv-details { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px 56px; align-content: start; }
+  .pv-details > div:first-child { grid-column: 1 / -1; }
+}
+
+/* ---------- Platform Console: every shop's photo limit (PhotoLimitsPage, 10 Dec 2026) ---------- */
+.lim { display: grid; gap: 20px; align-content: start; width: 100%; }
+.lim p { margin: 0; text-align: left; }
+/* Beside the title, not at the right edge: the app's messages appear there and would cover it. */
+.lim-head { display: flex; align-items: center; gap: 14px 48px; flex-wrap: wrap; }
+.lim-head h1 { margin: 0; font-size: 22px; }
+.lim-head p { margin-top: 3px; font-size: 14px; color: var(--text-secondary); }
+.lim-new { display: inline-flex; align-items: center; gap: 16px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--bg-hover); color: var(--text-primary); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.lim-new b { font-weight: 600; font-size: 16px; }
+.lim-new em { font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+.lim-find { position: relative; display: block; max-width: 380px; }
+.lim-find svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); }
+.lim-find .input-field { width: 100%; height: 46px; padding-left: 42px; }
+.lim-none { font-size: 14.5px; color: var(--text-secondary); padding: 20px 0; }
+.lim-table { width: 100%; border-collapse: collapse; font-size: 15px; color: var(--text-primary); }
+.lim-table th { text-align: left; font-size: 13px; font-weight: 500; color: var(--text-secondary); padding: 0 24px 10px 0; background: none; text-transform: none; letter-spacing: 0; }
+.lim-table td { padding: 13px 24px 13px 0; vertical-align: middle; }
+.lim-table td:first-child { width: 34%; }
+.lim-table td:nth-child(2) { width: 32%; }
+.lim-table th:last-child, .lim-table td:last-child { width: 96px; padding-right: 0; text-align: right; }
+.lim-table b, .lim-list b { font-weight: 600; }
+.lim-table small, .lim-list small { display: block; font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+.lim-table td:nth-child(3) small { display: inline; font-size: 14px; }
+.lim .lim-bad { color: #B45309; font-weight: 600; }
+[data-theme='dark'] .lim .lim-bad { color: #F5B544; }
+.lim-table button { min-height: 38px; }
+.lim-bar { display: block; height: 7px; margin-top: 8px; border-radius: 4px; background: var(--bg-hover); overflow: hidden; max-width: 420px; }
+.lim-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent-primary); }
+.lim-bar i.near { background: #D98E12; }
+.lim-bar i.full { background: #DC2626; }
+.lim-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lim-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
+.lim-list button > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lim-list svg { color: var(--text-secondary); flex: 0 0 auto; }
+.lim-edit > span { display: block; margin-bottom: 6px; font-size: 14px; color: var(--text-primary); }
+.lim-edit .input-field { width: 100%; height: 56px; text-align: center; font-size: 22px; font-weight: 600; }
+.lim-edit .input-field::placeholder { font-size: 17px; font-weight: 400; }
+.cp-sheet dl { margin: 0; display: grid; gap: 10px; font-size: 14.5px; }
+.cp-sheet dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.cp-sheet dt { color: var(--text-secondary); }
+.cp-sheet dd { margin: 0; font-weight: 600; color: var(--text-primary); }
+@media (max-width: 600px) { .lim-head { display: grid; } .lim-new { justify-content: space-between; width: 100%; } }
+
+/* ---------- Console: the warning before a shop is deleted (ClientDangerZone, 10 Dec 2026) ---------- */
+.del { display: grid; gap: 14px; }
+.del-live { display: flex; align-items: flex-start; gap: 10px; padding: 13px 14px; border-radius: 12px; background: rgba(220, 38, 38, .1); }
+.cp-sheet-body .del-live, .cp-sheet-body .del-live b { color: #B91C1C; }
+[data-theme='dark'] .cp-sheet-body .del-live, [data-theme='dark'] .cp-sheet-body .del-live b { color: #FCA5A5; }
+.del-live svg { flex: 0 0 auto; margin-top: 1px; }
+.del-goes { list-style: none; margin: -4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.del label > span { display: block; margin-bottom: 6px; font-size: 14px; color: var(--text-secondary); }
+.del label b { color: var(--text-primary); user-select: all; overflow-wrap: anywhere; }
+.del .input-field { width: 100%; height: 48px; font-size: 16px; }
+.del-wait { display: flex; align-items: center; gap: 8px; min-height: 90px; justify-content: center; }
+.cp-sheet-foot .btn-danger { display: flex; align-items: center; gap: 8px; }
+.cp-sheet-foot .btn-danger:disabled { opacity: .45; cursor: not-allowed; }

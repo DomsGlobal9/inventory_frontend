@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { AlertTriangle, Ban, Trash2, Loader2, RotateCcw } from 'lucide-react';
 import {
   useSetClientSuspended, useClientDeletionPreview, useDeleteClient
 } from '../../hooks/admin/useAdminConsole';
+import BottomSheet from '../common/BottomSheet';
 
 /**
  * Suspending and erasing a client.
@@ -17,107 +17,58 @@ import {
  * -- is temporary. Deleting to solve a billing problem destroys a shop's records forever.
  */
 
-/**
- * The confirmation that requires typing the client id.
- *
- * Not a checkbox and not an "are you sure": both are dismissed reflexively by anyone who does
- * this more than once. Typing the id makes it impossible to erase the WRONG tenant while
- * meaning to erase a real one -- the mistake actually worth defending against here, since the
- * person clicking has already decided to delete something.
- */
-function DeleteDialog({ clientId, preview, busy, onCancel, onConfirm }) {
-  const [typed, setTyped] = useState('');
-  const matches = typed === clientId;
+const DAY = 24 * 60 * 60 * 1000;
+/** "today", "yesterday", "5 days ago"; null when it never happened. */
+function since(date) {
+  if (!date) return null;
+  const days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / DAY);
+  return days <= 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+}
+const count = (n, one, many = `${one}s`) => (n > 0 ? `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}` : null);
 
-  const row = (label, value) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', padding: '4px 0' }}>
-      <span style={{ color: 'var(--text-secondary)' }}>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
+/**
+ * The warning before a shop is erased (made clear on 10 Dec 2026, owner: "warn before deleting").
+ *
+ * It names the SHOP, says if somebody is still working there, what goes (only what there is), and what else is switched
+ * off. "Suspend instead" is offered every time: it can be undone, and is the right answer to nearly every reason for being
+ * here. The id must be typed: a tick or an "are you sure" is pressed without reading, and the mistake worth stopping is
+ * erasing the WRONG shop.
+ */
+function DeleteDialog({ clientId, preview, failed, suspended, busy, onCancel, onSuspend, onConfirm }) {
+  const [typed, setTyped] = useState('');
+  const ready = typed.trim() === clientId && !!preview && !busy;
+  const name = preview?.shopName || clientId;
+  const sold = since(preview?.lastOrderAt), seen = since(preview?.lastSeenAt);
+  const inUse = [preview?.lastOrderAt, preview?.lastSeenAt].some(d => d && Date.now() - new Date(d).getTime() < 30 * DAY);
+  const goes = preview ? [
+    count(preview.products, 'product'), count(preview.orders, 'order'), count(preview.payments, 'payment'), count(preview.users, 'staff login'),
+    count(preview.locations, 'store'), count(preview.suppliers, 'supplier'), count(preview.purchaseOrders, 'purchase order'), count(preview.offers, 'offer'),
+    count(preview.shopifyOrdersWaiting, 'Shopify order waiting', 'Shopify orders waiting')
+  ].filter(Boolean) : [];
+  const also = preview ? [
+    preview.alsoSwitchedOff?.length > 0 && `${preview.alsoSwitchedOff.join(' and ')} ${preview.alsoSwitchedOff.length === 1 ? 'is' : 'are'} switched off for this shop. What they hold is kept there.`,
+    preview.shopIsLive && 'Their online shop closes at once, and its links stop working.',
+    preview.boutiqueAccount && `The boutique ${preview.boutiqueAccount} is disconnected. Its fabrics, materials and held cloth here are deleted too.`
+  ].filter(Boolean) : [];
 
   return (
-    createPortal(<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
-      onClick={busy ? undefined : onCancel}>
-      <div data-sheet role="dialog" aria-modal="true" onClick={e => e.stopPropagation()} style={{
-        background: 'var(--bg-card)', border: '1px solid var(--accent-danger, #ef4444)',
-        borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '520px', maxHeight: '85vh', overflowY: 'auto'
-      }}>
-        <h3 style={{ margin: '0 0 6px', fontSize: '19px', display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--accent-danger,#ef4444)' }}>
-          <Trash2 size={20} /> Erase {clientId}
-        </h3>
-        <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          This removes the workspace and everything in it from the database. There is no undo,
-          no archive and no backup taken by this action.
-        </p>
-
-        {/* The abstraction made concrete. "Delete this client" is easy to click; "1,204
-            products and 87 orders" is the last moment anyone notices they are on the wrong
-            tenant's page. */}
-        <div style={{ background: 'var(--bg-input)', borderRadius: '10px', padding: '14px 16px', marginBottom: '18px' }}>
-          <div style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '.05em', color: 'var(--text-muted)', marginBottom: '8px' }}>
-            WHAT WILL BE DESTROYED
-          </div>
-          {preview ? (
-            <>
-              {row('Staff accounts', preview.users)}
-              {row('Products', preview.products)}
-              {row('Variants', preview.variants)}
-              {row('Sales orders', preview.orders)}
-              {row('Payments recorded', preview.payments ?? 0)}
-              {row('Purchase orders', preview.purchaseOrders)}
-              {row('Stock movements', preview.transactions)}
-              {row('Locations', preview.locations)}
-              {row('Suppliers', preview.suppliers)}
-              {row('Offers', preview.offers ?? 0)}
-              {row('Times an offer was used', preview.offerUses ?? 0)}
-              {row('Shopify orders waiting', preview.shopifyOrdersWaiting ?? 0)}
-              {preview.boutiqueAccount && (
-                <p data-testid="delete-boutique-note" style={{ margin: '10px 0 0', fontSize: '13px', color: 'var(--accent-danger, #ef4444)', lineHeight: 1.5 }}>
-                  The boutique {preview.boutiqueAccount} is connected. Its fabrics, materials and held cloth in this shop are deleted too, and the boutique app is disconnected until ScaleEzy enables it again.
-                </p>
-              )}
-            </>
-          ) : (
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', fontSize: '13px', color: 'var(--text-muted)' }}>
-              <Loader2 size={14} className="animate-spin" /> Counting…
-            </div>
-          )}
+    <BottomSheet title={`Delete ${name}?`} onClose={busy ? () => {} : onCancel} foot={<>
+      <button type="button" className="btn-danger" disabled={!ready} onClick={() => onConfirm(typed.trim())}>{busy ? <><Loader2 size={17} className="animate-spin" /> Deleting. Keep this open</> : 'Delete for ever'}</button>
+      {!suspended && <button type="button" className="btn-secondary" disabled={busy} onClick={onSuspend}>Suspend instead</button>}
+    </>}>
+      {failed ? <p>The shop could not be read just now, so it cannot be deleted. Close this and try again.</p> : !preview ? <p className="del-wait"><Loader2 size={16} className="animate-spin" /> Looking at what is there</p> : (
+        <div className="del">
+          {inUse && <p className="del-live" data-testid="delete-in-use"><AlertTriangle size={20} aria-hidden="true" /><span><b>This shop is in use.</b> {[sold && `Last order ${sold}`, seen && `${sold ? 'last' : 'Last'} signed in ${seen}`].filter(Boolean).join(', ')}.</span></p>}
+          <p><b>This cannot be undone.</b> {goes.length ? 'All of this is erased:' : 'The shop has nothing in it yet.'}</p>
+          {goes.length > 0 && <ul className="del-goes">{goes.map(g => <li key={g}>{g}</li>)}</ul>}
+          {also.map(a => <p key={a} {...(a.startsWith('The boutique') ? { 'data-testid': 'delete-boutique-note' } : {})}>{a}</p>)}
+          {!suspended && <p>To stop them signing in and keep everything, suspend the shop instead.</p>}
+          <label><span>Type <b>{clientId}</b> to delete it</span>
+            <input className="input-field" value={typed} onChange={e => setTyped(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} disabled={busy} />
+          </label>
         </div>
-
-        <label style={{ display: 'block', fontSize: '13px', marginBottom: '8px', color: 'var(--text-secondary)' }}>
-          Type <strong style={{ fontFamily: 'ui-monospace,Menlo,monospace', color: 'var(--text-primary)' }}>{clientId}</strong> to confirm
-        </label>
-        <input
-          className="input-field" value={typed} onChange={e => setTyped(e.target.value)}
-          placeholder={clientId} autoComplete="off" spellCheck={false}
-          style={{ width: '100%', marginBottom: '18px', fontFamily: 'ui-monospace,Menlo,monospace' }}
-        />
-
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button
-            onClick={() => onConfirm(typed)}
-            disabled={!matches || busy || !preview}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '42px', padding: '0 18px',
-              borderRadius: '8px', fontWeight: 600, cursor: matches && !busy ? 'pointer' : 'not-allowed',
-              border: 'none',
-              background: matches && !busy ? 'var(--accent-danger,#ef4444)' : 'var(--bg-input)',
-              color: matches && !busy ? '#fff' : 'var(--text-muted)'
-            }}
-          >
-            {busy ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
-            {/* Named, because it takes a while: dozens of statements against a database in
-                another region, and a silent pause here invites a second click on the most
-                destructive button in the product. */}
-            {busy ? 'Erasing — do not close this…' : 'I understand, erase this client'}
-          </button>
-          <button className="btn-secondary" onClick={onCancel} disabled={busy} style={{ minHeight: '42px' }}>
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>, document.body)
+      )}
+    </BottomSheet>
   );
 }
 
@@ -127,7 +78,7 @@ export default function ClientDangerZone({ clientId, suspended }) {
 
   const [confirmSuspend, setConfirmSuspend] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const { data: preview } = useClientDeletionPreview(clientId, confirmDelete);
+  const { data: preview, isError: previewFailed, isFetching } = useClientDeletionPreview(clientId, confirmDelete);
 
   const doDelete = async (confirmation) => {
     await remove.mutateAsync({ clientId, confirmation });
@@ -214,7 +165,11 @@ export default function ClientDangerZone({ clientId, suspended }) {
       {confirmDelete && (
         <DeleteDialog
           clientId={clientId}
-          preview={preview}
+          // Never yesterday's numbers: an answer still being read again is not shown.
+          preview={isFetching ? null : preview}
+          failed={previewFailed && !isFetching}
+          suspended={suspended}
+          onSuspend={() => { setConfirmDelete(false); suspend.mutate({ clientId, suspended: true }); }}
           busy={remove.isPending}
           onCancel={() => setConfirmDelete(false)}
           onConfirm={doDelete}

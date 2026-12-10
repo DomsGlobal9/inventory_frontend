@@ -1,16 +1,14 @@
 import { gstPriceTrap } from '../components/products/GstHelp';
 import React, { useState, useEffect } from 'react';
-import TickWarning from '../components/common/TickWarning';
-import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, ArrowLeft } from 'lucide-react';
+import { ChevronRight, ArrowLeft, Check, Plus, Package } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { hasPartPaise, PAISA_MESSAGE } from '../utils/money';
 import { useProduct } from '../context/ProductContext';
 import { useCatalogData } from '../hooks/useCatalogConfig';
 import { useSuppliers } from '../hooks/useSuppliers';
 import Select from '../components/common/Select';
-import { useMediaQuery } from '../hooks/useMediaQuery';
+import BottomSheet from '../components/common/BottomSheet';
 import { shadesOf, shadeCodeFor, colorInfoFor } from '../utils/colorOptions';
 import HowItIsSold from '../components/products/HowItIsSold';
 import { whatOf } from '../components/products/WhatAreYouAdding';
@@ -18,6 +16,25 @@ import { useFabrics } from '../hooks/useFabrics';
 import { isMeasured, priceProblem, unitOf } from '../lib/units';
 
 const FREE_SIZE = 'Free Size';
+
+/** Is this colour light enough to need a dark tick on it? */
+const isPale = (hex) => {
+  const h = String(hex || '').replace('#', ''); const full = h.length === 3 ? [...h].map(c => c + c).join('') : h;
+  const n = parseInt(full, 16); if (full.length !== 6 || Number.isNaN(n)) return false;
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 165;
+};
+
+/** A colour's shades, without the one that is the colour itself ("Green" was offered twice). */
+const shadesFor = (c) => shadesOf(c).filter(s => s.hex !== String(c.value || '').toLowerCase());
+
+/** A colour to tap: its name is always under it, and one tap picks it (it took a double-click, which a phone has not got). */
+function Swatch({ name, value, on, onTap }) {
+  return (
+    <button type="button" className={`ms-sw${on ? ' on' : ''}${isPale(value) ? ' pale' : ''}`} aria-pressed={on} onClick={onTap}>
+      <i style={{ background: value }} aria-hidden="true">{on && <Check size={20} strokeWidth={3} />}</i>{name}
+    </button>
+  );
+}
 
 /**
  * What each category is measured by, and the figures for each size.
@@ -90,10 +107,10 @@ export default function Measurements() {
   const unit = unitOf(selling.soldBy);
   const perUnit = isFabric && selling.soldBy && selling.soldBy !== 'PIECE' ? ` per ${unit.one}` : '';
   const stockWord = isFabric ? unit.many[0].toUpperCase() + unit.many.slice(1) : null;
-  // Phones get a stacked version of the units matrix; everything wider keeps the table.
-  const isNarrowScreen = useMediaQuery('(max-width: 768px)');
-  const [activeColor, setActiveColor] = useState(null);
-  const [showSizeChart, setShowSizeChart] = useState(false);
+  const [sheet, setSheet] = useState(null);       // 'chart' | 'shades' | 'fill' | 'gst'
+  const [fill, setFill] = useState('');
+  const [lastColour, setLastColour] = useState(null); // the colour tapped last: its shades show under the colours
+  const [gstKept, setGstKept] = useState(null);   // the price the shop said to keep when asked about GST
   const { sizesFor, colors: COLORS_PALETTE } = useCatalogData();
 
   // Which chart and which sizes this product should be offered, from the category chosen on
@@ -143,7 +160,7 @@ export default function Measurements() {
     const current = productData.selectedSizes;
     const updated = current.includes(size)
       ? current.filter(s => s !== size)
-      : [...current, size];
+      : [...current, size].sort((a, b) => SIZES.indexOf(a) - SIZES.indexOf(b));   // S M L XL, whatever was tapped first
     updateProductData('selectedSizes', updated);
   };
   
@@ -162,11 +179,6 @@ export default function Measurements() {
     const updated = current.includes(shadeCode)
       ? current.filter(c => c !== shadeCode)
       : [...current, shadeCode];
-    updateProductData('selectedColors', updated);
-  };
-
-  const removeColor = (colorCode) => {
-    const updated = productData.selectedColors.filter(c => c !== colorCode);
     updateProductData('selectedColors', updated);
   };
 
@@ -201,487 +213,203 @@ export default function Measurements() {
     });
   };
 
+  const picked = productData.selectedColors, sizes = productData.selectedSizes;
+  // Chosen shades stand beside the plain colours, so everything picked is seen in one place.
+  const shadesPicked = picked.filter(code => !COLORS_PALETTE.some(c => c.code === code));
+  const price = Number(productData.price), cost = Number(productData.costPrice);
+  const priceWrong = (measured && productData.price !== '' && productData.price != null && priceProblem(productData.price, selling.soldBy))
+    || (hasPartPaise(productData.price) ? PAISA_MESSAGE : null);
+  const amount = (v) => (measured ? Number(String(v || 0).replace(',', '.')) || 0 : parseInt(v || 0, 10) || 0);
+  const total = Math.round(picked.reduce((t, c) => t + sizes.reduce((s, z) => s + amount(productData.units[c]?.[z]), 0), 0) * 100) / 100;
+  const pieces = (n) => (isFabric || measured ? `${n} ${(stockWord ?? 'Metres').toLowerCase()}` : `${n} piece${n === 1 ? '' : 's'}`);
+  const gstTrap = gstPriceTrap(productData.price, productData.taxSlabbed);
+
+  /** The same number in every box: in the empty ones only, or in all of them. */
+  const fillAll = (over) => {
+    const units = { ...productData.units };
+    for (const c of picked) { units[c] = { ...(units[c] || {}) }; for (const z of sizes) if (over || !units[c][z]) units[c][z] = fill; }
+    updateProductData('units', units); setSheet(null); setFill('');
+  };
+
+  const goOn = () => {
+    // Said here rather than two steps later: publishing is blocked without these anyway.
+    if (!sizes.length) return toast.error(isFabric ? 'Something went wrong with this fabric. Go back to step 1 and choose it again.' : 'Pick at least one size.');
+    if (!picked.length) return toast.error('Pick at least one colour.');
+    if (!(price > 0)) return toast.error('Set the price you sell at.');
+    // The database would round 12.345 to 12.35 without a word; say so here instead.
+    if (hasPartPaise(productData.price) || hasPartPaise(productData.costPrice)) return toast.error(PAISA_MESSAGE);
+    // A stitched piece priced where 18% leaves the shop less than a lower price would (30 Nov 2026): asked once per price.
+    if (gstTrap && gstKept !== productData.price) return setSheet('gst');
+    return navigate('/add/upload');
+  };
+
+  /*
+   * 10 Dec 2026, from the owner's mockup ("the colour swatches and size boxes, everything is messy"). What is chosen on the
+   * left and the stock it makes on the right; on a phone, one after the other. Laid out for the room the page has. The stock
+   * of a colour is one block of small boxes, its sizes side by side: three colours in four sizes were twelve long rows.
+   */
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '16px', position: 'relative' }}>
-      
-      {/* Top Navigation */}
-      <div style={{ display: 'flex', justifyContent: 'flex-start', flexShrink: 0 }}>
-        <button 
-          className="btn-secondary" 
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', border: 'none', paddingLeft: 0 }}
-          onClick={() => navigate('/add/general')}
-        >
-          <ArrowLeft size={16} />
-          BACK
-        </button>
-      </div>
-      
-      {/* Size Chart Modal */}
-      {showSizeChart && (
-        createPortal(<div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }} onClick={(e) => { if (e.target === e.currentTarget) setShowSizeChart(false); }}>
-          <div className="glass-panel" data-sheet role="dialog" aria-modal="true" aria-label="Size chart" style={{ width: '600px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '32px', backgroundColor: 'var(--bg-card)' }}>
-            <h2 style={{ fontSize: '24px', marginBottom: '4px' }}>{sizeChart.title} (Inches)</h2>
-            <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: 0, marginBottom: '16px' }}>
-              A starting point, not a standard. Your own sizes live in Settings under Catalog
-              Configuration, where you can rename them or add your own per category.
-            </p>
-            <div style={{ maxHeight: '46vh', overflowY: 'auto' }}>
-              <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
-                    {sizeChart.columns.map(col => (
-                      <th key={col} style={{ padding: '8px', position: 'sticky', top: 0, background: 'var(--bg-card)' }}>{col}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sizeChart.rows.map(row => (
-                    <tr key={row[0]} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                      {row.map((cell, i) => (
-                        <td key={i} style={{ padding: '8px' }}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
-              <button className="btn-primary" onClick={() => setShowSizeChart(false)}>CLOSE</button>
-            </div>
-          </div>
-        </div>, document.body)
-      )}
+    <div className="animate-fade-in ms">
+      <HowItIsSold value={selling} onChange={(v) => updateProductData('selling', v)} />
 
-      {/* Main Content Area */}
-      <div className="glass-panel add-measure-panel" style={{ padding: '32px', display: 'flex', flexDirection: 'column', gap: '32px' }}>
-        <style>{'@media (max-width: 720px) { .add-measure-panel { padding: 16px !important; gap: 20px !important; } .how-sold { padding: 14px !important; } }'}</style>
-        
-        {/* How it is sold: only while the shop sells by the metre (PLAN-fabrics.md). */}
-        <HowItIsSold value={selling} onChange={(v) => updateProductData('selling', v)} />
-
-        {/* ROW 1: Price and Sizes */}
-        <div className="mobile-col" style={{ display: 'flex', gap: '32px' }}>
-          <div style={{ width: '170px' }}>
-            <label className="input-label">You sell at (₹{perUnit})</label>
-            <input 
-              type="number" 
-              className="input-field" 
-              placeholder="e.g. 1250"
-              value={productData.price}
-              onChange={(e) => updateProductData('price', e.target.value)} 
-              aria-invalid={hasPartPaise(productData.price) || undefined}
-            />
-            {/* A stitched piece priced where 18% leaves the shop less than a lower price would (30 Nov 2026). */}
-            <TickWarning show={!!gstPriceTrap(productData.price, productData.taxSlabbed)} style={{ width: 'min(420px, 80vw)' }}>{gstPriceTrap(productData.price, productData.taxSlabbed)}</TickWarning>
-            {measured && productData.price !== '' && productData.price != null && priceProblem(productData.price, selling.soldBy) ? (
-              <div role="alert" style={{ fontSize: '11px', color: 'var(--accent-danger)', marginTop: '4px' }}>{priceProblem(productData.price, selling.soldBy)}</div>
-            ) : hasPartPaise(productData.price) && (
-              <div role="alert" style={{ fontSize: '11px', color: 'var(--accent-danger)', marginTop: '4px' }}>{PAISA_MESSAGE}</div>
-            )}
-          </div>
-
-          {/* Asked for here because not asking is what produced stock the system believed was
-              free. A shop holding 50 sarees at no cost that received one more at 4,999 had the
-              saree valued at 98 rupees -- the 4,999 was averaged across 51 pieces, 50 of which
-              were recorded as costing nothing. Optional, and the hint says what it is for
-              rather than nagging. */}
-          <div style={{ width: '170px' }}>
-            <label className="input-label">You pay (₹{perUnit})</label>
-            <input
-              type="number"
-              className="input-field"
-              placeholder="what you paid"
-              value={productData.costPrice}
-              onChange={(e) => updateProductData('costPrice', e.target.value)}
-              aria-invalid={hasPartPaise(productData.costPrice) || undefined}
-            />
-            {hasPartPaise(productData.costPrice) && (
-              <div role="alert" style={{ fontSize: '11px', color: 'var(--accent-danger)', marginTop: '4px' }}>{PAISA_MESSAGE}</div>
-            )}
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-              {Number(productData.costPrice) > 0 && Number(productData.price) > 0
-                ? `you keep ${(((Number(productData.price) - Number(productData.costPrice)) / Number(productData.price)) * 100).toFixed(0)}% of what you sell it for`
-                : 'Optional. Used for profit and stock value.'}
+      <div className="ms-grid">
+        <div className="ms-col">
+          <section>
+            <h2>Price</h2>
+            <div className="ms-prices">
+              <label><span>You sell at (₹{perUnit})</span>
+                <input type="number" inputMode="decimal" className="input-field" placeholder="e.g. 1250" value={productData.price}
+                  onChange={(e) => updateProductData('price', e.target.value)} aria-invalid={!!priceWrong || undefined} />
+              </label>
+              {/* Asked because not asking produced stock the system believed was free. */}
+              <label><span>You pay (₹{perUnit})</span>
+                <input type="number" inputMode="decimal" className="input-field" placeholder="what you paid" value={productData.costPrice}
+                  onChange={(e) => updateProductData('costPrice', e.target.value)} aria-invalid={hasPartPaise(productData.costPrice) || undefined} />
+              </label>
             </div>
-          </div>
+            {priceWrong || hasPartPaise(productData.costPrice)
+              ? <p role="alert" className="ms-bad">{priceWrong || PAISA_MESSAGE}</p>
+              : <p className="ms-hint">{cost > 0 && price > 0
+                ? (price > cost ? <>You keep <b>₹{(Math.round((price - cost) * 100) / 100).toLocaleString('en-IN')}</b> on each{measured ? ` ${unit.one}` : ''}</> : 'You sell it for no more than you paid')
+                : 'What you pay is optional. It shows your profit.'}</p>}
+            <div className="ms-supplier"><span id="ms-supplier">Supplier <small>Optional</small></span>
+              {/* This Select builds its list from <option> CHILDREN and hands onChange a mock event, not a bare value. */}
+              <Select aria-labelledby="ms-supplier" value={productData.supplierId} onChange={(e) => updateProductData('supplierId', e.target.value)}>
+                <option value="">Not from a supplier</option>
+                {suppliers.map(sup => <option key={sup.id} value={sup.id}>{sup.name}</option>)}
+              </Select>
+            </div>
+          </section>
 
-          {/* The supplier link was created only when a purchase order was raised, so every
-              supplier's item list stayed empty until you had already ordered from them, and
-              reordering could not suggest who to buy from. */}
-          <div style={{ width: '200px' }}>
-            <label className="input-label">Supplier</label>
-            {/* This Select builds its list from <option> CHILDREN and hands onChange a mock
-                event, not a bare value -- passing it an options array rendered an empty
-                dropdown that still looked correct on the page. */}
-            <Select
-              value={productData.supplierId}
-              onChange={(e) => updateProductData('supplierId', e.target.value)}
-            >
-              <option value="">Not from a supplier</option>
-              {suppliers.map(sup => (
-                <option key={sup.id} value={sup.id}>{sup.name}</option>
-              ))}
-            </Select>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-              Optional. Lets you reorder without retyping.
+          {/* Fabric has no sizes: left out (the size is Free Size behind the scenes). */}
+          {!isFabric && (
+            <section>
+              <div className="ms-h"><h2>Sizes</h2>{!oneSize && <button type="button" className="ms-link" onClick={() => setSheet('chart')}>Size chart</button>}</div>
+              {oneSize
+                ? <p className="ms-one"><b>{FREE_SIZE}</b> {measured ? 'Cloth has no sizes' : 'A saree is one size'}</p>
+                : (
+                  <div className="ms-sizes" role="group" aria-label="Sizes">
+                    {SIZES.map(size => {
+                      const on = sizes.includes(size);
+                      return <button key={size} type="button" aria-pressed={on} className={on ? 'on' : ''} onClick={() => toggleSize(size)}>{size}</button>;
+                    })}
+                  </div>
+                )}
+            </section>
+          )}
+
+          <section>
+            <div className="ms-h"><h2>Colours</h2>{picked.length > 0 && <span className="ms-count">{picked.length} picked</span>}</div>
+            <div className="ms-swatches" role="group" aria-label="Colours">
+              {COLORS_PALETTE.map(c => <Swatch key={c.code} name={c.name} value={c.value} on={isColorSelected(c.code)} onTap={() => { toggleBaseColor(c); setLastColour(c); }} />)}
+              {shadesPicked.map(code => { const info = getColorInfo(code); return <Swatch key={code} name={info.name} value={info.value} on onTap={() => updateProductData('selectedColors', picked.filter(x => x !== code))} />; })}
+              <button type="button" className="ms-sw more" onClick={() => setSheet('shades')}><i aria-hidden="true"><Plus size={20} /></i>All shades</button>
             </div>
-          </div>
-          
-          {/* Fabric has no sizes: the column is left out (the size is Free Size behind the scenes). */}
-          <div style={{ flex: 1, ...(isFabric ? { display: 'none' } : {}) }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <label className="input-label" style={{ marginBottom: 0 }}>Available Sizes</label>
-              {!oneSize && (
-                <button
-                  onClick={() => setShowSizeChart(true)}
-                  style={{ fontSize: '12px', color: 'var(--accent-gold)', borderBottom: '1px solid var(--accent-gold)' }}
-                >
-                  Size chart ?
-                </button>
-              )}
-            </div>
-            {oneSize ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
-                <div style={{
-                  padding: '10px 20px',
-                  border: '1px solid var(--text-primary)',
-                  borderRadius: '4px',
-                  background: 'var(--text-primary)',
-                  color: 'var(--bg-dark)',
-                  fontSize: '13px',
-                  fontWeight: '500'
-                }}>
-                  {FREE_SIZE}
+            {/* The shades of the colour just tapped, by name: maroon is found under red without opening anything. */}
+            {lastColour && shadesFor(lastColour).length > 0 && (
+              <div className="ms-near">
+                <p>Shades of {lastColour.name}</p>
+                <div role="group" aria-label={`${lastColour.name} shades`}>
+                  {shadesFor(lastColour).map(s => <Swatch key={s.hex} name={s.name} value={s.hex} on={isColorSelected(shadeCodeFor(lastColour, s.hex))} onTap={() => toggleShade(s.hex, lastColour)} />)}
                 </div>
-                <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{measured ? 'Fabrics have no sizes. Each colour is recorded as one fabric, with stock in metres.' : 'Sarees are sold as one size'}</span>
               </div>
+            )}
+          </section>
+        </div>
+
+        <div className="ms-col ms-stock">
+          <section>
+            <div className="ms-h"><h2>{isFabric ? `Stock in ${stockWord.toLowerCase()}` : 'Stock'}</h2>
+              {!productData.isService && sizes.length * picked.length > 1 && <button type="button" className="ms-link" onClick={() => setSheet('fill')}>Fill all</button>}</div>
+            {productData.isService ? (
+              <p className="ms-empty">This is a service, so it keeps no stock.<button type="button" className="ms-link" onClick={() => navigate('/add/general')}>Change that</button></p>
+            ) : !sizes.length || !picked.length ? (
+              <p className="ms-empty"><Package size={22} aria-hidden="true" />{isFabric || oneSize ? 'Pick a colour' : !sizes.length && !picked.length ? 'Pick sizes and colours' : !sizes.length ? 'Pick a size' : 'Pick a colour'}, then type how many you have.</p>
             ) : (
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
-                {SIZES.map(size => {
-                  const selected = productData.selectedSizes.includes(size);
+              <>
+                {picked.map(code => {
+                  const info = getColorInfo(code);
                   return (
-                    <button
-                      key={size}
-                      onClick={() => toggleSize(size)}
-                      style={{
-                        width: '40px', height: '40px',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        border: `1px solid ${selected ? 'var(--text-primary)' : 'var(--border-light)'}`,
-                        borderRadius: '4px',
-                        background: selected ? 'var(--text-primary)' : 'transparent',
-                        color: selected ? 'var(--bg-dark)' : 'var(--text-primary)',
-                        fontSize: '13px',
-                        fontWeight: '500',
-                        transition: 'all 0.2s'
-                      }}
-                    >
-                      {size}
-                    </button>
+                    <div key={code} className="ms-row" role="group" aria-label={`Stock of ${info.name}`}>
+                      <span className="ms-name"><i style={{ background: info.value }} aria-hidden="true" />{info.name}</span>
+                      <div className={`ms-boxes${sizes.length === 1 ? ' one' : sizes.length <= 6 ? ' flat' : ''}`}>
+                        {sizes.map(size => (
+                          <div key={size}>
+                            <label><span>{oneSize ? (stockWord ?? 'Pieces') : size}</span>
+                              <input type="text" inputMode={measured ? 'decimal' : 'numeric'} className="input-field" placeholder="0" aria-label={`${info.name}${oneSize ? '' : ` ${size}`}: how many`}
+                                value={productData.units[code]?.[size] || ''} onChange={(e) => handleUnitChange(size, code, e.target.value)} />
+                            </label>
+                            {productData.perVariantPricing && (
+                              <input type="text" inputMode="decimal" className="input-field ms-price" placeholder={price > 0 ? `₹${productData.price}` : '₹'} aria-label={`${info.name}${oneSize ? '' : ` ${size}`}: price`}
+                                value={productData.variantPrices?.[code]?.[size] || ''} onChange={(e) => handleVariantPriceChange(size, code, e.target.value)} />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   );
                 })}
-              </div>
+                <p className="ms-total"><span>In all</span><b>{pieces(total)}</b></p>
+              </>
             )}
-          </div>
-        </div>
-
-        {/* ROW 2: Compact Colors */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px', flexWrap: 'wrap' }}>
-            <label className="input-label" style={{ margin: 0 }}>Colours</label>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Click a colour to see its shades. Double-click to pick the colour itself.</span>
-          </div>
-          
-          {/*
-            Wraps, and the swatches refuse to be squeezed.
-            On a phone these two sat side by side with nowhere to go: the shades drawer was
-            pushed off the right edge, and the swatch grid -- a flex item with nothing
-            stopping it shrinking -- was crushed to one circle wide, so ten colours became a
-            tall vertical column down the left of the screen. flexWrap moves the drawer
-            underneath; flexShrink: 0 keeps the palette its natural width instead of
-            collapsing to make room for a sibling that has already moved away.
-          */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-            {/* Color Swatches */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', maxWidth: '300px', flexShrink: 0 }}>
-              {COLORS_PALETTE.map(color => (
-                <button
-                  key={color.code}
-                  onClick={() => setActiveColor(color)}
-                  onDoubleClick={() => toggleBaseColor(color)}
-                  title={color.name}
-                  style={{
-                    width: '28px', height: '28px', borderRadius: '50%',
-                    backgroundColor: color.value,
-                    border: `2px solid ${activeColor?.code === color.code ? 'var(--text-primary)' : isColorSelected(color.code) ? 'var(--accent-gold)' : 'var(--border-light)'}`,
-                    boxShadow: isColorSelected(color.code) ? '0 0 0 2px var(--accent-gold)' : 'none',
-                    cursor: 'pointer',
-                    transition: 'transform 0.1s'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-                  onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                />
-              ))}
-            </div>
-
-            {/* Inline Shades Drawer */}
-            {activeColor && (
-              <div className="animate-fade-in" style={{ padding: '8px 16px', background: 'var(--bg-input)', borderRadius: '6px', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', maxWidth: '100%' }}>
-                <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>{activeColor.name} Shades:</span>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  {shadesOf(activeColor).map((shade) => {
-                    const shadeCode = shadeCodeFor(activeColor, shade.hex);
-                    const selected = isColorSelected(shadeCode);
-                    return (
-                      <button
-                        key={shade.hex}
-                        onClick={() => toggleShade(shade.hex, activeColor)}
-                        // The name, so the shade can be chosen on purpose rather than by
-                        // guessing which square is which.
-                        title={shade.name}
-                        style={{
-                          width: '24px', height: '24px', borderRadius: '4px',
-                          backgroundColor: shade.hex,
-                          border: `2px solid ${selected ? 'var(--accent-gold)' : 'var(--border-light)'}`,
-                          cursor: 'pointer'
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-                {shadesOf(activeColor).length === 0 && (
-                  // A colour the shop added itself starts with no shades. The drawer used to
-                  // open empty, which reads as broken rather than as "there are none".
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    No shades yet. Add them in Settings, Catalogue.
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Selected Color Chips */}
-          {productData.selectedColors.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '16px' }}>
-              {productData.selectedColors.map(code => {
-                const info = getColorInfo(code);
-                return (
-                  <div key={code} className="animate-fade-in" style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'var(--bg-input)', padding: '4px 10px', borderRadius: '16px', border: '1px solid var(--border-light)' }}>
-                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: info.value, border: '1px solid var(--border-light)' }} />
-                    <span style={{ fontSize: '12px' }}>{info.name}</span>
-                    <button onClick={() => removeColor(code)} style={{ color: 'var(--text-secondary)', marginLeft: '4px', cursor: 'pointer' }}>✕</button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* ROW 3: Inventory Matrix Table */}
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: '8px' }}>
-          {/* A service keeps no stock: said here, where the stock would be typed (27 Nov 2026). */}
-          <TickWarning show={!!productData.isService} style={{ margin: '0 0 12px' }}>
-            This product is marked <b>a service (no stock)</b> on step 1, so stock typed below is <b>not recorded</b>. If you keep it on a shelf, go back to step 1 and untick "This is a service".
-          </TickWarning>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-            <label className="input-label" style={{ marginBottom: 0 }}>
-              {isFabric ? 'Stock by colour' : 'Stock by size and colour'} <span style={{color: 'var(--accent-gold)'}}>*</span>
-            </label>
-            {/* Off by default. Most shops sell every size of one saree at one price, and a grid
-                of price boxes nobody needs is a grid of boxes somebody mistypes. But when it is
-                real -- a plus size, a heavier zari border -- there was no way to say so, and
-                the only alternative was editing every variant afterwards, one at a time. */}
-            {productData.selectedSizes.length > 0 && productData.selectedColors.length > 0 && (
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-secondary)', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={!!productData.perVariantPricing}
-                  onChange={(e) => updateProductData('perVariantPricing', e.target.checked)}
-                  style={{ cursor: 'pointer' }}
-                />
-                {isFabric ? 'Different price per colour' : 'Different price per size or colour'}
+            {/* Off by default: most shops sell every size of one piece at one price. */}
+            {sizes.length * picked.length > 1 && (
+              <label className="ms-tick">
+                <input type="checkbox" checked={!!productData.perVariantPricing} onChange={(e) => updateProductData('perVariantPricing', e.target.checked)} />
+                <span>{isFabric || oneSize ? 'Some colours sell at a different price' : 'Some sizes or colours sell at a different price'}
+                  {productData.perVariantPricing && <small>Type it under the stock. Empty ones sell at {price > 0 ? `₹${productData.price}` : 'the price above'}.</small>}</span>
               </label>
             )}
-            <TickWarning show={!!productData.perVariantPricing} style={{ flexBasis: '100%' }}>
-              Type a price for each {isFabric ? 'colour' : 'size and colour'} in the table below. Any left empty sells at the price above.
-            </TickWarning>
-          </div>
-          
-          {(productData.selectedSizes.length === 0 || productData.selectedColors.length === 0) ? (
-            <div style={{ padding: '32px', background: 'var(--bg-input)', borderRadius: '6px', border: '1px dashed var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{isFabric ? 'Pick at least one colour above, then type its stock here.' : 'Pick at least one size and one colour above, then type the stock here.'}</span>
-            </div>
-          ) : isNarrowScreen ? (
-            /*
-              The same grid, stacked, for phones only -- the table above is untouched and is
-              still what a desktop gets.
-              A matrix wants two axes and a phone has room for one. At 375px the table was
-              500px wide inside a 270px window, with a sticky 200px label column pinned over
-              it, so the quantity box you were aiming for slid underneath the colour name as
-              soon as you scrolled sideways to reach it. Nothing was broken; it was simply
-              unusable with a thumb.
-              One card per colour, one line per size, no sideways scrolling anywhere.
-            */
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {productData.selectedColors.map(colorCode => {
-                const info = getColorInfo(colorCode);
-                return (
-                  <div key={colorCode} style={{ border: '1px solid var(--border-light)', borderRadius: '8px', background: 'var(--bg-card)', overflow: 'hidden' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px', background: 'var(--bg-input)', borderBottom: '1px solid var(--border-light)' }}>
-                      <div style={{ width: '16px', height: '16px', borderRadius: '50%', background: info.value, border: '1px solid var(--border-light)', flexShrink: 0 }} />
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)' }}>{info.name}</span>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
-                      {productData.selectedSizes.map(size => (
-                        <div
-                          key={size}
-                          style={{
-                            display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap',
-                            padding: '10px 14px', borderTop: '1px solid var(--border-light)'
-                          }}
-                        >
-                          {!isFabric && <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', minWidth: '38px', flexShrink: 0 }}>
-                            {size}
-                          </span>}
-
-                          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 0', minWidth: 0 }}>
-                            <span style={{ fontSize: '12px', color: 'var(--text-muted)', flexShrink: 0 }}>{stockWord ?? 'Pieces'}</span>
-                            <input
-                              type="text"
-                              inputMode={measured ? "decimal" : "numeric"}
-                              className="input-field"
-                              placeholder="0"
-                              title={measured ? "How many metres (12.5 = 12 m 50 cm)" : "How many pieces"}
-                              value={productData.units[colorCode]?.[size] || ''}
-                              onChange={(e) => handleUnitChange(size, colorCode, e.target.value)}
-                              style={{ textAlign: 'center', width: '100%', minWidth: 0, padding: '8px' }}
-                            />
-                          </label>
-
-                          {productData.perVariantPricing && (
-                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 0', minWidth: 0 }}>
-                              <span style={{ fontSize: '12px', color: 'var(--text-muted)', flexShrink: 0 }}>Price</span>
-                              <input
-                                type="text"
-                                inputMode="numeric"
-                                className="input-field"
-                                placeholder="Base"
-                                title="What this exact size and colour sells for. Leave blank to use the base price."
-                                value={productData.variantPrices?.[colorCode]?.[size] || ''}
-                                onChange={(e) => handleVariantPriceChange(size, colorCode, e.target.value)}
-                                style={{ textAlign: 'center', width: '100%', minWidth: 0, padding: '8px', fontSize: '13px' }}
-                              />
-                            </label>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="table-container" style={{ overflowX: 'auto', border: '1px solid var(--border-light)', borderRadius: '6px', backgroundColor: 'var(--bg-card)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center', minWidth: '500px' }}>
-                <thead style={{ background: 'var(--bg-input)', position: 'sticky', top: 0, zIndex: 10 }}>
-                  <tr>
-                    <th style={{ padding: '12px', borderBottom: '1px solid var(--border-light)', borderRight: '1px solid var(--border-light)', width: '200px', minWidth: '200px', textAlign: 'left', fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>
-                      {isFabric ? 'Colour' : 'Variant'}
-                    </th>
-                    {productData.selectedSizes.map(size => (
-                      <th key={size} style={{ padding: '12px', borderBottom: '1px solid var(--border-light)', minWidth: '80px', fontSize: '13px', fontWeight: '600' }}>
-                        {isFabric ? `${stockWord} in stock` : size}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {productData.selectedColors.map(colorCode => {
-                    const info = getColorInfo(colorCode);
-                    return (
-                      <tr key={colorCode} style={{ borderBottom: '1px solid var(--border-light)', transition: 'background-color 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-hover)'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
-                        <td style={{ padding: '12px', borderRight: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', gap: '12px', textAlign: 'left' }}>
-                          <div style={{ width: '16px', height: '16px', borderRadius: '50%', background: info.value, border: '1px solid var(--border-light)', flexShrink: 0 }} />
-                          <span style={{ fontSize: '13px', fontWeight: '500', whiteSpace: 'nowrap' }}>{info.name}</span>
-                        </td>
-                        {productData.selectedSizes.map(size => (
-                          <td key={size} style={{ padding: '8px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
-                              <input
-                                type="text"
-                                className="input-field"
-                                placeholder="0"
-                                title={measured ? "How many metres (12.5 = 12 m 50 cm)" : "How many pieces"}
-                                value={productData.units[colorCode]?.[size] || ''}
-                                onChange={(e) => handleUnitChange(size, colorCode, e.target.value)}
-                                style={{ textAlign: 'center', width: '70px', padding: '6px', margin: '0 auto' }}
-                              />
-                              {productData.perVariantPricing && (
-                                <input
-                                  type="text"
-                                  className="input-field"
-                                  placeholder={productData.price ? `₹${productData.price}` : '₹ price'}
-                                  title="What this exact size and colour sells for. Leave blank to use the base price."
-                                  value={productData.variantPrices?.[colorCode]?.[size] || ''}
-                                  onChange={(e) => handleVariantPriceChange(size, colorCode, e.target.value)}
-                                  style={{ textAlign: 'center', width: '70px', padding: '4px', margin: '0 auto', fontSize: '12px' }}
-                                />
-                              )}
-                            </div>
-                          </td>
-                        ))}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          </section>
         </div>
-        
       </div>
-      
-      {/* Footer Actions */}
-      <div className="mobile-sticky-footer" style={{ 
-        display: 'flex', 
-        justifyContent: 'flex-end',
-        paddingTop: '16px',
-        borderTop: '1px solid var(--border-light)',
-        flexShrink: 0
-      }}>
-        <button 
-          className="btn-primary" 
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          onClick={() => {
-            // Same gap as step 1: this advanced with no sizes, no colours and an empty
-            // stock matrix, despite the matrix being labelled required. Publishing is
-            // blocked at the preview either way, so the only thing the silence bought was
-            // a wasted trip through the photo step.
-            if (!productData.selectedSizes?.length) {
-              toast.error(isFabric ? 'Something went wrong with this fabric. Go back to step 1 and choose it again.' : 'Select at least one size before continuing.');
-              return;
-            }
-            if (!productData.selectedColors?.length) {
-              toast.error(isFabric ? 'Pick at least one colour of this fabric before continuing.' : 'Select at least one colour before continuing.');
-              return;
-            }
-            if (!(Number(productData.price) > 0)) {
-              toast.error('Set a base price before continuing.');
-              return;
-            }
-            // The database would round 12.345 to 12.35 without a word; say so here instead.
-            if (hasPartPaise(productData.price) || hasPartPaise(productData.costPrice)) {
-              toast.error(PAISA_MESSAGE);
-              return;
-            }
-            navigate('/add/upload');
-          }}
-        >
-          CONTINUE TO UPLOAD
-          <ChevronRight size={16} />
-        </button>
+
+      <div className="mobile-sticky-footer up-foot">
+        <span className="up-foot-say">{picked.length > 0 && sizes.length > 0 && !productData.isService ? <><Package size={15} aria-hidden="true" /> {oneSize ? '' : `${sizes.length} size${sizes.length === 1 ? '' : 's'}, `}{picked.length} colour{picked.length === 1 ? '' : 's'}, {pieces(total)}</> : null}</span>
+        <div className="up-foot-go">
+          <button type="button" className="btn-secondary" onClick={() => navigate('/add/general')}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+          <button type="button" className="btn-primary" onClick={goOn}>Continue to photos <ChevronRight size={16} aria-hidden="true" /></button>
+        </div>
       </div>
-      
+
+      {sheet === 'chart' && (
+        <BottomSheet title={`${sizeChart.title}, in inches`} onClose={() => setSheet(null)}>
+          <table className="ms-chart">
+            <thead><tr>{sizeChart.columns.map(col => <th key={col}>{col}</th>)}</tr></thead>
+            <tbody>{sizeChart.rows.map(row => <tr key={row[0]}>{row.map((cell, i) => <td key={i}>{cell}</td>)}</tr>)}</tbody>
+          </table>
+          <p>A guide only. Change your own sizes in Settings, Catalog Configuration.</p>
+        </BottomSheet>
+      )}
+      {sheet === 'shades' && (
+        <BottomSheet title="All shades" onClose={() => setSheet(null)} foot={<button type="button" className="btn-primary" onClick={() => setSheet(null)}>{shadesPicked.length ? `Done, ${shadesPicked.length} picked` : 'Done'}</button>}>
+          {COLORS_PALETTE.filter(c => shadesFor(c).length > 0).map(c => (
+            <section key={c.code} className="ms-shades"><h4>{c.name}</h4>
+              <div className="ms-swatches" role="group" aria-label={`${c.name} shades`}>
+                {shadesFor(c).map(s => <Swatch key={s.hex} name={s.name} value={s.hex} on={isColorSelected(shadeCodeFor(c, s.hex))} onTap={() => toggleShade(s.hex, c)} />)}
+              </div>
+            </section>
+          ))}
+          <p>Need another colour? Add it in Settings, Catalog Configuration.</p>
+        </BottomSheet>
+      )}
+      {sheet === 'fill' && (
+        <BottomSheet title="Fill all boxes" onClose={() => setSheet(null)} foot={<>
+          <button type="button" className="btn-primary" disabled={fill === ''} onClick={() => fillAll(false)}>Fill the empty ones</button>
+          <button type="button" className="btn-secondary" disabled={fill === ''} onClick={() => fillAll(true)}>Change every box</button>
+        </>}>
+          <label className="ms-fill"><span>{stockWord ?? 'Pieces'} in each</span>
+            <input type="text" inputMode={measured ? 'decimal' : 'numeric'} className="input-field" placeholder="0" autoFocus value={fill}
+              onChange={(e) => { if ((measured ? /^[0-9]*([.,][0-9]{0,2})?$/ : /^[0-9]*$/).test(e.target.value)) setFill(e.target.value); }} />
+          </label>
+        </BottomSheet>
+      )}
+      {sheet === 'gst' && (
+        <BottomSheet title="You would keep more at ₹2,625" onClose={() => setSheet(null)} foot={<>
+          <button type="button" className="btn-primary" onClick={() => { updateProductData('price', '2625'); setSheet(null); }}>Change it to ₹2,625</button>
+          <button type="button" className="btn-secondary" onClick={() => { setGstKept(productData.price); setSheet(null); navigate('/add/upload'); }}>Keep ₹{price.toLocaleString('en-IN')}</button>
+        </>}><p>{gstTrap}</p></BottomSheet>
+      )}
     </div>
   );
 }

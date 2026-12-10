@@ -33,10 +33,10 @@ const TAGS = [{ slot: 'border', label: 'Border' }, { slot: 'work', label: 'Work'
  * Photos of any number, in tall tiles like a garment, with one "+" tile on the end. Used for "More photos" and for a
  * garment the studio makes no model photos of. The whole row takes a drop from a computer.
  */
-function PhotoTiles({ photos, previews, onAdd, onOpen, onRemove, label, large = false }) {
+function PhotoTiles({ photos, previews, onAdd, onOpen, onRemove, label }) {
   const [over, setOver] = useState(false);
   return (
-    <div className={`up-tiles${large ? ' large' : ''}${over ? ' over' : ''}`}
+    <div className={`up-tiles${over ? ' over' : ''}`}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files?.length) onAdd(e.dataTransfer.files); }}>
@@ -51,10 +51,56 @@ function PhotoTiles({ photos, previews, onAdd, onOpen, onRemove, label, large = 
       ))}
       <button type="button" className="up-tile up-pick add" onClick={() => onAdd(null)} aria-label={label}>
         <Plus size={22} aria-hidden="true" />
-        <span>{photos.length ? 'Add more' : 'Add'}</span>
+        <span>{photos.length ? 'Add more' : 'Add photos'}</span>
+        {!photos.length && <small>or drop them here</small>}
       </button>
     </div>
   );
+}
+
+/**
+ * The three boxes, by what is being sold (10 Dec 2026, owner: "photos upload when the product is not a saree: redesign").
+ * One is needed, and only for the catalog views; the rest are extra. A kurta set used to ask for three, all "Needed",
+ * though the studio works from the first alone. A garment the studio does not make used to get one bare list; it now has
+ * the same boxes, front first, because the first photo is the one shoppers see.
+ */
+const BOXES = {
+  SAREE: [
+    { key: 'saree', label: 'Saree', hint: 'Full drape', required: true },
+    { key: 'blouse', label: 'Blouse', hint: 'Blouse piece' },
+    // Owner 9 Dec: saved as slot 'pallu', so the studio copies the real pallu instead of guessing.
+    { key: 'pallu', label: 'Pallu', hint: 'Close-up' }
+  ],
+  SET: [
+    { key: 'full-dress', label: 'Full outfit', hint: 'All pieces together', required: true },
+    { key: 'top', label: 'Top', hint: 'Kurti or shirt' },
+    { key: 'bottom', label: 'Bottom', hint: 'Pant or skirt' }
+  ],
+  // Not slots the server knows: saved as a plain list in this order.
+  PLAIN: [{ key: 'front', label: 'Front', hint: 'Shoppers see this first', required: true }, { key: 'back', label: 'Back' }, { key: 'closeup', label: 'Close-up' }],
+  CLOTH: [{ key: 'front', label: 'Fabric', hint: 'Laid open', required: true }, { key: 'back', label: 'Folded' }, { key: 'closeup', label: 'Close-up' }]
+};
+const MAIN = ['saree', 'full-dress', 'front'];
+const isFile = (f) => f instanceof File;
+
+/**
+ * What a colour already holds, put into these boxes. The dress type may have been changed since (a saree that was really a
+ * kurta): its main photo stays the main one and nothing is dropped -- what has no box goes to More photos.
+ */
+function startFrom(mine, fields, isSaree) {
+  const files = Object.fromEntries(fields.map(f => [f.key, null]));
+  const extras = (Array.isArray(mine.extraFiles) ? mine.extraFiles : []).map((file, i) => ({ file, slot: isSaree ? mine.extraSlots?.[i] ?? null : null })).filter(p => isFile(p.file));
+  const stored = mine.sourceFiles;
+  const list = Array.isArray(stored)
+    ? stored.map((file, i) => [BOXES.PLAIN[i]?.key, file])
+    : Object.entries(stored && typeof stored === 'object' ? stored : {});
+  const homeless = [];
+  for (const [key, file] of list) {
+    if (!isFile(file)) continue;
+    const to = key in files ? key : MAIN.includes(key) ? fields[0].key : null;
+    if (to && !files[to]) files[to] = file; else homeless.push({ file, slot: null });
+  }
+  return { files, extras: [...homeless, ...extras] };
 }
 
 /**
@@ -75,29 +121,15 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
   const { can } = usePermission();
   const mine = photosFor(colorCode);
 
-  /*
-   * Restored from the wizard rather than started empty.
-   *
-   * These slots used to live only in this component, which had two consequences. Coming
-   * back through "Back to Edit" showed empty slots even though the files were still held
-   * in productData, and -- because the component starts blank on every mount -- an effect
-   * that wrote this state out would have wiped them. That is the remount problem the guard
-   * on the plain-photo effect below was added to dodge.
-   *
-   * Reading them back fixes both: the slots show what you chose, and writing them out
-   * afterwards is then safe because there is nothing blank to overwrite them with.
-   */
-  const [files, setFiles] = useState(() => {
-    const empty = { "full-dress": null, "top-front": null, "top-back": null, bottom: null };
-    const stored = mine.sourceFiles;
-    // The plain path stores an array; only the slot map belongs here.
-    if (!stored || Array.isArray(stored) || typeof stored !== 'object') return empty;
-    const restored = { ...empty };
-    for (const [key, value] of Object.entries(stored)) {
-      if (value instanceof File) restored[key] = value;
-    }
-    return restored;
-  });
+  const isSaree = productData.dressType?.toLowerCase() === 'saree';
+  const tryOnCategory = useMemo(() => resolveTryOnCategory(productData.dressType), [productData.dressType]);
+  const tryOnEligible = tryOnCategory !== null;
+  const cloth = !!productData.selling?.kind || (productData.selling?.soldBy ?? 'PIECE') !== 'PIECE';
+  const fields = isSaree ? BOXES.SAREE : tryOnEligible ? BOXES.SET : cloth ? BOXES.CLOTH : BOXES.PLAIN;
+
+  // Read back from the wizard, not started empty: going to another colour or the preview and back keeps every photo.
+  const [start] = useState(() => startFrom(mine, fields, isSaree));
+  const [files, setFiles] = useState(start.files);
   const [previews, setPreviews] = useState({});
   const [dragOverKey, setDragOverKey] = useState(null);
   // The sheet that is open: { kind: 'box', key } | { kind: 'more' } | { kind: 'plain' } | { kind: 'photo', list, i }.
@@ -106,37 +138,6 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
   const pickOne = useRef(null);
   const pickMany = useRef(null);
   const target = useRef(null);
-
-  const isSaree = productData.dressType?.toLowerCase() === 'saree';
-  const tryOnCategory = useMemo(() => resolveTryOnCategory(productData.dressType), [productData.dressType]);
-  const tryOnEligible = tryOnCategory !== null;
-
-  // Plain multi-photo upload for dress types the Try-On API doesn't support at all --
-  // no fixed slots, no generation, these just become the product's gallery photos.
-  //
-  // Read back from the colour's saved set, like the slot map above. Switching colour and
-  // switching back remounts this component, and starting at [] meant the effect below
-  // immediately wrote that empty list over photographs the shop had already chosen.
-  const [plainPhotos, setPlainPhotos] = useState(() =>
-    Array.isArray(mine.sourceFiles) ? mine.sourceFiles.filter(f => f instanceof File) : []);
-  const [plainPreviews, setPlainPreviews] = useState([]);
-
-  const fields = useMemo(() => {
-    if (isSaree) {
-      return [
-        { key: "saree", label: "Saree", hint: "Full drape", required: true },
-        { key: "blouse", label: "Blouse", hint: "Blouse piece", required: false },
-        // Owner 9 Dec: "give an upload box for the pallu pic, then it goes with the pallu tag". Saved as slot 'pallu':
-        // the catalog studio copies the real pallu from it instead of guessing.
-        { key: "pallu", label: "Pallu", hint: "Close-up", required: false },
-      ];
-    }
-    return [
-      { key: "full-dress", label: "Full Dress", hint: "Complete outfit", required: true },
-      { key: "top", label: "Top", hint: "Kurti or shirt", required: true },
-      { key: "bottom", label: "Bottom", hint: "Pant or skirt", required: true },
-    ];
-  }, [isSaree]);
 
   // Offer a camera only where there is one to offer -- see hooks/useIsTouchDevice.
   const isTouch = useIsTouchDevice();
@@ -185,54 +186,6 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     };
   }, [files]);
 
-  useEffect(() => {
-    const urls = plainPhotos.map((f) => URL.createObjectURL(f));
-    setPlainPreviews(urls);
-    // This effect runs on every mount regardless of which branch below actually
-    // renders (hooks can't be conditional) -- without the eligibility guard it wiped
-    // out the AI-eligible path's slot uploads (real flat-lay photographs, set by
-    // startGeneration's COMPLETE handler) back to [] the moment the component
-    // remounted, e.g. after "Back to Edit" and returning without regenerating.
-    if (!tryOnEligible) setPhotosFor(colorCode, { sourceFiles: plainPhotos });
-    return () => { urls.forEach((u) => { try { URL.revokeObjectURL(u); } catch { /* ignore */ } }); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plainPhotos, tryOnEligible]);
-
-  /*
-   * The slot uploads are photographs of the product whether or not anybody presses
-   * Generate.
-   *
-   * They used to reach the wizard from one place only: the COMPLETE handler of the
-   * generation job. So a shopkeeper who uploaded a saree, saw the slot say "Ready", and
-   * went straight to Review met a preview with no picture in it, "At Least 1 Photo"
-   * unticked, and a greyed-out Publish button -- with nothing on screen connecting any of
-   * that to the Generate step they had skipped. The checklist and the button agreed with
-   * each other, which is why it read as the app being broken rather than as a step being
-   * missed.
-   *
-   * Publishing already handles this correctly: persistImages uploads these as this
-   * COLOUR's photographs whether or not anything was generated from them -- the shop's own
-   * photograph is kept and shown alongside the generated views, never replaced by them.
-   */
-  useEffect(() => {
-    if (!tryOnEligible) return;
-    setPhotosFor(colorCode, { sourceFiles: files });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files, tryOnEligible]);
-
-  const addPlainPhotos = async (fileList) => {
-    // NOT f.type.startsWith('image/'): a camera capture on iOS arrives as
-    // application/octet-stream or with no type at all, and this box silently dropped it.
-    setError(null);
-    const imagesOnly = await settleHeic(imageFilesFrom(fileList), setError);
-    if (imagesOnly.length === 0) return;
-    setPlainPhotos((prev) => [...prev, ...imagesOnly]);
-  };
-
-  const removePlainPhoto = (index) => {
-    setPlainPhotos((prev) => prev.filter((_, i) => i !== index));
-  };
-
   /*
    * The shop's OWN photographs of this colour, on top of the flat-lay.
    *
@@ -242,18 +195,23 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
    * ordinary photographs: as many as they like, in one go, from the gallery or the camera,
    * and they are shown in the shop alongside the generated views rather than instead of them.
    */
-  const [extraPhotos, setExtraPhotos] = useState(() =>   // [{ file, slot }]: slot 'border', 'work' or null
-    (Array.isArray(mine.extraFiles) ? mine.extraFiles : [])
-      .map((file, i) => ({ file, slot: mine.extraSlots?.[i] ?? null })).filter(p => p.file instanceof File));
+  const [extraPhotos, setExtraPhotos] = useState(start.extras);   // [{ file, slot }]: slot 'border', 'work' or null
   const [extraPreviews, setExtraPreviews] = useState([]);
 
   useEffect(() => {
     const urls = extraPhotos.map(p => URL.createObjectURL(p.file));
     setExtraPreviews(urls);
-    if (tryOnEligible) setPhotosFor(colorCode, { extraFiles: extraPhotos.map(p => p.file), extraSlots: extraPhotos.map(p => p.slot) });
     return () => { urls.forEach(u => { try { URL.revokeObjectURL(u); } catch { /* ignore */ } }); };
+  }, [extraPhotos]);
+
+  // Everything chosen is kept with the product at once: these are its photos whether or not catalog views are made.
+  useEffect(() => {
+    setPhotosFor(colorCode, {
+      sourceFiles: tryOnEligible ? files : fields.map(f => files[f.key] ?? null),
+      extraFiles: extraPhotos.map(p => p.file), extraSlots: extraPhotos.map(p => p.slot)
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [extraPhotos, tryOnEligible]);
+  }, [files, extraPhotos, tryOnEligible]);
 
   const addExtraPhotos = async (fileList) => {
     // imageFilesFrom, not type.startsWith('image/'): an iOS camera capture arrives as
@@ -278,12 +236,6 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
       if (!imageItem) return;
       const file = imageItem.getAsFile();
       if (!file) return;
-
-      if (!tryOnEligible) {
-        e.preventDefault();
-        addPlainPhotos([file]);
-        return;
-      }
 
       e.preventDefault();
       const firstEmpty = fields.find((f) => !files[f.key]);
@@ -358,7 +310,6 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     const picked = [...(list || [])];
     if (!picked.length) return;
     if (where.kind === 'box') handleFileChange(where.key, picked[0]);
-    else if (where.kind === 'plain') addPlainPhotos(picked);
     else addExtraPhotos(picked);
   };
   const tap = (where) => {
@@ -382,54 +333,31 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     if (!asking) return null;
     const close = () => setAsking(null);
     if (asking.kind === 'photo') {
-      const plain = asking.list === 'plain';
-      const slot = plain ? null : extraPhotos[asking.i]?.slot ?? null;
-      const src = (plain ? plainPreviews : extraPreviews)[asking.i];
-      const mark = isSaree && !plain;
+      const slot = extraPhotos[asking.i]?.slot ?? null;
+      const src = extraPreviews[asking.i];
       return (
-        <PhotoAskSheet title={mark ? 'This photo shows' : 'Photo'} src={src} onClose={close}
-          choices={mark ? TAGS.map(t => ({ label: t.label, hint: t.hint, on: slot === t.slot, pick: () => { tagExtra(asking.i, t.slot); close(); } })) : []}
+        <PhotoAskSheet title={isSaree ? 'This photo shows' : 'Photo'} src={src} onClose={close}
+          choices={isSaree ? TAGS.map(t => ({ label: t.label, hint: t.hint, on: slot === t.slot, pick: () => { tagExtra(asking.i, t.slot); close(); } })) : []}
           onView={() => { close(); setLightboxSrc(src); }}
-          onRemove={() => { (plain ? removePlainPhoto : removeExtraPhoto)(asking.i); close(); }} />
+          onRemove={() => { removeExtraPhoto(asking.i); close(); }} />
       );
     }
     const field = asking.kind === 'box' ? fields.find(f => f.key === asking.key) : null;
     const filled = !!field && !!files[field.key];
     return (
-      <PhotoAskSheet title={field ? field.label : asking.kind === 'plain' ? 'Photos' : 'More photos'} src={filled ? previews[field.key] : null} onClose={close}
+      <PhotoAskSheet title={field ? field.label : 'More photos'} src={filled ? previews[field.key] : null} onClose={close}
         filled={filled} several={!field} camera={isTouch} onGallery={() => { close(); openGallery(asking); }} onCamera={(list) => take(asking, list)}
         onView={filled ? () => { close(); setLightboxSrc(previews[field.key]); } : null}
         onRemove={filled ? () => { clearField(field.key); close(); } : null} />
     );
   };
 
-  // The studio makes model photos of sarees, lehengas, anarkalis, kurtis and shararas only. For anything else there is
-  // nothing to make them from, so the shop adds its own photos and those become the gallery.
-  if (!tryOnEligible) {
-    return (
-      <div className="up-page">
-        <div className="up-col">
-          <h3 className="up-h">{colorLabel ? `Photos of the ${colorLabel} one` : 'Product photos'}</h3>
-          <p className="up-sub">
-            {productData.dressType ? `We don't make model photos of "${productData.dressType}" yet, so add your own. ` : ''}
-            {isTouch ? 'You can add several at once.' : 'Choose several at once, or drop them here.'}
-          </p>
-          <PhotoTiles large photos={plainPhotos.map(file => ({ file, slot: null }))} previews={plainPreviews} label="Add photos"
-            onAdd={(list) => (list ? addPlainPhotos(list) : tap({ kind: 'plain' }))} onRemove={removePlainPhoto}
-            onOpen={(i) => setAsking({ kind: 'photo', list: 'plain', i })} />
-        </div>
-        {pickers}
-        {sheet()}
-      </div>
-    );
-  }
-
   return (
     <div className="up-page split">
       {/* The boxes: tall like the garment, the main one large and the other two beside it. */}
       <section className="up-col">
-        <h3 className="up-h">{colorLabel ? `Photos of the ${colorLabel} one` : isSaree ? 'Saree photos' : 'Garment photos'}</h3>
-        <p className="up-sub">Lay it flat and photograph it. {isTouch ? 'Tap a box to add its photo.' : 'Click a box, or drop a photo on it.'}</p>
+        <h3 className="up-h">{colorLabel ? `${colorLabel} photos` : isSaree ? 'Saree photos' : 'Product photos'}</h3>
+        <p className="up-sub">{tryOnEligible ? 'Lay it flat and photograph it. ' : ''}{isTouch ? 'Tap a box to add its photo.' : 'Click a box, or drop a photo on it.'}</p>
         <div className="up-board">
           {fields.map(({ key, label, hint, required }) => {
             const file = files[key];
@@ -443,13 +371,13 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
                   if (dropped && isImageFile(dropped)) handleFileChange(key, dropped);
                 }}>
                 <button type="button" className="up-pick" onClick={() => tap({ kind: 'box', key })}
-                  aria-label={file ? `${label} photo: change it` : `Add the ${label} photo${required ? ', needed' : ', optional'}`}>
+                  aria-label={file ? `${label} photo: change it` : `Add the ${label} photo${required ? ', start here' : ', optional'}`}>
                   {file ? <>{previews[key] && <img src={previews[key]} alt="" />}<span className="up-tag">{label}</span></> : (
                     <>
                       <ImagePlus size={26} aria-hidden="true" />
                       <strong>{label}</strong>
-                      <small>{hint}</small>
-                      <em>{required ? 'Needed' : 'Optional'}</em>
+                      {hint && <small>{hint}</small>}
+                      <em>{required ? 'Start here' : 'Optional'}</em>
                     </>
                   )}
                 </button>
@@ -463,8 +391,8 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
       <div className="up-col up-side">
         {/* Their own photos, as many as they like. Nothing here is required. */}
         <section>
-          <h4 className="up-h small">{colorLabel ? `More photos of the ${colorLabel} one` : 'More photos'} <span>Optional</span></h4>
-          <p className="up-sub">{isSaree ? 'The border, the work, a close-up of the weave.' : 'The neck, the sleeves, a close-up of the fabric.'} Shoppers see these in your shop.
+          <h4 className="up-h small">More photos <span>Optional</span></h4>
+          <p className="up-sub">{isSaree ? 'The border, the work, a close-up of the weave.' : cloth ? 'The border, the print, the other side.' : 'The neck, the sleeves, the fabric up close.'}
             {isSaree && extraPhotos.length > 0 ? ` ${isTouch ? 'Tap' : 'Click'} one to mark it Border or Work.` : ''}</p>
           <PhotoTiles photos={extraPhotos} previews={extraPreviews} label="Add more photos"
             onAdd={(list) => (list ? addExtraPhotos(list) : tap({ kind: 'more' }))} onRemove={removeExtraPhoto}
@@ -476,13 +404,13 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
           published (there is nothing to attach them to before). The tick is KEPT when the photo goes, because the shop
           usually removes a photo to put a better one in its place; what changes is what the card says.
         */}
-        {can('tryon:generate') && (
+        {tryOnEligible && can('tryon:generate') && (
           <label className={`up-views${wantViews ? ' on' : ''}`}>
             <input type="checkbox" checked={wantViews} onChange={toggleViews} />
             <span>
-              <strong>Make catalog views{colorLabel ? ` for the ${colorLabel} one` : ''}</strong>
-              <small>Front, left and right, on a model. We start when you publish, so you don&apos;t wait here. Your own photo stays too.</small>
-              {wantViews && !missingSource && <span className="up-ok"><CheckCircle size={15} aria-hidden="true" /> We&apos;ll make these when you publish. They count towards your monthly photo limit.</span>}
+              <strong>Make catalog views{colorLabel ? ` of ${colorLabel}` : ''}</strong>
+              <small>Front, left and right, on a model. Made after you publish; your own photos stay.</small>
+              {wantViews && !missingSource && <span className="up-ok"><CheckCircle size={15} aria-hidden="true" /> Counts as one photo set.</span>}
               {missingSource && <span className="up-need">Needs the {missingSource.label.toLowerCase()} photo.</span>}
             </span>
           </label>

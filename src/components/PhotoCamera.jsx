@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Camera, Loader2, SwitchCamera } from 'lucide-react';
 
 /**
@@ -211,7 +212,9 @@ export default function PhotoCamera({ title = 'Take a photo', onFile, onClose, o
   const close = () => { turn.current++; stop(); onClose(); };
   const way = (fn) => () => { turn.current++; stop(); fn(); };
 
-  return (
+  // At the end of the page: opened from the sheet that slides up, it was trapped inside that sheet instead of filling the
+  // phone (an animated parent is what "fixed" is measured from; 10 Dec 2026).
+  return createPortal(
     <div role="dialog" aria-label={title} style={{ position: 'fixed', inset: 0, zIndex: 9500, background: '#000', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', color: '#fff', flexShrink: 0 }}>
         <span style={{ fontSize: '15px', fontWeight: 600 }}>{title}</span>
@@ -264,6 +267,5 @@ export default function PhotoCamera({ title = 'Take a photo', onFile, onClose, o
           <SwitchCamera size={20} />
         </button>
       </div>
-    </div>
-  );
+    </div>, document.body);
 }

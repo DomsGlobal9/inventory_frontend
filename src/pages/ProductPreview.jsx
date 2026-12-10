@@ -1,9 +1,9 @@
 import { resolveTryOnCategory } from '../lib/photoSets';
 import { limitToast } from '../components/PhotoLimitWarning';
-import React, { useState, useMemo, useEffect } from 'react';
-import TickWarning from '../components/common/TickWarning';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import ConfirmModal from '../components/ConfirmModal';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, Loader2, ArrowLeft, AlertTriangle, Sparkles } from 'lucide-react';
+import { CheckCircle, Loader2, ArrowLeft, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { hasPartPaise, PAISA_MESSAGE } from '../utils/money';
 import { useProduct } from '../context/ProductContext';
@@ -38,12 +38,16 @@ export default function ProductPreview() {
   const { currentLocation, locations } = useLocationContext();
   const [applyToAllLocations, setApplyToAllLocations] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
+  const [ask, setAsk] = useState(null); // the open question: 'publish' | 'draft' (same name already there) | 'everywhere'
   // Covers the WHOLE publish sequence, not just the create request. createMutation.isPending
   // flips back to false the moment the product POST resolves, but the flow then goes on to
   // create variants and upload every image -- around 20s in practice -- and during that
   // window the button went live again with the product already created. A second click
   // there produces a duplicate product.
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setSubmitting] = useState(false);
+  // Locked at the first press, before the screen redraws: presses in the same instant made one product each (10 Dec 2026).
+  const locked = useRef(false);
+  const setIsSubmitting = (on) => { locked.current = on; setSubmitting(on); };
   // Which step of the publish sequence is running, so the button can name it instead of
   // spinning generically through work the user has no way to account for.
   const [phase, setPhase] = useState(null);
@@ -166,6 +170,7 @@ export default function ProductPreview() {
   const canPublish = checklist.every(item => item.done);
 
   const handlePublish = async ({ publish }) => {
+    if (locked.current) return;
     // Step 2 refuses these too; this is for a price changed and come straight back to.
     if (hasPartPaise(productData.price) || hasPartPaise(productData.costPrice)) {
       toast.error(PAISA_MESSAGE);
@@ -710,14 +715,17 @@ export default function ProductPreview() {
       {estimatedCostValue > 0 && estimatedValue > estimatedCostValue && <div className="strong"><dt>Profit if it all sells</dt><dd>{rupees(estimatedValue - estimatedCostValue)}</dd></div>}
     </dl>
   );
+  // Warnings are asked in a popup at the press (owner, 10 Dec 2026), not written into the page.
+  const twin = !productData.id ? sameName[0] : null;
+  const press = (publish) => (twin ? setAsk(publish ? 'publish' : 'draft') : handlePublish({ publish }));
   const publishButton = (
-    <button type="button" className="btn-primary pv-go" onClick={() => handlePublish({ publish: true })} disabled={isPending || !canPublish}>
+    <button type="button" className="btn-primary pv-go" onClick={() => press(true)} disabled={isPending || !canPublish}>
       {productData.id ? 'Update product' : 'Publish product'}
     </button>
   );
   // Parked now, published when it is ready: it only needs a name and a category.
   const draftButton = !productData.id && (
-    <button type="button" className="btn-secondary pv-draft" onClick={() => handlePublish({ publish: false })} disabled={isPending || !canSaveDraft}
+    <button type="button" className="btn-secondary pv-draft" onClick={() => press(false)} disabled={isPending || !canSaveDraft}
       title={!canSaveDraft ? 'Add a product name and category first' : 'Save without publishing. It is not sold until you publish it.'}>
       Save as draft
     </button>
@@ -759,13 +767,6 @@ export default function ProductPreview() {
               )}
             </div>
 
-            {/* Not while saving: the product being saved is the one it would find. */}
-            {!isPending && sameName.length > 0 && (
-              <p role="status" className="pv-warn"><AlertTriangle size={17} aria-hidden="true" /> <span>
-                You already have a product called &quot;{sameName[0].title}&quot;{sameName[0].productCode ? ` (${sameName[0].productCode})` : ''}. Publishing adds a second one. Change the name if this is a different product.
-              </span></p>
-            )}
-
             <div className="pv-sec">
               <div className="pv-h"><h3>Stock</h3>{edit('/add/measurements', 'prices and stock')}</div>
               {productData.selectedColors.length === 0 ? <p className="pv-sub">No colours chosen yet.</p> : (
@@ -790,13 +791,10 @@ export default function ProductPreview() {
                   <p className="pv-sub">{applyToAllLocations ? 'This stock goes into every location.' : `This stock goes into ${currentLocation?.name || 'the store chosen at the top'}.`}</p>
                   {(locations?.length ?? 2) > 1 && (
                     <label className="pv-check">
-                      <input type="checkbox" checked={applyToAllLocations} onChange={(e) => setApplyToAllLocations(e.target.checked)} disabled={isPending} />
+                      <input type="checkbox" checked={applyToAllLocations} onChange={(e) => (e.target.checked ? setAsk('everywhere') : setApplyToAllLocations(false))} disabled={isPending} />
                       Put the same number in every location
                     </label>
                   )}
-                  <TickWarning show={applyToAllLocations && (locations?.length ?? 2) > 1}>
-                    Each of your {locations?.length ? `${locations.length} locations` : 'locations'} gets these {totalUnits} units, so the total stock becomes {locations?.length ? totalUnits * locations.length : 'that many times more'}.
-                  </TickWarning>
                 </div>
               )}
             </div>
@@ -822,6 +820,22 @@ export default function ProductPreview() {
         </div>
       </div>
 
+      <ConfirmModal
+        isOpen={ask === 'publish' || ask === 'draft'}
+        onClose={() => setAsk(null)}
+        onConfirm={() => { const publish = ask === 'publish'; setAsk(null); handlePublish({ publish }); }}
+        title="You already have this name"
+        message={`"${twin?.title ?? ''}"${twin?.productCode ? ` (${twin.productCode})` : ''} is already in your products. This adds a second one. If it is a different product, cancel and change the name.`}
+        confirmText={ask === 'draft' ? 'Save anyway' : 'Publish anyway'}
+      />
+      <ConfirmModal
+        isOpen={ask === 'everywhere'}
+        onClose={() => setAsk(null)}
+        onConfirm={() => { setApplyToAllLocations(true); setAsk(null); }}
+        title="Put this stock in every location?"
+        message={`Each of your ${locations?.length ?? ''} locations gets ${totalUnits} ${measuredHere ? 'm' : totalUnits === 1 ? 'piece' : 'pieces'}. Your total becomes ${Math.round(totalUnits * (locations?.length ?? 1) * 100) / 100}${measuredHere ? ' m' : ''}.`}
+        confirmText="Yes, every location"
+      />
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
     </div>
   );
@@ -837,8 +851,8 @@ function SavingSteps({ phase, progress, wantsViews, editing }) {
   const at = progress?.stage === 'views' ? 'views' : phase === 'photos' ? 'photos' : phase === 'variants' ? 'variants' : 'save';
   const state = (key) => (order.indexOf(key) < order.indexOf(at) ? 'done' : key === at ? 'now' : 'next');
   const steps = [
-    { key: 'save', label: editing ? 'Saving your changes' : 'Product saved' },
-    ...(editing ? [] : [{ key: 'variants', label: 'Sizes and colours added' }]),
+    { key: 'save', label: editing ? 'Saving your changes' : at === 'save' ? 'Saving the product' : 'Product saved' },
+    ...(editing ? [] : [{ key: 'variants', label: at === 'save' || at === 'variants' ? 'Adding sizes and colours' : 'Sizes and colours added' }]),
     ...(photosTotal > 0 ? [{ key: 'photos', label: 'Saving photos', count: `${Math.min(progress.done + (state('photos') === 'now' ? 1 : 0), photosTotal)} of ${photosTotal}` }] : []),
     ...(wantsViews && photosTotal > 0 ? [{ key: 'views', label: 'Starting the catalog views' }] : [])
   ];

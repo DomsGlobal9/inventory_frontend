@@ -1,12 +1,13 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { isImageFile, imageFilesFrom } from '../utils/imageFile';
 import { useIsTouchDevice } from '../hooks/useIsTouchDevice';
-import { AlertCircle, CheckCircle, X, ImagePlus, Plus } from "lucide-react";
+import { CheckCircle, X, ImagePlus, Plus } from "lucide-react";
 import { useProduct } from "../context/ProductContext";
 import ImageLightbox from "./ImageLightbox";
 import { resolveTryOnCategory } from '../lib/photoSets';
 import { usePermission } from '../hooks/usePermission';
 import PhotoAskSheet from './PhotoAskSheet';
+import ConfirmModal from './ConfirmModal';
 import { asJpegIfHeic, isHeic, MAX_PICK_BYTES } from '../services/image.service';
 
 /** iPhone HEIC photos made JPEGs as they are added (or refused in words), so the preview and the shop can show them. */
@@ -341,7 +342,7 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
       if (missing) {
         // The views are made FROM this photograph. Accepting the request without it would mean
         // failing quietly a screen later, when nobody is looking at this step any more.
-        setError(`Add the ${missing.label} photo first -- that is the picture the views are made from.`);
+        setError({ title: `Add the ${missing.label.toLowerCase()} photo first`, text: 'The catalog views are made from it. Add it in the big box, then tick this.' });
         return;
       }
     }
@@ -371,9 +372,10 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
       <input ref={pickOne} type="file" accept="image/*" hidden onChange={onPicked} data-pick="one" />
       <input ref={pickMany} type="file" accept="image/*" multiple hidden onChange={onPicked} data-pick="many" />
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+      {/* Why a photo was not taken: a popup, not words that push the page (owner, 10 Dec 2026). */}
+      <ConfirmModal single isOpen={!!error} onClose={() => setError(null)} title={error?.title ?? 'That photo was not added'} message={error?.text ?? error ?? ''} confirmText="OK" />
     </>
   );
-  const problem = error && <p className="up-error" role="alert"><AlertCircle size={18} aria-hidden="true" /> <span>{error}</span></p>;
 
   /** The open sheet, in the words of what was tapped. */
   const sheet = () => {
@@ -416,8 +418,6 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
             onAdd={(list) => (list ? addPlainPhotos(list) : tap({ kind: 'plain' }))} onRemove={removePlainPhoto}
             onOpen={(i) => setAsking({ kind: 'photo', list: 'plain', i })} />
         </div>
-        {/* A refused photo (an iPhone HEIC this browser cannot open) used to just not appear. Said, under the photos. */}
-        {problem}
         {pickers}
         {sheet()}
       </div>
@@ -483,13 +483,10 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
               <strong>Make catalog views{colorLabel ? ` for the ${colorLabel} one` : ''}</strong>
               <small>Front, left and right, on a model. We start when you publish, so you don&apos;t wait here. Your own photo stays too.</small>
               {wantViews && !missingSource && <span className="up-ok"><CheckCircle size={15} aria-hidden="true" /> We&apos;ll make these when you publish. They count towards your monthly photo limit.</span>}
-              {missingSource && <span className="up-warn"><AlertCircle size={15} aria-hidden="true" /> {wantViews
-                ? `Put the ${missingSource.label.toLowerCase()} photo back, or this colour is skipped.`
-                : `Add the ${missingSource.label.toLowerCase()} photo first: the views are made from it.`}</span>}
+              {missingSource && <span className="up-need">Needs the {missingSource.label.toLowerCase()} photo.</span>}
             </span>
           </label>
         )}
-        {problem}
       </div>
 
       {pickers}

@@ -57,6 +57,9 @@ const queryCache = new QueryCache({
 const queryClient = new QueryClient({
   queryCache,
   defaultOptions: {
+    // A save with no internet fails at once and says so ("Could not reach the server"). The library's default holds it
+    // in silence and sends it whenever the internet is back: Publish said "Publishing..." for ever (10 Dec 2026).
+    mutations: { networkMode: 'always' },
     queries: {
       refetchOnWindowFocus: false,
       // A refusal is not a blip. Retrying one doubles the requests and delays the moment the

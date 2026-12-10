@@ -1,7 +1,7 @@
 import HowItWorks from './common/HowItWorks';
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import LoadFailed from './LoadFailed';
-import { Upload, X, Star, Loader2, ImageOff, EyeOff, Eye, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react';
+import { Upload, X, Star, Loader2, EyeOff, Eye, ChevronLeft, ChevronRight, RotateCw, MoreHorizontal, Maximize2, Trash2, Check, Layers, RefreshCw } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useImages, useUploadImage, useDeleteImage, useUpdateImage, useRotateImage, invalidateProductPhotoCounts } from '../hooks/useImages';
@@ -10,12 +10,16 @@ import { useVariants } from '../hooks/useVariants';
 import toast from 'react-hot-toast';
 import ConfirmModal from './ConfirmModal';
 import PageLoader from './PageLoader';
-import ColourVariantsPanel from './ColourVariantsPanel';
-import CatalogViewsPanel from './CatalogViewsPanel';
+import CatalogPhotosCard from './CatalogPhotosCard';
 import { usePermission } from '../hooks/usePermission';
 import { useProductShopify } from '../hooks/useShopify';
 import { api } from '../lib/api';
 import SareePhotosModal from './SareePhotosModal';
+import BottomSheet from './common/BottomSheet';
+import Popover from './common/Popover';
+import usePhone from '../hooks/usePhone';
+import { resolveTryOnCategory, groupByColour, hasWholeSet } from '../lib/photoSets';
+import { usePhotoJobs } from '../hooks/usePhotoJobs';
 import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_PHOTO, MAX_PICK_BYTES } from '../services/image.service';
 
 /**
@@ -32,13 +36,25 @@ import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_P
  * whole -- the fabric, the border, the drape -- keep a section of their own.
  */
 
+/** What a photo shows, under it: the studio's own views by name, the shop's by the box it was added in (10 Dec 2026). */
+const VIEW_WORD = { front: 'Front', left: 'Left side', right: 'Right side', back: 'Back', closeup: 'Close-up', folded: 'Folded', table: 'Table' };
+const SLOT_WORD = { saree: 'Saree', 'full-dress': 'Full dress', blouse: 'Blouse', pallu: 'Pallu', border: 'Border', work: 'Work', top: 'Top', 'top-front': 'Top', 'top-back': 'Top, back', bottom: 'Bottom', folded: 'Folded' };
+const wordFor = (image) => (image.generated ? VIEW_WORD[image.view] : SLOT_WORD[image.slot]) ?? (image.generated ? 'Catalog photo' : 'Your photo');
+
 const describeVariant = (v) =>
   [v.colorName, v.size].filter(Boolean).join(' · ') || v.sku;
 
 export default function ImageGallery({ productId, dressType }) {
   // Shopify is named only to a shop with a Shopify store connected (owner, 10 Dec 2026).
   const onShopify = !!useProductShopify(productId).data;
-  const canEdit = usePermission().can('product:update');
+  const { can } = usePermission();
+  const canEdit = can('product:update');
+  const phone = usePhone();
+  // The photo whose "..." is open: { id, key } (its colour). One button a photo; everything else is inside it.
+  const [menu, setMenu] = useState(null);
+  const menuAt = useRef(null);
+  const [again, setAgain] = useState(null);       // the colour "Make again" was pressed on
+  const { data: photoJobs } = usePhotoJobs(productId);
   const fileInputRef = useRef(null);
   // How far a multi-photo upload has got, so the button can say so.
   const [batch, setBatch] = useState(null);
@@ -155,7 +171,7 @@ export default function ImageGallery({ productId, dressType }) {
       variantIds: [],
       readOnly: true,
       title: 'Not tied to a colour',
-      hint: 'Taken before photos were kept per colour. These show for every colour — move them by adding them to the colour they are of, then removing them here.',
+      hint: 'These show for every colour.',
       images: asPhotos(loose)
     }] : [];
 
@@ -167,7 +183,7 @@ export default function ImageGallery({ productId, dressType }) {
         key: `colour:${k}`,
         variantIds: ids,
         title: c.name || (hasColours ? 'No colour' : (c.variants.length > 1 ? 'All sizes' : describeVariant(c.variants[0]))),
-        hint: sizes.length > 1 ? `Sizes ${sizes.join(' · ')} — each photo is used for all of them` : (sizes[0] ? `Size ${sizes[0]}` : c.variants[0]?.sku),
+        hint: sizes.length > 1 ? `Sizes ${sizes.join(', ')}` : null,
         hexCode: c.hexCode,
         sizesById: new Map(c.variants.map(v => [v.id, v.size || v.sku])),
         images: asPhotos(images.filter(i => i.variantId && idSet.has(i.variantId)))
@@ -301,8 +317,11 @@ export default function ImageGallery({ productId, dressType }) {
   const applyToAllSizes = (photo, group) => {
     const missing = group.variantIds.filter(id => !photo.on.has(id));
     return onAll({ ...photo, copies: missing }, variantId => registerImage(productId,
-      { storagePath: photo.storagePath, publicUrl: photo.url, fileName: photo.fileName, fileSize: photo.fileSize },
-      { variantId, imageType: photo.imageType || 'GALLERY', altText: photo.altText }), 'The photo could not be added to the other sizes just now.');
+      // Nothing blank is sent (an older photo has no file name, and was refused), and the copy stays what the photo is:
+      // the pallu, or a view the studio made (10 Dec 2026).
+      { storagePath: photo.storagePath, publicUrl: photo.url, fileName: photo.fileName ?? undefined, fileSize: photo.fileSize ?? undefined },
+      { variantId, imageType: photo.imageType || 'GALLERY', altText: photo.altText ?? undefined, orderIndex: photo.orderIndex ?? 0,
+        generated: !!photo.generated, view: photo.view ?? undefined, slot: photo.slot ?? undefined }), 'The photo could not be added to the other sizes just now.');
   };
 
   if (isLoading) return <PageLoader text="LOADING IMAGES..." />;
@@ -354,183 +373,75 @@ export default function ImageGallery({ productId, dressType }) {
     finally { setWorking(null); await refresh(); }
   };
 
-  const allPhotos = groups.flatMap(g => g.images);
-  const referenceCount = allPhotos.filter(i => i.imageType === 'RAW_UPLOAD').length;
+  const partial = (image, group) => !!group && group.variantIds.length > 1 && !!image.on && image.on.size < group.variantIds.length && !isReference(image);
+  /** Everything that can be done to one photo, in words. `stay`: the menu stays open (a photo is turned tap by tap). */
+  const actionsFor = (image, list, index, group) => [
+    { key: 'see', icon: Maximize2, label: 'See it full size', run: () => setViewer({ list, index }) },
+    canEdit && !image.isPrimary && { key: 'main', icon: Star, label: 'Make it the main photo', run: () => setPrimary(image) },
+    partial(image, group) && canEdit && { key: 'sizes', icon: Layers, label: 'Use it for all sizes', hint: `Now only ${[...image.on].map(id => group.sizesById.get(id)).filter(Boolean).join(', ')}`, run: () => applyToAllSizes(image, group) },
+    canMarkPallu(image) && { key: 'pallu', icon: Check, label: image.slot === 'pallu' ? 'This is not the pallu' : 'This shows the pallu', run: () => togglePallu(image) },
+    // The shop's own photos only: the studio's are made upright.
+    canEdit && !image.generated && { key: 'turn', icon: RotateCw, label: 'Turn it', stay: true, run: () => turnPhoto(image.id) },
+    // Never on the main one: hiding the photo a product leads with would empty its place in the shop.
+    canEdit && isReference(image) && { key: 'show', icon: Eye, label: 'Show it in your shop', run: () => showInShop(image) },
+    canEdit && !isReference(image) && !image.isPrimary && { key: 'hide', icon: EyeOff, label: 'Hide it from your shop', run: () => hideFromShop(image) },
+    canEdit && { key: 'delete', icon: Trash2, label: 'Delete it', danger: true, run: () => handleDelete(image) }
+  ].filter(Boolean);
 
-  const renderImage = (image, list, index, group) => (
-    <motion.div
-      variants={itemVariants}
-      initial="hidden"
-      animate="show"
-      key={image.id}
-      exit={{ opacity: 0, scale: 0.9 }}
-      style={{
-        position: 'relative',
-        /*
-         * 3:4, the shape the catalog views are now made in.
-         *
-         * These tiles were square, and a 3:4 photograph in a square box with object-fit cover
-         * loses about a quarter off the top and bottom -- the head and the feet. Those are
-         * precisely what the photo studio's framing rule was added to guarantee, so the
-         * thumbnails were hiding the one thing worth looking at. A flat-lay is landscape and is
-         * cropped at the sides here instead, which it was anyway.
-         */
-        aspectRatio: '3 / 4',
-        borderRadius: '8px',
-        overflow: 'hidden',
-        border: image.isPrimary ? '2px solid var(--accent-gold)' : '1px solid var(--border-light)',
-        background: 'var(--bg-input)'
-      }}
-    >
-      {/* The picture itself opens it. Tapping a photograph to see it bigger is the gesture
-          people already have; the button beside it is for anyone who does not try that. */}
-      <img
-        key={image.url}
-        src={image.url}
-        alt={image.altText || 'Product image'}
-        onClick={() => setViewer({ list, index })}
-        style={{
-          width: '100%', height: '100%', objectFit: 'cover', cursor: 'zoom-in',
-          // Dimmed, so which ones a customer actually sees is obvious at a glance.
-          opacity: isReference(image) ? 0.55 : 1,
-          // Turned on screen at once while the server turns the file.
-          transform: turning[image.id] ? `rotate(${turning[image.id] * 90}deg)` : undefined,
-          transition: 'transform 200ms ease-out'
-        }}
-      />
-      {savingTurn === image.id && (
-        <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-          background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: '12px', fontWeight: 600 }}>
-          <Loader2 size={16} className="animate-spin" /> Turning…
-        </div>
-      )}
-
-      {group && group.variantIds.length > 1 && image.on && image.on.size < group.variantIds.length && !isReference(image) && (
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '7px 8px', background: 'linear-gradient(to top, rgba(0,0,0,.8), transparent)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-          <span style={{ color: '#fff', fontSize: '10.5px', fontWeight: 600 }}>
-            Only on {[...image.on].map(id => group.sizesById.get(id)).filter(Boolean).join(', ')}
-          </span>
-          {canEdit && (
-            <button type="button" onClick={() => applyToAllSizes(image, group)} disabled={working === image.id}
-              style={{ color: '#fff', background: 'rgba(255,255,255,.2)', border: 0, cursor: 'pointer', padding: '3px 8px', borderRadius: '4px', fontSize: '10.5px', fontWeight: 600 }}
-              title="Use this photo for every size of this colour">
-              All sizes
-            </button>
-          )}
-        </div>
-      )}
-      {working === image.id && (
-        <div role="status" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,.35)', color: '#fff' }}>
-          <Loader2 size={18} className="animate-spin" />
-        </div>
-      )}
-      {isReference(image) && (
-        <div style={{
-          position: 'absolute', left: 0, right: 0, bottom: 0, padding: '7px 8px',
-          background: 'linear-gradient(to top, rgba(0,0,0,.78), transparent)',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px'
-        }}>
-          <span style={{ color: '#fff', fontSize: '10px', fontWeight: 600, letterSpacing: '.03em' }}
-            title="This is the photo Try-On generated the others from. Customers do not see it.">
-            NOT IN YOUR SHOP
-          </span>
-          {canEdit && <button
-            onClick={() => showInShop(image)}
-            disabled={working === image.id}
-            style={{
-              color: '#fff', background: 'rgba(255,255,255,.18)', border: 0, cursor: 'pointer',
-              padding: '3px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 600
-            }}
-            title="Show this photo in your online shop too"
-          >
-            Show it
-          </button>}
-        </div>
-      )}
-      {(canMarkPallu(image) || (isSaree && image.slot === 'pallu')) && (
-        <button type="button" className={`pallu-pill${image.slot === 'pallu' ? ' on' : ''}`}
-          onClick={canMarkPallu(image) ? () => togglePallu(image) : undefined} disabled={working === image.id || !canMarkPallu(image)}
-          aria-pressed={image.slot === 'pallu'}
-          title={image.slot === 'pallu' ? 'This photo shows the pallu. Tap to remove the mark.' : 'Tap if this photo shows the pallu: the catalog views copy the real pallu from it.'}
-          style={{ bottom: (isReference(image) || (group && group.variantIds.length > 1 && image.on && image.on.size < group.variantIds.length)) ? '36px' : '8px' }}>
-          {image.slot === 'pallu' ? '✓ Pallu' : 'Pallu?'}
+  /** 10 Dec 2026 (owner: "don't make it clutter"): up to five icons sat on every photo. Now its name under it, one "...". */
+  const renderImage = (image, list, index, group) => {
+    const word = wordFor(image);
+    return (
+      <motion.div key={image.id} variants={itemVariants} initial="hidden" animate="show" exit={{ opacity: 0, scale: 0.9 }}
+        className={`ph${image.isPrimary ? ' main' : ''}${isReference(image) ? ' off' : ''}`} data-photo={image.id}>
+        {/* 3:4, the shape the catalog views are made in: a square cut off the head and the feet. */}
+        <button type="button" className="ph-img" onClick={() => setViewer({ list, index })} aria-label={`${word}: see it full size`}>
+          <img key={image.url} src={image.url} alt={image.altText || word} loading="lazy"
+            style={{ transform: turning[image.id] ? `rotate(${turning[image.id] * 90}deg)` : undefined }} />
         </button>
-      )}
-      <div className="photo-actions" style={{
-        position: 'absolute', top: 0, left: 0, right: 0,
-        padding: '8px', display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap',
-        background: 'linear-gradient(to bottom, rgba(0,0,0,0.5), transparent)'
-      }}>
-        {image.isPrimary ? (
-          <span className="photo-badge" title="The main photo: shown first, in your shop too" style={{
-            background: 'var(--accent-gold)', color: '#000',
-            borderRadius: '4px', fontWeight: 'bold',
-            alignSelf: 'center'
-          }}>
-            MAIN
-          </span>
-        ) : canEdit ? (
-          <button
-            onClick={() => setPrimary(image)}
-            disabled={working === image.id}
-            style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex' }}
-            title="Use this as the main photo"
-          >
-            <Star size={14} />
+        {(savingTurn === image.id || working === image.id) && (
+          <div role="status" className="ph-busy"><Loader2 size={18} className="animate-spin" />{savingTurn === image.id ? ' Turning…' : ''}</div>
+        )}
+        {canEdit && (
+          <button type="button" className="ph-more" aria-haspopup="dialog" aria-label={`${word}: change it`} disabled={working === image.id}
+            onClick={(e) => { menuAt.current = e.currentTarget; setMenu(m => (m?.id === image.id ? null : { id: image.id, key: group.key })); }}>
+            <MoreHorizontal size={18} />
           </button>
-        ) : <span />}
-        <div className="photo-buttons" style={{ display: 'flex', gap: '6px', alignSelf: 'flex-start', flexWrap: 'wrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
-          {/* Deliberately worded "View larger", because the crossed-out eye beside it means
-              something else entirely -- hide this from the shop -- and two eyes a few pixels
-              apart meaning opposite things is how somebody unpublishes a photograph they only
-              wanted a closer look at. */}
-          <button
-            className="photo-view-btn"
-            onClick={() => setViewer({ list, index })}
-            style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex' }}
-            title="View larger"
-            aria-label="View this photo larger"
-          >
-            <Eye size={14} />
-          </button>
-          {/* Only on a photo customers can see, and never on the main one: hiding the picture a
-              product leads with would empty its place in the shop. */}
-          {canEdit && !isReference(image) && !image.isPrimary && (
-            <button
-              onClick={() => hideFromShop(image)}
-              disabled={working === image.id}
-              style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex' }}
-              title="Keep this as a flat-lay reference, out of your shop"
-            >
-              <EyeOff size={14} />
-            </button>
-          )}
-          {/* The shop's own photos only: the studio's are made upright. */}
-          {canEdit && !image.generated && (
-            <button
-              type="button"
-              onClick={() => turnPhoto(image.id)}
-              disabled={savingTurn === image.id}
-              style={{ color: '#fff', background: 'rgba(0,0,0,0.5)', padding: '6px', borderRadius: '4px', display: 'flex', cursor: 'pointer' }}
-              title="Turn right (tap again to keep turning). Turns it in your shop too."
-              aria-label="Turn this photo to the right"
-            >
-              <RotateCw size={14} />
-            </button>
-          )}
-          {canEdit && <button
-            onClick={() => handleDelete(image)}
-            disabled={working === image.id}
-            style={{ color: '#fff', background: 'rgba(239, 68, 68, 0.8)', padding: '6px', borderRadius: '4px', display: 'flex' }}
-            title="Delete this photo"
-          >
-            <X size={14} />
-          </button>}
+        )}
+        <div className="ph-cap">
+          <span>{word}</span>
+          {partial(image, group) ? <small>Some sizes</small> : image.isPrimary ? <b className="photo-badge">Main</b> : isReference(image) ? <small>Not in your shop</small> : null}
         </div>
-      </div>
-    </motion.div>
-  );
+      </motion.div>
+    );
+  };
+
+  /** The open "..." of a photo: a sheet with the photo itself on a phone, a small menu beside the button on a computer. */
+  const photoMenu = () => {
+    const group = menu && groups.find(x => x.key === menu.key);
+    const index = group ? group.images.findIndex(x => x.id === menu.id) : -1;
+    if (index < 0) return null;
+    const image = group.images[index];
+    const close = () => setMenu(null);
+    const rows = actionsFor(image, group.images, index, group).map(({ key, icon: Icon, label, hint, danger, stay, run }) => (
+      <button key={key} type="button" className={`ph-act${danger ? ' danger' : ''}`} disabled={key === 'turn' && savingTurn === image.id}
+        onClick={() => { if (!stay) close(); run(); }}>
+        <Icon size={19} aria-hidden="true" /><span>{label}{hint && <small>{hint}</small>}</span>
+      </button>
+    ));
+    if (phone) return (
+      <BottomSheet title={wordFor(image)} onClose={close}>
+        <div className="ph-sheet-img"><img src={image.url} alt="" style={{ transform: turning[image.id] ? `rotate(${turning[image.id] * 90}deg)` : undefined }} /></div>
+        <div>{rows}</div>
+      </BottomSheet>
+    );
+    return <Popover anchorRef={menuAt} open onClose={close} label={`${wordFor(image)}: what to do`} className="ph-menu">{rows}</Popover>;
+  };
+
+  // "Make again" is offered on a colour whose three views are done and not being made right now.
+  const canRedo = can('tryon:generate') && !!resolveTryOnCategory(dressType);
+  const beingMade = new Set((photoJobs?.active ?? []).map(j => (j.colourKey ?? j.colourName).toLowerCase()));
+  const finishedColours = new Set(canRedo ? groupByColour(variants, images).filter(c => hasWholeSet(c.images)).map(c => c.name.toLowerCase()) : []);
 
   /*
    * A panel that GROWS, not a window that scrolls inside a page that also scrolls.
@@ -548,46 +459,21 @@ export default function ImageGallery({ productId, dressType }) {
    * needed it most. It grows now, and the page scrolls, at every width.
    */
   return (
-    <div className="glass-panel photo-panel" style={{ padding: '32px', display: 'flex', flexDirection: 'column' }}>
-      {/* Two photos a row on a phone (30 Nov 2026, owner: "make those images two per row"): one filled the width. */}
-      <style>{`
-      /* The buttons on a photo: 32px squares (owner, 30 Nov: "the buttons are too big"). The phone rule that makes
-         every button 44px (index.css) made four of them cover a half-width photo. */
-      .photo-actions button { min-height: 32px !important; min-width: 32px !important; width: 32px; height: 32px;
-        padding: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; border-radius: 6px !important; }
-      .photo-badge { font-size: 10px; padding: 3px 7px; line-height: 1; }
-      @media (max-width: 600px) {
-        .photo-panel { padding: 16px !important; }
-        .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-        .photo-actions { padding: 6px !important; gap: 4px !important; }
-        .photo-buttons { gap: 4px !important; }
-        /* 30px on a phone, and at most four on a photo so they stay in ONE row on a half-width photo (owner, 30 Nov:
-           "buttons are not in good alignment" -- five wrapped to two rows). "View larger" goes: on a phone the photo
-           itself is tapped to see it bigger, and still is. */
-        .photo-actions .photo-view-btn { display: none !important; }
-        .photo-actions button { min-height: 30px !important; min-width: 30px !important; width: 30px; height: 30px; }
-        .photo-badge { padding: 3px 6px; }
-      }`}</style>
+    <div className="glass-panel photo-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap', marginBottom: '24px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0 }}>Product Images</h3>
             <HowItWorks title="Your product photos" id="photos">
-              <HowItWorks.H>1. The buttons on a photo</HowItWorks.H>
-              <HowItWorks.Row k="★ Star" v="Make it the main photo (shown first)" />
-              <HowItWorks.Row k="Eye" v="See it bigger" />
-              <HowItWorks.Row k="Eye crossed out" v="Keep it as a reference, out of your shop" />
-              <HowItWorks.Row k="↻ Turn" v="Turn it to the right" />
-              <HowItWorks.Row k="× (red)" v="Delete it" last />
+              <HowItWorks.H>1. Changing a photo</HowItWorks.H>
+              <HowItWorks.P>Tap <b>...</b> on a photo. You can make it the main photo, turn it, hide it from your shop or delete it. Tap the photo itself to see it big.</HowItWorks.P>
               <HowItWorks.H>2. Turning a photo that came out sideways</HowItWorks.H>
-              <HowItWorks.P>Tap <b>↻</b> once to turn it a quarter to the right. Tap again to keep turning: two taps turn it upside down, three taps turn it to the left. It turns on the screen straight away, and is saved a moment after your last tap.</HowItWorks.P>
-              <HowItWorks.P>The photo itself is turned, so it shows turned <b>everywhere</b>: here, in your online shop{onShopify ? ', on Shopify' : ''} and at the till. Nothing else to do.</HowItWorks.P>
-              <HowItWorks.P>Only your own photos can be turned. The photos the studio makes are already upright, so they have no ↻ button.</HowItWorks.P>
+              <HowItWorks.P>Tap <b>...</b>, then <b>Turn it</b>. Each tap is a quarter turn to the right, and it saves by itself. It shows turned everywhere: here, in your online shop{onShopify ? ', on Shopify' : ''} and at the till. Only your own photos can be turned.</HowItWorks.P>
               <HowItWorks.H>3. Which photos customers see</HowItWorks.H>
-              <HowItWorks.P>Every photo except the faded ones marked <b>NOT IN YOUR SHOP</b>. Those are flat-lays kept for the studio to work from. Tap <b>Show it</b> on one to put it in your shop too.</HowItWorks.P>
+              <HowItWorks.P>Every photo except the faded ones marked <b>Not in your shop</b>. Those are kept for the photo studio to work from. To show one, tap <b>...</b>, then <b>Show it in your shop</b>.</HowItWorks.P>
               <HowItWorks.H>4. A photo for each colour</HowItWorks.H>
               <HowItWorks.P>Add photos under the colour they show, so a customer who picks Red sees the red one. A photo added to a colour is used for every size of it, and is shown here once. Photos under "Not tied to a colour" show for every colour.</HowItWorks.P>
-              {/saree/i.test(dressType || '') && <HowItWorks.P>Saree: tap <b>Pallu?</b> on the photo that shows the pallu. The catalog views then copy the real pallu from it instead of guessing. One pallu photo per colour.</HowItWorks.P>}
+              {/saree/i.test(dressType || '') && <HowItWorks.P>Saree: on the photo of the pallu, tap <b>...</b>, then <b>This shows the pallu</b>. The catalog photos then copy the real pallu instead of guessing. One pallu photo per colour.</HowItWorks.P>}
             </HowItWorks>
           </div>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
@@ -602,14 +488,6 @@ export default function ImageGallery({ productId, dressType }) {
                 // has"; only splitting them reads like English.
                 ? `${missingCount} of ${colourGroups.length} ${colourGroups.length === 1 ? 'colour' : 'colours'} ${missingCount === 1 ? 'has' : 'have'} no photo yet.`
                 : 'Every colour has at least one photo.'}
-            {/* Both numbers, in one line, so "five here and four online" is never a mystery. */}
-            {referenceCount > 0 && (
-              <span style={{ display: 'block', marginTop: '4px' }}>
-                {allPhotos.length - referenceCount} of these {allPhotos.length - referenceCount === 1 ? 'is' : 'are'} shown
-                in your online shop. {referenceCount === 1 ? 'The other is a' : `The other ${referenceCount} are`} flat-lay
-                {referenceCount === 1 ? ' reference' : ' references'} Try-On generated from.
-              </span>
-            )}
           </p>
         </div>
         {sareeFor && <SareePhotosModal productId={productId} group={sareeFor} onClose={() => setSareeFor(null)} onDone={refresh} />}
@@ -624,85 +502,49 @@ export default function ImageGallery({ productId, dressType }) {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-        {/*
-          Offered here as well as in the Add Product wizard, because the two cases that actually
-          need it happen later: a colour added months after the product went online, and a colour
-          the shop looked at afterwards and did not like. It renders nothing unless there is a
-          generated front view to copy and a colour with no photograph at all.
-        */}
-        {/*
-          Before the colours: this is the step that unlocks them. A product whose only photograph
-          was uploaded by hand has no generated front view, so the colours card stays hidden --
-          making the views here is what makes it appear.
-        */}
+        {/* Making photos: every colour, its state and the next thing to do. Nothing for a garment the studio cannot make. */}
         {!isError && (
-          <CatalogViewsPanel
+          <CatalogPhotosCard
             productId={productId}
             dressType={dressType}
             variants={variants}
             images={images}
             onChanged={refetch}
-          />
-        )}
-        {!isError && (
-          <ColourVariantsPanel
-            productId={productId}
-            dressType={dressType}
-            variants={variants}
-            images={images}
-            onChanged={refetch}
+            again={again}
+            onAgainClose={() => setAgain(null)}
           />
         )}
         {isError ? <LoadFailed what="images" error={error} onRetry={refetch} /> : groups.map(group => (
-          <section key={group.key}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                {group.hexCode && (
-                  <span style={{ width: '14px', height: '14px', borderRadius: '50%', background: group.hexCode, border: '1px solid var(--border-light)', flexShrink: 0 }} />
-                )}
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                    {group.title}
-                    <span style={{ marginLeft: '8px', fontSize: '12px', fontWeight: 400, color: 'var(--text-muted)' }}>
-                      {group.images.length > 0
-                        ? `${group.images.length} ${group.images.length === 1 ? 'photo' : 'photos'}`
-                        : 'no photos'}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{group.hint}</div>
+          <section key={group.key} className="ph-colour" data-colour={group.title}>
+            <div className="ph-head">
+              <div className="ph-name">
+                {group.hexCode && <i style={{ background: group.hexCode }} aria-hidden="true" />}
+                <div>
+                  <b>{group.title}</b> <span>{group.images.length > 0 ? `${group.images.length} ${group.images.length === 1 ? 'photo' : 'photos'}` : 'No photo yet'}</span>
+                  {group.hint && <small>{group.hint}</small>}
                 </div>
               </div>
-              {/* No Add on the loose section: there is nothing left that a photograph of the
-                  product as a whole is the right answer to. */}
-              {canEdit && !group.readOnly && (
-                <button
-                  className="btn-secondary"
-                  // A saree: the boxes popup (saree, blouse, pallu, more), like Add Product (owner 9 Dec).
-                  onClick={() => (isSaree ? setSareeFor(group) : openPicker(group.key))}
-                  disabled={uploading}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}
-                >
-                  {uploading && uploadTarget === group.key
-                    ? <><Loader2 size={15} className="animate-spin" />
-                        {batch && batch.total > 1 ? `Uploading ${batch.done + 1} of ${batch.total}…` : 'Uploading…'}</>
-                    : <><Upload size={15} /> Add photos</>}
-                </button>
-              )}
-
-            </div>
-
-            {group.images.length === 0 ? (
-              /* Stated, not left blank. An empty row is how a shopkeeper finds the colour
-                 whose photo nobody ever took -- before a customer does. */
-              <div style={{
-                padding: '20px', borderRadius: '8px', border: '1px dashed var(--border-light)',
-                display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--text-muted)', fontSize: '13px'
-              }}>
-                <ImageOff size={16} />
-                No photo of {group.title} yet. A customer choosing it would see another colour.
+              {/* No Add on the loose section: there is nothing left that a photograph of the product as a whole is the right
+                  answer to. */}
+              <div className="ph-btns">
+                {!group.readOnly && finishedColours.has(group.title.toLowerCase()) && !beingMade.has(group.title.toLowerCase()) && (
+                  <button type="button" className="btn-secondary" onClick={() => setAgain(group.title)} aria-label={`Make ${group.title} again`}>
+                    <RefreshCw size={15} aria-hidden="true" /> Make again
+                  </button>
+                )}
+                {canEdit && !group.readOnly && (
+                  <button type="button" className="btn-secondary" disabled={uploading} aria-label={`Add photos of ${group.title}`}
+                    // A saree: the boxes popup (saree, blouse, pallu, more), like Add Product (owner 9 Dec).
+                    onClick={() => (isSaree ? setSareeFor(group) : openPicker(group.key))}>
+                    {uploading && uploadTarget === group.key
+                      ? <><Loader2 size={15} className="animate-spin" /> {batch && batch.total > 1 ? `Uploading ${batch.done + 1} of ${batch.total}…` : 'Uploading…'}</>
+                      : <><Upload size={15} aria-hidden="true" /> Add photos</>}
+                  </button>
+                )}
               </div>
-            ) : (
-              <div className="photo-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: '16px' }}>
+            </div>
+            {group.images.length > 0 && (
+              <div className="photo-grid">
                 <AnimatePresence>
                   {group.images.map((img, i) => renderImage(img, group.images, i, group))}
                 </AnimatePresence>
@@ -721,6 +563,8 @@ export default function ImageGallery({ productId, dressType }) {
         confirmText={confirmState.confirmText}
         confirmStyle={confirmState.confirmStyle}
       />
+
+      {photoMenu()}
 
       {viewer && (
         <PhotoViewer

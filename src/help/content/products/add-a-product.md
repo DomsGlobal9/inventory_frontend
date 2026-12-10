@@ -22,11 +22,11 @@ Adding a product has three steps: **General Information**, **Measurements** (pri
 1. [[1]] Type the **Product Name**, for example *Pochampally Ikat Saree*.
 2. [[2]] Choose the **Product Category**, for example WOMEN.
 3. [[3]] Choose the **Dress Type**, for example Saree. The list changes with the category.
-4. Design / Craft, Material / Fabric, Description, Product Type and Brand are optional. Fill them in if you want them on your website.
-5. If your shop charges GST, choose the **GST rate** and type the **HSN code**. Sarees and fabric are usually **5%**. For stitched clothes, tick **Priced by the piece — 5% up to ₹2,500, 18% above**. Not sure? Ask your accountant; you can change it later. For a service such as fall & pico, blouse stitching or alteration, also tick **This is a service (no stock)** and type its SAC code in the HSN box. It sells at the POS till for its price, and no stock is ever counted for it, so it never shows as out of stock.
-6. Click [[4]] **CONTINUE**.
+4. **Craft / work**, **Fabric**, **More about it**, **Product Description** and **Brand / Collection** are optional. They help customers find the item on your website.
+5. **GST**: choose **Saree or fabric** for a saree or cloth (5%), or **Stitched garment** for stitched clothes (5% when one piece is ₹2,500 or less, 18% above). For anything else choose **Other** and pick the rate. Type the **HSN code** if you know it. Not sure? Ask your accountant; you can change it later. For a service such as fall & pico, blouse stitching or alteration, also tick **This is a service (no stock)** and type its SAC code in the HSN box. It sells at the POS till for its price, and no stock is ever counted for it, so it never shows as out of stock.
+6. Click [[4]] **Continue**.
 
-![General Information. The name box is marked 1, the category 2, the dress type 3 and the CONTINUE button 4.](2-general-information.webp "Only the name and the category are needed to go on.")
+![General Information. The name box is marked 1, the category 2, the dress type 3 and the Continue button 4.](2-general-information.webp "Only the name and the category are needed to go on.")
 
 :::tip A category or dress type is missing?
 The lists come from **Settings → Catalogue**. See [Catalog settings](/help/settings/catalog-settings).
@@ -34,27 +34,27 @@ The lists come from **Settings → Catalogue**. See [Catalog settings](/help/set
 
 ## 3. Set the price, sizes, colours and stock
 
-1. [[1]] **Price**: the **e.g. 1250** box is the price for your customers.
-2. [[2]] **what you paid**: what the item cost you. It is optional, but ScaleEzy uses it for your profit and your stock value. When both are filled in, the line under them says how much you keep on each piece.
-3. [[3]] **Sizes**: click each size you sell. A saree is always **Free Size**, and with one size the colours sit side by side.
-4. [[4]] **Colours**: click a colour circle to pick it. Use **All shades** to choose a shade of that colour, shown by name. Each colour you pick shows a count under **Colours**.
-5. [[5]] **Stock**: under each colour, type how many pieces you have in each size. Leave the box empty for 0. **In all** adds them up.
+1. [[1]] **You sell at (₹)**: the price for your customers.
+2. [[2]] **You pay (₹)**: what the item cost you. It is optional, but ScaleEzy uses it for your profit and your stock value. The line under it shows how much you keep on each piece.
+3. [[3]] **Sizes**: press each size you sell. A saree is always **Free Size**, so there is nothing to choose.
+4. [[4]] **Colours**: press a colour to pick it. Press it again to take it off. Its shades then show under it by name, for example Maroon under Red. **All shades** shows every shade there is.
+5. [[5]] **Stock**: type how many pieces you have of each colour and size. Leave a box empty if you have none yet. **In all** adds them up.
+
+![Measurements. You sell at is marked 1, You pay 2, Free Size 3, the colours 4 and the stock of Red 5.](3-price-colours-stock.webp "Red is picked, with 3 pieces. You keep ₹2,600 on each.")
 
 The **Supplier** box is optional. Choose the supplier you buy this item from, so you can reorder it later without typing again.
 
-:::note Same number for every size?
-When a colour has more than one size, **Fill all sizes** puts one number into every size of that colour at once.
+:::note Many sizes and colours?
+Press **Fill all** next to **Stock**, type one number, then press **Fill the empty ones** or **Change every box**.
 :::
 
-When one size or colour has its own price, tick **Different price per size or colour** above the grid and type the price in each box.
-
-![Measurements. The price box is marked 1, what you paid 2, the colours 3 and the stock of a colour 4.](3-price-colours-stock.webp "Each colour shows its stock, and In all adds it up.")
+When some have their own price, tick **Some sizes or colours sell at a different price** under the stock, and type the price under each box.
 
 ## 4. Go to the photos
 
-Click [[1]] **CONTINUE TO UPLOAD**.
+Click [[1]] **Continue to photos**.
 
-![The CONTINUE TO UPLOAD button, marked 1.](3b-continue.webp)
+![The bottom of the page. The Continue to photos button is marked 1.](3b-continue.webp "It also says how many colours and pieces you have typed.")
 
 ## 5. Add a photo
 
@@ -106,11 +106,11 @@ ScaleEzy makes a separate item, called a variant, for each colour and size, with
 ## Common problems
 
 :::faq "Give the product a name before continuing."
-The **Product Name** box is empty. Type a name, then press **CONTINUE**. If it says *Choose a product category before continuing.*, choose a category.
+The **Product Name** box is empty. Type a name, then press **Continue**. If it says *Choose a product category before continuing.*, choose a category.
 :::
 
-:::faq "Select at least one size" or "Select at least one colour"
-On the second step, click at least one size and **double-click** at least one colour. One single click only opens the shades of that colour.
+:::faq "Pick at least one size." or "Pick at least one colour."
+On the second step, press at least one size and at least one colour. A picked colour shows a tick. If it says *Set the price you sell at.*, type the price.
 :::
 
 :::faq Publish product is grey

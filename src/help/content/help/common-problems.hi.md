@@ -85,11 +85,11 @@ ScaleEzy POS टिल पर, Inventory में नहीं। ScaleEzy आ�
 :::
 
 :::faq आइटम कम है पर अलर्ट नहीं आया
-उसका रीऑर्डर लेवल जाँचें: जिस आइटम का रीऑर्डर लेवल 0 है, वह कभी कम स्टॉक में नहीं दिखता, सिर्फ़ स्टॉक खत्म होने पर दिखता है। स्क्रीन के ऊपर स्टोर भी जाँचें। [पूरा जवाब](/help/inventory/low-stock-alerts#an-item-is-low-but-has-no-alert)
+उसकी कम स्टॉक वाली संख्या जाँचें: 0 या **Never** होने पर आइटम कभी कम नहीं माना जाता, सिर्फ़ खत्म होने पर दिखता है। जिस प्रोडक्ट के पास कभी अपनी संख्या से ज़्यादा पीस थे ही नहीं, उसकी भी चेतावनी नहीं आती। स्क्रीन के ऊपर स्टोर भी जाँचें। [पूरा जवाब](/help/inventory/low-stock-alerts#an-item-is-low-but-has-no-alert)
 :::
 
 :::faq रीऑर्डर लेवल कहाँ सेट करूँ?
-हर आइटम का अपना रीऑर्डर लेवल होता है, यानी वह संख्या जिस पर वह कम माना जाता है। यह हर स्टोर में एक जैसा होता है। इसे Products में **Import Updates** से, **reorderLevel** कॉलम वाली स्प्रेडशीट से बदलें। [पूरा जवाब](/help/inventory/low-stock-alerts#set-the-reorder-level)
+पूरी दुकान के लिए **Settings → Low stock warning** में, या एक प्रोडक्ट के लिए उसके **Variants** टैब पर। यह 5 से शुरू होती है। [पूरा जवाब](/help/inventory/low-stock-alerts#set-the-reorder-level)
 :::
 
 :::faq Move stock में जो लिखता हूँ, उससे स्टॉक वाला कुछ नहीं मिलता
@@ -121,7 +121,7 @@ ScaleEzy POS टिल पर, Inventory में नहीं। ScaleEzy आ�
 :::
 
 :::faq प्रोडक्ट का नाम नहीं बदल पा रहा
-सेव होने के बाद प्रोडक्ट का नाम नहीं बदला जा सकता। बेचने की कीमत अब भी प्रोडक्ट के **Variants** टैब में बदली जा सकती है। [पूरा जवाब](/help/products/add-a-product#can-i-change-a-product-s-name-or-price-after-saving)
+प्रोडक्ट खोलें और उसके **Overview** टैब पर **Edit details** दबाएँ। **Product name** बदलें, फिर **Save changes** दबाएँ। प्रोडक्ट का वेब पता भी बदल जाता है। [पूरा जवाब](/help/products/add-a-product#can-i-change-a-product-s-name-or-price-after-saving)
 :::
 
 :::faq बदलाव इम्पोर्ट करते समय "SKU not found" लिखा आ रहा है

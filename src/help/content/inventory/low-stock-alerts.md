@@ -73,7 +73,7 @@ The **Export** on a product's **Variants** tab has a **Quantity** column. That n
 ## Common problems
 
 :::faq An item is low but has no alert
-Check its reorder level. An item with a reorder level of 0 is never marked low (only out of stock). Also check the store at the top of the screen. See [Set the reorder level](/help/inventory/low-stock-alerts#set-the-reorder-level).
+Check its reorder level. At 0, or **Never**, an item is never marked low (only out of stock). An item that never had more pieces than its number is not warned about either: a saree with one piece just sells out. Also check the store at the top of the screen. See [Set the reorder level](/help/inventory/low-stock-alerts#set-the-reorder-level).
 :::
 
 :::faq Create PO is there but saving fails

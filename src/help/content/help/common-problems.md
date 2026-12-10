@@ -85,11 +85,11 @@ Some pieces are held for confirmed orders that haven't been sent yet. Send or ca
 :::
 
 :::faq An item is low but has no alert
-Check its reorder level: an item with a reorder level of 0 is never marked low, only out of stock. Also check the store at the top. [Full answer](/help/inventory/low-stock-alerts#an-item-is-low-but-has-no-alert)
+Check its low stock number: at 0, or **Never**, an item is never marked low, only out of stock. A product that never had more pieces than its number is not warned about either. Also check the store at the top. [Full answer](/help/inventory/low-stock-alerts#an-item-is-low-but-has-no-alert)
 :::
 
 :::faq Where do I set the reorder level?
-Each item has its own reorder level, the number at which it counts as low. It is the same in every store. Change it from a spreadsheet with a **reorderLevel** column in **Import Updates** on Products. [Full answer](/help/inventory/low-stock-alerts#set-the-reorder-level)
+In **Settings → Low stock warning** for the whole shop, or on the product's **Variants** tab for one product. It starts at 5. [Full answer](/help/inventory/low-stock-alerts#set-the-reorder-level)
 :::
 
 :::faq Nothing with stock matches what I type in Move stock
@@ -121,7 +121,7 @@ Check the filter next to **Export**: **Active & Drafts** hides archived and tras
 :::
 
 :::faq I can't change a product's name
-A product's name can't be changed after it is saved. Selling prices can still be changed on the product's **Variants** tab. [Full answer](/help/products/add-a-product#can-i-change-a-product-s-name-or-price-after-saving)
+Open the product, and on its **Overview** tab press **Edit details**. Change the **Product name**, then press **Save changes**. The product's web address changes too. [Full answer](/help/products/add-a-product#can-i-change-a-product-s-name-or-price-after-saving)
 :::
 
 :::faq "SKU not found" when importing updates

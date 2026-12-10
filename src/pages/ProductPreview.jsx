@@ -3,7 +3,7 @@ import { limitToast } from '../components/PhotoLimitWarning';
 import React, { useState, useMemo, useEffect } from 'react';
 import TickWarning from '../components/common/TickWarning';
 import { useNavigate } from 'react-router-dom';
-import { Image as ImageIcon, CheckCircle, Loader2, ArrowLeft, Eye } from 'lucide-react';
+import { CheckCircle, Loader2, ArrowLeft, AlertTriangle, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { hasPartPaise, PAISA_MESSAGE } from '../utils/money';
 import { useProduct } from '../context/ProductContext';
@@ -19,6 +19,8 @@ import { useCatalogData } from '../hooks/useCatalogConfig';
 import { colorInfoFor } from '../utils/colorOptions';
 import { useLocationContext } from '../contexts/LocationContext';
 import ImageLightbox from '../components/ImageLightbox';
+import PhotoViewer from '../components/PhotoViewer';
+import { uploadsOf, SLOT_LABEL } from '../lib/uploadOrder';
 import { usePermission } from '../hooks/usePermission';
 import { isMeasured, toBase, storedPrice, priceProblem } from '../lib/units';
 import { whatOf } from '../components/products/WhatAreYouAdding';
@@ -32,7 +34,7 @@ export default function ProductPreview() {
   const queryClient = useQueryClient();
   const { colors } = useCatalogData();
   const { can } = usePermission();
-  // The page layout lives in index.css (.pp-grid): laid out for the room the page has, on every screen.
+  // The page layout lives in index.css (.pv): laid out for the room the page has, on every screen.
   const { currentLocation, locations } = useLocationContext();
   const [applyToAllLocations, setApplyToAllLocations] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState(null);
@@ -58,9 +60,6 @@ export default function ProductPreview() {
   // would save a colour the shopkeeper never chose.
   const getColorInfo = (code) => colorInfoFor(code, colors);
 
-  // Calculate totals
-  const totalVariants = productData.selectedSizes.length * productData.selectedColors.length;
-  
   // Cloth is typed in metres (12.5), never whole pieces: parseInt would count 12.5 m as 12 and under-value the cost.
   const measuredHere = isMeasured(productData.selling?.soldBy);
   // Fabric or material (chosen on step 1): no sizes to check, and its kind says what it is.
@@ -115,10 +114,7 @@ export default function ProductPreview() {
     const uploads = [];
     const generated = [];
     for (const set of Object.values(productData.variantPhotos || {})) {
-      const source = set?.sourceFiles;
-      for (const f of [...(Array.isArray(source) ? source : Object.values(source || {})), ...(set?.extraFiles || [])]) {
-        if (f instanceof File) uploads.push(f);
-      }
+      uploads.push(...uploadsOf(set));
       for (const view of VIEW_ORDER) {
         const dataUrl = set?.generatedViews?.[view];
         if (typeof dataUrl === 'string' && dataUrl.startsWith('data:')) generated.push(dataUrl);
@@ -138,7 +134,7 @@ export default function ProductPreview() {
    * preview with no photographs in it, immediately before being asked to publish.
    */
   const uploadedFileUrls = useMemo(
-    () => allPhotos.uploads.map(f => URL.createObjectURL(f)),
+    () => allPhotos.uploads.map(u => URL.createObjectURL(u.file)),
     [allPhotos]
   );
 
@@ -150,18 +146,22 @@ export default function ProductPreview() {
 
   // The shop's own photographs lead, the generated model shots follow -- the same order the
   // product itself will be saved in, so this screen is a preview rather than a different view.
-  const previewImages = [...uploadedFileUrls, ...allPhotos.generated];
+  const previewPhotos = [
+    ...uploadedFileUrls.map((src, i) => ({ src, label: SLOT_LABEL[allPhotos.uploads[i]?.slot] ?? null })),
+    ...allPhotos.generated.map(src => ({ src, label: null }))
+  ];
 
   // Single source of truth for both the checklist display and whether Publish is
   // actually clickable -- these used to drift apart (checklist showed complete while
   // the button stayed enabled regardless), letting an incomplete product reach the
   // backend and fail with a raw validation error the user had to dig out of DevTools.
+  // Each says what to do, and where (10 Dec 2026): what is missing is named with a button that goes there.
   const checklist = [
-    { label: 'Product Information', done: Boolean(productData.title?.trim()) && Boolean(productData.category) },
-    ...(fabricHere ? [] : [{ label: 'Sizes Added', done: productData.selectedSizes.length > 0 }]),
-    { label: 'Colors Added', done: productData.selectedColors.length > 0 },
-    { label: 'Base Price Set', done: Number(productData.price) > 0 },
-    { label: 'At Least 1 Photo', done: hasPhotos },
+    { label: productData.title?.trim() ? 'Choose a category' : 'Add a name', to: '/add/general', done: Boolean(productData.title?.trim()) && Boolean(productData.category) },
+    ...(fabricHere ? [] : [{ label: 'Choose a size', to: '/add/measurements', done: productData.selectedSizes.length > 0 }]),
+    { label: 'Choose a colour', to: '/add/measurements', done: productData.selectedColors.length > 0 },
+    { label: 'Set the price', to: '/add/measurements', done: Number(productData.price) > 0 },
+    { label: 'Add a photo', to: '/add/upload', done: hasPhotos },
   ];
   const canPublish = checklist.every(item => item.done);
 
@@ -267,7 +267,6 @@ export default function ProductPreview() {
       title: productData.title,
       colours: (productData.selectedColors?.length ? productData.selectedColors : ['']).map(code => {
         const set = productData.variantPhotos?.[code] || {};
-        const source = set.sourceFiles;
         return {
           code,
           name: code ? getColorInfo(code).name : productData.title,
@@ -281,20 +280,9 @@ export default function ProductPreview() {
            * had the blouse sent as the saree, so the model was photographed wearing a blouse
            * piece as a drape. Nothing failed and nothing was said.
            *
-           * Extra photographs carry no slot: they are whatever else the shop wanted to show.
+           * In the order of lib/uploadOrder: the garment first, close-ups last, each file once.
            */
-          uploads: [
-            ...(Array.isArray(source)
-              ? source.map(file => ({ file, slot: null }))
-              : Object.entries(source || {}).map(([slot, file]) => ({ file, slot }))),
-            ...(set.extraFiles || []).map(file => ({ file, slot: null }))
-          ].filter(u => u.file instanceof File)
-            /*
-             * Each file once (13 Nov 2026). A photograph in a slot AND in the extras (or added twice) was
-             * uploaded twice and showed twice in the shop -- Swathy Reddy's sarees. The slotted one is kept,
-             * since it comes first. Same name, size and time taken = the same file.
-             */
-            .filter((u, i, all) => all.findIndex(o => o.file.name === u.file.name && o.file.size === u.file.size && o.file.lastModified === u.file.lastModified) === i),
+          uploads: uploadsOf(set),
           generatedViews: set.generatedViews || {},
           // Ticked on the photos step. The views are not made there any more -- see
           // GarmentPhotoshootUploader -- so this is the wish, and it is acted on below once the
@@ -681,280 +669,157 @@ export default function ProductPreview() {
   // Publish, which is what actually makes it sellable.
   const canSaveDraft = Boolean(productData.title?.trim()) && Boolean(productData.category);
 
-  const EyeOverlay = ({ src, alt }) => (
-    <button
-      onClick={(e) => { e.stopPropagation(); setLightboxSrc(src); }}
-      title="View full size"
-      style={{
-        position: 'absolute', top: '8px', right: '8px',
-        width: '28px', height: '28px', borderRadius: '50%',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: 'rgba(0,0,0,0.6)', border: 'none', color: '#fff', cursor: 'pointer', zIndex: 1
-      }}
-    >
-      <Eye size={14} />
+  const rupees = (v) => `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: Number(v || 0) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  const unit = measuredHere ? 'm' : '';
+  const typedQty = (code, size) => { const v = productData.units?.[code]?.[size]; return measuredHere ? (Number(String(v || 0).replace(',', '.')) || 0) : parseInt(v || 0, 10) || 0; };
+  // One price, or "₹3,000 to ₹3,600" when sizes or colours sell for different money.
+  const prices = productData.perVariantPricing
+    ? productData.selectedColors.flatMap(c => productData.selectedSizes.map(s => Number(productData.variantPrices?.[c]?.[s] || 0) || Number(productData.price || 0)))
+    : [Number(productData.price || 0)];
+  const low = prices.length ? Math.min(...prices) : 0, high = prices.length ? Math.max(...prices) : 0;
+  const cost = Number(productData.costPrice || 0);
+  const oneSize = productData.selectedSizes.length <= 1;
+  const facts = [
+    { label: 'Type', value: fabricHere ? (kindLabel ?? 'Fabric or material') : measuredHere ? 'Unstitched' : productData.productType },
+    ...(fabricHere ? [] : [{ label: 'Dress type', value: productData.dressType }]),
+    { label: 'Fabric', value: productData.fabric },
+    { label: 'Design', value: productData.craft },
+    { label: 'Brand', value: productData.brand }
+  ];
+  const blank = [...facts.filter(f => !f.value).map(f => f.label.toLowerCase()), ...(productData.description?.trim() ? [] : ['description'])];
+  const missing = checklist.filter(item => !item.done);
+  const edit = (to, what) => <button type="button" className="pv-edit" onClick={() => navigate(to)} aria-label={`Edit ${what}`}>Edit</button>;
+
+  const ready = canPublish ? (
+    <p className="pv-ready"><CheckCircle size={18} aria-hidden="true" /> Ready to publish</p>
+  ) : (
+    <div className="pv-missing" role="status">
+      <p>{missing.length} thing{missing.length === 1 ? '' : 's'} left to publish</p>
+      <ul>
+        {missing.map(item => (
+          <li key={item.label}><span>{item.label}</span><button type="button" className="btn-secondary" onClick={() => navigate(item.to)} aria-label={`${item.label}: go there`}>Go</button></li>
+        ))}
+      </ul>
+    </div>
+  );
+  const totals = totalUnits > 0 && (
+    <dl className="pv-rows pv-totals">
+      <div><dt>{measuredHere ? 'Stock' : 'Pieces'}</dt><dd>{measuredHere ? `${totalUnits} m` : totalUnits}</dd></div>
+      <div><dt>Worth</dt><dd>{rupees(estimatedValue)}</dd></div>
+      {estimatedCostValue > 0 && <div><dt>What it cost you</dt><dd>{rupees(estimatedCostValue)}</dd></div>}
+      {estimatedCostValue > 0 && estimatedValue > estimatedCostValue && <div className="strong"><dt>Profit if it all sells</dt><dd>{rupees(estimatedValue - estimatedCostValue)}</dd></div>}
+    </dl>
+  );
+  const publishButton = (
+    <button type="button" className="btn-primary pv-go" onClick={() => handlePublish({ publish: true })} disabled={isPending || !canPublish}>
+      {productData.id ? 'Update product' : 'Publish product'}
     </button>
   );
+  // Parked now, published when it is ready: it only needs a name and a category.
+  const draftButton = !productData.id && (
+    <button type="button" className="btn-secondary pv-draft" onClick={() => handlePublish({ publish: false })} disabled={isPending || !canSaveDraft}
+      title={!canSaveDraft ? 'Add a product name and category first' : 'Save without publishing. It is not sold until you publish it.'}>
+      Save as draft
+    </button>
+  );
+  const viewsLine = wantsViews && hasPhotos && <p className="pv-note"><Sparkles size={15} aria-hidden="true" /> <span>Catalog views on a model start when you publish</span></p>;
+  const saving = isPending && <SavingSteps phase={phase} progress={photoProgress} wantsViews={wantsViews} editing={!!productData.id} />;
 
+  /*
+   * 10 Dec 2026, from the owner's mockup. Laid out for the room the page has (a container query, not the window):
+   *   computer   photos | details | publish, which stays in view
+   *   tablet     photos | details, with the publish bar pinned at the bottom
+   *   phone      photos to swipe, details, and the same pinned bar
+   * The photos are whole and as tall as a garment; stock is shown colour by colour; a blank field is named once instead of
+   * a row of "N/A"; and when something is missing the page names it and takes you there.
+   */
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingTop: '32px' }}>
-      <div>
-        <button
-          className="btn-secondary"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', border: 'none', paddingLeft: 0 }}
-          onClick={() => navigate('/add/upload')}
-        >
-          <ArrowLeft size={16} />
-          BACK TO EDIT
-        </button>
-      </div>
-
-      {/*
-        Three columns that become three rows when there is no room for three columns.
-        This was one unwrapping flex row with 48px gutters: on a 375px phone the
-        1 : 2 : 1 split left roughly 62px, 124px and 62px, so the photo thumbnails
-        rendered 25px wide, "Total Variants (Sizes x Colors)" broke across four lines and
-        the publishing checklist -- the thing the page exists to get you through -- was a
-        62px ribbon. Nothing overflowed; it was all on screen and none of it was legible.
-
-        flex-basis rather than a media query so each column asks for the width it actually
-        needs and drops to its own row when the screen cannot give it.
-      */}
-      {/*
-        27 Nov 2026: laid out for the room the page really has (a container query on the page, not the window).
-        The three wrapping columns needed ~1080px beside the menu; on a laptop they got ~960px, so the Publish box
-        fell to the bottom-left under the photos. Now:
-          wide     photos | details | publish (sticky)
-          laptop   photos + details stacked | publish (sticky)
-          phone    one column: photos, details, publish
-      */}
-      <div className="pp-wrap">
-      <div className="pp-grid">
-      {/* Photos */}
-      <div className="pp-photos">
-        <div className="glass-panel" style={{ position: 'relative', height: '500px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-          {previewImages && previewImages.length > 0 ? (
-            <>
-              <img src={previewImages[0]} alt="Main product" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              <EyeOverlay src={previewImages[0]} alt="Main product" />
-            </>
-          ) : (
-            <ImageIcon size={64} color="var(--border-focus)" />
-          )}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
-          {/*
-            Every photo, not the first three.
-            slice(1, 4) capped this at one enlarged primary plus three thumbnails, so a
-            product uploaded with six photographs previewed as four and said nothing about
-            the other two. This is the screen whose whole job is to show what is about to be
-            published, and it was quietly showing less than that. The grid already wraps, so
-            the rest simply continue onto the next row.
-          */}
-          {(previewImages || []).slice(1).map((url, i) => (
-            <div key={i} className="glass-panel" style={{ position: 'relative', aspectRatio: '3/4', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img src={url} alt={`Thumbnail ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              <EyeOverlay src={url} alt={`Thumbnail ${i + 1}`} />
-            </div>
-          ))}
-          {(!previewImages || previewImages.length <= 1) && [1, 2, 3].map(i => (
-            <div key={i} className="glass-panel" style={{ aspectRatio: '3/4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ImageIcon size={24} color="var(--border-focus)" />
-            </div>
-          ))}
+    <div className="animate-fade-in pv">
+      <div className="pv-top">
+        <button type="button" className="btn-secondary" onClick={() => navigate('/add/upload')} disabled={isPending}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+        <div>
+          <h1>{productData.id ? 'Check and update' : 'Check and publish'}</h1>
+          <p>Nothing is saved until you press a button.</p>
         </div>
       </div>
 
-      {/* Details */}
-      <div className="pp-details">
-        <div style={{ borderBottom: '1px solid var(--border-light)', paddingBottom: '24px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-secondary)', letterSpacing: '0.1em' }}>
-            {productData.category} &nbsp;•&nbsp; {productData.brand || 'No Brand'}
-          </span>
-          <h2 style={{ fontSize: '32px', marginTop: '8px' }}>
-            {productData.title || 'Untitled Product'}
-          </h2>
-          <p style={{ marginTop: '16px', color: 'var(--text-secondary)' }}>
-            {productData.description || 'No description provided.'}
-          </p>
-        </div>
-        
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '20px 32px' }}>
-          <div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>PRODUCT TYPE</span>
-            <p style={{ marginTop: '8px', fontSize: '16px' }}>{fabricHere ? (kindLabel ?? 'Fabric or material') : measuredHere ? 'Unstitched' : (productData.productType || 'N/A')}</p>
-          </div>
-          <div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>MATERIAL</span>
-            <p style={{ marginTop: '8px', fontSize: '16px' }}>{productData.fabric || 'N/A'}</p>
-          </div>
-          <div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>DESIGN TYPE</span>
-            <p style={{ marginTop: '8px', fontSize: '16px' }}>{productData.craft || 'N/A'}</p>
-          </div>
-          {!fabricHere && <div>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>DRESS TYPE</span>
-            <p style={{ marginTop: '8px', fontSize: '16px' }}>{productData.dressType || 'N/A'}</p>
-          </div>}
-        </div>
-        
-        <div>
-          <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>AVAILABLE SIZES</span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
-            {productData.selectedSizes.length > 0 ? productData.selectedSizes.map(size => (
-              <div key={size} style={{ minWidth: '40px', height: '32px', padding: '0 10px', whiteSpace: 'nowrap', border: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>
-                {size}
-              </div>
-            )) : <span style={{ color: 'var(--text-secondary)' }}>None selected</span>}
-          </div>
-        </div>
-        
-        <div>
-          <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>AVAILABLE COLORS</span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '12px' }}>
-            {productData.selectedColors.length > 0 ? productData.selectedColors.map(code => {
-              const info = getColorInfo(code);
-              return (
-                <div key={code} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-light)', borderRadius: '4px' }}>
-                  <div style={{ width: '16px', height: '16px', backgroundColor: info.value, borderRadius: '50%', border: '1px solid var(--border-light)' }} />
-                  <span style={{ fontSize: '14px' }}>{info.name}</span>
+      <div className="pv-wrap">
+        <div className="pv-grid">
+          <section className="pv-photos" aria-label="Photos">
+            <PhotoViewer photos={previewPhotos} onOpen={setLightboxSrc} onAdd={() => navigate('/add/upload')} />
+          </section>
+
+          <section className="pv-details">
+            <div>
+              <p className="pv-cat">{productData.category || 'No category yet'}</p>
+              <div className="pv-name"><h2>{productData.title || 'No name yet'}</h2>{edit('/add/general', 'the name and details')}</div>
+              <p className="pv-price">{high > 0 ? (low === high ? rupees(low) : `${rupees(low)} to ${rupees(high)}`) : 'No price yet'}{high > 0 && measuredHere ? <small> a metre</small> : null}</p>
+              {cost > 0 && high > 0 && (
+                <p className="pv-sub">You pay {rupees(cost)}{low === high && low > cost ? <>, so {rupees(low - cost)} profit on each{measuredHere ? ' metre' : ''}</> : null}</p>
+              )}
+            </div>
+
+            {/* Not while saving: the product being saved is the one it would find. */}
+            {!isPending && sameName.length > 0 && (
+              <p role="status" className="pv-warn"><AlertTriangle size={17} aria-hidden="true" /> <span>
+                You already have a product called &quot;{sameName[0].title}&quot;{sameName[0].productCode ? ` (${sameName[0].productCode})` : ''}. Publishing adds a second one. Change the name if this is a different product.
+              </span></p>
+            )}
+
+            <div className="pv-sec">
+              <div className="pv-h"><h3>Stock</h3>{edit('/add/measurements', 'prices and stock')}</div>
+              {productData.selectedColors.length === 0 ? <p className="pv-sub">No colours chosen yet.</p> : (
+                <dl className="pv-rows">
+                  {productData.selectedColors.map(code => {
+                    const info = getColorInfo(code);
+                    const sum = productData.selectedSizes.reduce((t, s) => t + typedQty(code, s), 0);
+                    return (
+                      <div key={code}>
+                        <dt><span className="pv-dot" style={{ background: info.value }} aria-hidden="true" />{info.name}{oneSize && productData.selectedSizes[0] && !fabricHere ? <small>{productData.selectedSizes[0]}</small> : null}</dt>
+                        <dd>{oneSize
+                          ? (sum > 0 ? (measuredHere ? `${sum} ${unit}` : `${sum} piece${sum === 1 ? '' : 's'}`) : <span className="pv-sub">None yet</span>)
+                          : <span className="pv-sizes">{productData.selectedSizes.map(s => <span key={s} className={typedQty(code, s) > 0 ? '' : 'none'}>{s} <b>{typedQty(code, s)}</b></span>)}</span>}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              )}
+              <div className="pv-narrow">{totals}</div>
+              {totalUnits > 0 && (
+                <div>
+                  <p className="pv-sub">{applyToAllLocations ? 'This stock goes into every location.' : `This stock goes into ${currentLocation?.name || 'the store chosen at the top'}.`}</p>
+                  {(locations?.length ?? 2) > 1 && (
+                    <label className="pv-check">
+                      <input type="checkbox" checked={applyToAllLocations} onChange={(e) => setApplyToAllLocations(e.target.checked)} disabled={isPending} />
+                      Put the same number in every location
+                    </label>
+                  )}
+                  <TickWarning show={applyToAllLocations && (locations?.length ?? 2) > 1}>
+                    Each of your {locations?.length ? `${locations.length} locations` : 'locations'} gets these {totalUnits} units, so the total stock becomes {locations?.length ? totalUnits * locations.length : 'that many times more'}.
+                  </TickWarning>
                 </div>
-              );
-            }) : <span style={{ color: 'var(--text-secondary)' }}>None selected</span>}
-          </div>
-        </div>
-        
-        <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '24px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>BASE PRICE</span>
-          <p style={{ fontSize: '32px', fontFamily: 'var(--font-sans)', marginTop: '8px' }}>
-            ₹{parseFloat(productData.price || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-          </p>
-        </div>
-        
-        <div className="glass-panel" style={{ padding: '32px', marginTop: '16px' }}>
-          <h3 style={{ fontSize: '14px', letterSpacing: '0.1em', marginBottom: '24px' }}>INVENTORY SUMMARY</h3>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>{fabricHere || measuredHere ? 'Colours' : 'Total Variants (Sizes x Colors)'}</span>
-            <span>{totalVariants}</span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: totalUnits > 0 ? '16px' : '24px' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>{measuredHere ? 'Total stock' : 'Total Units (Stock)'}</span>
-            <span>{measuredHere ? `${totalUnits.toFixed(2)} m` : totalUnits}</span>
-          </div>
-          {totalUnits > 0 && (
-            <div style={{ marginBottom: '24px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--text-secondary)' }}>
-                <input
-                  type="checkbox"
-                  checked={applyToAllLocations}
-                  onChange={(e) => setApplyToAllLocations(e.target.checked)}
-                />
-                {applyToAllLocations
-                  ? 'Stock these units at every location'
-                  : `Stock these units at ${currentLocation?.name || 'the selected location'} only`}
-              </label>
-              <TickWarning show={applyToAllLocations && (locations?.length ?? 2) > 1}>
-                Each of your {locations?.length ? `${locations.length} locations` : 'locations'} gets these {totalUnits} units, so the total stock becomes {locations?.length ? totalUnits * locations.length : 'that many times more'}.
-              </TickWarning>
+              )}
             </div>
-          )}
-          <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--accent-gold)' }}>WORTH AT SELLING PRICE</span>
-              <span style={{ fontSize: '20px' }}>
-                ₹{estimatedValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-              </span>
+
+            <div className="pv-sec">
+              <div className="pv-h"><h3>Details</h3>{edit('/add/general', 'the details')}</div>
+              {facts.some(f => f.value) && <dl className="pv-rows">{facts.filter(f => f.value).map(f => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>}
+              {productData.description?.trim() && <p className="pv-desc">{productData.description}</p>}
+              {blank.length > 0 && <p className="pv-sub">Not added: {blank.join(', ')}. You can leave these.</p>}
             </div>
-            {estimatedCostValue > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>What it cost you</span>
-                <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-                  ₹{estimatedCostValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-            )}
-            {estimatedCostValue > 0 && estimatedValue > estimatedCostValue && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px' }}>
-                <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>Profit if it all sells</span>
-                <span style={{ fontSize: '14px' }}>
-                  ₹{(estimatedValue - estimatedCostValue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-      
-      {/* Publish: status, checklist, the buttons -- and while saving, the steps */}
-      <div className="pp-aside">
-        <div className="glass-panel pp-box">
-          {isPending ? <SavingSteps phase={phase} progress={photoProgress} wantsViews={wantsViews} editing={!!productData.id} /> : <>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>STATUS</span>
-            <span style={{ fontSize: '12px', backgroundColor: 'var(--bg-input)', padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--border-light)' }}>DRAFT</span>
-          </div>
-          
-          <div style={{
-            padding: '16px', borderRadius: '4px', marginBottom: '24px',
-            backgroundColor: canPublish ? 'rgba(34, 197, 94, 0.1)' : 'var(--bg-input)',
-            border: `1px solid ${canPublish ? 'rgba(34, 197, 94, 0.3)' : 'var(--border-light)'}`
-          }}>
-            <span style={{ fontSize: '12px', fontWeight: '500', color: canPublish ? '#22c55e' : 'var(--text-secondary)' }}>
-              {canPublish ? 'READY TO PUBLISH' : 'COMPLETE THE CHECKLIST BELOW'}
-            </span>
-          </div>
+            <div className="pv-narrow">{viewsLine}</div>
+          </section>
 
-          <h4 style={{ fontSize: '12px', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '16px' }}>PUBLISHING CHECKLIST</h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}>
-            {checklist.map((item, idx) => (
-              <div key={idx} style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                <CheckCircle size={16} color={item.done ? 'var(--accent-gold)' : 'var(--border-light)'} />
-                <span style={{ fontSize: '14px', color: item.done ? 'var(--text-primary)' : 'var(--text-secondary)' }}>{item.label}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Said here, where the saving happens, as well as under the name on step 1. */}
-          {!isPending && sameName.length > 0 && (   /* not while saving: the product being saved is the one it would find */
-            <div role="status" style={{ padding: '10px 12px', marginBottom: '16px', borderRadius: '4px', fontSize: '13px', lineHeight: 1.4, background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', color: 'var(--text-primary)' }}>
-              You already have a product called "{sameName[0].title}"{sameName[0].productCode ? ` (${sameName[0].productCode})` : ''}. Saving adds a second one. Go back and change the name if it is not a different product.
+          <aside className="pv-aside" aria-label="Publish">
+            <div className="pv-card">
+              {saving || <>{ready}{totals}{viewsLine}<div className="pv-btns">{publishButton}{draftButton}</div></>}
             </div>
-          )}
-
-          <button
-            className="btn-primary"
-            style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}
-            onClick={() => handlePublish({ publish: true })}
-            disabled={isPending || !canPublish}
-            title={!canPublish ? 'Complete the checklist above to publish' : undefined}
-          >
-            {productData.id ? 'UPDATE PRODUCT' : 'PUBLISH PRODUCT'}
-          </button>
-
-          {/* Publishing was previously the only way out of this screen, so a product that
-              wasn't ready yet had to be either forced live or abandoned. Every inventory
-              tool of this kind (Shopify, Zoho, Katana) pairs the two: park it as a draft
-              now, publish when it's actually ready. Draft is also what the catalog already
-              models -- ProductStatus.DRAFT exists and is excluded from Active Products. */}
-          {!productData.id && (
-            <button
-              className="btn-secondary"
-              style={{ width: '100%', marginTop: '12px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}
-              onClick={() => handlePublish({ publish: false })}
-              disabled={isPending || !canSaveDraft}
-              title={!canSaveDraft ? 'Add a product name and category first' : 'Save without publishing — it stays out of your active catalogue'}
-            >
-              SAVE AS DRAFT
-            </button>
-          )}
-          
-          <p style={{ textAlign: 'center', fontSize: '10px', color: 'var(--text-muted)', marginTop: '16px' }}>
-            NOTHING IS SAVED UNTIL YOU PRESS A BUTTON ABOVE
-          </p>
-          </>}
+          </aside>
         </div>
-      </div>
-      </div>
+
+        <div className="pv-foot" aria-label="Publish">
+          {saving || <>{ready}<div className="pv-btns">{draftButton}{publishButton}</div></>}
+        </div>
       </div>
 
       <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />

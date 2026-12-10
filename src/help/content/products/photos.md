@@ -69,7 +69,7 @@ ScaleEzy can turn your own photo of a garment into three catalogue pictures of a
 
 It works for sarees, lehengas, anarkalis, shararas and kurtis (or kurtas).
 
-**When you add a product:** on the photo step, tick **Make the three catalog views for the Red one** (the colour's name). They are made after you publish. You do not have to wait. See [Add a product](/help/products/add-a-product).
+**When you add a product:** on the photo step, keep **Make catalog views** ticked. It is ticked by itself once the main photo is there. They are made after you publish. You do not have to wait. See [Add a product](/help/products/add-a-product).
 
 **For a product you already have:** on its **Images** tab, in **Make the three catalog views**:
 

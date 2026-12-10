@@ -68,13 +68,13 @@ export default {
     steps: [
       { b: 'General information.', t: 'Type the name, and choose the category and dress type. Add GST and HSN if your shop charges GST.' },
       { b: 'Measurements.', t: 'Type your price and what you paid. Pick the sizes and colours, and type the pieces you have.' },
-      { b: 'Upload photos.', t: 'Add at least one photo of the item. On a phone you can use the camera.' },
-      { b: 'Review and publish.', t: 'When the checklist is all ticked, press Publish Product. Or press Save as Draft.' }
+      { b: 'Upload photos.', t: 'Press a box and add its photo. A phone asks: gallery or camera.' },
+      { b: 'Review and publish.', t: 'Look through the photos, price and stock, then press Publish product. Or press Save as draft.' }
     ],
     good: [
       'Double-click a colour circle to add it. One click only opens its shades.',
       'The stock you type goes into the store chosen at the top of the screen.',
-      'Publish Product stays grey until every checklist item is ticked. Most often the photo is missing.',
+      'Publish product stays grey while something is missing. The page names it, and Go takes you there. Most often it is the photo.',
       'You can change the name, price and GST later, with Edit details on the product page.'
     ],
     guide: '/help/products/add-a-product'

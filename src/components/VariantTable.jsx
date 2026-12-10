@@ -24,6 +24,7 @@ import { usePermission } from '../hooks/usePermission';
 import VariantSuppliersPanel from './VariantSuppliersPanel';
 import { buildVariantSku } from '../utils/skuUtils';
 import { useSuppliers } from '../hooks/useSuppliers';
+import { useProductShopify } from '../hooks/useShopify';
 import PageLoader from './PageLoader';
 import Select from './common/Select';
 
@@ -55,6 +56,8 @@ const sourceLabel = (source) => ({ SHOPIFY: 'Shopify', POS: 'Till', ONLINE_SHOP:
 const FREE_SIZE = 'Free Size';
 
 export default function VariantTable({ productId, productName, productCode, productCategory, productDressType, productBasePrice, highlightVariantId, productSoldBy = 'PIECE', priceFromBoutique = false, stitchedGst = false }) {
+  // Shopify is named only to a shop with a Shopify store connected (owner, 10 Dec 2026).
+  const onShopify = !!useProductShopify(productId).data;
   // Cloth by the metre (PLAN-fabrics.md): prices are stored per cm and shown/typed per metre; stock is cm, shown in m.
   const measured = isMeasured(productSoldBy);
   const shownMoney = (stored) => (measured ? pricePerUnit(stored, productSoldBy) : Number(stored));
@@ -1572,7 +1575,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                   ))}
                 </div>
                 <p style={{ margin: '10px 0 0', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  Held pieces are still on the shelf but already sold. Online stores, Shopify included, are told only the free number.
+                  Held pieces are still on the shelf but already sold. Online stores{onShopify ? ', Shopify included,' : ''} are told only the free number.
                 </p>
               </div>
             )}

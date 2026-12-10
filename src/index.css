@@ -1787,22 +1787,6 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* A date box inside a filter menu: as compact as the rupee boxes beside it. */
 .pf-prices .df-field.pf-date { padding: 7px 9px; min-height: 0; border-radius: 8px; font-size: 13px; }
 
-/* Product preview (27 Nov 2026): laid out for the room the page has, not the window -- the menu takes a share of it.
-   Phone: one column. Laptop/tablet: photos + details on the left, the Publish box on the right and kept in view.
-   Wide: photos | details | Publish. */
-.pp-wrap { container-type: inline-size; }
-.pp-grid { display: grid; gap: 32px; align-items: start; grid-template-columns: minmax(0, 1fr); grid-template-areas: "photos" "details" "aside"; }
-.pp-photos { grid-area: photos; min-width: 0; }
-.pp-details { grid-area: details; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
-.pp-aside { grid-area: aside; min-width: 0; }
-.pp-box { padding: 24px; }
-@container (min-width: 640px) {
-  .pp-grid { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "photos aside" "details aside"; gap: 24px; }
-  .pp-box { position: sticky; top: 24px; }
-}
-@container (min-width: 940px) {
-  .pp-grid { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) 280px; grid-template-areas: "photos details aside"; gap: 28px; }
-}
 
 /* Paragraphs line up on both edges (30 Nov 2026, owner: "text alignment is not there in the whole app, do it on the
    phone also"): a ragged right edge on every explanation read as untidy. The last line of a paragraph stays as it is,
@@ -2286,3 +2270,187 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 /* Orders list: tick boxes (OrdersBulkBar), 9 Dec. */
 .order-tick { display: flex; align-items: center; padding: 0 4px; cursor: pointer; }
 .order-tick input { width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent-primary); }
+
+/* Add product, step 3: Upload photos (10 Dec 2026, owner: "stretched boxes, best for each device"). The boxes are tall
+   like a garment (3:4) at every size: the main one large, the other two beside it. A computer puts the rest next to
+   them; a tablet and a phone put it under. GarmentPhotoshootUploader, pages/UploadPhotos. */
+.up-step { display: flex; flex-direction: column; gap: 20px; max-width: 1120px; width: 100%; }
+.up-page { display: flex; flex-direction: column; gap: 24px; }
+.up-col { display: flex; flex-direction: column; min-width: 0; }
+.up-h { margin: 0; font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.up-h.small { font-size: 15px; }
+.up-h span { font-size: 12.5px; font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+.up-sub { text-align: left; margin: 4px 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); }
+/* Never taller than the screen: the width follows the height on a short window (a laptop, a phone on its side). */
+.up-board { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; width: 100%; max-width: max(260px, min(560px, 78vh)); }
+.up-box { position: relative; min-width: 0; min-height: 0; border-radius: 14px; overflow: hidden; border: 1.5px dashed var(--border-focus); background: var(--bg-card); transition: border-color .15s, background-color .15s; }
+.up-box:first-child { grid-row: span 2; aspect-ratio: 3 / 4; }
+.up-box.needed:first-child { border-color: var(--accent-gold); }
+.up-box:not(.filled):hover, .up-tile.add:hover { border-color: var(--text-primary); }
+.up-box.filled { border: 0; }
+.up-box.over, .up-tiles.over .up-tile.add { border-color: var(--accent-gold); background: rgba(212, 175, 55, .1); }
+.up-pick { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; height: 100%; padding: 8px; border: 0; background: none; font: inherit; color: var(--text-secondary); text-align: center; cursor: pointer; }
+.up-box .up-pick { position: absolute; inset: 0; }
+.up-pick:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -3px; border-radius: 14px; }
+.up-pick svg { margin-bottom: 4px; flex-shrink: 0; }
+.up-pick strong { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.up-pick small, .up-pick em, .up-pick > span:not(.up-tag) { font-size: 12px; font-style: normal; line-height: 1.35; }
+.up-pick em { color: var(--text-secondary); }
+.up-box.needed .up-pick em { color: #8a6100; font-weight: 600; }
+[data-theme='dark'] .up-box.needed .up-pick em { color: var(--accent-gold); }
+.up-box:first-child .up-pick strong { font-size: 17px; }
+.up-box:first-child .up-pick small, .up-box:first-child .up-pick em { font-size: 13px; }
+.up-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.up-tag { position: absolute; left: 8px; bottom: 8px; padding: 3px 10px; border-radius: 999px; background: #fff; color: #18181b; font-size: 12px; font-weight: 600; }
+/* The index-wide 44px touch rule would cover half of a small box: the cross keeps its size, with room around it. */
+.up-box .up-x, .up-tile .up-x { position: absolute; top: 6px; right: 6px; z-index: 1; width: 30px; height: 30px; min-width: 0 !important; min-height: 0 !important; padding: 0; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; display: grid; place-items: center; cursor: pointer; }
+.up-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 100px)); gap: 10px; }
+.up-tiles.large { grid-template-columns: repeat(auto-fill, minmax(150px, 190px)); gap: 14px; }
+.up-tile { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; width: 100%; height: auto; }
+.up-tile.add { border: 1.5px dashed var(--border-focus); background: var(--bg-card); }
+.up-tile .up-tag { left: 5px; bottom: 5px; padding: 2px 8px; font-size: 11px; }
+.up-tile .up-x { width: 26px; height: 26px; top: 4px; right: 4px; }
+.up-side { gap: 20px; }
+.up-views { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--bg-card); cursor: pointer; }
+.up-views.on { border-color: var(--accent-gold); }
+.up-views input { width: 20px; height: 20px; margin: 1px 0 0; flex-shrink: 0; cursor: pointer; accent-color: var(--text-primary); }
+.up-views strong { display: block; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.up-views small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+.up-ok, .up-warn { display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 1.45; }
+.up-ok { color: #15803d; }
+.up-warn { color: #92400e; }
+[data-theme='dark'] .up-ok { color: #4ade80; }
+[data-theme='dark'] .up-warn { color: #fbbf24; }
+.up-ok svg, .up-warn svg, .up-error svg { flex-shrink: 0; margin-top: 2px; }
+.up-error { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(239, 68, 68, .09); color: var(--accent-danger); font-size: 14px; line-height: 1.5; }
+.up-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border-light); }
+.up-foot-say { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); flex: 1 1 240px; min-width: 0; }
+.up-foot-say svg { flex-shrink: 0; }
+.up-foot-go { display: flex; gap: 10px; margin-left: auto; }
+.up-foot-go button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+/* The pinned bar reaches the screen's edges exactly: the page has 12px at its sides, the general rule takes back 16. */
+/* The bar at the bottom of an Add product step reaches the screen's bottom and sides exactly: a pinned bar stops at the
+   page's 16px padding, so on a phone the page showed under it (10 Dec 2026). */
+@media (max-width: 768px) {
+  .wizard-content .mobile-sticky-footer, .pv-foot { --under: calc(16px + env(safe-area-inset-bottom, 0px)); bottom: calc(0px - var(--under)) !important; margin: 16px -12px calc(0px - var(--under)) !important; padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px)) !important; }
+  .pv-foot { margin-top: auto !important; }
+}
+@media (max-width: 480px) { .wizard-help-phone .hiw-btn > .hiw-label { display: none; } }
+@media (min-width: 1000px) {
+  .up-page.split { display: grid; grid-template-columns: minmax(300px, max(300px, min(460px, 62vh))) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .up-board { max-width: none; }
+}
+@media (max-width: 600px) {
+  .up-step { gap: 16px; }
+  .up-page { gap: 20px; }
+  .up-board { gap: 8px; }
+  .up-sub { margin-bottom: 10px; }
+  .up-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .up-tiles.large { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .up-foot-say { flex-basis: 100%; }
+  .up-foot-go { width: 100%; margin: 0; }
+  .up-foot-go .btn-primary { flex: 1; padding-left: 10px; padding-right: 10px; font-size: 13px; }
+}
+
+/* Product preview before publishing (10 Dec 2026, the owner's mockup): pages/ProductPreview, components/PhotoViewer. Laid
+   out for the room the page has, not the window. Computer: photos | details | publish. Tablet: photos | details, publish
+   pinned at the bottom. Phone: photos to swipe, details, the same pinned bar. */
+/* As tall as the screen at least, so the pinned bar is at the bottom even when there is little to show. */
+.page-scroll.pv-page { width: 100%; display: flex; flex-direction: column; padding-bottom: 0; }
+@media (max-width: 768px) { .page-scroll.pv-page, .content-container:has(> .pv-page) { flex: 1 0 auto !important; } }
+.pv { flex: 1 0 auto; display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 1240px; padding-top: 4px; }
+.pv-top { display: flex; align-items: center; gap: 14px; }
+.pv-top > button { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.pv-top h1 { margin: 0; font-size: 20px; }
+.pv-top p { margin: 2px 0 0; font-size: 13px; color: var(--text-secondary); text-align: left; }
+.pv-wrap { container-type: inline-size; flex: 1 0 auto; display: flex; flex-direction: column; }
+.pv-grid { display: grid; gap: 20px; align-items: start; grid-template-columns: minmax(0, 1fr); padding-bottom: 20px; }
+.pv-photos, .pv-details, .pv-aside { min-width: 0; }
+.pv-aside { display: none; }
+/* The photos: whole, never cropped, on a plain ground. */
+.pv-view { display: flex; flex-direction: column; gap: 10px; }
+.pv-stage { position: relative; }
+.pv-track { position: relative; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 14px; overscroll-behavior-x: contain; }
+.pv-track::-webkit-scrollbar { display: none; }
+.pv-slide { position: relative; flex: 0 0 auto; height: min(340px, 48vh); min-height: 200px; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--bg-input); cursor: zoom-in; scroll-snap-align: center; }
+.pv-slide:first-child { scroll-snap-align: start; }
+.pv-slide:last-child { scroll-snap-align: end; }
+.pv-slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pv-slide:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -3px; }
+.pv-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; padding: 0; display: none; place-items: center; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #18181b; cursor: pointer; }
+.pv-arrow.left { left: 10px; }
+.pv-arrow.right { right: 10px; }
+.pv-arrow:disabled { opacity: 0; pointer-events: none; }
+.pv-count { position: absolute; right: 10px; top: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 12px; }
+.pv-strip { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.pv-small { flex: 0 0 auto; width: 54px; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: var(--bg-input); cursor: pointer; box-shadow: inset 0 0 0 1px var(--border-light); }
+.pv-small img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .72; }
+.pv-small.on { box-shadow: 0 0 0 2px var(--text-primary); }
+.pv-small.on img, .pv-small:hover img { opacity: 1; }
+.pv-none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: min(300px, 44vh); border-radius: 14px; border: 1.5px dashed var(--accent-gold); background: var(--bg-card); color: var(--text-secondary); font: inherit; cursor: pointer; }
+.pv-none strong { font-size: 16px; color: var(--text-primary); }
+.pv-none small { font-size: 13px; }
+/* The details. */
+.pv-details { display: flex; flex-direction: column; gap: 22px; }
+.pv-cat { margin: 0 0 2px; font-size: 13px; color: var(--text-secondary); text-align: left; }
+.pv-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pv-name h2 { margin: 0; font-size: 22px; line-height: 1.3; overflow-wrap: anywhere; min-width: 0; }
+.pv-price { margin: 8px 0 0; font-size: 24px; font-weight: 600; color: var(--text-primary); text-align: left; }
+.pv-price small { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+.pv-sub { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); text-align: left; }
+.pv-sec { display: flex; flex-direction: column; gap: 8px; }
+.pv-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pv-h h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.pv-edit { min-height: 32px; padding: 4px 8px; margin: -4px -8px -4px 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; flex-shrink: 0; }
+.pv-rows { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.pv-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 14.5px; }
+.pv-rows dt { color: var(--text-secondary); min-width: 0; overflow-wrap: anywhere; }
+.pv-rows dt small { margin-left: 6px; font-size: 12.5px; }
+.pv-rows dd { margin: 0; text-align: right; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+.pv-rows .strong dt, .pv-rows .strong dd { font-weight: 600; color: var(--text-primary); }
+.pv-dot { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, .18); vertical-align: -2px; }
+.pv-sizes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 12px; }
+.pv-sizes .none { color: var(--text-muted); }
+.pv-sizes b { font-weight: 600; }
+.pv-narrow > .pv-totals { margin-top: 6px; padding: 14px; border-radius: 12px; background: var(--bg-input); }
+.pv-check { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); cursor: pointer; }
+.pv-check input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--text-primary); }
+.pv-desc { margin: 0; font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; text-align: left; }
+.pv-warn, .pv-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 13.5px; line-height: 1.5; text-align: left; }
+.pv-warn { padding: 11px 13px; border-radius: 12px; background: rgba(245, 158, 11, .12); color: var(--text-primary); }
+.pv-note { color: var(--text-secondary); }
+.pv-warn svg, .pv-note svg { flex-shrink: 0; margin-top: 2px; }
+/* Publish. */
+.pv-ready { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; font-weight: 600; color: #15803d; text-align: left; }
+[data-theme='dark'] .pv-ready { color: #4ade80; }
+.pv-missing p { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: #92400e; text-align: left; }
+[data-theme='dark'] .pv-missing p { color: #fbbf24; }
+.pv-missing ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pv-missing li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.pv-missing li button { padding: 5px 14px; font-size: 13px; flex-shrink: 0; }
+.pv-card { display: flex; flex-direction: column; gap: 16px; padding: 18px; border-radius: 16px; border: 1px solid var(--border-light); background: var(--bg-card); }
+.pv-btns { display: flex; gap: 10px; }
+.pv-btns button { justify-content: center; white-space: nowrap; }
+.pv-card .pv-btns { flex-direction: column; }
+.pv-foot { position: sticky; bottom: 0; z-index: 10; display: flex; flex-direction: column; gap: 10px; margin: auto 0 0; padding: 12px; background: var(--bg-card); border-top: 1px solid var(--border-light); }
+.pv-foot .pv-go { flex: 1; }
+.pv-foot .pv-missing ul { max-height: 24vh; overflow-y: auto; }
+@media (hover: hover) and (pointer: fine) { .pv-arrow { display: grid; } }
+@container (min-width: 600px) {
+  .pv-grid { grid-template-columns: minmax(220px, 38%) minmax(0, 1fr); gap: 28px; }
+  .pv-slide { width: 100%; height: auto; min-height: 0; }
+  .pv-none { height: auto; aspect-ratio: 3 / 4; }
+  .pv-foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
+  .pv-foot .pv-go { flex: none; min-width: 190px; }
+  .pv-foot:has([aria-live]) { display: block; }
+}
+@container (min-width: 900px) {
+  .pv-grid { grid-template-columns: minmax(240px, 330px) minmax(0, 1fr) 270px; gap: 32px; }
+  .pv-photos, .pv-aside { position: sticky; top: 8px; }
+  .pv-aside { display: block; }
+  .pv-foot, .pv-narrow { display: none; }
+}
+/* A short window (a small laptop, a phone on its side): the photo is as tall as the window allows, and stays whole. */
+@media (max-height: 820px) { @container (min-width: 600px) { .pv-slide, .pv-none { aspect-ratio: auto; height: max(220px, calc(100vh - 300px)); } } }
+/* A card that draws nothing (no Shopify store connected) leaves no gap behind. */
+.pd-maybe:empty { display: none; }

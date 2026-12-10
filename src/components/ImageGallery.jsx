@@ -13,6 +13,7 @@ import PageLoader from './PageLoader';
 import ColourVariantsPanel from './ColourVariantsPanel';
 import CatalogViewsPanel from './CatalogViewsPanel';
 import { usePermission } from '../hooks/usePermission';
+import { useProductShopify } from '../hooks/useShopify';
 import { api } from '../lib/api';
 import SareePhotosModal from './SareePhotosModal';
 import { putImageBytes, registerImage, isHeic, asJpegIfHeic, HEIC_WORDS, NOT_A_PHOTO, MAX_PICK_BYTES } from '../services/image.service';
@@ -35,6 +36,8 @@ const describeVariant = (v) =>
   [v.colorName, v.size].filter(Boolean).join(' · ') || v.sku;
 
 export default function ImageGallery({ productId, dressType }) {
+  // Shopify is named only to a shop with a Shopify store connected (owner, 10 Dec 2026).
+  const onShopify = !!useProductShopify(productId).data;
   const canEdit = usePermission().can('product:update');
   const fileInputRef = useRef(null);
   // How far a multi-photo upload has got, so the button can say so.
@@ -578,7 +581,7 @@ export default function ImageGallery({ productId, dressType }) {
               <HowItWorks.Row k="× (red)" v="Delete it" last />
               <HowItWorks.H>2. Turning a photo that came out sideways</HowItWorks.H>
               <HowItWorks.P>Tap <b>↻</b> once to turn it a quarter to the right. Tap again to keep turning: two taps turn it upside down, three taps turn it to the left. It turns on the screen straight away, and is saved a moment after your last tap.</HowItWorks.P>
-              <HowItWorks.P>The photo itself is turned, so it shows turned <b>everywhere</b>: here, in your online shop, on Shopify and at the till. Nothing else to do.</HowItWorks.P>
+              <HowItWorks.P>The photo itself is turned, so it shows turned <b>everywhere</b>: here, in your online shop{onShopify ? ', on Shopify' : ''} and at the till. Nothing else to do.</HowItWorks.P>
               <HowItWorks.P>Only your own photos can be turned. The photos the studio makes are already upright, so they have no ↻ button.</HowItWorks.P>
               <HowItWorks.H>3. Which photos customers see</HowItWorks.H>
               <HowItWorks.P>Every photo except the faded ones marked <b>NOT IN YOUR SHOP</b>. Those are flat-lays kept for the studio to work from. Tap <b>Show it</b> on one to put it in your shop too.</HowItWorks.P>

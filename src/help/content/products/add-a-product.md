@@ -54,38 +54,38 @@ Click [[1]] **CONTINUE TO UPLOAD**.
 
 ## 5. Add a photo
 
-Click [[1]] **UPLOAD** and choose a photo of the item from your computer or phone. On a phone or tablet you can also press **CAMERA**.
+Press the [[1]] **Saree** box and choose the photo. On a computer you can also drop a photo on the box. A phone or tablet asks first: **Upload from gallery** or **Take a photo**.
 
-![Upload Photo for a saree. The UPLOAD button in the Saree box is marked 1.](4-photos.webp "For a saree the Saree photo is the main one. The Blouse photo is optional.")
+![Saree photos. The large Saree box is marked 1, with the Blouse and Pallu boxes beside it.](4-photos.webp "Only the Saree photo is needed. A Pallu photo helps the catalog views show your real pallu.")
 
 ## 6. Go to the review page
 
-The photo appears with **Ready**. Click [[1]] **REVIEW & PUBLISH PRODUCT**.
+The photo fills its box. Press [[1]] **Review and publish**.
 
-![The saree photo is added and shows Ready. REVIEW & PUBLISH PRODUCT is marked 1.](4b-photo-added.webp "The red cross removes the photo if you chose the wrong one.")
+![The saree photo is in its box. Review and publish is marked 1.](4b-photo-added.webp "Press the cross on a photo to remove it, or the photo itself to replace it.")
 
 :::note What you see here depends on the dress type
-For sarees, lehengas, anarkalis, shararas and kurtis you get named photo boxes. Under them, **Your own photos of the Red one** takes any other photos you want shoppers to see: press **CHOOSE**, and several at once is fine. For other items you get one **Add photos** box.
+For sarees, lehengas, anarkalis, shararas and kurtis you get named photo boxes. **More photos** takes any other photos you want shoppers to see, and several at once is fine. For a saree, press one of them to mark it **Border** or **Work**. For other items you get one place for all the photos.
 
-Tick **Make the three catalog views for the Red one** if you want model photos made from your photo. They are made after you publish, so you do not wait here. It is optional. See [Product photos](/help/products/photos).
+**Make catalog views** makes model photos from your photo. They are made after you publish, so you do not wait here. Untick it if you do not want them. See [Product photos](/help/products/photos).
 
 A colour without a photo does not stop you: the product's **Images** tab can fill it in later.
 :::
 
 ## 7. Check where the stock goes
 
-Look at the product details, the photo and the **INVENTORY SUMMARY**.
+Look through the photos, the price and the details. Press a small photo to see it big, or slide the big one. **Edit** takes you back to change something.
 
-[[1]] The stock you typed goes into the store chosen at the top of the screen. Tick the box *Stock these units at Main Store only* off to put the same number of pieces in **every** location instead.
+[[1]] **Stock** shows how many of each colour you typed, and which store they go into: the one chosen at the top of the screen. With more than one location, tick **Put the same number in every location** to put the same number of pieces in **every** location instead.
 
-![The Inventory Summary. The line Stock these units at Main Store only is marked 1.](5-inventory-summary.webp "Worth at selling price, what it cost you and your profit if it all sells.")
+![The Stock part of the page, marked 1: the colours with their pieces, and the store the stock goes into.](5-inventory-summary.webp "Beside it: what the stock is worth, what it cost you and your profit if it all sells.")
 
 ## 8. Publish, or save as a draft
 
-1. On the right, the [[1]] **PUBLISHING CHECKLIST** must be all ticked to publish: name and category, sizes, colours, a price and at least one photo.
-2. Click [[2]] **PUBLISH PRODUCT** to put it on sale now. Or click [[3]] **SAVE AS DRAFT** to finish it later.
+1. [[1]] **Ready to publish** shows when nothing is missing. If something is, the page names it here, and **Go** takes you to it. You need a name and category, sizes, colours, a price and at least one photo.
+2. Press [[2]] **Publish product** to put it on sale now. Or press [[3]] **Save as draft** to finish it later.
 
-![The Publishing Checklist with all five items ticked, marked 1. PUBLISH PRODUCT is marked 2 and SAVE AS DRAFT 3.](6-checklist.webp "READY TO PUBLISH shows when every item is ticked.")
+![The Publish box. Ready to publish is marked 1, Publish product 2 and Save as draft 3.](6-checklist.webp "On a phone these stay at the bottom of the screen.")
 
 Saving takes a few seconds while ScaleEzy adds each colour and size and uploads the photos. Wait until you see the Products list again.
 
@@ -109,8 +109,8 @@ The **Product Name** box is empty. Type a name, then press **CONTINUE**. If it s
 On the second step, click at least one size and **double-click** at least one colour. One single click only opens the shades of that colour.
 :::
 
-:::faq PUBLISH PRODUCT is grey
-One item on the **PUBLISHING CHECKLIST** is not ticked. Most often it is the photo. Press **BACK TO EDIT** to add it, or press **SAVE AS DRAFT** and add the photo later from the product page.
+:::faq Publish product is grey
+Something is missing. The page names it beside the button. Most often it is the photo. Press **Go** to add it, or press **Save as draft** and add the photo later from the product page.
 :::
 
 :::faq The stock shows in red right after I added it

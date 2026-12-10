@@ -112,8 +112,8 @@ You are working in a different store. Change the store at the top of the screen,
 
 ## Products
 
-:::faq PUBLISH PRODUCT is grey
-One item on the publishing checklist isn't ticked, most often the photo. Add it, or save as a draft and add the photo later. [Full answer](/help/products/add-a-product#publish-product-is-grey)
+:::faq Publish product is grey
+Something is missing, most often the photo. The page names it, and **Go** takes you there. Or save as a draft and add it later. [Full answer](/help/products/add-a-product#publish-product-is-grey)
 :::
 
 :::faq My product is not in the Products list

@@ -1,116 +1,57 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { isImageFile, imageFilesFrom } from '../utils/imageFile';
 import { useIsTouchDevice } from '../hooks/useIsTouchDevice';
-import { AlertCircle, CheckCircle, X, Image as ImageIcon, Eye, Camera } from "lucide-react";
+import { AlertCircle, CheckCircle, X, ImagePlus, Plus } from "lucide-react";
 import { useProduct } from "../context/ProductContext";
 import ImageLightbox from "./ImageLightbox";
 import { resolveTryOnCategory } from '../lib/photoSets';
 import { usePermission } from '../hooks/usePermission';
-import { CameraButton } from './PhotoCamera';
-import { asJpegIfHeic, isHeic } from '../services/image.service';
+import PhotoAskSheet from './PhotoAskSheet';
+import { asJpegIfHeic, isHeic, MAX_PICK_BYTES } from '../services/image.service';
 
 /** iPhone HEIC photos made JPEGs as they are added (or refused in words), so the preview and the shop can show them. */
 async function settleHeic(list, onRefused) {
   const out = [], refused = [];
   for (const f of list) {
+    if (f.size > MAX_PICK_BYTES) { refused.push(`"${f.name}" is far bigger than a photo. Save it as a JPEG and choose it again.`); continue; }
     if (!isHeic(f)) { out.push(f); continue; }
     try { out.push(await asJpegIfHeic(f)); } catch (e) { refused.push(e?.message); }
   }
-  if (refused.length) onRefused(refused.length === 1 ? refused[0] : `${refused.length} photos are iPhone HEIC photos, which this browser cannot open. Share them as JPEGs (on the iPhone: Settings > Camera > Formats > Most Compatible), then add them again.`);
+  if (refused.length) onRefused([...new Set(refused)].join(' '));
   return out;
 }
 
-/**
- * A grid of photographs with one box on the end that adds more.
- *
- * Written once and used twice -- by the plain upload path and by the extra photographs on
- * the AI path -- because the two were drifting: one took several files at a time and offered
- * a camera, the other took one file and did not.
- *
- * What the box has to get right:
- *   - SEVERAL at once. Somebody photographing a saree takes six pictures, not one six times.
- *   - The camera, on a phone. `capture` is ignored by desktop browsers, so offering it on a
- *     laptop would be a second button that silently behaves like the first one.
- *   - Tapping anywhere on the box opens the gallery, while the two buttons inside still do
- *     their own thing -- which is why this is a div with labels inside rather than one big
- *     <label>, whose picker would swallow any tap nested in it.
+/*
+ * What a "more photos" picture of a saree shows (9 Dec): the studio is given a Border photo as THE border, a Work photo
+ * for heavy embroidery or zari. The same words as the product page's popup (SareePhotosModal).
  */
-function PhotoGrid({ photos, previews, onAdd, onRemove, onView, isTouch, disabled, addLabel, hint }) {
-  const galleryRef = useRef(null);
-  const [dragOver, setDragOver] = useState(false);
+const TAG_NAME = { border: 'Border', work: 'Work' };
+const TAGS = [{ slot: 'border', label: 'Border' }, { slot: 'work', label: 'Work', hint: 'Embroidery, zari' }, { slot: null, label: 'Other' }];
 
-  const inputStyle = { display: 'none' };
-  const button = {
-    cursor: disabled ? 'not-allowed' : 'pointer', padding: '9px 14px', fontSize: '12px',
-    display: 'inline-flex', alignItems: 'center', gap: '6px', opacity: disabled ? 0.5 : 1
-  };
-
+/**
+ * Photos of any number, in tall tiles like a garment, with one "+" tile on the end. Used for "More photos" and for a
+ * garment the studio makes no model photos of. The whole row takes a drop from a computer.
+ */
+function PhotoTiles({ photos, previews, onAdd, onOpen, onRemove, label, large = false }) {
+  const [over, setOver] = useState(false);
   return (
-    <div
-      className="mobile-2-col-grid"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(150px, 100%), 1fr))', gap: '16px' }}
-      onDragOver={(e) => { e.preventDefault(); if (!disabled) setDragOver(true); }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => { e.preventDefault(); setDragOver(false); if (!disabled && e.dataTransfer.files?.length) onAdd(e.dataTransfer.files); }}
-    >
-      {photos.map((file, i) => (
-        <div key={i} className="glass-panel" style={{ position: 'relative', height: '160px', overflow: 'hidden', borderRadius: '12px' }}>
-          <img src={previews[i]} alt={`Photo ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          {/* A flex row, not two right offsets: the tap-target rule in index.css grows an icon
-              button to 44px on a touch device, and two circles placed 32px apart then overlap
-              -- on phones only, which is exactly where they are tapped with a thumb. */}
-          <div style={{ position: 'absolute', top: '8px', right: '8px', display: 'flex', gap: '6px' }}>
-            <button type="button" onClick={() => onView?.(previews[i])} title="View full size"
-              style={{ width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.6)', border: 'none', color: '#fff', cursor: 'pointer' }}>
-              <Eye size={14} />
-            </button>
-            <button type="button" onClick={() => onRemove(i)} title="Remove this photo"
-              style={{ width: '28px', height: '28px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(239,68,68,0.9)', border: 'none', color: '#fff', cursor: 'pointer' }}>
-              <X size={14} />
-            </button>
-          </div>
+    <div className={`up-tiles${large ? ' large' : ''}${over ? ' over' : ''}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files?.length) onAdd(e.dataTransfer.files); }}>
+      {photos.map((p, i) => (
+        <div key={i} className="up-tile filled">
+          <button type="button" className="up-pick" onClick={() => onOpen(i)} aria-label={`Photo ${i + 1}${p.slot ? `, ${TAG_NAME[p.slot]}` : ''}: open it`}>
+            <img src={previews[i]} alt="" />
+            {p.slot && <span className="up-tag">{TAG_NAME[p.slot]}</span>}
+          </button>
+          <button type="button" className="up-x" onClick={() => onRemove(i)} aria-label={`Remove photo ${i + 1}`}><X size={14} /></button>
         </div>
       ))}
-
-      <div
-        className="glass-panel"
-        onClick={() => { if (!disabled) galleryRef.current?.click(); }}
-        style={{
-          height: '160px', borderRadius: '12px',
-          border: dragOver ? '2px solid var(--accent-gold)' : '1px dashed var(--border-focus)',
-          backgroundColor: dragOver ? 'rgba(212, 175, 55, 0.08)' : undefined,
-          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          cursor: disabled ? 'not-allowed' : 'pointer', textAlign: 'center', padding: '14px', gap: '8px',
-          transition: 'border-color 0.15s, background-color 0.15s'
-        }}
-      >
-        <ImageIcon size={24} color="var(--text-secondary)" />
-        <span style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-          {photos.length === 0 ? addLabel : 'Add more'}
-          {hint && photos.length === 0 && (
-            <span style={{ display: 'block', color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>{hint}</span>
-          )}
-        </span>
-
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <label className="btn-secondary" onClick={(e) => e.stopPropagation()} style={button}>
-            CHOOSE
-            <input ref={galleryRef} type="file" accept="image/*" multiple style={inputStyle} disabled={disabled}
-              onChange={(e) => { if (e.target.files?.length) onAdd(e.target.files); e.target.value = ''; }} />
-          </label>
-
-          {isTouch && (
-            /* "environment" is the rear camera: somebody photographing a garment points the
-               phone at it, not at themselves. No `multiple` -- a camera takes one picture at
-               a time, and asking for several only confuses the phone's picker. */
-            /* The camera inside the app (PhotoCamera, 13 Nov): the phone's camera app could close the
-               browser on a phone short of memory and lose the product being added. */
-            <CameraButton style={button} disabled={disabled} onFiles={onAdd} title="Photograph the garment">
-              <Camera size={14} /> CAMERA
-            </CameraButton>
-          )}
-        </div>
-      </div>
+      <button type="button" className="up-tile up-pick add" onClick={() => onAdd(null)} aria-label={label}>
+        <Plus size={22} aria-hidden="true" />
+        <span>{photos.length ? 'Add more' : 'Add'}</span>
+      </button>
     </div>
   );
 }
@@ -157,9 +98,13 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     return restored;
   });
   const [previews, setPreviews] = useState({});
-  const [uploadedStates, setUploadedStates] = useState({});
-  const [uploading, setUploading] = useState({});
   const [dragOverKey, setDragOverKey] = useState(null);
+  // The sheet that is open: { kind: 'box', key } | { kind: 'more' } | { kind: 'plain' } | { kind: 'photo', list, i }.
+  const [asking, setAsking] = useState(null);
+  // One picker for a box, one for "as many as you like"; what is being filled is remembered while the picker is open.
+  const pickOne = useRef(null);
+  const pickMany = useRef(null);
+  const target = useRef(null);
 
   const isSaree = productData.dressType?.toLowerCase() === 'saree';
   const tryOnCategory = useMemo(() => resolveTryOnCategory(productData.dressType), [productData.dressType]);
@@ -178,17 +123,17 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
   const fields = useMemo(() => {
     if (isSaree) {
       return [
-        { key: "saree", label: "Saree", hint: "Full drape (required)", required: true },
-        { key: "blouse", label: "Blouse", hint: "Blouse piece (optional)", required: false },
+        { key: "saree", label: "Saree", hint: "Full drape", required: true },
+        { key: "blouse", label: "Blouse", hint: "Blouse piece", required: false },
         // Owner 9 Dec: "give an upload box for the pallu pic, then it goes with the pallu tag". Saved as slot 'pallu':
         // the catalog studio copies the real pallu from it instead of guessing.
-        { key: "pallu", label: "Pallu", hint: "Pallu close-up (optional)", required: false },
+        { key: "pallu", label: "Pallu", hint: "Close-up", required: false },
       ];
     }
     return [
-      { key: "full-dress", label: "Full Dress", hint: "Complete outfit (required)", required: true },
-      { key: "top", label: "Top", hint: "Top/Kurti/Shirt (required)", required: true },
-      { key: "bottom", label: "Bottom", hint: "Bottom/Trouser/Skirt (required)", required: true },
+      { key: "full-dress", label: "Full Dress", hint: "Complete outfit", required: true },
+      { key: "top", label: "Top", hint: "Kurti or shirt", required: true },
+      { key: "bottom", label: "Bottom", hint: "Pant or skirt", required: true },
     ];
   }, [isSaree]);
 
@@ -277,6 +222,7 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
   const addPlainPhotos = async (fileList) => {
     // NOT f.type.startsWith('image/'): a camera capture on iOS arrives as
     // application/octet-stream or with no type at all, and this box silently dropped it.
+    setError(null);
     const imagesOnly = await settleHeic(imageFilesFrom(fileList), setError);
     if (imagesOnly.length === 0) return;
     setPlainPhotos((prev) => [...prev, ...imagesOnly]);
@@ -295,14 +241,15 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
    * ordinary photographs: as many as they like, in one go, from the gallery or the camera,
    * and they are shown in the shop alongside the generated views rather than instead of them.
    */
-  const [extraPhotos, setExtraPhotos] = useState(() =>
-    Array.isArray(mine.extraFiles) ? mine.extraFiles.filter(f => f instanceof File) : []);
+  const [extraPhotos, setExtraPhotos] = useState(() =>   // [{ file, slot }]: slot 'border', 'work' or null
+    (Array.isArray(mine.extraFiles) ? mine.extraFiles : [])
+      .map((file, i) => ({ file, slot: mine.extraSlots?.[i] ?? null })).filter(p => p.file instanceof File));
   const [extraPreviews, setExtraPreviews] = useState([]);
 
   useEffect(() => {
-    const urls = extraPhotos.map(f => URL.createObjectURL(f));
+    const urls = extraPhotos.map(p => URL.createObjectURL(p.file));
     setExtraPreviews(urls);
-    if (tryOnEligible) setPhotosFor(colorCode, { extraFiles: extraPhotos });
+    if (tryOnEligible) setPhotosFor(colorCode, { extraFiles: extraPhotos.map(p => p.file), extraSlots: extraPhotos.map(p => p.slot) });
     return () => { urls.forEach(u => { try { URL.revokeObjectURL(u); } catch { /* ignore */ } }); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [extraPhotos, tryOnEligible]);
@@ -310,10 +257,12 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
   const addExtraPhotos = async (fileList) => {
     // imageFilesFrom, not type.startsWith('image/'): an iOS camera capture arrives as
     // application/octet-stream or with no type at all and would be dropped silently.
+    setError(null);
     const imagesOnly = await settleHeic(imageFilesFrom(fileList), setError);
     if (imagesOnly.length === 0) return;
-    setExtraPhotos(prev => [...prev, ...imagesOnly]);
+    setExtraPhotos(prev => [...prev, ...imagesOnly.map(file => ({ file, slot: null }))]);
   };
+  const tagExtra = (index, slot) => setExtraPhotos(prev => prev.map((p, i) => (i === index ? { ...p, slot } : p)));
   const removeExtraPhoto = (index) => setExtraPhotos(prev => prev.filter((_, i) => i !== index));
 
   // Paste an image (Ctrl/Cmd+V) anywhere on this step. In AI-eligible mode it lands in
@@ -350,21 +299,14 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
 
   const handleFileChange = async (key, picked) => {
     if (!picked) return;
+    setError(null);
     const [file] = await settleHeic([picked], setError);
     if (!file) return;
     setFiles((prev) => ({ ...prev, [key]: file }));
-    setError(null);
-    setUploading((prev) => ({ ...prev, [key]: true }));
-    
-    setTimeout(() => {
-      setUploading((prev) => ({ ...prev, [key]: false }));
-      setUploadedStates((prev) => ({ ...prev, [key]: true }));
-    }, 800);
   };
 
   const clearField = (key) => {
     setFiles((prev) => ({ ...prev, [key]: null }));
-    setUploadedStates((prev) => ({ ...prev, [key]: false }));
   };
 
   /**
@@ -407,316 +349,151 @@ export default function GarmentPhotoshootUploader({ colorCode = '', colorLabel }
     setPhotosFor(colorCode, { wantViews: !wantViews });
   };
 
-  // The Try-On API only has models for Saree/Lehanga/Anarkali/Kurti/Sharara. For every
-  // other dress type there's nothing to generate against, so skip the AI flow entirely
-  // -- just let the user upload their own product photos, which become the gallery.
+  // ---- Opening a box: a phone or tablet asks "gallery or camera" from the bottom; a computer opens the picker at once
+  // for an empty box. A box with a photo offers see / replace / remove on both (the same as the product page's popup).
+  const openGallery = (where) => { target.current = where; (where.kind === 'box' ? pickOne : pickMany).current?.click(); };
+  const take = (where, list) => {
+    setAsking(null);
+    const picked = [...(list || [])];
+    if (!picked.length) return;
+    if (where.kind === 'box') handleFileChange(where.key, picked[0]);
+    else if (where.kind === 'plain') addPlainPhotos(picked);
+    else addExtraPhotos(picked);
+  };
+  const tap = (where) => {
+    if (!isTouch && !(where.kind === 'box' && files[where.key])) { openGallery(where); return; }
+    setAsking(where);
+  };
+  const onPicked = (e) => { const list = [...(e.target.files || [])]; e.target.value = ''; if (target.current) take(target.current, list); };
+
+  const pickers = (
+    <>
+      <input ref={pickOne} type="file" accept="image/*" hidden onChange={onPicked} data-pick="one" />
+      <input ref={pickMany} type="file" accept="image/*" multiple hidden onChange={onPicked} data-pick="many" />
+      <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+    </>
+  );
+  const problem = error && <p className="up-error" role="alert"><AlertCircle size={18} aria-hidden="true" /> <span>{error}</span></p>;
+
+  /** The open sheet, in the words of what was tapped. */
+  const sheet = () => {
+    if (!asking) return null;
+    const close = () => setAsking(null);
+    if (asking.kind === 'photo') {
+      const plain = asking.list === 'plain';
+      const slot = plain ? null : extraPhotos[asking.i]?.slot ?? null;
+      const src = (plain ? plainPreviews : extraPreviews)[asking.i];
+      const mark = isSaree && !plain;
+      return (
+        <PhotoAskSheet title={mark ? 'This photo shows' : 'Photo'} src={src} onClose={close}
+          choices={mark ? TAGS.map(t => ({ label: t.label, hint: t.hint, on: slot === t.slot, pick: () => { tagExtra(asking.i, t.slot); close(); } })) : []}
+          onView={() => { close(); setLightboxSrc(src); }}
+          onRemove={() => { (plain ? removePlainPhoto : removeExtraPhoto)(asking.i); close(); }} />
+      );
+    }
+    const field = asking.kind === 'box' ? fields.find(f => f.key === asking.key) : null;
+    const filled = !!field && !!files[field.key];
+    return (
+      <PhotoAskSheet title={field ? field.label : asking.kind === 'plain' ? 'Photos' : 'More photos'} src={filled ? previews[field.key] : null} onClose={close}
+        filled={filled} several={!field} camera={isTouch} onGallery={() => { close(); openGallery(asking); }} onCamera={(list) => take(asking, list)}
+        onView={filled ? () => { close(); setLightboxSrc(previews[field.key]); } : null}
+        onRemove={filled ? () => { clearField(field.key); close(); } : null} />
+    );
+  };
+
+  // The studio makes model photos of sarees, lehengas, anarkalis, kurtis and shararas only. For anything else there is
+  // nothing to make them from, so the shop adds its own photos and those become the gallery.
   if (!tryOnEligible) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', width: '100%' }}>
-        <div>
-          <h3 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px' }}>
-            {colorLabel ? `Photos of the ${colorLabel} one` : 'Product Photos'}
-          </h3>
-          <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-            {productData.dressType
-              ? `AI catalog generation isn't available for "${productData.dressType}" -- upload your own product photos instead.`
-              : 'Upload your product photos.'}
+      <div className="up-page">
+        <div className="up-col">
+          <h3 className="up-h">{colorLabel ? `Photos of the ${colorLabel} one` : 'Product photos'}</h3>
+          <p className="up-sub">
+            {productData.dressType ? `We don't make model photos of "${productData.dressType}" yet, so add your own. ` : ''}
+            {isTouch ? 'You can add several at once.' : 'Choose several at once, or drop them here.'}
           </p>
+          <PhotoTiles large photos={plainPhotos.map(file => ({ file, slot: null }))} previews={plainPreviews} label="Add photos"
+            onAdd={(list) => (list ? addPlainPhotos(list) : tap({ kind: 'plain' }))} onRemove={removePlainPhoto}
+            onOpen={(i) => setAsking({ kind: 'photo', list: 'plain', i })} />
         </div>
-
-        <PhotoGrid
-          photos={plainPhotos}
-          previews={plainPreviews}
-          onAdd={addPlainPhotos}
-          onRemove={removePlainPhoto}
-          onView={setLightboxSrc}
-          isTouch={isTouch}
-          addLabel="Add photos"
-          hint="Several at once is fine"
-        />
-
-        {/* This screen showed no message at all: a refused photo (an iPhone HEIC this browser cannot open) just did
-            not appear. Said now, under the photos (2 Dec 2026). */}
-        {error && <p role="alert" style={{ color: 'var(--accent-danger)', fontSize: '14px', margin: 0, lineHeight: 1.5 }}>{error}</p>}
-
-        <ImageLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />
+        {/* A refused photo (an iPhone HEIC this browser cannot open) used to just not appear. Said, under the photos. */}
+        {problem}
+        {pickers}
+        {sheet()}
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', width: '100%' }}>
-      {/* Header */}
-      <div>
-        <h3 style={{ fontSize: '20px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px' }}>
-          {colorLabel ? `Photos of the ${colorLabel} one` : 'Catalog Draping AI'}
-        </h3>
-        <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-          Lay the garment out flat and photograph it. We make three model shots from that one photo, and
-          keep your own photo alongside them.
-        </p>
-      </div>
-
-      {/* Upload slots */}
-      <div className="mobile-2-col-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${fields.length}, 1fr)`, gap: '16px' }}>
-        {fields.map(({ key, label, hint, required }) => {
-          const file = files[key];
-          const preview = previews[key];
-          const isUploading = uploading[key];
-          /*
-           * "Ready" follows the FILE, not the little flag the upload animation sets.
-           *
-           * uploadedStates is local to this component and starts empty on every mount, so
-           * after switching colour and switching back the slot showed its preview picture
-           * with no Ready on it -- the colour card next to it said "1 photo" at the same
-           * time. The file being there IS ready; the flag only drives the brief spinner.
-           */
-          const uploaded = !!file || uploadedStates[key];
-          const isDragTarget = dragOverKey === key;
-
-          const borderStyle = isDragTarget
-            ? '2px solid var(--accent-gold)'
-            : required
-              ? '1px dashed var(--accent-gold)'
-              : '1px dashed var(--border-focus)';
-
-          return (
-            <div
-              key={key}
-              className="glass-panel"
-              onDragOver={(e) => { e.preventDefault(); setDragOverKey(key); }}
-              onDragLeave={() => setDragOverKey((prev) => (prev === key ? null : prev))}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragOverKey(null);
-                const dropped = e.dataTransfer.files?.[0];
-                if (dropped && isImageFile(dropped)) handleFileChange(key, dropped);
-              }}
-              style={{
-                border: borderStyle,
-                padding: file ? '0' : '16px',
-                height: '160px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative',
-                overflow: 'hidden',
-                transition: 'border-color 0.15s',
-                backgroundColor: isDragTarget ? 'rgba(212, 175, 55, 0.08)' : undefined
-              }}
-            >
-              {!file ? (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-                  <ImageIcon size={32} color="var(--text-secondary)" style={{ marginBottom: '16px' }} />
-                  <h3 style={{ fontSize: '16px', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '4px' }}>
-                    {label} {required && <span style={{ color: 'var(--accent-gold)' }}>*</span>}
-                  </h3>
-                  <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '16px' }}>{hint}</p>
-
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                    <label className="btn-secondary" style={{ cursor: 'pointer', padding: '8px 16px', fontSize: '12px' }}>
-                      UPLOAD
-                      <input
-                        type="file"
-                        style={{ display: 'none' }}
-                        accept="image/*"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0] || null;
-                          if (f) handleFileChange(key, f);
-                        }}
-                        disabled={isUploading}
-                      />
-                    </label>
-
-                    {/*
-                      Only where there is a camera to open. `capture` is ignored by desktop
-                      browsers, so on a laptop this button would silently be a second, worse
-                      copy of UPLOAD -- two buttons doing the same thing, one of them lying
-                      about what it does. useIsTouchDevice asks about the input device rather
-                      than the window width, so a narrow laptop window does not grow a camera
-                      and a docked tablet loses one.
-
-                      "environment" is the rear camera: somebody photographing a garment is
-                      pointing the phone at it, not at themselves.
-                    */}
-                    {isTouch && (
-                      /* The camera inside the app (PhotoCamera, 13 Nov), with the phone's camera app and
-                         the gallery as fallbacks. No isImageFile guard on what comes back: a camera file
-                         on iOS arrives with no usable type, and rejecting it is the bug that guard avoids. */
-                      <CameraButton
-                        style={{ cursor: 'pointer', padding: '8px 16px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
-                        disabled={isUploading}
-                        title={`Photograph: ${label}`}
-                        onFiles={(fs) => { if (fs[0]) handleFileChange(key, fs[0]); }}
-                      >
-                        <Camera size={14} />
-                        CAMERA
-                      </CameraButton>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-                  {preview && (
-                    <img src={preview} alt={label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+    <div className="up-page split">
+      {/* The boxes: tall like the garment, the main one large and the other two beside it. */}
+      <section className="up-col">
+        <h3 className="up-h">{colorLabel ? `Photos of the ${colorLabel} one` : isSaree ? 'Saree photos' : 'Garment photos'}</h3>
+        <p className="up-sub">Lay it flat and photograph it. {isTouch ? 'Tap a box to add its photo.' : 'Click a box, or drop a photo on it.'}</p>
+        <div className="up-board">
+          {fields.map(({ key, label, hint, required }) => {
+            const file = files[key];
+            return (
+              <div key={key} data-box={key} className={`up-box${file ? ' filled' : ''}${required && !file ? ' needed' : ''}${dragOverKey === key ? ' over' : ''}`}
+                onDragOver={(e) => { e.preventDefault(); setDragOverKey(key); }}
+                onDragLeave={() => setDragOverKey((prev) => (prev === key ? null : prev))}
+                onDrop={(e) => {
+                  e.preventDefault(); setDragOverKey(null);
+                  const dropped = e.dataTransfer.files?.[0];
+                  if (dropped && isImageFile(dropped)) handleFileChange(key, dropped);
+                }}>
+                <button type="button" className="up-pick" onClick={() => tap({ kind: 'box', key })}
+                  aria-label={file ? `${label} photo: change it` : `Add the ${label} photo${required ? ', needed' : ', optional'}`}>
+                  {file ? <>{previews[key] && <img src={previews[key]} alt="" />}<span className="up-tag">{label}</span></> : (
+                    <>
+                      <ImagePlus size={26} aria-hidden="true" />
+                      <strong>{label}</strong>
+                      <small>{hint}</small>
+                      <em>{required ? 'Needed' : 'Optional'}</em>
+                    </>
                   )}
+                </button>
+                {file && <button type="button" className="up-x" onClick={() => clearField(key)} aria-label={`Remove the ${label} photo`}><X size={15} /></button>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-                  <div style={{
-                    position: 'absolute',
-                    top: '8px',
-                    right: '8px',
-                    display: 'flex',
-                    gap: '8px'
-                  }}>
-                    <button
-                      onClick={() => clearField(key)}
-                      disabled={isUploading}
-                      style={{
-                        padding: '6px',
-                        backgroundColor: 'rgba(255, 0, 0, 0.8)',
-                        color: 'white',
-                        borderRadius: '50%',
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
+      <div className="up-col up-side">
+        {/* Their own photos, as many as they like. Nothing here is required. */}
+        <section>
+          <h4 className="up-h small">{colorLabel ? `More photos of the ${colorLabel} one` : 'More photos'} <span>Optional</span></h4>
+          <p className="up-sub">{isSaree ? 'The border, the work, a close-up of the weave.' : 'The neck, the sleeves, a close-up of the fabric.'} Shoppers see these in your shop.
+            {isSaree && extraPhotos.length > 0 ? ` ${isTouch ? 'Tap' : 'Click'} one to mark it Border or Work.` : ''}</p>
+          <PhotoTiles photos={extraPhotos} previews={extraPreviews} label="Add more photos"
+            onAdd={(list) => (list ? addExtraPhotos(list) : tap({ kind: 'more' }))} onRemove={removeExtraPhoto}
+            onOpen={(i) => setAsking({ kind: 'photo', list: 'extra', i })} />
+        </section>
 
-                  <div style={{
-                    position: 'absolute',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    backgroundColor: 'rgba(0,0,0,0.8)',
-                    padding: '12px',
-                    borderTop: '1px solid rgba(255,255,255,0.1)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center'
-                  }}>
-                    <h3 style={{ fontSize: '12px', fontWeight: 500, color: 'white' }}>{label}</h3>
-                    {isUploading ? (
-                      <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Uploading…</span>
-                    ) : uploaded ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <CheckCircle color="#10B981" size={14} />
-                        <span style={{ fontSize: '12px', color: '#10B981' }}>Ready</span>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {/*
+          A line to tick, not a button that runs for a minute: the views are made on the server once the product is
+          published (there is nothing to attach them to before). The tick is KEPT when the photo goes, because the shop
+          usually removes a photo to put a better one in its place; what changes is what the card says.
+        */}
+        {can('tryon:generate') && (
+          <label className={`up-views${wantViews ? ' on' : ''}`}>
+            <input type="checkbox" checked={wantViews} onChange={toggleViews} />
+            <span>
+              <strong>Make catalog views{colorLabel ? ` for the ${colorLabel} one` : ''}</strong>
+              <small>Front, left and right, on a model. We start when you publish, so you don&apos;t wait here. Your own photo stays too.</small>
+              {wantViews && !missingSource && <span className="up-ok"><CheckCircle size={15} aria-hidden="true" /> We&apos;ll make these when you publish. They count towards your monthly photo limit.</span>}
+              {missingSource && <span className="up-warn"><AlertCircle size={15} aria-hidden="true" /> {wantViews
+                ? `Put the ${missingSource.label.toLowerCase()} photo back, or this colour is skipped.`
+                : `Add the ${missingSource.label.toLowerCase()} photo first: the views are made from it.`}</span>}
+            </span>
+          </label>
+        )}
+        {problem}
       </div>
 
-      {/*
-        Their own photographs of this colour, as many as they like.
-
-        Deliberately BELOW the flat-lay slots and above Generate, because that is the order
-        the work happens in: photograph the garment flat, add whatever else you took, then
-        generate. Nothing here is required and nothing here is sent to the generator -- these
-        are simply shown in the shop next to the model shots.
-      */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        <div>
-          <h4 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-            {colorLabel ? `Your own photos of the ${colorLabel} one` : 'Your own photos'}
-            {' '}<span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--text-muted)' }}>Optional</span>
-          </h4>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
-            The drape, the border, the pallu, a close-up of the weave — anything you want shoppers to see.
-            These are shown in your shop alongside the generated views.
-          </p>
-        </div>
-        <PhotoGrid
-          photos={extraPhotos}
-          previews={extraPreviews}
-          onAdd={addExtraPhotos}
-          onRemove={removeExtraPhoto}
-          onView={setLightboxSrc}
-          isTouch={isTouch}
-          addLabel="Add photos"
-          hint="Several at once is fine"
-        />
-      </div>
-
-      {/*
-        A line to tick, not a button that runs for a minute.
-
-        What stood here was GENERATE 4-VIEW CATALOG, a Stop button, a progress bar with a fake
-        creep on it to stop the real milestones reading as stuck, and a gallery of the four views
-        once they landed. All of it existed because the work happened in this tab. It does not any
-        more, so the only thing left to ask is whether they want it -- and the answer is acted on
-        after publishing, when there is a product for the photographs to belong to.
-
-        The shop does not see the views before publishing now. They arrive about a minute later,
-        wherever the shop happens to be, and can be made again from the product's Images tab if
-        they are not liked. That is the trade: a minute of waiting, per colour, for a set of
-        photographs nobody was going to reject anyway.
-      */}
-      {can('tryon:generate') && <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: '32px' }}>
-        <label
-          style={{
-            display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer',
-            padding: '16px', borderRadius: '12px',
-            border: `1px solid ${wantViews ? 'var(--accent-gold)' : 'var(--border-light)'}`,
-            background: wantViews ? 'var(--bg-hover)' : 'transparent'
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={wantViews}
-            onChange={toggleViews}
-            style={{ width: '18px', height: '18px', marginTop: '2px', flexShrink: 0, cursor: 'pointer' }}
-          />
-          <span style={{ minWidth: 0 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>
-              <ImageIcon size={16} style={{ color: 'var(--accent-gold)' }} />
-              Make the three catalog views{colorLabel ? ` for the ${colorLabel} one` : ''}
-            </span>
-            <span style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginTop: '6px', lineHeight: 1.55 }}>
-              Front, left and right, on a model, made from the photograph above. We start
-              the moment you publish and tell you when they are ready &mdash;{' '}
-              <b>you do not have to wait here.</b> Your own photograph stays exactly where it is.
-            </span>
-            {/*
-              The tick is KEPT when the photograph goes, rather than quietly turned off: the shop
-              usually removes a picture to put a better one in its place, and silently forgetting
-              what they asked for is its own small betrayal. What changes is what the card claims.
-            */}
-            {wantViews && !missingSource && (
-              <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--success, #16A34A)', marginTop: '8px' }}>
-                <CheckCircle size={14} /> We will make these as soon as you publish.
-              </span>
-            )}
-            {wantViews && (<>
-              <span style={{ display: 'block', fontSize: '12px', color: '#B45309', marginTop: '6px' }}>
-                Each colour counts towards your shop's monthly photo limit.
-              </span>
-            </>)}
-            {wantViews && missingSource && (
-              <span style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', fontSize: '12px', color: '#B45309', marginTop: '8px' }}>
-                <AlertCircle size={14} style={{ flexShrink: 0, marginTop: '1px' }} />
-                Put the {missingSource.label.toLowerCase()} photo back and we will make these. Without
-                it there is nothing to make them from, so publishing now would skip this colour.
-              </span>
-            )}
-          </span>
-        </label>
-      </div>}
-
-      {/* Error */}
-      {error && (
-        <div style={{ padding: '16px', backgroundColor: 'rgba(255, 0, 0, 0.1)', border: '1px solid rgba(255, 0, 0, 0.3)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <AlertCircle color="#EF4444" size={20} />
-          <p style={{ color: '#FCA5A5', fontSize: '14px' }}>{error}</p>
-        </div>
-      )}
+      {pickers}
+      {sheet()}
     </div>
   );
 }

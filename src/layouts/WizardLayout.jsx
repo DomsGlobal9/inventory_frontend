@@ -46,7 +46,8 @@ export default function WizardLayout({ title, subtitle }) {
       {/*
         The steps sit in one bar across the TOP (30 Nov 2026, owner: "that progress bar can move to top, then we get
         more space"). They used to take a 250px column on the left, which squeezed every step's form into the rest.
-        On a phone it is the same bar, pinned, naming only the step you are on.
+        On a phone it is the same bar, naming only the step you are on, with "How it works" on the same line. It scrolls away
+        with the page (10 Dec 2026, owner: pinned, it floated over the photos).
       */}
       <style>{`
         .wizard-help-phone { display: none; }
@@ -68,12 +69,14 @@ export default function WizardLayout({ title, subtitle }) {
         .wizard-step-line { width: 36px; height: 2px; background: var(--border-light); flex-shrink: 0; }
         .wizard-step-line[data-done="true"] { background: var(--text-primary); }
         @media (max-width: 768px) {
-          .wizard-top { position: sticky; top: 0; z-index: 10; background: var(--bg-card); margin-top: -16px; padding: 12px 0 10px; }
+          .wizard-top { flex-wrap: nowrap; gap: 10px; padding: 0 0 12px; }
+          .wizard-steps { min-width: 0; }
+          .wizard-help-phone { flex-shrink: 0; }
           .wizard-header-title { display: none; }
           .wizard-help-phone { display: inline-flex !important; order: 2; }
           .wizard-step:not([data-state="now"]) .wizard-step-label { display: none; }
           .wizard-step-line { width: 16px; height: 1px; }
-          .wizard-content { padding-top: 16px !important; }
+          .wizard-content { padding: 16px 0 0 !important; }
         }
       `}</style>
       <div className="wizard-top">

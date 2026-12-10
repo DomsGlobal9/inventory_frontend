@@ -115,18 +115,7 @@ export default function UploadPhotos() {
   const showColourRow = colourList.length > 1;
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
-        <button
-          className="btn-secondary"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px', border: 'none', paddingLeft: 0 }}
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeft size={16} />
-          BACK
-        </button>
-      </div>
-
+    <div className="animate-fade-in up-step">
       {showColourRow && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
@@ -185,24 +174,14 @@ export default function UploadPhotos() {
         can walk away from that too. The line in the footer below points them at it.
       */}
 
-      <div className="mobile-sticky-footer"
-        style={{
-          borderTop: '1px solid var(--border-light)',
-          paddingTop: '16px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '12px',
-          flexWrap: 'wrap'
-        }}
-      >
+      <div className="mobile-sticky-footer up-foot">
         {/*
           Said out loud rather than enforced. A shop that wants the other four colours
           photographed next week must be able to publish today -- so this is a reminder of
           what is still open, never a reason the button is grey.
         */}
-        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-          <Images size={15} style={{ color: 'var(--text-muted)' }} />
+        <span className="up-foot-say">
+          <Images size={15} aria-hidden="true" />
           {/*
             Nothing here is a locked door, and now there is somewhere better to send them: the
             product's Images tab can fill the remaining colours from a finished one without
@@ -214,14 +193,10 @@ export default function UploadPhotos() {
               ? 'No photos yet — you can add them any time from the product.'
               : `${colourList.length - withPhotos} colour${colourList.length - withPhotos === 1 ? '' : 's'} still without a photo — the product's Images tab can fill them from a finished colour once we have made one.`}
         </span>
-        <button
-          className="btn-primary"
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-          onClick={() => navigate('/preview')}
-        >
-          REVIEW &amp; PUBLISH PRODUCT
-          <CheckCircle size={16} />
-        </button>
+        <div className="up-foot-go">
+          <button type="button" className="btn-secondary" onClick={() => navigate(-1)}><ArrowLeft size={16} aria-hidden="true" /> Back</button>
+          <button type="button" className="btn-primary" onClick={() => navigate('/preview')}>Review and publish <CheckCircle size={16} aria-hidden="true" /></button>
+        </div>
       </div>
     </div>
   );

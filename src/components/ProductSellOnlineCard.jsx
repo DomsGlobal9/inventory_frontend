@@ -2,6 +2,7 @@ import React from 'react';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { useUpdateProduct } from '../hooks/useProducts';
+import { useProductShopify } from '../hooks/useShopify';
 
 /**
  * "Where it is sold" on a product's page (PLAN-sell-online.md, 26 Nov 2026): till and online, or till only.
@@ -10,6 +11,8 @@ import { useUpdateProduct } from '../hooks/useProducts';
  */
 export default function ProductSellOnlineCard({ product, canEdit }) {
   const update = useUpdateProduct();
+  // Shopify is named only to a shop that has a Shopify store connected (owner, 10 Dec 2026).
+  const shopify = !!useProductShopify(product.id).data;
   const queryClient = useQueryClient();
   const saved = product.sellOnline !== false;
   // While the save is on its way (a few seconds on the live server), the choice shows at once and says so.
@@ -61,7 +64,7 @@ export default function ProductSellOnlineCard({ product, canEdit }) {
       ) : (
         <div role="radiogroup" aria-label="Where it is sold">
           <Row on off={needsPhoto} title="Till and online"
-            sub={needsPhoto ? 'Add a photo first (Images tab): online, a product without one shows as a blank card.' : 'The counter, your online shop, reel links, other websites and Shopify.'} />
+            sub={needsPhoto ? 'Add a photo first (Images tab): online, a product without one shows as a blank card.' : `The counter, your online shop, reel links${shopify ? ', other websites and Shopify' : ' and other websites'}.`} />
           <Row on={false} title="Till only" sub="Hidden online. Still sells at the counter." />
         </div>
       )}

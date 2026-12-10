@@ -377,7 +377,8 @@ export default function ProductDetails() {
         <ProductSellOnlineCard product={product} canEdit={canEdit} />
       </motion.div>
 
-      <motion.div variants={item} style={{ flexShrink: 0 }}>
+      {/* Only with a Shopify store connected; its wrapper goes too, so a shop without one sees no gap (10 Dec 2026). */}
+      <motion.div variants={item} className="pd-maybe" style={{ flexShrink: 0 }}>
         <ProductShopifyCard productId={product.id} canEdit={canEdit} isService={!!product.isService} />
       </motion.div>
 

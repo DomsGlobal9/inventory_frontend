@@ -112,8 +112,8 @@ ScaleEzy POS टिल पर, Inventory में नहीं। ScaleEzy आ�
 
 ## प्रोडक्ट
 
-:::faq PUBLISH PRODUCT ग्रे है
-पब्लिश करने की चेकलिस्ट में कोई एक चीज़ टिक नहीं है, ज़्यादातर फ़ोटो। उसे जोड़ें, या ड्राफ़्ट में सेव करें और फ़ोटो बाद में जोड़ें। [पूरा जवाब](/help/products/add-a-product#publish-product-is-grey)
+:::faq Publish product ग्रे है
+कुछ बाकी है, ज़्यादातर फ़ोटो। पेज उसका नाम बताता है और **Go** वहाँ ले जाता है। या ड्राफ़्ट में सेव करें और बाद में जोड़ें। [पूरा जवाब](/help/products/add-a-product#publish-product-is-grey)
 :::
 
 :::faq मेरा प्रोडक्ट Products लिस्ट में नहीं है

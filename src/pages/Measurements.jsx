@@ -224,6 +224,20 @@ export default function Measurements() {
   const pieces = (n) => (isFabric || measured ? `${n} ${(stockWord ?? 'Metres').toLowerCase()}` : `${n} piece${n === 1 ? '' : 's'}`);
   const gstTrap = gstPriceTrap(productData.price, productData.taxSlabbed);
 
+  /** How many there are of one colour in one size, and its own price where prices differ. */
+  const stockBox = (code, size, info, label = null) => (
+    <>
+      <label>{label && <span>{label}</span>}
+        <input type="text" inputMode={measured ? 'decimal' : 'numeric'} className="input-field" placeholder="0" aria-label={`${info.name}${oneSize ? '' : ` ${size}`}: how many`}
+          value={productData.units[code]?.[size] || ''} onChange={(e) => handleUnitChange(size, code, e.target.value)} />
+      </label>
+      {productData.perVariantPricing && (
+        <input type="text" inputMode="decimal" className="input-field ms-price" placeholder={price > 0 ? `₹${productData.price}` : '₹'} aria-label={`${info.name}${oneSize ? '' : ` ${size}`}: price`}
+          value={productData.variantPrices?.[code]?.[size] || ''} onChange={(e) => handleVariantPriceChange(size, code, e.target.value)} />
+      )}
+    </>
+  );
+
   /** The same number in every box: in the empty ones only, or in all of them. */
   const fillAll = (over) => {
     const units = { ...productData.units };
@@ -319,7 +333,7 @@ export default function Measurements() {
 
         <div className="ms-col ms-stock">
           <section>
-            <div className="ms-h"><h2>{isFabric ? `Stock in ${stockWord.toLowerCase()}` : 'Stock'}</h2>
+            <div className="ms-h"><h2>{isFabric ? `Stock in ${stockWord.toLowerCase()}` : 'Stock'}{!oneSize && sizes.length === 1 && picked.length > 0 && <small>Size {sizes[0]}</small>}</h2>
               {!productData.isService && sizes.length * picked.length > 1 && <button type="button" className="ms-link" onClick={() => setSheet('fill')}>Fill all</button>}</div>
             {productData.isService ? (
               <p className="ms-empty">This is a service, so it keeps no stock.<button type="button" className="ms-link" onClick={() => navigate('/add/general')}>Change that</button></p>
@@ -327,24 +341,26 @@ export default function Measurements() {
               <p className="ms-empty"><Package size={22} aria-hidden="true" />{isFabric || oneSize ? 'Pick a colour' : !sizes.length && !picked.length ? 'Pick sizes and colours' : !sizes.length ? 'Pick a size' : 'Pick a colour'}, then type how many you have.</p>
             ) : (
               <>
-                {picked.map(code => {
+                {/* One size (every saree): the colours side by side, not a list to scroll (owner, 10 Dec 2026). */}
+                {sizes.length === 1 ? (
+                  <div className="ms-cells">
+                    {picked.map(code => {
+                      const info = getColorInfo(code);
+                      return (
+                        <div key={code} role="group" aria-label={`Stock of ${info.name}`}>
+                          <span className="ms-name"><i style={{ background: info.value }} aria-hidden="true" /><span>{info.name}</span></span>
+                          {stockBox(code, sizes[0], info)}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : picked.map(code => {
                   const info = getColorInfo(code);
                   return (
                     <div key={code} className="ms-row" role="group" aria-label={`Stock of ${info.name}`}>
                       <span className="ms-name"><i style={{ background: info.value }} aria-hidden="true" />{info.name}</span>
-                      <div className={`ms-boxes${sizes.length === 1 ? ' one' : sizes.length <= 6 ? ' flat' : ''}`}>
-                        {sizes.map(size => (
-                          <div key={size}>
-                            <label><span>{oneSize ? (stockWord ?? 'Pieces') : size}</span>
-                              <input type="text" inputMode={measured ? 'decimal' : 'numeric'} className="input-field" placeholder="0" aria-label={`${info.name}${oneSize ? '' : ` ${size}`}: how many`}
-                                value={productData.units[code]?.[size] || ''} onChange={(e) => handleUnitChange(size, code, e.target.value)} />
-                            </label>
-                            {productData.perVariantPricing && (
-                              <input type="text" inputMode="decimal" className="input-field ms-price" placeholder={price > 0 ? `₹${productData.price}` : '₹'} aria-label={`${info.name}${oneSize ? '' : ` ${size}`}: price`}
-                                value={productData.variantPrices?.[code]?.[size] || ''} onChange={(e) => handleVariantPriceChange(size, code, e.target.value)} />
-                            )}
-                          </div>
-                        ))}
+                      <div className={`ms-boxes${sizes.length <= 6 ? ' flat' : ''}`}>
+                        {sizes.map(size => <div key={size}>{stockBox(code, size, info, size)}</div>)}
                       </div>
                     </div>
                   );

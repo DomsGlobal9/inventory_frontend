@@ -2646,7 +2646,16 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .ms-name { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; min-width: 0; overflow-wrap: anywhere; }
 .ms-name i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--border-focus); flex: 0 0 14px; }
 .ms-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px 8px; }
-.ms-boxes.one { grid-template-columns: minmax(90px, 130px); }
+.ms h2 small { margin-left: 8px; font-size: 13.5px; font-weight: 400; color: var(--text-secondary); }
+/* One size: a colour is one small cell, as many across as fit. */
+.ms-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; align-items: end; padding-bottom: 18px; }
+.ms-cells > div { min-width: 0; }
+.ms-cells .ms-name { gap: 7px; margin-bottom: 6px; font-size: 13.5px; line-height: 1.25; align-items: flex-start; }
+.ms-cells .ms-name i { width: 13px; height: 13px; flex-basis: 13px; margin-top: 2px; }
+.ms-cells .ms-name span { min-width: 0; overflow-wrap: anywhere; }
+.ms-cells .input-field { width: 100%; min-width: 0; height: 46px; padding: 0 4px; text-align: center; font-size: 16px; font-weight: 600; }
+.ms-cells .input-field.ms-price { height: 38px; margin-top: 6px; font-size: 13.5px; font-weight: 500; }
+@container ms (min-width: 560px) { .ms-cells { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 18px 16px; } }
 .ms-boxes label > span { display: block; text-align: center; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 4px; }
 .ms-boxes .input-field { width: 100%; min-width: 0; height: 46px; padding: 0 4px; text-align: center; font-size: 16px; font-weight: 600; }
 .ms-boxes .input-field.ms-price { height: 38px; margin-top: 6px; font-size: 13.5px; font-weight: 500; }

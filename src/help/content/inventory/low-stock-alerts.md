@@ -52,13 +52,19 @@ The rest is the same as [Raise and send a purchase order](/help/purchase-orders/
 
 ## Set the reorder level
 
-The reorder level is the number that sets off a low stock alert. There is no box on the screen to change it. This is how it works:
+The reorder level is the number that sets off a low stock alert. It is set in two places:
 
-- A new colour or size starts with a reorder level of **5**.
-- To change it, use a file: the **reorderLevel** column in [Change stock or reorder levels in bulk](/help/products/bulk-updates), or the **ReorderLevel** column when you [import products from a sheet](/help/products/import-products).
-- A reorder level of **0** means the item is not tracked. It is never marked low, only out of stock.
+- **For the whole shop:** in **Settings → Your shop → Low stock warning**, press **3**, **5**, **10**, **Other** (type your own number) or **Never**. It starts at **5**. Every new colour or size takes this number.
+- **For one product:** open the product's **Variants** tab. The line **Low stock warning at 5** says which number it uses, with **The same as your shop** under it. Press **Change**, then type a number, or press **Never warn about this one**. Press **Same as my shop** to go back to the shop's number.
+
+**Only stock that came down to the number is warned about.** A product that never had more pieces than its number is not warned about. For example, a saree with one piece is never low: when it sells, it just shows **Sold out**. Once you have bought 20 more and they come down to 5, it is warned about again.
+
+Other things to know:
+
+- A reorder level of **0** (or **Never**) means the item is not warned about. It only shows **Out of stock** when nothing is left.
 - One item has one reorder level. It is the same in every store.
-- A new level counts at once: as soon as the file is in, alerts are checked again, in every store. An item no longer low loses its alert, and **Reorder Level** shows the new number.
+- A change counts at once: alerts are checked again, in every store. An item no longer low loses its alert.
+- To change many items at once, use a file: the **reorderLevel** column in [Change stock or reorder levels in bulk](/help/products/bulk-updates), or the **ReorderLevel** column when you [import products from a sheet](/help/products/import-products).
 
 :::warning Do not import the Variants export as it is
 The **Export** on a product's **Variants** tab has a **Quantity** column. That number is the stock of **all** your stores added together. **Import Updates** treats **Quantity** as the stock of **one** store. If you import that file as it is, the store you choose gets the total of all stores. Delete the **Quantity** column before you import it.

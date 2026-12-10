@@ -17,7 +17,15 @@ A product can have general photos (the fabric, the border, the drape) and its ow
 
 ![The product page for Chanderi Dupatta. The Images tab is marked 1 and the red 1 variant has no image button is marked 2.](1-open.webp "The red button goes away when every colour has a photo.")
 
-## 2. Add photos
+## 2. Add catalog photos for many colours at once
+
+The top card is **Catalog photos**. Tick the colours you want to make, in **Colours to make**, then press **Make the other colours**. Each photo you add to a colour is shown as a small picture with a name under it, and one **⋯** menu to change it.
+
+![The Product Images tab. The Add photos button of a colour is marked 1.](2-catalog-photos.webp "Each colour has its own Add photos button.")
+
+Put the photos for each colour in its own part below, as described in step 3. The **Catalog photos** card lays itself out for your screen: on a phone the choices come up from the bottom.
+
+## 3. Add photos
 
 The tab has one part for each size and colour, here **Peach · Free**.
 
@@ -30,7 +38,7 @@ The tab has one part for each size and colour, here **Peach · Free**.
 A photo can be up to 15 MB. A big photo is made smaller before it goes up, and a phone photo that was saved sideways is turned the right way up. An iPhone **HEIC** photo works only where the browser can open it (Safari). Elsewhere, save it as a JPEG first: on the iPhone, **Settings > Camera > Formats > Most Compatible**.
 :::
 
-## 3. Choose the main photo, or remove one
+## 4. Choose the main photo, or remove one
 
 The first photo in each part becomes the main photo.
 

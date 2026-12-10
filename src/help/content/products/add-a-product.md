@@ -34,17 +34,21 @@ The lists come from **Settings → Catalogue**. See [Catalog settings](/help/set
 
 ## 3. Set the price, sizes, colours and stock
 
-1. [[1]] **You sell at (₹)**: the price for your customers.
-2. [[2]] **You pay (₹)**: what the item cost you. It is optional, but ScaleEzy uses it for your profit and your stock value.
-3. [[3]] **Available Sizes**: click each size you sell. A saree is always **Free Size**.
-4. [[4]] **Select Colors**: **double-click** a colour circle to add it. Or click it once, then click one of its shades. Each colour you add shows as a small chip. Click the **✕** on a chip to remove it.
-5. [[5]] In the **Inventory Units Matrix**, type how many pieces you have of each colour and size. Leave 0 if you have none yet.
-
-![Measurements. You sell at is marked 1, You pay 2, the Free Size box 3, the colours 4 and the stock grid 5.](3-price-colours-stock.webp "Red and Blue are chosen, with 3 red and 2 blue pieces.")
+1. [[1]] **Price**: the **e.g. 1250** box is the price for your customers.
+2. [[2]] **what you paid**: what the item cost you. It is optional, but ScaleEzy uses it for your profit and your stock value. When both are filled in, the line under them says how much you keep on each piece.
+3. [[3]] **Sizes**: click each size you sell. A saree is always **Free Size**, and with one size the colours sit side by side.
+4. [[4]] **Colours**: click a colour circle to pick it. Use **All shades** to choose a shade of that colour, shown by name. Each colour you pick shows a count under **Colours**.
+5. [[5]] **Stock**: under each colour, type how many pieces you have in each size. Leave the box empty for 0. **In all** adds them up.
 
 The **Supplier** box is optional. Choose the supplier you buy this item from, so you can reorder it later without typing again.
 
+:::note Same number for every size?
+When a colour has more than one size, **Fill all sizes** puts one number into every size of that colour at once.
+:::
+
 When one size or colour has its own price, tick **Different price per size or colour** above the grid and type the price in each box.
+
+![Measurements. The price box is marked 1, what you paid 2, the colours 3 and the stock of a colour 4.](3-price-colours-stock.webp "Each colour shows its stock, and In all adds it up.")
 
 ## 4. Go to the photos
 
@@ -113,8 +117,8 @@ On the second step, click at least one size and **double-click** at least one co
 Something is missing. The page names it beside the button. Most often it is the photo. Press **Go** to add it, or press **Save as draft** and add the photo later from the product page.
 :::
 
-:::faq The stock shows in red right after I added it
-New variants warn at 5 pieces or fewer. With only a few pieces, the number shows red as low stock. It is only a warning.
+:::faq The stock shows as Low Stock right after I added it
+A new colour or size uses your shop's low stock number, **5** unless you changed it. A warning only comes when stock has come down to that number. A product that starts with one piece is never warned about. See [Low stock alerts](/help/inventory/low-stock-alerts#set-the-reorder-level).
 :::
 
 :::faq Can I change a product's name or price after saving?

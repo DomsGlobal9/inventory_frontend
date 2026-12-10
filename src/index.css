@@ -2789,3 +2789,19 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .del-wait { display: flex; align-items: center; gap: 8px; min-height: 90px; justify-content: center; }
 .cp-sheet-foot .btn-danger { display: flex; align-items: center; gap: 8px; }
 .cp-sheet-foot .btn-danger:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Low stock warnings (products/LowStock, 10 Dec 2026) ---------- */
+.lows-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 28px; }
+.lows h3 { margin: 0; font-size: 18px; font-weight: 600; }
+.lows p, .lows-hint { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); text-align: left; max-width: 60ch; }
+.lows .lows-hint { margin-top: 16px; font-size: 14px; }
+.lows-picks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; min-height: 50px; }
+.lows-picks button { min-width: 64px; height: 50px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--border-focus); background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 16px; font-weight: 500; cursor: pointer; }
+.lows-picks button:hover:not(:disabled) { border-color: var(--text-primary); }
+.lows-picks button.on { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-card); font-weight: 600; }
+.lows-picks button:disabled { opacity: .6; cursor: default; }
+.lows-picks form { display: flex; gap: 8px; } .lows-picks form .input-field { width: 92px; height: 50px; text-align: center; font-size: 17px; font-weight: 600; }
+.lows-product { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 20px; border-radius: 12px; background: var(--bg-hover); flex-shrink: 0; }
+.lows-product b { font-size: 15px; font-weight: 600; color: var(--text-primary); } .lows-product small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-secondary); }
+.lows-product > button { min-height: 40px; }
+@media (max-width: 600px) { .lows-card { padding: 18px 16px; } .lows-picks button { flex: 1 1 64px; } .lows-picks form { flex: 1 1 100%; } .lows-picks form .input-field { flex: 1 1 0; min-width: 0; width: 0; } .lows-picks form button { flex: 0 0 auto; } }

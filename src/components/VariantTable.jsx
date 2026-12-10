@@ -18,6 +18,7 @@ import { useCatalogData } from '../hooks/useCatalogConfig';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useVisibleRowWidth } from '../hooks/useVisibleRowWidth';
 import { isLowStock } from '../utils/lowStock';
+import { ProductLowStock } from './products/LowStock';
 import { shadesOf, shadeCodeFor } from '../utils/colorOptions';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
@@ -230,7 +231,6 @@ export default function VariantTable({ productId, productName, productCode, prod
           colorName: color.name,
           hexCode: color.value,
           quantity,
-          reorderLevel: 5,
           // Omitted rather than sent as 0: an unset selling price means "use the product's
           // base price", which is how the backend resolves it. Sending 0 would mean free.
           ...(perVariant > 0 ? { sellingPrice: perVariant } : {}),
@@ -264,7 +264,7 @@ export default function VariantTable({ productId, productName, productCode, prod
     const qty = v.totalQuantity !== undefined ? v.totalQuantity : v.quantity;
     if (qty === 0) return { label: 'Out of Stock', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.1)' };
     // Shared rule, not a local comparison -- see utils/lowStock.
-    if (isLowStock(qty, v.reorderLevel)) return { label: 'Low Stock', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' };
+    if (isLowStock(qty, v.reorderLevel, v.mostStock)) return { label: 'Low Stock', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' };
     return { label: 'In Stock', color: '#10b981', bg: 'rgba(16, 185, 129, 0.1)' };
   };
 
@@ -685,6 +685,7 @@ export default function VariantTable({ productId, productName, productCode, prod
           )}
         </div>
       </div>
+      {!showGenerator && variants.length > 0 && <ProductLowStock productId={productId} soldBy={productSoldBy} variants={variants} />}
 
       {showGenerator && (
         <div style={{ padding: '28px', background: 'var(--bg-input)', borderRadius: '12px', marginBottom: '32px', border: '1px solid var(--accent-gold)', borderLeft: '4px solid var(--accent-gold)', flexShrink: 0 }}>

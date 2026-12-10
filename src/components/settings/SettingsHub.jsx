@@ -24,7 +24,8 @@ export const GROUPS = [
     { label: 'Name, logo and bill details', section: 'GENERAL', part: 'gi-shop-title', ownerOnly: true },
     { label: 'What you sell (ready-made, fabrics)', section: 'FABRICS' },
     { label: 'Boutique', section: 'BOUTIQUE', ownerOnly: true },
-    { label: 'Stock locations', section: 'LOCATIONS' }
+    { label: 'Stock locations', section: 'LOCATIONS' },
+    { label: 'Low stock warning', section: 'LOW_STOCK' }
   ] },
   { id: 'TEAM', label: 'Team and access', icon: Users, links: [
     { label: 'Team members', section: 'USERS' },

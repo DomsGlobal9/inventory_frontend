@@ -146,7 +146,7 @@ export function optimisticQuantityDelta(queryClient, variables, delta) {
         // A row that contradicts itself is worse than a row that is briefly behind, and this
         // is the screen whose entire job is saying what is running out. Archived and trashed
         // stock keeps its own badge -- that one is about the PRODUCT, not the quantity.
-        const threshold = Number(row.lowStockThreshold ?? row.reorderLevel ?? 0);
+        const threshold = Number((row.lowStockThreshold === undefined ? row.reorderLevel : row.lowStockThreshold) ?? 0);
         let inventoryStatus = row.inventoryStatus;
         if (inventoryStatus !== 'ARCHIVED' && threshold >= 0) {
           if (quantity <= 0) inventoryStatus = 'OUT_OF_STOCK';

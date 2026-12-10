@@ -2,7 +2,7 @@ import Dropdown from '../components/Dropdown';
 import CouriersPanel from '../components/shipping/CouriersPanel';
 import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Tag, Palette, Scissors, Layers, Hexagon, Grid, ShoppingBag, Store, Users, Key, Shield, MapPin, LifeBuoy, BookOpen, Globe, MessageCircle, Gift, Undo2, CreditCard, Monitor, ArrowLeft, Truck } from 'lucide-react';
+import { Tag, Palette, Scissors, Layers, Hexagon, Grid, ShoppingBag, Store, Users, Key, Shield, MapPin, LifeBuoy, BookOpen, Globe, MessageCircle, Gift, Undo2, CreditCard, Monitor, ArrowLeft, Truck, BellRing } from 'lucide-react';
 import CatalogManager from '../components/CatalogManager';
 import StockLocationsPage from './settings/StockLocationsPage';
 import DayBook from './DayBook';
@@ -29,12 +29,15 @@ import { useLogistics } from '../components/logistics/PackOrders';
 import { holdsEverything } from '../lib/authority';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
+import { LowStockPanel } from '../components/products/LowStock';
 
 const SETTINGS_DOMAINS = [
   { id: 'GENERAL', label: 'Profile and shop details', icon: Store },
   { id: 'CATALOG', label: 'Catalogue', icon: Grid, permission: 'admin:catalog' },
   // Fabrics by the metre (PLAN-fabrics.md): the switch, smallest cut, roll length, quick lengths.
   { id: 'FABRICS', label: 'What you sell', icon: Grid, permission: 'admin:catalog' },
+  // When the bell speaks up (10 Dec 2026). Anyone who may change products.
+  { id: 'LOW_STOCK', label: 'Low stock warning', icon: BellRing, permission: 'product:update' },
   // The boutique that keeps its items and stock here (PLAN-boutique-sync.md). Owner only: '*' is held by the owner alone.
   { id: 'BOUTIQUE', label: 'Boutique', icon: Store, permission: '*', needsBoutique: true },
   { id: 'LOCATIONS', label: 'Stock locations', icon: MapPin, permission: 'admin:locations' },
@@ -74,7 +77,7 @@ const SETTINGS_DOMAINS = [
  * chain had to be extended by hand every time a domain gained content -- and when Day Book was
  * added it was not, so the page rendered the day book AND the placeholder underneath it.
  */
-const IMPLEMENTED_DOMAINS = new Set(['GENERAL', 'CATALOG', 'FABRICS', 'BOUTIQUE', 'LOCATIONS', 'DAYBOOK', 'STOREFRONT', 'ONLINE_SHOP', 'PAYMENTS', 'POS', 'WHATSAPP', 'LOYALTY', 'GIFT_VOUCHERS', 'COURIERS', 'RETURNS', 'SERVICES', 'USERS', 'ROLES', 'SUPPORT']);
+const IMPLEMENTED_DOMAINS = new Set(['GENERAL', 'CATALOG', 'FABRICS', 'LOW_STOCK', 'BOUTIQUE', 'LOCATIONS', 'DAYBOOK', 'STOREFRONT', 'ONLINE_SHOP', 'PAYMENTS', 'POS', 'WHATSAPP', 'LOYALTY', 'GIFT_VOUCHERS', 'COURIERS', 'RETURNS', 'SERVICES', 'USERS', 'ROLES', 'SUPPORT']);
 
 const CATALOG_TABS = [
   { id: 'SIZE', label: 'Sizes', icon: Scissors, description: 'Manage available sizes across your products' },
@@ -322,6 +325,10 @@ export default function Settings() {
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
               <FabricsPanel />
             </div>
+          )}
+
+          {activeDomain === 'LOW_STOCK' && (
+            <div className="lows-card"><LowStockPanel /></div>
           )}
 
           {activeDomain === 'BOUTIQUE' && (

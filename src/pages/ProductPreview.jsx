@@ -243,7 +243,6 @@ export default function ProductPreview() {
             colorName: colorInfo.name,
             hexCode: colorInfo.value,
             quantity: qty,
-            reorderLevel: 5,
             ...(perVariant > 0 ? { sellingPrice: perUnitToStored(perVariant) } : {}),
             // Sent so the opening stock is VALUED, not merely counted. Without it the pieces
             // enter with no cost and the first purchase order is averaged against a zero that

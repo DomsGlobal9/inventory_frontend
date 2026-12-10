@@ -54,7 +54,7 @@ export default function SupplierProductsPanel({ supplierId, supplierName, suppli
   const stockOf = (variant) =>
     (variant?.stocks || []).reduce((sum, s) => sum + (s.quantity || 0), 0);
 
-  const isLow = (variant) => isLowStock(stockOf(variant), variant?.reorderLevel);
+  const isLow = (variant) => isLowStock(stockOf(variant), variant?.reorderLevel, variant?.mostStock);
 
   const totalCount = links.length;
   const lowCount = useMemo(() => links.filter(l => isLow(l.variant)).length, [links]);

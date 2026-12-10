@@ -14,9 +14,11 @@
  * every variant, so a 0 was rare. The bulk importer can now write one, which is why this was
  * settled before that shipped rather than after.
  */
-export function isLowStock(quantityOnHand, reorderLevel) {
+export function isLowStock(quantityOnHand, reorderLevel, most) {
   const level = Number(reorderLevel ?? 0);
   if (!(level > 0)) return false;        // not tracked
+  // Only what came DOWN to its number (10 Dec 2026): a piece that only ever had one did not run low. most = mostStock.
+  if (most != null && !(Number(most) > level)) return false;
   return Number(quantityOnHand ?? 0) <= level;
 }
 

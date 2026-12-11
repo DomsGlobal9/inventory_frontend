@@ -14,7 +14,7 @@ export default function StorePickupPopup() {
   const navigate = useNavigate();
   const { data } = useCourierStores();
   const [show, setShow] = useState(false);
-  const need = (data?.on && data.stores ? data.stores : []).filter(s => ['DETAILS_NEEDED', 'ACTION_NEEDED'].includes(s.status));
+  const need = (data?.on && data.stores ? data.stores : []).filter(s => s.attention);
   const due = need.length > 0;
   useEffect(() => {
     if (!due || show || localStorage.getItem(KEY) === today()) return undefined;
@@ -30,7 +30,7 @@ export default function StorePickupPopup() {
       <button type="button" className="btn-primary" onClick={() => navigate('/settings?section=LOCATIONS')}>Update store details</button>
       <button type="button" className="btn-secondary" onClick={() => setShow(false)}>Not now</button>
     </>}>
-      <p>Couriers cannot collect from {need.length === 1 ? 'this store' : 'these stores'} yet.</p>
+      {need.some(s => s.status !== 'READY') && <p>Couriers cannot collect from {need.length === 1 ? 'this store' : 'these stores'} yet.</p>}
       {need.map(s => <p key={s.id}><b>{s.name}</b><br />{s.message}</p>)}
     </BottomSheet>
   );

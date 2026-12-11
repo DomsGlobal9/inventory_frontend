@@ -242,6 +242,7 @@ export default function StockLocationsPage() {
                   {loc.active && pickup(loc.id) && (
                     <div className="loc-pickup" data-pickup={pickup(loc.id).status}>
                       <span className={`shp-tag ${STORE_WORDS[pickup(loc.id).status].tone}`}>{STORE_WORDS[pickup(loc.id).status].text}</span>
+                      {pickup(loc.id).status === 'READY' && pickup(loc.id).attention && <span className="shp-tag bad">Action needed</span>}
                       {pickup(loc.id).message && <small>{pickup(loc.id).message}</small>}
                     </div>
                   )}

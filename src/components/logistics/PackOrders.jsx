@@ -194,7 +194,7 @@ export default function PackOrders({ orders, linesOf, boxes, onAllDone, onPackin
     enabled: packed.length > 0,
     queryFn: async () => (await api.get('/logistics/parcels', { params: { orderIds: packed.join(',') } })).data,
     // Waiting for Logistics to book and send the label back.
-    refetchInterval: (q) => ((q.state.data ?? []).some(p => !p.labelUrl && ['READY', 'BOOKED'].includes(p.status)) ? 5000 : false),
+    refetchInterval: (q) => ((q.state.data ?? []).some(p => !(desk ? p.awb : p.labelUrl) && ['READY', 'BOOKED'].includes(p.status)) ? 5000 : false),
     meta: { quiet: true }
   });
   const toPack = orders.filter(o => linesOf(o.id).length > 0);

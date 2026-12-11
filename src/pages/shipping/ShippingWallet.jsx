@@ -78,7 +78,7 @@ export default function ShippingWallet() {
           {(bank.length > 0 || (access.pay && unpaid.length > 0)) && (
             <section className="shp-box"><h2>On its way in</h2><ul>
               {bank.map(b => <li key={`b${b.id}`}><div><b>{rs(b.amount)}</b><small>{b.utr}</small></div><span className={`shp-tag ${b.state === 'PENDING' ? 'busy' : 'bad'}`}>{b.state === 'PENDING' ? 'ScaleEzy is checking' : 'Not found in the bank'}</span></li>)}
-              {access.pay && unpaid.map(o => <li key={`o${o.id}`}><div><b>{rs(o.amount)}</b><small>Not finished, {when(o.at, true)}</small></div><button type="button" className="btn-secondary" disabled={check.isPending} onClick={() => check.mutate(o.id)}>I paid it</button></li>)}
+              {access.pay && unpaid.map(o => <li key={`o${o.id}`}><div><b>{rs(o.amount)}</b><small>{o.message ?? `Not finished, ${when(o.at, true)}`}</small></div><button type="button" className="btn-secondary" disabled={check.isPending} onClick={() => check.mutate(o.id)}>I paid it</button></li>)}
             </ul></section>
           )}
           {openWeights.length > 0 && (

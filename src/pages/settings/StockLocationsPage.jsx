@@ -11,11 +11,21 @@ import Select from '../../components/common/Select';
 import ConfirmModal from '../../components/ConfirmModal';
 import TickWarning from '../../components/common/TickWarning';
 import { typedPhone } from '../../utils/phone';
+import { STORE_WORDS, useCourierStores } from '../../hooks/useShippingDesk';
 import PageHelp from '../../components/common/PageHelp';
 
 
+/** "14 Gandhi Road, Guntur 522002": the street in one box, 522002 in the other. */
+const splitPin = (text) => {
+  const pin = /\b[1-9]\d{5}\b/.exec(text ?? '')?.[0] ?? '';
+  return { pin, address: (text ?? '').replace(pin, '').replace(/[ \t]+/g, ' ').replace(/[\s,;-]+$/, '').trim() };
+};
+
 export default function StockLocationsPage() {
   const [locations, setLocations] = useState([]);
+  // A shop on ScaleEzy Logistics (11 Dec 2026): its stores are registered for courier pickup by themselves, from this form.
+  const courier = useCourierStores();
+  const pickup = (id) => courier.data?.stores?.find(s => s.id === id);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const { refreshLocations } = useLocationContext();
@@ -67,19 +77,24 @@ export default function StockLocationsPage() {
     const missing = firstMissingField(e.currentTarget);
     if (missing) { setFormError(missingFieldMessage(missing)); return; }
     if (saving) return;
+    // The PIN code has its own box only where couriers need it; everywhere else the address is one text, as before.
+    const { pin, ...fields } = formData;
+    if (courier.data?.on && pin && !/^[1-9]\d{5}$/.test(pin)) { setFormError('Please enter a valid 6-digit PIN code.'); return; }
+    const sent = courier.data?.on ? { ...fields, address: [fields.address.trim(), pin].filter(Boolean).join(fields.address.trim() ? ' ' : '') } : fields;
     setSaving(true);
     setFormError('');
     try {
       if (editingLocation) {
-        await api.put(`/locations/${editingLocation.id}`, formData);
+        await api.put(`/locations/${editingLocation.id}`, sent);
         toast.success('Location updated successfully');
       } else {
-        await api.post('/locations', formData);
+        await api.post('/locations', sent);
         toast.success('Location created successfully');
       }
       setIsModalOpen(false);
       fetchLocations();
       refreshLocations();
+      setTimeout(() => courier.refetch(), 1500);   // it is sent in the background
     } catch (error) {
       setFormError(error?.error || error?.message || 'Could not save this location. Please try again.');
       // Switching the store off was refused, so it is still on: the switch says so, rather than
@@ -94,14 +109,14 @@ export default function StockLocationsPage() {
 
   const openNewModal = () => {
     setEditingLocation(null);
-    setFormData({ name: '', code: '', type: 'STORE', active: true, address: '', phone: '' });
+    setFormData({ name: '', code: '', type: 'STORE', active: true, address: '', phone: '', pin: '' });
     setFormError('');
     setIsModalOpen(true);
   };
 
   const openEditModal = (loc) => {
     setEditingLocation(loc);
-    setFormData({ name: loc.name, code: loc.code, type: loc.type, active: loc.active, address: loc.address || '', phone: loc.phone || '' });
+    setFormData({ name: loc.name, code: loc.code, type: loc.type, active: loc.active, ...(courier.data?.on ? splitPin(loc.address) : { address: loc.address || '', pin: '' }), phone: loc.phone || '' });
     setFormError('');
     setIsModalOpen(true);
   };
@@ -224,6 +239,12 @@ export default function StockLocationsPage() {
                       {[loc.address, loc.phone].filter(Boolean).join(' · ')}
                     </div>
                   )}
+                  {loc.active && pickup(loc.id) && (
+                    <div className="loc-pickup" data-pickup={pickup(loc.id).status}>
+                      <span className={`shp-tag ${STORE_WORDS[pickup(loc.id).status].tone}`}>{STORE_WORDS[pickup(loc.id).status].text}</span>
+                      {pickup(loc.id).message && <small>{pickup(loc.id).message}</small>}
+                    </div>
+                  )}
                 </td>
                 <td data-label="Type" style={{ padding: '16px' }}>
                   <span style={{
@@ -317,12 +338,18 @@ export default function StockLocationsPage() {
               </div>
               {/* Printed as the delivery address on purchase orders for this store. */}
               <div className="form-group">
-                <label htmlFor="location-address" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>Address (optional)</label>
-                <textarea id="location-address" className="input-field" rows={2} maxLength={300} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} placeholder="e.g., 14 Gandhi Road, Guntur 522002" style={{ resize: 'vertical' }} />
-                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>Suppliers deliver here for orders to this store. Left empty, the shop's address is used.</div>
+                <label htmlFor="location-address" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>{courier.data?.on ? 'Address' : 'Address (optional)'}</label>
+                <textarea id="location-address" className="input-field" rows={2} maxLength={300} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} placeholder={courier.data?.on ? 'e.g., Shop 4, 14 Gandhi Road, Guntur' : 'e.g., 14 Gandhi Road, Guntur 522002'} style={{ resize: 'vertical' }} />
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px' }}>{courier.data?.on ? 'Couriers collect parcels here, and suppliers deliver here. Please enter the shop number, street and city.' : "Suppliers deliver here for orders to this store. Left empty, the shop's address is used."}</div>
               </div>
+              {courier.data?.on && (
+                <div className="form-group">
+                  <label htmlFor="location-pin" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>PIN code</label>
+                  <input id="location-pin" type="text" inputMode="numeric" autoComplete="postal-code" maxLength={6} className="input-field" value={formData.pin} onChange={e => { setFormError(''); setFormData({...formData, pin: e.target.value.replace(/\D/g, '')}); }} placeholder="e.g., 522002" />
+                </div>
+              )}
               <div className="form-group">
-                <label htmlFor="location-phone" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>Phone at this store (optional)</label>
+                <label htmlFor="location-phone" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>{courier.data?.on ? 'Mobile number at this store' : 'Phone at this store (optional)'}</label>
                 <input id="location-phone" type="tel" inputMode="tel" maxLength={20} className="input-field" value={formData.phone} onChange={e => setFormData({...formData, phone: typedPhone(e.target.value)})} placeholder="e.g., +91 98765 43210" />
               </div>
 

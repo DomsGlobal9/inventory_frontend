@@ -43,6 +43,19 @@ export const useParcel = (id) => useQuery({
   refetchInterval: (s) => (['READY', 'BOOKING', 'UNKNOWN', 'WAITING_FOR_MONEY', 'WAITING_FOR_SCALEEZY'].includes(s.state.data?.state) ? 4_000 : false), meta: { quiet: true }
 });
 
+/** Where each store stands with the couriers, for whoever manages the stores. `on`: this shop ships with ScaleEzy Logistics. */
+export function useCourierStores() {
+  const { can } = usePermission();
+  return useQuery({
+    queryKey: ['logistics', 'stores'], queryFn: () => get('/logistics/stores'), enabled: can('admin:locations'), staleTime: 30_000, retry: false, meta: { quiet: true },
+    refetchInterval: (q) => (q.state.data?.stores?.some(s => s.status === 'IN_PROGRESS') ? 30_000 : false)
+  });
+}
+export const STORE_WORDS = {
+  READY: { text: 'Ready for courier pickup', tone: 'good' }, IN_PROGRESS: { text: 'Setting up courier pickup', tone: 'busy' }, DETAILS_NEEDED: { text: 'Details needed', tone: 'bad' },
+  ACTION_NEEDED: { text: 'Action needed', tone: 'bad' }, UNKNOWN: { text: 'Courier pickup', tone: 'quiet' }
+};
+
 /** The couriers' prices for one parcel. Kept five minutes: a price is good for longer than that at Logistics. */
 export const usePrices = (id, on) => useQuery({
   queryKey: [...SHIP, 'prices', id], queryFn: () => get(`/logistics/shipping/parcels/${id}/prices`), enabled: !!id && on, staleTime: 5 * 60_000, refetchOnWindowFocus: false, retry: false, meta: { quiet: true }

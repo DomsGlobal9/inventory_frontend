@@ -5,6 +5,7 @@ import PageHelp from '../../components/common/PageHelp';
 import PageLoading from '../../components/common/PageLoading';
 import BottomSheet from '../../components/common/BottomSheet';
 import ChooseCourier from '../../components/logistics/ChooseCourier';
+import StorePickupPopup from '../../components/logistics/StorePickupPopup';
 import ParcelSheet, { useDoing, wordOf } from '../../components/logistics/ParcelSheet';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { usePermission } from '../../hooks/usePermission';
@@ -100,7 +101,7 @@ export default function Shipping() {
   const [typed, setTyped] = useState(params.get('q') ?? '');
   const q = params.get('q') ?? '';
   const shown = TABS.filter(([key]) => ALWAYS.includes(key) || counts[key] > 0 || params.get('tab') === key);
-  const tab = params.get('tab') ?? (tabs.isSuccess ? (counts.to_book > 0 ? 'to_book' : counts.to_fix > 0 ? 'to_fix' : 'to_hand_over') : null);
+  const tab = params.get('tab') ?? (tabs.isSuccess ? (counts.to_book > 0 ? 'to_book' : counts.to_fix > 0 ? 'to_fix' : counts.to_hand_over > 0 ? 'to_hand_over' : 'to_book') : null);
   const list = useParcels(q || !access.on ? null : tab, access.on ? q : '');
   const [open, setOpen] = useState(null);
   // Typed, then a short pause: one question, not one for each letter.
@@ -145,6 +146,7 @@ export default function Shipping() {
         ) : <ul className="shp-list">{rows.map(p => <Row key={p.id} parcel={p} onOpen={setOpen} />)}</ul>
       )}
       {list.data?.total > rows.length && rows.length > 0 && <p className="shp-hint">Showing the latest {rows.length} of {list.data.total}. Use search to find older parcels.</p>}
+      <StorePickupPopup />
       {open && <ParcelSheet id={open.id} first={open} onClose={() => setOpen(null)} />}
     </div>
   );

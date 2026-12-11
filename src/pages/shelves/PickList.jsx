@@ -197,7 +197,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
   const allDone = tasks.length > 0 && done === tasks.length;
   return (
     <div style={{ display: 'grid', gap: 14 }}>
-      <div className="sh-card" style={{ display: 'grid', gap: 10, position: 'sticky', top: 0, zIndex: 3 }}>
+      <div className="sh-card pick-stick" style={{ display: 'grid', gap: 10, position: 'sticky', top: 0, zIndex: 3 }}>
         <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <span><strong>{done} of {tasks.length}</strong> <span className="sh-muted">picks · {[data.pieces || !data.cm ? pieces(data.pieces) : null, data.cm ? pieces(data.cm, 'METRE') : null].filter(Boolean).join(' and ')} for {data.orders.length} {data.orders.length === 1 ? 'order' : 'orders'}</span></span>
           <button type="button" className="btn-secondary" onClick={onBack} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><RotateCcw size={14} /> {backLabel}</button>
@@ -239,7 +239,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
       )}
 
 
-      <div className="sh-card sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', position: 'sticky', bottom: 0 }}>
+      <div className="sh-card sh-row pick-stick" style={{ justifyContent: 'space-between', flexWrap: 'wrap', position: 'sticky', bottom: 0 }}>
         <span className="sh-muted">{allDone ? (readyPieces ? 'Everything is picked.' : 'Nothing was found to send out.') : `${tasks.length - done} still to pick. You can send out what is picked.`}</span>
         {canDispatch && onLogistics ? (
           <span className="sh-muted">{readyPieces ? 'Pack each order above.' : ''}</span>

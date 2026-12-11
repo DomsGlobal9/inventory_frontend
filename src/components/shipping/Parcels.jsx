@@ -26,7 +26,7 @@ const LOGISTICS_WORDS = {
   READY: 'Packed — waiting for Logistics to book the courier',
   BOOKED: 'Booked', PICKED_UP: 'Picked up', IN_TRANSIT: 'On the way', OUT_FOR_DELIVERY: 'Out for delivery',
   DELIVERED: 'Delivered', FAILED_ATTEMPT: 'Delivery attempt failed', RTO_INITIATED: 'Coming back to you',
-  RTO_DELIVERED: 'Returned to you — check it in from Returns', CANCELLED: 'Cancelled by Logistics', LOST: 'Lost in transit'
+  RTO_DELIVERED: 'Returned to you — check it in from Returns', CANCELLED: 'Cancelled', LOST: 'Lost in transit'
 };
 
 export default function Parcels({ order }) {
@@ -71,7 +71,7 @@ export default function Parcels({ order }) {
         // Packed and then cancelled before a courier took it: the pieces are back, so nothing is left to do here.
         if (p.status === 'CANCELLED') return (
           <div key={p.id} data-parcel={p.dispatchNumber} style={{ padding: '10px 0', borderTop: i ? '1px solid var(--border-light)' : 'none', fontSize: 13, color: 'var(--text-secondary)' }}>
-            {p.dispatchNumber}: cancelled before it was sent. The pieces are back in your stock.
+            {p.dispatchNumber}: cancelled before dispatch. The items are back in your stock.
           </div>
         );
         return (
@@ -108,7 +108,7 @@ export default function Parcels({ order }) {
                 {desk && l && !delivered && ['BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'FAILED_ATTEMPT'].includes(l.status) && (
                   <button type="button" className={l.status === 'BOOKED' ? 'btn-primary' : 'btn-secondary'} onClick={() => openPdf(l.id)} style={small}><Printer size={14} /> Print label</button>
                 )}
-                {desk && l && <button type="button" className="btn-secondary" onClick={() => setOpen(l.id)} style={small}>Tracking and more</button>}
+                {desk && l && <button type="button" className="btn-secondary" onClick={() => setOpen(l.id)} style={small}>Tracking details</button>}
                 {!desk && l?.labelUrl && (
                   <a className="btn-secondary" href={l.labelUrl} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Print label</a>
                 )}

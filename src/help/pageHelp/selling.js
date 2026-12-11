@@ -119,34 +119,34 @@ export default {
   },
 
   shipping: {
-    title: 'How shipping works',
+    title: 'How Logistics works',
     icon: 'Truck',
-    summary: 'Every parcel with a courier, and what to do next with it.',
+    summary: 'Track every parcel and see what needs your attention.',
     steps: [
-      { b: 'Pick and pack an order.', t: 'Choose the box and weigh it. You see the price before you close it.' },
-      { b: 'Print the label.', t: 'The cheapest courier is booked by itself. Stick the label on the box.' },
-      { b: 'Give it to the courier.', t: 'They come to your store. If they did not come, open the parcel and say so.' },
-      { b: 'Look at To fix each day.', t: 'Parcels that need you wait there, with a button for what to do.' }
+      { b: 'Pack an order.', t: 'Select the box, enter the weight and send it to Logistics.' },
+      { b: 'Compare and book.', t: 'Under To book, the lowest price is selected. Choose another courier if you prefer, then book.' },
+      { b: 'Print the label and hand over.', t: 'The courier collects from your store. If a pickup is missed, request it again from the parcel.' },
+      { b: 'Check Action needed daily.', t: 'Parcels that need your attention are listed there with the next step.' }
     ],
     good: [
-      'You can cancel until the courier has the parcel. The price comes back, and the pieces go back into your stock.',
-      'A parcel waiting for money goes by itself once money is added.',
-      'A parcel that came back must be taken back in, so its pieces return to stock.'
+      'A parcel can be cancelled until the courier collects it. The charge is refunded and the items return to your stock.',
+      'Nothing is charged until you book a courier.',
+      'Record returned parcels with Receive return, so the items go back into stock.'
     ]
   },
   'shipping-wallet': {
     title: 'How the shipping wallet works',
     icon: 'Wallet',
-    summary: 'You add money here, and each parcel is paid from it.',
+    summary: 'Add money here. Shipping charges are paid from this balance.',
     steps: [
-      { b: 'Press Add money.', t: 'Pay by UPI or card, or pay by bank and type the payment number.' },
-      { b: 'Send your parcels.', t: 'The price you see while packing is what is taken.' },
-      { b: 'Read every line.', t: 'Each parcel, refund and payment is listed with its order.' }
+      { b: 'Press Add money.', t: 'Pay online by UPI or card, or submit the details of a bank transfer.' },
+      { b: 'Book your parcels.', t: 'The price shown for the courier you select is the amount charged.' },
+      { b: 'Review transactions.', t: 'Every charge, refund and payment is listed with its order.' }
     ],
     good: [
-      'A bank payment is added once ScaleEzy sees it. The same payment number counts only once.',
-      'Cancelled before pickup: the full price comes back.',
-      'If a courier says your parcel was heavier, you have 3 days to say it is wrong.'
+      'Bank transfers are added after verification. Each transaction reference can be used once.',
+      'Parcels cancelled before pickup are refunded in full.',
+      'Extra weight charges can be disputed within 3 days.'
     ]
   },
   returns: {

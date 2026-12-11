@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, FileText, LogOut, User, Tag, MapPinned, Clapperboard, PanelLeftClose } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, RotateCcw, FileText, LogOut, User, Tag, MapPinned, Clapperboard, PanelLeftClose } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
+import { useShippingAccess } from '../hooks/useShippingDesk';
 import { useAuth } from '../context/AuthContext';
 import BrandLockup from './BrandLockup';
 
@@ -15,8 +16,10 @@ const NAV_ITEMS = [
   { name: 'Products', path: '/products', icon: Package, permission: 'product:view' },
   // Returns are a tab of Orders (24 Oct): /returns lights up Orders. Someone who may see returns but
   // not orders still gets a Returns entry of their own, or they would have no way in.
-  { name: 'Orders', path: '/orders', icon: ShoppingBag, permission: 'sales_order:view', also: ['/returns', '/shipping'] },
-  { name: 'Returns', path: '/returns', icon: Truck, permission: 'return:view', unless: 'sales_order:view' },
+  { name: 'Orders', path: '/orders', icon: ShoppingBag, permission: 'sales_order:view', also: ['/returns'] },
+  // Parcels, courier prices and the wallet (11 Dec 2026): only a shop on ScaleEzy Logistics, only its shipping people.
+  { name: 'Logistics', path: '/logistics', icon: Truck, logistics: true },
+  { name: 'Returns', path: '/returns', icon: RotateCcw, permission: 'return:view', unless: 'sales_order:view' },
   { name: 'Inventory', path: '/inventory', icon: Box, permission: 'inventory:view' },
   // Where a piece is kept. Open to a salesperson too, who has no inventory:view.
   { name: 'Shelves', path: '/shelves', icon: MapPinned, permission: 'shelf:view' },
@@ -60,7 +63,11 @@ export default function Sidebar({ isOpen }) {
   const { can } = usePermission();
   const { user, logout } = useAuth();
 
-  const navItems = NAV_ITEMS.filter((item) => can(item.permission) && !(item.unless && can(item.unless)));
+  const ship = useShippingAccess();
+  const navItems = NAV_ITEMS
+    .filter((item) => (item.logistics ? ship.parcels || ship.wallet : can(item.permission) && !(item.unless && can(item.unless))))
+    // Somebody who keeps the accounts goes straight to the wallet: the parcels are not theirs.
+    .map((item) => (item.logistics && !ship.parcels ? { ...item, path: '/logistics/wallet' } : item));
 
   // The longest nav path that the current URL sits under. Exact match first, then a match on
   // a path segment boundary so /reportsomething never counts as being under /reports.

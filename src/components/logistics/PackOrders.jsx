@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, Package, Printer, Truck, CheckCircle2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import { invalidateDerivedViews } from '../../lib/invalidate';
-import { openPdf, rs, useLogistics, useParcel, useShippingAccess } from '../../hooks/useShippingDesk';
+import { openPdf, useLogistics, useParcel } from '../../hooks/useShippingDesk';
 import BottomSheet from '../common/BottomSheet';
-import AddMoney from './AddMoney';
 import ParcelSheet, { wordOf } from './ParcelSheet';
 
 /**
@@ -19,10 +19,10 @@ import ParcelSheet, { wordOf } from './ParcelSheet';
  */
 
 const STATUS_WORDS = {
-  READY: 'Waiting for Logistics to book the courier…',
-  BOOKED: 'Booked', PICKED_UP: 'Picked up', IN_TRANSIT: 'On the way', OUT_FOR_DELIVERY: 'Out for delivery',
-  DELIVERED: 'Delivered', FAILED_ATTEMPT: 'Delivery attempt failed', RTO_INITIATED: 'Coming back to you',
-  RTO_DELIVERED: 'Returned to you', CANCELLED: 'Cancelled by Logistics', LOST: 'Lost in transit'
+  READY: 'Sent to Logistics. Courier booking in progress…',
+  BOOKED: 'Booked', PICKED_UP: 'Picked up', IN_TRANSIT: 'In transit', OUT_FOR_DELIVERY: 'Out for delivery',
+  DELIVERED: 'Delivered', FAILED_ATTEMPT: 'Delivery failed', RTO_INITIATED: 'Returning to store',
+  RTO_DELIVERED: 'Returned to store', CANCELLED: 'Cancelled', LOST: 'Lost in transit'
 };
 
 function ParcelLine({ parcel }) {
@@ -50,78 +50,38 @@ function ParcelLine({ parcel }) {
 function DeskLine({ parcel }) {
   const { data: p } = useParcel(parcel.id);
   const [open, setOpen] = useState(false);
-  const word = p ? wordOf(p) : { text: 'Booking the courier', tone: 'busy' };
+  const word = p ? wordOf(p) : { text: 'Booking courier', tone: 'busy' };
   return (
     <div className="shp-packed">
       <div><span className={`shp-tag ${word.tone}`}>{word.text}</span>{p?.courier && <small>{p.courier} {p.awb}</small>}{p?.message && <small>{p.message}</small>}</div>
       {p?.can?.has_label ? <button type="button" className="btn-primary" onClick={() => openPdf(p.id)}><Printer size={16} aria-hidden="true" /> Print label</button>
-        : p && ['NEEDS_ATTENTION', 'WAITING_FOR_MONEY'].includes(p.state) ? <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>What to do</button> : null}
+        : p && ['NEEDS_ATTENTION', 'WAITING_FOR_MONEY'].includes(p.state) ? <button type="button" className="btn-secondary" onClick={() => setOpen(true)}>Resolve</button> : null}
       {open && <ParcelSheet id={parcel.id} first={p} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-/**
- * What sending this box costs, asked a moment after the box and the weight are known. Also everything a courier would refuse
- * (no PIN code, no HSN code), said here, before the box is closed. `key` changes with the box, so an old answer never shows.
- */
-function usePrice(on, order, lines, box, weight) {
-  const [state, setState] = useState(null);     // { key, loading } | { key, price } | { key, problem, fix }
-  const kg = Number(String(weight).replace(',', '.'));
-  const key = on && box && Number.isFinite(kg) && kg > 0 && kg <= 100 ? `${box}|${kg}` : null;
-  const ids = lines.map(l => l.salesOrderItemId).join(',');
-  const [again, setAgain] = useState(0);
-  const latest = useRef(null);
-  useEffect(() => {
-    latest.current = key;
-    if (!key) { setState(null); return undefined; }
-    setState({ key, loading: true });
-    const t = setTimeout(async () => {
-      try {
-        const r = await api.post('/logistics/shipping/price', { salesOrderId: order.id, box, weightKg: kg, itemIds: ids.split(',') });
-        if (latest.current === key) setState({ key, price: r.data });
-      } catch (e) { if (latest.current === key) setState({ key, problem: e?.message || 'The price could not be read just now.', fix: e?.details?.fix?.[0] ?? null }); }
-    }, 450);
-    return () => clearTimeout(t);
-  }, [key, box, kg, order.id, ids, again]);
-  return [state?.key === key ? state : null, () => setAgain(n => n + 1)];
-}
-
-function PackCard({ order, lines, boxes, onPacked, onPacking, desk }) {
+function PackCard({ order, lines, boxes, onPacked, onPacking }) {
   const [box, setBox] = useState(boxes.find(b => b.name === 'Medium')?.name ?? boxes[0]?.name ?? '');
   const [weight, setWeight] = useState('');
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState(null);
   const pieces = lines.reduce((n, l) => n + l.quantity, 0);
-  const [ask, readAgain] = usePrice(desk, order, lines, box, weight);
-  const access = useShippingAccess();
-  const [short, setShort] = useState(false);    // the wallet is short: asked before packing
-  const [adding, setAdding] = useState(false);
-  const price = ask?.price ?? null, fix = ask?.fix ?? null;
-  const [stuck, setStuck] = useState(false);    // a courier would refuse it: what to put right, in a popup
-  const fixKey = fix ? `${ask.key}|${fix.say}` : null;
-  useEffect(() => { setStuck(!!fixKey); }, [fixKey]);
-  // Put right in another tab, so the pieces already picked here stay picked. Back in this one: asked again.
-  useEffect(() => {
-    if (!fixKey) return undefined;
-    window.addEventListener('focus', readAgain);
-    return () => window.removeEventListener('focus', readAgain);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fixKey]);
+  // What a courier would refuse (no PIN code, no HSN code): said in a popup when Packed is pressed, nothing packed yet.
+  const [stuck, setStuck] = useState(null);
 
-  const pack = async (anyway = false) => {
+  const pack = async () => {
     const kg = Number(String(weight).replace(',', '.'));
-    if (!Number.isFinite(kg) || kg <= 0) { setSaid('Weigh the parcel and enter its weight in kg.'); return; }
-    if (fix) { setStuck(true); return; }
-    if (price && !price.enough && anyway !== true) { setShort(true); return; }
-    setShort(false);
+    if (!Number.isFinite(kg) || kg <= 0) { setSaid('Please enter the parcel weight in kg.'); return; }
     setBusy(true); setSaid(null); onPacking(true);
     try {
-      await api.post('/logistics/parcels', { salesOrderId: order.id, items: lines, box, weightKg: kg, ...(price?.priceId ? { shippingPriceId: price.priceId } : {}) });
-      toast.success(desk ? `${order.orderNumber} packed.` : `${order.orderNumber} packed and sent to Logistics.`);
+      await api.post('/logistics/parcels', { salesOrderId: order.id, items: lines, box, weightKg: kg });
+      toast.success(`${order.orderNumber} sent to Logistics.`);
       onPacked(order.id);
     } catch (err) {
-      setSaid(err?.message || 'That could not be packed. Try again.'); onPacking(false);
+      const fix = err?.details?.fix?.[0];
+      if (fix) setStuck(fix); else setSaid(err?.message || 'The parcel could not be packed. Please try again.');
+      onPacking(false);
     } finally { setBusy(false); }
   };
 
@@ -141,41 +101,24 @@ function PackCard({ order, lines, boxes, onPacked, onPacking, desk }) {
         ))}
       </div>
       <label style={{ display: 'grid', gap: 4 }}>
-        <span className="sh-muted" style={{ fontSize: 12 }}>Weight on the scale</span>
+        <span className="sh-muted" style={{ fontSize: 12 }}>Parcel weight</span>
         <span className="sh-row" style={{ gap: 8 }}>
           <input className="input-field" inputMode="decimal" placeholder="0.72" value={weight} onChange={e => { setWeight(e.target.value); setSaid(null); }}
             aria-label={`Weight in kg for ${order.orderNumber}`} style={{ flex: 1, minWidth: 0 }} />
           <span>kg</span>
         </span>
       </label>
-      {desk && ask && (
-        <div className="shp-price" aria-live="polite">
-          {ask.loading ? <span className="shp-wait"><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Finding the cheapest courier…</span>
-            : fix ? <button type="button" className="btn-secondary" onClick={() => setStuck(true)}>Cannot go yet. See why</button>
-            : ask.problem ? <><p>{ask.problem}</p><button type="button" className="btn-secondary" onClick={readAgain}>Try again</button></> : price.walletInUse ? <>
-              <div><span>To send it</span><b>{rs(price.price)}</b></div>
-              <small>{price.courier}{price.days ? `, about ${price.days} days` : ''}. GST included. If it comes back, {rs(price.returnPrice)} more.</small>
-            </> : <small>{price.courier} takes it{price.days ? `, about ${price.days} days` : ''}.</small>}
-        </div>
-      )}
       {said && <span role="alert" style={{ color: 'var(--accent-danger)', fontSize: 13 }}>{said}</span>}
-      <button type="button" className="btn-primary" disabled={busy || pieces === 0 || !!ask?.loading} onClick={() => pack()}
+      <button type="button" className="btn-primary" disabled={busy || pieces === 0} onClick={() => pack()}
         style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 44 }}>
-        {busy ? <Loader2 size={16} className="animate-spin" /> : <Package size={17} />} {desk ? 'Packed, book the courier' : 'Packed — send to Logistics'}
+        {busy ? <Loader2 size={16} className="animate-spin" /> : <Package size={17} />} Packed, send to Logistics
       </button>
-      {stuck && fix && (
-        <BottomSheet title="This parcel cannot go yet" onClose={() => setStuck(false)} foot={<>
-          <a className="btn-primary" target="_blank" rel="noreferrer" href={fix.fix === 'product' ? `/products/${fix.productId}` : `/orders/${order.id}`}>{fix.fix === 'product' ? 'Open the product' : 'Open the order'}</a>
-          <button type="button" className="btn-secondary" onClick={() => setStuck(false)}>Close</button>
-        </>}><p>{ask.problem}</p><p>It opens in a new tab. Come back here after, and the price shows.</p></BottomSheet>
+      {stuck && (
+        <BottomSheet title="Details needed before shipping" onClose={() => setStuck(null)} foot={<>
+          <a className="btn-primary" target="_blank" rel="noreferrer" href={stuck.fix === 'product' ? `/products/${stuck.productId}` : `/orders/${order.id}`}>{stuck.fix === 'product' ? 'Update product' : 'Update order'}</a>
+          <button type="button" className="btn-secondary" onClick={() => setStuck(null)}>Close</button>
+        </>}><p>{stuck.say}</p><p>This opens in a new tab. Return here and send the parcel again once it is updated.</p></BottomSheet>
       )}
-      {short && (
-        <BottomSheet title={`Your wallet is short by ${rs(price?.shortBy)}`} onClose={() => setShort(false)} foot={<>
-          {access.pay && access.balance.data && <button type="button" className="btn-primary" onClick={() => { setShort(false); setAdding(true); }}>Add money</button>}
-          <button type="button" className={access.pay ? 'btn-secondary' : 'btn-primary'} onClick={() => pack(true)}>Pack it, let it wait</button>
-        </>}><p>If you pack it now it waits. The courier is booked by itself once the money is added.{access.pay ? '' : ' Ask the owner to add money.'}</p></BottomSheet>
-      )}
-      {adding && access.balance.data && <AddMoney wallet={access.balance.data} need={price?.shortBy ?? 0} onClose={() => { setAdding(false); readAgain(); }} />}
     </div>
   );
 }
@@ -187,6 +130,7 @@ function PackCard({ order, lines, boxes, onPacked, onPacking, desk }) {
  */
 export default function PackOrders({ orders, linesOf, boxes, onAllDone, onPacking }) {
   const desk = useLogistics().data?.screens === true;
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [packed, setPacked] = useState([]);
   const parcels = useQuery({
@@ -212,20 +156,31 @@ export default function PackOrders({ orders, linesOf, boxes, onAllDone, onPackin
     queryClient.invalidateQueries({ queryKey: ['shelves'] });
   };
 
+  // The last one is packed: on to the Logistics page, where the couriers' prices wait.
+  const leave = () => { finish(); if (desk) navigate('/logistics?tab=to_book'); };
+  // By itself only when the whole walk is packed: an order still to be picked keeps the packer here, with the button.
+  const all = orders.length > 0 && orders.every(o => packed.includes(o.id));
+  useEffect(() => {
+    if (!all || !desk) return undefined;
+    const t = setTimeout(leave, 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, desk]);
+
   return (
     <section className="sh-card" style={{ display: 'grid', gap: 12 }} aria-label="Pack for Logistics">
-      <h3 className="sh-section-title" style={{ margin: 0 }}>Pack each order</h3>
-      <span className="sh-muted" style={{ fontSize: 13, marginTop: -6 }}>{desk ? 'Choose the box and weigh it. You see the price, then press Packed, and the label appears here.' : 'Choose the box, weigh it, press Packed. Logistics books the courier and the label appears here.'}</span>
+      <h3 className="sh-section-title" style={{ margin: 0 }}>Pack orders</h3>
+      <span className="sh-muted" style={{ fontSize: 13, marginTop: -6 }}>{desk ? 'Select the smallest box that fits and enter the weight: couriers also charge by box size. Prices and booking are on the Logistics page.' : 'Select the box and enter the weight. The parcel goes to Logistics and the label appears here.'}</span>
       {toPack.map(o => packed.includes(o.id) ? (
         <div key={o.id} style={{ border: '1px solid var(--border-light)', borderRadius: 12, padding: 12, display: 'grid', gap: 8 }}>
           <span className="sh-row" style={{ gap: 8 }}><CheckCircle2 size={16} color="var(--accent-success)" /><strong>{o.orderNumber}</strong> <span className="sh-muted">packed</span></span>
           {(parcels.data ?? []).filter(p => p.salesOrderId === o.id).map(p => (desk ? <DeskLine key={p.id} parcel={p} /> : <ParcelLine key={p.id} parcel={p} />))}
         </div>
       ) : (
-        <PackCard key={o.id} order={o} lines={linesOf(o.id)} boxes={boxes} onPacked={onPacked} desk={desk} onPacking={(on) => { if (on || packed.length === 0) onPacking(on); }} />
+        <PackCard key={o.id} order={o} lines={linesOf(o.id)} boxes={boxes} onPacked={onPacked} onPacking={(on) => { if (on || packed.length === 0) onPacking(on); }} />
       ))}
       {packed.length > 0 && left.length === 0 && (
-        <button type="button" className="btn-secondary" onClick={finish} style={{ minHeight: 44 }}>All packed — back to orders</button>
+        <button type="button" className={desk ? 'btn-primary' : 'btn-secondary'} style={{ minHeight: 48 }} onClick={leave}>{desk ? 'Open Logistics' : 'Back to orders'}</button>
       )}
     </section>
   );

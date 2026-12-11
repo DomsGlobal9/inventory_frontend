@@ -35,19 +35,25 @@ export const useTabs = (on) => useQuery({ enabled: on, queryKey: [...SHIP, 'tabs
 /** Parcels being booked or waiting change by themselves, so those tabs look again often. */
 export const useParcels = (tab, q) => useQuery({
   queryKey: [...SHIP, 'list', tab, q], queryFn: () => get('/logistics/shipping/parcels', q ? { q } : { tab }),
-  enabled: !!tab || !!q, refetchInterval: ['to_fix', 'being_booked'].includes(tab) ? 8_000 : 60_000, placeholderData: (old) => old
+  enabled: !!tab || !!q, // One still on its way to Logistics is there in a second or two.
+  refetchInterval: (s) => (tab === 'to_book' && (s.state.data?.parcels ?? []).some(p => !p.can?.can_book) ? 1_500 : ['to_book', 'to_fix', 'being_booked'].includes(tab) ? 10_000 : 60_000), placeholderData: (old) => old
 });
 export const useParcel = (id) => useQuery({
   queryKey: [...SHIP, 'parcel', id], queryFn: () => get(`/logistics/shipping/parcels/${id}`), enabled: !!id,
   refetchInterval: (s) => (['READY', 'BOOKING', 'UNKNOWN', 'WAITING_FOR_MONEY', 'WAITING_FOR_SCALEEZY'].includes(s.state.data?.state) ? 4_000 : false), meta: { quiet: true }
 });
 
-export const why = (e) => e?.message || 'That did not work. Try again in a minute.';
+/** The couriers' prices for one parcel. Kept five minutes: a price is good for longer than that at Logistics. */
+export const usePrices = (id, on) => useQuery({
+  queryKey: [...SHIP, 'prices', id], queryFn: () => get(`/logistics/shipping/parcels/${id}/prices`), enabled: !!id && on, staleTime: 5 * 60_000, refetchOnWindowFocus: false, retry: false, meta: { quiet: true }
+});
+
+export const why = (e) => e?.message || 'The request could not be completed. Please try again in a minute.';
 /** Anything done to a parcel moves the order, the stock and the wallet: all of them are read again. */
 export function useParcelAction() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, what, body }) => api.post(`/logistics/shipping/parcels/${id}/${what}`, body ?? {}),
+    mutationFn: ({ id, what, body }) => api.post(`/logistics/shipping/parcels/${id}/${what}`, body ?? {}, what === 'book' ? { timeout: 140_000 } : undefined),
     onSuccess: (r, v) => { if (v.said) toast.success(typeof v.said === 'function' ? v.said(r.data) : v.said); },
     onError: (e) => toast.error(why(e), { duration: 7000 }),
     onSettled: () => { for (const k of [['logistics'], ['sales-orders'], ['sales-order'], ['inventory'], ['inventory-variants'], ['shelves'], ['dashboard-overview']]) qc.invalidateQueries({ queryKey: k }); }
@@ -66,7 +72,7 @@ export async function openPdf(id, what = 'label') {
     tab?.close();
     let said = e?.message;
     if (e instanceof Blob) { try { said = JSON.parse(await e.text()).message; } catch { said = null; } }
-    toast.error(said || 'The label could not be opened just now. Try again in a minute.', { duration: 7000 });
+    toast.error(said || 'The label could not be opened. Please try again in a minute.', { duration: 7000 });
   }
 }
 

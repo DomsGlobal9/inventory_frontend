@@ -18,38 +18,38 @@ export default function ClientLogistics({ clientId, box }) {
   const [ask, setAsk] = useState(false);
   const pay = useMutation({
     mutationFn: async (on) => (await api.put(`/admin/clients/${clientId}/logistics/wallet`, { on })).data,
-    onSuccess: (d) => { qc.setQueryData(key, d); toast.success(d.wallet?.payFromWallet ? 'This client pays from its wallet now.' : 'This client does not pay from its wallet now.'); setAsk(false); },
-    onError: (e) => toast.error(e?.message ?? 'That could not be changed just now. Try again.')
+    onSuccess: (d) => { qc.setQueryData(key, d); toast.success(d.wallet?.payFromWallet ? 'Wallet payments activated.' : 'Wallet payments deactivated.'); setAsk(false); },
+    onError: (e) => toast.error(e?.message ?? 'The change could not be saved. Please try again.')
   });
   const d = q.data, w = d?.wallet;
   if (d && !d.configured) return null;
   return (
     <section style={box} data-testid="client-logistics" aria-labelledby="client-logistics-title">
       <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
-        <h2 id="client-logistics-title" style={{ margin: 0, fontSize: 15 }}>Is this client ready to ship?</h2>
+        <h2 id="client-logistics-title" style={{ margin: 0, fontSize: 15 }}>Shipping readiness</h2>
       </div>
       <div className="clog">
         {q.isLoading ? <p>Checking…</p> : q.isError || !d.reached ? (
-          <p>{q.error?.message ?? d?.problem ?? 'Logistics did not answer just now.'} <button type="button" className="btn-secondary" onClick={() => q.refetch()}>Try again</button></p>
+          <p>{q.error?.message ?? d?.problem ?? 'Logistics is not responding right now. Please try again.'} <button type="button" className="btn-secondary" onClick={() => q.refetch()}>Try again</button></p>
         ) : <>
           <ul>{d.checks.map(c => (
             <li key={c.key} data-check={c.key} data-ok={c.ok}>
-              {c.ok ? <CheckCircle2 size={19} aria-label="Ready" /> : <AlertTriangle size={19} aria-label="To do" />}
+              {c.ok ? <CheckCircle2 size={19} aria-label="Ready" /> : <AlertTriangle size={19} aria-label="Pending" />}
               <div><b>{c.label}</b><span>{c.says}</span></div>
             </li>
           ))}</ul>
           {w && (
             <div className="clog-pay">
-              <div><b>{w.payFromWallet ? 'Pays from its wallet' : 'Does not pay from a wallet'}</b>
-                <span>{w.payFromWallet ? `${rs(w.balance)} in it.${w.extraLimit > 0 ? ` It may go ${rs(w.extraLimit)} below zero.` : ''}` : 'Parcels go without taking money from this client.'}</span></div>
-              {d.mayChangeWallet && <button type="button" className="btn-secondary" disabled={pay.isPending} onClick={() => setAsk(true)}>{w.payFromWallet ? 'Stop paying from it' : 'Start paying from it'}</button>}
+              <div><b>{w.payFromWallet ? 'Wallet payments are active' : 'Wallet payments are not active'}</b>
+                <span>{w.payFromWallet ? `Balance ${rs(w.balance)}.${w.extraLimit > 0 ? ` Credit limit ${rs(w.extraLimit)}.` : ''}` : 'Parcels are booked without charging this client.'}</span></div>
+              {d.mayChangeWallet && <button type="button" className="btn-secondary" disabled={pay.isPending} onClick={() => setAsk(true)}>{w.payFromWallet ? 'Deactivate' : 'Activate'}</button>}
             </div>
           )}
         </>}
       </div>
-      <ConfirmModal isOpen={ask} onClose={() => setAsk(false)} confirmText={w?.payFromWallet ? 'Stop' : 'Start'}
-        title={w?.payFromWallet ? 'Stop taking parcels from the wallet?' : 'Take every parcel from the wallet?'}
-        message={w?.payFromWallet ? 'New parcels go without taking money, so ScaleEzy pays the courier. Money already in the wallet stays there.' : `Each parcel is paid from the wallet when it is booked. With ${w ? rs(w.balance) : '₹0'} in it, parcels wait until the shop adds money.`}
+      <ConfirmModal isOpen={ask} onClose={() => setAsk(false)} confirmText={w?.payFromWallet ? 'Deactivate' : 'Activate'}
+        title={w?.payFromWallet ? 'Deactivate wallet payments?' : 'Activate wallet payments?'}
+        message={w?.payFromWallet ? 'New parcels will be booked at ScaleEzy\'s cost. The existing wallet balance is not affected.' : `Each parcel will be charged to the wallet when booked. Current balance: ${w ? rs(w.balance) : '₹0'}. Parcels stay on hold when the balance is insufficient.`}
         onConfirm={async () => { await pay.mutateAsync(!w.payFromWallet).catch(() => {}); }} />
     </section>
   );

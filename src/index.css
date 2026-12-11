@@ -2916,13 +2916,41 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .shp-box dl > div { display: flex; justify-content: space-between; gap: 16px; }
 .shp-box dt { color: var(--text-secondary); }
 .shp-box dd { margin: 0; font-weight: 600; }
+/* choosing the courier (Logistics, To book) */
+.shp-desk { display: grid; gap: 16px; align-items: start; }
+.shp-desk.open { grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); }
+.shp-desk .shp-list { overflow: hidden; }
+.shp-pick { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 8px 22px; width: 100%; min-height: 68px; padding: 11px 16px 11px 20px; border: 0; background: none; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.shp-desk li + li .shp-pick { border-top: 1px solid var(--border-light); }
+.shp-pick:disabled { cursor: progress; opacity: .75; }
+.shp-pick:hover:not(:disabled) { background: var(--bg-hover); }
+.shp-pick.on { background: var(--bg-hover); box-shadow: inset 3px 0 0 var(--text-primary); }
+.shp-pick:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+.shp-pick b { display: block; font-size: 15.5px; font-weight: 600; }
+.shp-pick small { display: block; margin-top: 2px; font-size: 14px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.shp-pick-note { font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.shp-pick-note.bad { color: var(--accent-danger); }
+.shp-pick svg { color: var(--text-secondary); }
+.shp-panel { position: sticky; top: 16px; display: grid; gap: 14px; padding: 18px 20px 14px; border: 1px solid var(--border-light); border-radius: 16px; background: var(--bg-card); }
+.shp-book-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.shp-book-head .shp-who { flex: 1; padding: 2px 0; }
+.shp-book-head .shp-more { margin: -6px -8px 0 0; position: static; }
+.shp-choose { display: grid; gap: 12px; }
+.shp-choose > p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-secondary); text-align: left; }
+.shp-rates { display: grid; gap: 8px; }
+.shp-rate { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border-focus); background: var(--bg-card); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.shp-rate:hover:not(:disabled) { border-color: var(--text-primary); }
+.shp-rate::before { content: ''; box-sizing: border-box; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-focus); background: var(--bg-card); }
+.shp-rate.on { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
+.shp-rate.on::before { border: 5px solid var(--text-primary); }
+.shp-rate > span { flex: 1; min-width: 0; }
+.shp-rate b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.shp-rate small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--text-secondary); }
+.shp-rate em { font-style: normal; font-weight: 600; color: var(--accent-success); }
+.shp-rate strong { font-size: 17px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shp-all { justify-self: start; min-height: 40px; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.shp-choose .btn-primary, .shp-choose .btn-secondary { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 /* packing */
-.shp-price { display: grid; gap: 6px; padding: 14px; border-radius: 12px; background: var(--bg-hover); }
-.shp-price > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
-.shp-price b { font-size: 21px; font-weight: 600; }
-.shp-price small { font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
-.shp-price p { margin: 0; font-size: 14.5px; line-height: 1.5; text-align: left; }
-.shp-price .btn-secondary { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .shp-packed { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .shp-packed > div { min-width: 0; flex: 1 1 200px; }
 .shp-packed small { display: block; margin-top: 5px; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
@@ -2934,6 +2962,10 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .shp-at { display: none; }
 }
 @media (max-width: 700px) {
+  .shp-desk .shp-list { gap: 10px; overflow: visible; }
+  .shp-pick, .shp-desk li + li .shp-pick { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 13px 14px 13px 16px; border: 1px solid var(--border-light); border-radius: 14px; background: var(--bg-card); }
+  .shp-pick-note { grid-column: 1; grid-row: 2; }
+  .shp-pick svg { grid-column: 2; grid-row: 1 / span 2; }
   .shp { gap: 14px; padding: 16px 0; }
   .shp-head h1 { font-size: 25px; }
   .shp-head { flex-wrap: nowrap; }
@@ -2954,6 +2986,8 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .shp-card strong { font-size: 34px; }
   .shp-box { padding: 16px; border-radius: 16px; }
 }
+/* A phone held sideways: the pick walk's two bars scroll away, or they cover the Packed button between them. */
+@media (max-height: 520px) { .pick-stick { position: static !important; } }
 /* A phone held sideways: a sheet's buttons beside each other, or they leave no room for what it says. */
 @media (max-height: 480px) { .cp-sheet-foot { display: flex; flex-wrap: wrap; gap: 8px; } .cp-sheet-foot > .cp-small { flex: 1 1 100%; } .cp-sheet-foot > button, .cp-sheet-foot > a { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; } }
 @media (max-width: 350px) { .shp-picks.days { grid-template-columns: repeat(3, 1fr); } }

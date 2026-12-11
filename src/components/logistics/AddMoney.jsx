@@ -36,18 +36,18 @@ export default function AddMoney({ wallet, need = 0, onClose }) {
       const r = (await api.post(`/logistics/wallet/recharges/${start.id}/verify`, back)).data;
       refresh();
       setDone(r.status === 'PAID'
-        ? { title: `${rs(r.credited ?? r.amount)} added`, text: 'Parcels that were waiting for money are being sent now.' }
-        : { title: 'We are checking your payment', text: 'If the money left your account, it is added by itself in a few minutes. You do not have to pay again.' });
+        ? { title: `${rs(r.credited ?? r.amount)} added to your wallet`, text: 'Parcels that were on hold are now being booked.' }
+        : { title: 'Payment is being verified', text: 'If the amount was debited, it will be added to your wallet automatically within a few minutes. Please do not pay again.' });
     } catch (e) {
       // Closed, or the answer was lost on the way: the money may still have gone, so it is asked about before anything is said.
       if (start?.id && !e?.unavailable) {
         setBusy('checking');
         const r = await api.post(`/logistics/wallet/recharges/${start.id}/check`, {}).then(x => x.data, () => null);
         refresh();
-        if (r?.status === 'PAID') { setDone({ title: `${rs(r.credited ?? r.amount)} added`, text: 'Parcels that were waiting for money are being sent now.' }); return; }
-        if (!e?.dismissed) { setDone({ title: 'We are checking your payment', text: 'If the money left your account, it is added by itself in a few minutes. You do not have to pay again.' }); return; }
-        toast('Payment not finished. Nothing was added.');
-      } else toast.error(e?.unavailable ? 'The payment window could not open on this connection. Try again, or pay by bank.' : why(e), { duration: 7000 });
+        if (r?.status === 'PAID') { setDone({ title: `${rs(r.credited ?? r.amount)} added to your wallet`, text: 'Parcels that were on hold are now being booked.' }); return; }
+        if (!e?.dismissed) { setDone({ title: 'Payment is being verified', text: 'If the amount was debited, it will be added to your wallet automatically within a few minutes. Please do not pay again.' }); return; }
+        toast('Payment was not completed. No amount was added.');
+      } else toast.error(e?.unavailable ? 'The payment window could not be opened. Please try again, or pay by bank transfer.' : why(e), { duration: 7000 });
     } finally { setBusy(null); }
   };
   const paidByBank = async () => {
@@ -55,7 +55,7 @@ export default function AddMoney({ wallet, need = 0, onClose }) {
     try {
       await api.post('/logistics/wallet/bank-payments', { amount: n, utr: utr.trim() });
       refresh();
-      setDone({ title: 'Thank you, we will check', text: `${rs(n * 100)} is added as soon as ScaleEzy sees it in the bank. Parcels that are waiting then go by themselves.` });
+      setDone({ title: 'Payment submitted', text: `${rs(n * 100)} will be added to your wallet once ScaleEzy has verified the transfer. Parcels on hold are then booked automatically.` });
     } catch (e) { toast.error(why(e), { duration: 7000 }); } finally { setBusy(null); }
   };
 
@@ -68,13 +68,13 @@ export default function AddMoney({ wallet, need = 0, onClose }) {
   return (
     <BottomSheet title="Add money" onClose={() => !busy && onClose()} foot={<>
       <button type="button" className="btn-primary" disabled={!ready} onClick={way === 'online' ? payOnline : paidByBank}>
-        {busy ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {busy === 'opening' ? 'Opening the payment…' : busy === 'checking' ? 'Checking the payment…' : 'Saving…'}</>
-          : way === 'online' ? `Pay ${good ? rs(n * 100) : ''}` : 'I have paid this'}
+        {busy ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {busy === 'opening' ? 'Opening payment…' : busy === 'checking' ? 'Verifying payment…' : 'Submitting…'}</>
+          : way === 'online' ? `Pay ${good ? rs(n * 100) : ''}` : 'Submit payment details'}
       </button>
-      {wallet.online && !busy && <button type="button" className="btn-secondary" onClick={() => setWay(way === 'online' ? 'bank' : 'online')}>{way === 'online' ? 'I paid by bank instead' : 'Pay online instead'}</button>}
+      {wallet.online && !busy && <button type="button" className="btn-secondary" onClick={() => setWay(way === 'online' ? 'bank' : 'online')}>{way === 'online' ? 'Paid by bank transfer?' : 'Pay online instead'}</button>}
     </>}>
-      {need > 0 && <p><b>{rs(need)}</b> or more is needed to send the parcel that waits.</p>}
-      {way === 'bank' && <p>{wallet.payTo ? <>Pay ScaleEzy first: <b className="shp-payto">{wallet.payTo}</b></> : 'Pay ScaleEzy by UPI or bank transfer first. If you do not have our account, ask ScaleEzy.'} Then tell us here.</p>}
+      {need > 0 && <p>Add at least <b>{rs(need)}</b> to book the parcel on hold.</p>}
+      {way === 'bank' && <p>{wallet.payTo ? <>Transfer the amount to <b className="shp-payto">{wallet.payTo}</b>,</> : 'Transfer the amount to ScaleEzy by UPI or bank transfer,'} then enter the payment details below.{wallet.payTo ? '' : ' For the account details, please contact ScaleEzy.'}</p>}
       <div>
         <div className="shp-picks" role="group" aria-label="Amount">
           {picks.map(p => <button key={p} type="button" aria-pressed={n === p} className={n === p ? 'on' : ''} disabled={!!busy} onClick={() => setAmount(String(p))}>₹{p.toLocaleString('en-IN')}</button>)}
@@ -82,14 +82,14 @@ export default function AddMoney({ wallet, need = 0, onClose }) {
         <label className="shp-amount"><span aria-hidden="true">₹</span>
           <input className="input-field" type="text" inputMode="decimal" aria-label="Amount in rupees" value={amount} disabled={!!busy}
             onChange={e => { if (/^[0-9]{0,6}(\.[0-9]{0,2})?$/.test(e.target.value)) setAmount(e.target.value); }} /></label>
-        {amount !== '' && !good && <p className="shp-bad" role="alert">{n > 500000 ? 'At most ₹5,00,000 at a time.' : `At least ₹${least.toLocaleString('en-IN')}.`}</p>}
+        {amount !== '' && !good && <p className="shp-bad" role="alert">{n > 500000 ? 'The maximum amount is ₹5,00,000.' : `The minimum amount is ₹${least.toLocaleString('en-IN')}.`}</p>}
       </div>
       {way === 'bank' && (
-        <label className="shp-field"><span>Payment number (UTR)</span>
+        <label className="shp-field"><span>Transaction reference (UTR)</span>
           <input className="input-field" type="text" autoCapitalize="characters" autoComplete="off" maxLength={60} placeholder="412345678901" value={utr} disabled={!!busy} onChange={e => setUtr(e.target.value)} />
-          <small>Your bank or UPI app shows it on the payment.</small></label>
+          <small>Shown in your bank or UPI app for this payment.</small></label>
       )}
-      {wallet.testMode && way === 'online' && <p className="shp-test">Test mode. No real money moves.</p>}
+      {wallet.testMode && way === 'online' && <p className="shp-test">Test mode. No real payment is made.</p>}
     </BottomSheet>
   );
 }

@@ -22,6 +22,8 @@ const ASK = {
   'stock_count:view': 'Ask whoever manages your team for the permission to work with stock counts.',
   'product:view': 'Ask whoever manages your team for the permission to see products.',
   'product:create': 'Ask whoever manages your team for the permission to add products.',
+  'dispatch:create': 'Ask whoever manages your team for the permission to send goods out.',
+  'shipping:wallet_view': 'Ask the account owner to let your role see the shipping wallet, in Settings, Roles and permissions.',
   'sales_order:view': 'Ask whoever manages your team for the permission to see orders.',
   'sales_order:counter_sale': 'Ask whoever manages your team for the permission to sell at the counter.',
   'purchase_order:view': 'Ask whoever manages your team for the permission to see purchase orders.',

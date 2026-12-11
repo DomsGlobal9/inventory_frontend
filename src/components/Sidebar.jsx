@@ -15,7 +15,7 @@ const NAV_ITEMS = [
   { name: 'Products', path: '/products', icon: Package, permission: 'product:view' },
   // Returns are a tab of Orders (24 Oct): /returns lights up Orders. Someone who may see returns but
   // not orders still gets a Returns entry of their own, or they would have no way in.
-  { name: 'Orders', path: '/orders', icon: ShoppingBag, permission: 'sales_order:view', also: ['/returns'] },
+  { name: 'Orders', path: '/orders', icon: ShoppingBag, permission: 'sales_order:view', also: ['/returns', '/shipping'] },
   { name: 'Returns', path: '/returns', icon: Truck, permission: 'return:view', unless: 'sales_order:view' },
   { name: 'Inventory', path: '/inventory', icon: Box, permission: 'inventory:view' },
   // Where a piece is kept. Open to a salesperson too, who has no inventory:view.

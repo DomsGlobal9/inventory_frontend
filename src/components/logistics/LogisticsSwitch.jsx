@@ -4,7 +4,7 @@ import { Truck, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../lib/api';
 import { usePermission } from '../../hooks/usePermission';
-import { useLogistics } from './PackOrders';
+import { useLogistics } from '../../hooks/useShippingDesk';
 
 /**
  * The shop's own switch for ScaleEzy Logistics (3 Nov).

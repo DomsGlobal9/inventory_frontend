@@ -24,7 +24,7 @@ import { ORDER_STATUS, StatusPill } from '../../components/sales/labels';
 import { useDialog } from '../../hooks/useDialog';
 import WhatsAppSendButton from '../../components/whatsapp/WhatsAppSendButton';
 import RecordPaymentModal from '../../components/sales/RecordPaymentModal';
-import { useLogistics } from '../../components/logistics/PackOrders';
+import { useLogistics } from '../../hooks/useShippingDesk';
 import Parcels from '../../components/shipping/Parcels';
 import OrderAddressCard, { AddressPicker } from '../../components/shipping/OrderAddress';
 import ShipHow, { courierForDispatch } from '../../components/shipping/ShipHow';

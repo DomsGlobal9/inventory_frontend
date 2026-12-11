@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, X, Loader2 } from 'lucide-react';
 import { useDialog } from '../hooks/useDialog';
 
-export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', confirmStyle = 'primary', requireTypeToConfirm = null, single = false }) {
+export default function ConfirmModal({ isOpen, onClose, onConfirm, title, message, confirmText = 'Confirm', confirmStyle = 'primary', cancelText = 'Cancel', requireTypeToConfirm = null, single = false }) {
   const [typedText, setTypedText] = useState('');
   // Whether the confirmed action is still running.
   //
@@ -160,7 +160,7 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
             {/* single: only something to read (why it waits, why it failed), so one button. */}
             {!single && <button type="button" data-dialog-cancel onClick={closeIfIdle} disabled={busy} className="btn-secondary"
               style={{ opacity: busy ? 0.4 : 1, cursor: busy ? 'not-allowed' : 'pointer' }}>
-              Cancel
+              {cancelText}
             </button>}
             <button 
               type="button"

@@ -7,6 +7,7 @@ import ImpersonationBanner from '../components/ImpersonationBanner';
 import WelcomeTour from '../components/onboarding/WelcomeTour';
 import ShopSetup, { SetupReminderStrip } from '../components/onboarding/ShopSetup';
 import PhotoJobsBadge from '../components/PhotoJobsBadge';
+import LowWalletPopup from '../components/logistics/LowWalletPopup';
 import { useLiveUpdates } from '../hooks/useLiveUpdates';
 
 export default function MainLayout() {
@@ -34,6 +35,7 @@ export default function MainLayout() {
         every signed-in page -- and not where it appears.
       */}
       <PhotoJobsBadge />
+      <LowWalletPopup />
       <div className="app-container">
         {/* Mobile Overlay */}
         {isMobileMenuOpen && (

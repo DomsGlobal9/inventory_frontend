@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2, RefreshCw, Copy, CheckCircle2 } from 'lucide-react';
 import { api } from '../../lib/api';
 import ConfirmModal from '../ConfirmModal';
+import ClientLogistics from './ClientLogistics';
 
 /**
  * Platform Console → client → Modules and Connections (26 Nov 2026, one-switch onboarding; the owner approved the
@@ -47,7 +48,7 @@ export default function ClientModules({ clientId }) {
   const [ownerLink, setOwnerLink] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const refresh = () => { qc.invalidateQueries({ queryKey: mKey }); qc.invalidateQueries({ queryKey: cKey }); qc.invalidateQueries({ queryKey: ['admin', 'clients', clientId] }); };
+  const refresh = () => { qc.invalidateQueries({ queryKey: mKey }); qc.invalidateQueries({ queryKey: cKey }); qc.invalidateQueries({ queryKey: ['admin', 'clients', clientId] }); qc.invalidateQueries({ queryKey: ['admin', 'logistics', clientId] }); };
   const fail = (e) => toast.error(e?.response?.data?.message ?? e?.message ?? 'That could not be changed just now. Please try again.');
   const set = useMutation({
     mutationFn: async ({ module, on }) => (await api.put(`/admin/clients/${clientId}/modules`, { modules: { [module]: on } })).data,
@@ -86,6 +87,8 @@ export default function ClientModules({ clientId }) {
             ))}
         </div>
       </section>
+
+      {onNow('logistics') && <ClientLogistics clientId={clientId} box={box} />}
 
       <section style={box} data-testid="client-connections" aria-labelledby="connections-title">
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>

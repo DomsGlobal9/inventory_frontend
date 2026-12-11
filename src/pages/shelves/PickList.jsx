@@ -10,7 +10,8 @@ import { usePermission } from '../../hooks/usePermission';
 import { usePickOrders, usePickList, useReportNotFound, isLabelScan } from '../../hooks/useShelves';
 import { api } from '../../lib/api';
 import { invalidateDerivedViews } from '../../lib/invalidate';
-import PackOrders, { useLogistics } from '../../components/logistics/PackOrders';
+import PackOrders from '../../components/logistics/PackOrders';
+import { useLogistics } from '../../hooks/useShippingDesk';
 import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, itemDetail, pieces } from '../../components/shelves/ShelfBits';
 
 const when = (iso) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
@@ -99,7 +100,10 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
   // A shop on ScaleEzy Logistics packs each order here instead (box, weight, Packed); Logistics books the courier.
   const logistics = useLogistics(canDispatch);
   const onLogistics = logistics.data?.on === true;
-  const data = pick.data;
+  // From the first parcel packed, the walk stays as it was. Asked again (a live update, coming back to the tab), the list
+  // answers "SO-… is dispatched, nothing to pick", and that took the place of the label the packer was waiting for.
+  const [held, setHeld] = useState(null);
+  const data = held ?? pick.data;
 
   const tasks = useMemo(() => {
     if (!data) return [];
@@ -188,7 +192,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
   };
 
   if (pick.isLoading) return <div className="sh-card sh-muted"><Loader2 size={16} className="animate-spin" /> Working out the walk…</div>;
-  if (pick.isError) return <div className="sh-card"><EmptyState icon={SearchX} title="Could not make the pick list" text={pick.error?.message} action={<button className="btn-secondary" onClick={onBack}>Back</button>} /></div>;
+  if (pick.isError && !held) return <div className="sh-card"><EmptyState icon={SearchX} title="Could not make the pick list" text={pick.error?.message} action={<button className="btn-secondary" onClick={onBack}>Back</button>} /></div>;
 
   const allDone = tasks.length > 0 && done === tasks.length;
   return (
@@ -231,7 +235,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
       )}
 
       {canDispatch && readyPieces > 0 && onLogistics && (
-        <PackOrders orders={data.orders} linesOf={linesOf} boxes={logistics.data?.boxes ?? []} onAllDone={onDone} />
+        <PackOrders orders={data.orders} linesOf={linesOf} boxes={logistics.data?.boxes ?? []} onAllDone={onDone} onPacking={(on) => setHeld(h => (on ? h ?? data : null))} />
       )}
 
 

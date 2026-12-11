@@ -67,6 +67,8 @@ const SalesOrderDetail = lazy(() => import('./pages/sales/SalesOrderDetail'));
 const Receipt = lazy(() => import('./pages/sales/Receipt'));
 const ParcelLabel = lazy(() => import('./pages/sales/ParcelLabel'));
 const ParcelLabels = lazy(() => import('./pages/sales/ParcelLabels'));
+const Shipping = lazy(() => import('./pages/shipping/Shipping'));
+const ShippingWallet = lazy(() => import('./pages/shipping/ShippingWallet'));
 const ReturnsList = lazy(() => import('./pages/sales/ReturnsList'));
 const ReturnDetail = lazy(() => import('./pages/sales/ReturnDetail'));
 const Login = lazy(() => import('./pages/Login'));
@@ -199,6 +201,8 @@ function App() {
           {/* New sale moved to the ScaleEzy POS till (6 Oct 2026). Old bookmarks land on Orders. */}
           <Route path="/orders/new-sale" element={<Navigate to="/orders" replace />} />
           <Route path="/orders/:id" element={<Guard permission="sales_order:view"><SalesOrderDetail /></Guard>} />
+          <Route path="/shipping" element={<Guard permission="dispatch:create" what="send parcels"><Shipping /></Guard>} />
+          <Route path="/shipping/wallet" element={<Guard permission="shipping:wallet_view" what="see the shipping wallet"><ShippingWallet /></Guard>} />
           <Route path="/returns" element={<Guard permission="return:view"><ReturnsList /></Guard>} />
           <Route path="/returns/new" element={<Guard permission="return:view"><TakeReturnGuard><CounterReturn /></TakeReturnGuard></Guard>} />
           <Route path="/returns/:id" element={<Guard permission="return:view"><ReturnDetail /></Guard>} />

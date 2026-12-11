@@ -25,7 +25,7 @@ import PageHelp from '../components/common/PageHelp';
 import BoutiquePanel, { useBoutiqueLink } from '../components/settings/BoutiquePanel';
 import BoxSizesPanel from '../components/logistics/BoxSizesPanel';
 import LogisticsSwitch from '../components/logistics/LogisticsSwitch';
-import { useLogistics } from '../components/logistics/PackOrders';
+import { useLogistics } from '../hooks/useShippingDesk';
 import { holdsEverything } from '../lib/authority';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';

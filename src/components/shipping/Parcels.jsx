@@ -5,6 +5,8 @@ import { Truck, ExternalLink, Copy, MessageCircle, Printer, Loader2, CheckCircle
 import { buildWhatsAppUrl } from '../../utils/whatsappUtils';
 import { useParcelChange } from '../../hooks/useShipping';
 import { usePermission } from '../../hooks/usePermission';
+import { openPdf, useShippingAccess } from '../../hooks/useShippingDesk';
+import ParcelSheet from '../logistics/ParcelSheet';
 
 /**
  * An order's parcels, read-only (28 Oct 2026).
@@ -34,6 +36,8 @@ export default function Parcels({ order }) {
   const change = useParcelChange(order.id);
   const [numberFor, setNumberFor] = useState(null);   // the parcel whose tracking number is being typed
   const [number, setNumber] = useState('');
+  const desk = useShippingAccess().parcels;             // ScaleEzy Logistics' own screens (11 Dec 2026)
+  const [open, setOpen] = useState(null);
   if (!parcels.length) return null;
   // A parcel the shop sent itself (no ScaleEzy Logistics): marked delivered, numbered and reported back by the shop (9 Dec).
   const mayMark = can('dispatch:create');
@@ -64,6 +68,12 @@ export default function Parcels({ order }) {
         const l = p.logistics;
         const wa = p.courierName && !p.pickup && buildWhatsAppUrl(phone, message(p));
         const own = !l && !!p.courierName;   // sent by the shop itself
+        // Packed and then cancelled before a courier took it: the pieces are back, so nothing is left to do here.
+        if (p.status === 'CANCELLED') return (
+          <div key={p.id} data-parcel={p.dispatchNumber} style={{ padding: '10px 0', borderTop: i ? '1px solid var(--border-light)' : 'none', fontSize: 13, color: 'var(--text-secondary)' }}>
+            {p.dispatchNumber}: cancelled before it was sent. The pieces are back in your stock.
+          </div>
+        );
         return (
           <div key={p.id} data-parcel={p.dispatchNumber} style={{ padding: '12px 0', borderTop: i ? '1px solid var(--border-light)' : 'none', display: 'grid', gap: 8, fontSize: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
@@ -95,10 +105,14 @@ export default function Parcels({ order }) {
                 {own && !p.pickup && (
                   <a className="btn-secondary" href={`/dispatches/${p.id}/label`} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Address slip</a>
                 )}
-                {l?.labelUrl && (
+                {desk && l && !delivered && ['BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'FAILED_ATTEMPT'].includes(l.status) && (
+                  <button type="button" className={l.status === 'BOOKED' ? 'btn-primary' : 'btn-secondary'} onClick={() => openPdf(l.id)} style={small}><Printer size={14} /> Print label</button>
+                )}
+                {desk && l && <button type="button" className="btn-secondary" onClick={() => setOpen(l.id)} style={small}>Tracking and more</button>}
+                {!desk && l?.labelUrl && (
                   <a className="btn-secondary" href={l.labelUrl} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Print label</a>
                 )}
-                {p.trackingUrl && (
+                {p.trackingUrl && !(desk && l) && (
                   <button type="button" className="btn-secondary" onClick={() => track(p)} style={small}><ExternalLink size={14} /> Track</button>
                 )}
                 {wa && (
@@ -127,6 +141,7 @@ export default function Parcels({ order }) {
           </div>
         );
       })}
+      {open && <ParcelSheet id={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }

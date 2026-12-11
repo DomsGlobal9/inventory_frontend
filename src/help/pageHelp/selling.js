@@ -118,6 +118,37 @@ export default {
     guide: '/help/orders/send-online-orders'
   },
 
+  shipping: {
+    title: 'How shipping works',
+    icon: 'Truck',
+    summary: 'Every parcel with a courier, and what to do next with it.',
+    steps: [
+      { b: 'Pick and pack an order.', t: 'Choose the box and weigh it. You see the price before you close it.' },
+      { b: 'Print the label.', t: 'The cheapest courier is booked by itself. Stick the label on the box.' },
+      { b: 'Give it to the courier.', t: 'They come to your store. If they did not come, open the parcel and say so.' },
+      { b: 'Look at To fix each day.', t: 'Parcels that need you wait there, with a button for what to do.' }
+    ],
+    good: [
+      'You can cancel until the courier has the parcel. The price comes back, and the pieces go back into your stock.',
+      'A parcel waiting for money goes by itself once money is added.',
+      'A parcel that came back must be taken back in, so its pieces return to stock.'
+    ]
+  },
+  'shipping-wallet': {
+    title: 'How the shipping wallet works',
+    icon: 'Wallet',
+    summary: 'You add money here, and each parcel is paid from it.',
+    steps: [
+      { b: 'Press Add money.', t: 'Pay by UPI or card, or pay by bank and type the payment number.' },
+      { b: 'Send your parcels.', t: 'The price you see while packing is what is taken.' },
+      { b: 'Read every line.', t: 'Each parcel, refund and payment is listed with its order.' }
+    ],
+    good: [
+      'A bank payment is added once ScaleEzy sees it. The same payment number counts only once.',
+      'Cancelled before pickup: the full price comes back.',
+      'If a courier says your parcel was heavier, you have 3 days to say it is wrong.'
+    ]
+  },
   returns: {
     title: 'How returns work',
     icon: 'RotateCcw',

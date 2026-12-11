@@ -16,7 +16,7 @@ import { useUpiClaims } from '../../hooks/useOnlineShop';
 import OrdersTabs from '../../components/sales/OrdersTabs';
 import BillsAtPosNote from '../../components/sales/BillsAtPosNote';
 import OrdersBulkBar from '../../components/sales/OrdersBulkBar';
-import { useLogistics } from '../../components/logistics/PackOrders';
+import { useLogistics } from '../../hooks/useShippingDesk';
 import PageHelp from '../../components/common/PageHelp';
 
 const PAYMENT = {

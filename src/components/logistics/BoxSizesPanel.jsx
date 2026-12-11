@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { api } from '../../lib/api';
-import { useLogistics } from './PackOrders';
+import { useLogistics } from '../../hooks/useShippingDesk';
 
 /**
  * Settings → Packing → Box sizes (28 Oct). The boxes staff choose from when packing for ScaleEzy

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus, Edit2, Trash2, Check, X, Loader2, Save, RotateCcw, Lock, ChevronDown, Search } from 'lucide-react';
 import { useCatalogItems, useAddCatalogItem, useUpdateCatalogItem, useDeleteCatalogItem } from '../hooks/useCatalogSettings';
 import ConfirmModal from './ConfirmModal';
 import ColourField, { shadesOf } from './common/ColourField';
 import { useAuth } from '../context/AuthContext';
+import { useDialog } from '../hooks/useDialog';
 
 export default function CatalogManager({ type }) {
   const { data: response, isLoading } = useCatalogItems();
@@ -128,6 +129,13 @@ export default function CatalogManager({ type }) {
     setShowErrors(false);
     setEditingItem(null);
   };
+
+  // A real dialog for the keyboard (15 Dec): Escape closes it, Tab stays inside, focus goes back to
+  // the chip. It was a plain div, so Escape did nothing and the popup stayed over every other chip.
+  // The delete confirmation opens on top and answers Escape first (useDialog keeps a stack).
+  const modalTitleId = useId();
+  const modalBusy = addMutation.isPending || updateMutation.isPending || deleteMutation.isPending;
+  const modalRef = useDialog(modalOpen, { onClose: handleCloseModal, canClose: !modalBusy });
 
   const handleSave = () => {
     // This used to be a bare `return` on an empty label: the button moved, nothing happened,
@@ -361,7 +369,7 @@ export default function CatalogManager({ type }) {
           display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000,
           overflowY: 'auto', padding: '16px'
         }}>
-          <div style={{
+          <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby={modalTitleId} tabIndex={-1} style={{
             background: 'var(--bg-card)', width: '100%', maxWidth: '400px',
             maxHeight: 'calc(100vh - 32px)', overflowY: 'auto',
             borderRadius: '16px', border: '1px solid var(--border-light)',
@@ -369,10 +377,10 @@ export default function CatalogManager({ type }) {
             display: 'flex', flexDirection: 'column', gap: '20px'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '20px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
+              <h3 id={modalTitleId} style={{ fontSize: '20px', fontWeight: 600, margin: 0, color: 'var(--text-primary)' }}>
                 {isEditing ? `Edit ${editingItem?.label}` : `Add ${getTypeName(type)}`}
               </h3>
-              <button onClick={handleCloseModal} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '4px' }}>
+              <button onClick={handleCloseModal} aria-label="Close" style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '4px' }}>
                 <X size={20} />
               </button>
             </div>

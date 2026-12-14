@@ -255,6 +255,7 @@ a.an-row-name:hover { color: var(--brand-ink); }
 .an-row .btn-secondary { width: 100%; min-height: 42px; margin-top: 4px; justify-content: center; }
 button.an-row-name { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; text-align: left; cursor: pointer; min-height: 40px; }
 .an-link { display: inline-flex; align-items: center; min-height: 28px; padding: 0 2px; font-weight: 600; }
+@media (pointer: coarse) { .an-link { min-height: 36px; padding: 0 6px; } } /* "1 low" was 28 px tall on a tablet: too small for a finger */
 @media (max-width: 1100px) { .an-head { align-items: stretch; } .an-tools { justify-content: flex-start; } }
 @media (max-width: 900px) { .an-grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .an-grid2 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) {

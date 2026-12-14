@@ -8,6 +8,7 @@ import {
 import toast from 'react-hot-toast';
 import { useReorderSuggestions, useCreateReorderDrafts } from '../hooks/useReorder';
 import { usePermission } from '../hooks/usePermission';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import CountUp from '../components/common/CountUp';
 
 /**
@@ -27,6 +28,7 @@ export default function ReorderSuggestions() {
   const { data, isLoading } = useReorderSuggestions();
   const createDrafts = useCreateReorderDrafts();
   const navigate = useNavigate();
+  const narrow = useMediaQuery('(max-width: 760px)');
 
   // variantId -> { selected, qty }. Seeded lazily from the server suggestion.
   const [edits, setEdits] = useState({});
@@ -251,12 +253,77 @@ export default function ReorderSuggestions() {
                 </div>
               </div>
             </div>
-            <div className="table-container" style={{ fontSize: '15px', color: 'var(--text-secondary)', textAlign: 'right' }}>
-              {group.lines.length} item{group.lines.length === 1 ? '' : 's'} <br/>
-              <strong style={{ color: 'var(--text-primary)', fontSize: '16px' }}>{money(group.estimatedTotal)}</strong>
+            {/* Not a .table-container (a bordered full-width box): on a phone it cut the total to "₹12," */}
+            <div style={{ fontSize: '15px', color: 'var(--text-secondary)', textAlign: narrow ? 'left' : 'right' }}>
+              {/* What is ticked and typed now, like the total at the top. It showed the first estimate
+                  (estimatedTotal) and stayed there while quantities changed: 60 x 250 still read 12,500. */}
+              {(() => {
+                const on = group.lines.filter(l => stateFor(l).selected && Number(stateFor(l).qty) > 0);
+                const sum = on.reduce((t, l) => t + Number(stateFor(l).qty) * l.unitPrice, 0);
+                return (<>
+                  {on.length} of {group.lines.length} item{group.lines.length === 1 ? '' : 's'} <br/>
+                  <strong style={{ color: 'var(--text-primary)', fontSize: '16px' }}>{money(sum)}</strong>
+                </>);
+              })()}
             </div>
           </div>
 
+          {/* A phone gets one card per item (15 Dec): the 8-column table pushed the quantity box
+              167 px off the right edge of a 390 px screen. Same tick, same box, same totals. */}
+          {narrow ? (
+            <div>
+              {group.lines.map((line, index) => {
+                const st = stateFor(line);
+                const qty = Number(st.qty) || 0;
+                return (
+                  <div key={line.variantId} style={{
+                    padding: '14px 16px', borderTop: index ? '1px solid var(--border-light)' : 'none',
+                    opacity: st.selected ? 1 : 0.6, background: st.selected ? 'transparent' : 'var(--bg-input)',
+                    display: 'grid', gridTemplateColumns: '28px 1fr', columnGap: '10px', rowGap: '10px'
+                  }}>
+                    <input
+                      type="checkbox"
+                      checked={st.selected}
+                      aria-label={`Order ${line.productTitle}`}
+                      onChange={(e) => setLine(line.variantId, { selected: e.target.checked, qty: st.qty })}
+                      style={{ width: '20px', height: '20px', marginTop: '2px', cursor: 'pointer', accentColor: 'var(--text-primary)' }}
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600, fontSize: '15px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{line.productTitle}</div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '2px', overflowWrap: 'anywhere' }}>
+                        <span style={{ fontFamily: 'var(--font-mono)' }}>{line.sku}</span>
+                        {line.supplierSku && ` · Their Code: ${line.supplierSku}`}
+                        {line.leadTimeDays != null && ` · ${line.leadTimeDays}d lead`}
+                      </div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '6px' }}>
+                        {storeName ? 'Stock here' : 'Stock'} <strong style={{ color: 'var(--accent-danger)' }}>{line.currentStock}</strong>
+                        {' · '}On order {line.onOrder || 0}{' · '}Reorder at {line.reorderLevel}
+                      </div>
+                      {line.raisedToMinimum && (
+                        <div style={{ fontSize: '12px', color: 'var(--accent-warning)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <AlertTriangle size={12}/> Auto-adjusted to minimum order: {line.minOrderQty}
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ gridColumn: '2', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        aria-label={`Order quantity for ${line.sku}`}
+                        className="input-field"
+                        value={st.qty}
+                        onChange={(e) => setLine(line.variantId, { selected: st.selected, qty: wholePieces(e.target.value) })}
+                        disabled={!st.selected}
+                        style={{ width: '84px', textAlign: 'center', padding: '10px 8px', borderRadius: '6px', opacity: st.selected ? 1 : 0.5, cursor: st.selected ? 'text' : 'not-allowed' }}
+                      />
+                      <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>× {money(line.unitPrice)}</span>
+                      <strong style={{ marginLeft: 'auto', fontSize: '15px', color: 'var(--text-primary)' }}>{money(qty * line.unitPrice)}</strong>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>
             <thead>
               <tr>
@@ -332,6 +399,7 @@ export default function ReorderSuggestions() {
               })}
             </tbody>
           </table>
+          )}
         </motion.div>
       ))}
 

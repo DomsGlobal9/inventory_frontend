@@ -1,27 +1,27 @@
 ---
-title: Fill your shelves the first time
+title: Record your shelves the first time
 summary: Walk round the shop once, shelf by shelf, and record what is on each one. Your stock numbers do not change.
 for: Stock room staff, managers and owners
 minutes: 4
 app: /shelves/fill
-appLabel: Fill shelves
+appLabel: Record shelves
 keywords: fill shelves first fill walk round record what is on the shelf not shelved onboarding start new shop scan phone skip finished counted
 ---
 
-When you first set up racks, ScaleEzy knows your shelves but not what is on them. Every piece shows as **Not shelved**. **Fill shelves** is the one walk round the shop that fixes that.
+When you first set up racks, ScaleEzy knows your shelves but not what is on them. Every piece shows as **Not shelved**. **Record shelves** is the one walk round the shop that fixes that.
 
 This never changes how much stock you have. It only says **where** each piece is.
 
 Do it on a phone. Two or three people can work at the same time on different racks.
 
-## 1. Open Fill shelves
+## 1. Open Record shelves
 
 1. In the menu on the left, tap **Shelves**.
-2. Tap the [[1]] **Fill shelves** tab.
+2. Tap the [[1]] **Record shelves** tab.
 
 At the top you see [[2]] how many shelves are done, and how many pieces are still on no shelf. Under it is [[3]] the shelf to go to next.
 
-![Fill your shelves before anything is recorded. The Fill shelves tab is marked 1, the line saying how many shelves are done 2, and the button for the next shelf 3.](1-open.webp "Every piece starts as not on a shelf. Your stock numbers do not change.")
+![Fill your shelves before anything is recorded. The Record shelves tab is marked 1, the line saying how many shelves are done 2, and the button for the next shelf 3.](1-open.webp "Every piece starts as not on a shelf. Your stock numbers do not change.")
 
 ## 2. Stand at a shelf
 
@@ -63,7 +63,7 @@ Your shop keeps working. Until the walk is finished:
 
 - A till sale takes a piece that is **on no shelf** first. A shelf you counted a minute ago is not quietly reduced.
 - New stock arriving simply adds to the pieces waiting to be put on a shelf.
-- If nothing is left off the shelves, a sale does come off a shelf, and ScaleEzy tells you which shelf to check in **Shelf issues**.
+- If nothing is left off the shelves, a sale does come off a shelf, and ScaleEzy tells you which shelf to check in **Problems**.
 
 ## 7. Finishing
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import toast from 'react-hot-toast';
@@ -156,6 +156,16 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
     return [...lines.values()].map(l => ({ ...l, fromSpots: l.fromSpots.length ? l.fromSpots : undefined }));
   };
 
+  // On a phone, start the walk with the scan box at the top of the screen and the first shelf under it,
+  // instead of the page title: otherwise the first line's buttons began under the bottom bar.
+  const topRef = useRef(null);
+  const startedAtTop = useRef(false);
+  useEffect(() => {
+    if (startedAtTop.current || !topRef.current || !window.matchMedia('(max-width: 760px)').matches) return;
+    startedAtTop.current = true;
+    topRef.current.scrollIntoView({ block: 'start' });
+  });
+
   const inFlight = useRef(false);
   const sendOut = async () => {
     // Two presses before the button disables would send the orders twice.
@@ -197,7 +207,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
   const allDone = tasks.length > 0 && done === tasks.length;
   return (
     <div style={{ display: 'grid', gap: 14 }}>
-      <div className="sh-card pick-stick" style={{ display: 'grid', gap: 10, position: 'sticky', top: 0, zIndex: 3 }}>
+      <div ref={topRef} className="sh-card pick-stick" style={{ display: 'grid', gap: 10, position: 'sticky', top: 0, zIndex: 3 }}>
         <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
           <span><strong>{done} of {tasks.length}</strong> <span className="sh-muted">picks · {[data.pieces || !data.cm ? pieces(data.pieces) : null, data.cm ? pieces(data.cm, 'METRE') : null].filter(Boolean).join(' and ')} for {data.orders.length} {data.orders.length === 1 ? 'order' : 'orders'}</span></span>
           <button type="button" className="btn-secondary" onClick={onBack} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><RotateCcw size={14} /> {backLabel}</button>
@@ -205,7 +215,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
         <div style={{ height: 6, borderRadius: 999, background: 'var(--bg-input)', overflow: 'hidden' }}>
           <div style={{ width: `${tasks.length ? (done / tasks.length) * 100 : 0}%`, height: '100%', background: 'var(--accent-success)', transition: 'width .2s' }} />
         </div>
-        <ScanInput value={scan} onChange={setScan} onSubmit={onScan} clearOnSubmit placeholder={current ? (current.stop ? `Go to ${current.stop.address}, scan the item` : 'Scan the item') : 'All picked'} />
+        <ScanInput value={scan} onChange={setScan} onSubmit={onScan} clearOnSubmit placeholder={current ? (current.stop ? `Scan at ${current.stop.address}` : 'Scan the item') : 'All picked'} />
       </div>
 
       {data.short.length > 0 && (
@@ -239,8 +249,10 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
       )}
 
 
-      <div className="sh-card sh-row pick-stick" style={{ justifyContent: 'space-between', flexWrap: 'wrap', position: 'sticky', bottom: 0 }}>
-        <span className="sh-muted">{allDone ? (readyPieces ? 'Everything is picked.' : 'Nothing was found to send out.') : `${tasks.length - done} still to pick. You can send out what is picked.`}</span>
+      {/* On a phone the bar is one short line (pick-foot in index.css): the full sentence took two lines and
+          sat over the first line's Picked and Not here until the page was scrolled. */}
+      <div className="sh-card sh-row pick-stick pick-foot" style={{ justifyContent: 'space-between', flexWrap: 'wrap', position: 'sticky', bottom: 0 }}>
+        <span className="sh-muted">{allDone ? (readyPieces ? 'Everything is picked.' : 'Nothing was found to send out.') : <><span className="pick-foot-short">{tasks.length - done} to pick</span><span className="pick-foot-long">{tasks.length - done} still to pick. You can send out what is picked.</span></>}</span>
         {canDispatch && onLogistics ? (
           <span className="sh-muted">{readyPieces ? 'Pack each order above.' : ''}</span>
         ) : canDispatch ? (

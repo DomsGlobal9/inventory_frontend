@@ -54,5 +54,5 @@ The item is not on any shelf in this store. Try [Where is it?](/help/shelves/whe
 :::
 
 :::faq The racks are in the wrong order
-The map follows the walking order. The owner or a manager can change it in **Racks & shelves** with the up and down arrows.
+The map follows the walking order. The owner or a manager can change it in **Set up racks** with **Earlier in the walk** and **Later in the walk**.
 :::

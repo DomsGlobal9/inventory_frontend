@@ -238,7 +238,7 @@ export const useMoveAll = mutation(
 
 export const useResolveIssue = mutation(
   async ({ issueId, note }) => (await api.post(`/shelves/issues/${issueId}/resolve`, { note: note || undefined })).data,
-  { success: 'Marked as resolved.', fail: 'Could not resolve that.' }
+  { success: 'Marked as fixed.', fail: 'Could not mark that as fixed.' }
 );
 
 // ── Picking, counting, importing, where movements came from ────────────────────────────────────

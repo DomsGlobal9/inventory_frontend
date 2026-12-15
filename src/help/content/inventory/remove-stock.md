@@ -30,7 +30,7 @@ In **Inventory**, click [[1]] **−** (Issue Stock) on the item's line.
 :::tip What is Taken from which shelf?
 You only see it when your store uses shelves and this item is on one.
 - Pick the shelf, and **Where is it?** stays exact.
-- Or leave **Let the app decide**. The app takes pieces that are not on a shelf first. If it has to guess a shelf, it lists it under **Shelves → Shelf issues** for someone to check.
+- Or leave **Let the app decide**. The app takes pieces that are not on a shelf first. If it has to guess a shelf, it lists it under **Shelves → Problems** for someone to check.
 
 A shelf with fewer pieces than you are removing says *(not enough)* and cannot be picked.
 :::

@@ -44,7 +44,7 @@ The ledger lists every store together and has no store column. **Balance After**
 :::
 
 :::faq A shelf move is not in the list
-Putting pieces on a shelf or moving them between shelves does not change your stock, so it is not listed here. Each shelf keeps its own list: open **Shelves → Racks & shelves**, click the shelf in the tree, then click **History**. Only the owner, an admin or an inventory manager can open **Racks & shelves**. See [Set up racks and print labels](/help/shelves/set-up-racks#shelf-history).
+Putting pieces on a shelf or moving them between shelves does not change your stock, so it is not listed here. Each shelf keeps its own list: open **Shelves → Set up racks**, click the shelf in the tree, then click **History**. Only the owner, an admin or an inventory manager can open **Set up racks**. See [Set up racks and print labels](/help/shelves/set-up-racks#shelf-history).
 :::
 
 :::faq I cannot find an old change

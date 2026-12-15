@@ -40,8 +40,8 @@ keywords: ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನರ್ ಸ್ಕ್�
 | **Top of every screen** | **Search customers, bills, products...** | ಆ ಐಟಂ ತೆರೆಯುತ್ತದೆ. ಫೋನ್‌ನಲ್ಲಿ, ಮೊದಲು ಮೇಲ್ಭಾಗದ 🔍 ಒತ್ತಿರಿ. |
 | **Stock count** (ಎಣಿಸುವಾಗ) | **Scan barcode or search SKU...** | ಐಟಂ ಹುಡುಕಿ, ಕರ್ಸರ್ ಅನ್ನು ಅದರ ಎಣಿಕೆ ಬಾಕ್ಸ್‌ಗೆ ಇಡುತ್ತದೆ. ನೀವು ಎಣಿಸಿದಷ್ಟು ಟೈಪ್ ಮಾಡಿ. |
 | **Shelves → Where is it?** | **Scan a tag or shelf label, or type saree, SKU, colour…** | ಬೆಲೆ ಟ್ಯಾಗ್ ಆದರೆ ಆ ಐಟಂ ಎಲ್ಲಿದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ. ಶೆಲ್ಫ್ ಲೇಬಲ್ ಆದರೆ ಆ ಶೆಲ್ಫ್‌ನಲ್ಲಿ ಏನಿದೆ ಎಂದು ತೋರಿಸುತ್ತದೆ. |
-| **Shelves → Put away** | **Scan the tag or filter…**, ನಂತರ **Scan the shelf label — it saves straight away** | ಐಟಂ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ನಂತರ ಶೆಲ್ಫ್. ತಕ್ಷಣ ಸೇವ್ ಆಗುತ್ತದೆ. |
-| **Shelves → Move** | **Scan the shelf label the pieces are on**, ನಂತರ **Scan the shelf label — it moves straight away** | ಶೆಲ್ಫ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಐಟಂ ಒತ್ತಿ, ನಂತರ ಹೊಸ ಶೆಲ್ಫ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. |
+| **Shelves → Put away** | **Scan the tag or filter…**, ನಂತರ **Scan the shelf label to save** | ಐಟಂ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ನಂತರ ಶೆಲ್ಫ್. ತಕ್ಷಣ ಸೇವ್ ಆಗುತ್ತದೆ. |
+| **Shelves → Move** | **Scan the shelf they are on**, ನಂತರ **Scan the shelf label to move** | ಶೆಲ್ಫ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಐಟಂ ಒತ್ತಿ, ನಂತರ ಹೊಸ ಶೆಲ್ಫ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. |
 | **Shelves → Pick** | **Scan the item** | ಪ್ರತಿ ಸ್ಕ್ಯಾನ್ ಒಂದು ಪೀಸ್ ಪಿಕ್ ಮಾಡುತ್ತದೆ. |
 | **Shelves → Count** | **Scan the shelf label**, ನಂತರ **Scan a tag — each scan counts one** | ಶೆಲ್ಫ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ನಂತರ ಅದರಲ್ಲಿರುವ ಪ್ರತಿ ಪೀಸ್. ಕೊನೆಯಲ್ಲಿ **Save count** ಒತ್ತಿರಿ. |
 
@@ -78,7 +78,7 @@ keywords: ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನರ್ ಸ್ಕ್�
 ## ಬಾರ್‌ಕೋಡ್‌ಗಳು ಎಲ್ಲಿಂದ ಬರುತ್ತವೆ
 
 - **Price tags** (ಬೆಲೆ ಟ್ಯಾಗ್‌ಗಳು): ScaleEzy ಪ್ರತಿ ಸೈಜ್ ಮತ್ತು ಬಣ್ಣಕ್ಕೆ ಬಾರ್‌ಕೋಡ್ ಮಾಡುತ್ತದೆ. ಪ್ರಾಡಕ್ಟ್‌ನ **Variants** ಟ್ಯಾಬ್‌ನಿಂದ ಲೇಬಲ್ ಪ್ರಿಂಟ್ ಮಾಡಿ. [ಸೈಜ್‌ಗಳು, ಬಣ್ಣಗಳು ಮತ್ತು ಬಾರ್‌ಕೋಡ್‌ಗಳು](/help/products/variants-and-barcodes) ನೋಡಿ.
-- **Shelf labels** (ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು): ಅವನ್ನು **Shelves → Racks & shelves** ನಲ್ಲಿ ಪ್ರಿಂಟ್ ಮಾಡಿ. [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ ಮತ್ತು ಲೇಬಲ್ ಪ್ರಿಂಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) ನೋಡಿ.
+- **Shelf labels** (ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು): ಅವನ್ನು **Shelves → Set up racks** ನಲ್ಲಿ ಪ್ರಿಂಟ್ ಮಾಡಿ. [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ ಮತ್ತು ಲೇಬಲ್ ಪ್ರಿಂಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) ನೋಡಿ.
 
 ## ಸಾಮಾನ್ಯ ಸಮಸ್ಯೆಗಳು
 

@@ -2990,6 +2990,9 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 }
 /* A phone held sideways: the pick walk's two bars scroll away, or they cover the Packed button between them. */
 @media (max-height: 520px) { .pick-stick { position: static !important; } }
+/* Pick orders, bottom bar: one short line on a phone ("1 to pick" + the button), the sentence on wider screens. */
+.pick-foot-short { display: none; }
+@media (max-width: 760px) { .pick-foot { flex-wrap: nowrap !important; padding: 10px 14px; } .pick-foot-short { display: inline; } .pick-foot-long { display: none; } }
 /* A phone held sideways: a sheet's buttons beside each other, or they leave no room for what it says. */
 @media (max-height: 480px) { .cp-sheet-foot { display: flex; flex-wrap: wrap; gap: 8px; } .cp-sheet-foot > .cp-small { flex: 1 1 100%; } .cp-sheet-foot > button, .cp-sheet-foot > a { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; } }
 @media (max-width: 350px) { .shp-picks.days { grid-template-columns: repeat(3, 1fr); } }

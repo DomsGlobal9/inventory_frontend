@@ -40,8 +40,8 @@ keywords: बारकोड स्कैनर स्कैन गन यूए
 | **हर स्क्रीन के ऊपर** | **Search customers, bills, products...** | वह आइटम खुल जाता है। फ़ोन पर पहले ऊपर 🔍 पर टैप करें। |
 | **Stock count** (गिनती के समय) | **Scan barcode or search SKU...** | आइटम मिल जाता है और कर्सर उसकी गिनती वाले बॉक्स में चला जाता है। जितने गिने, वह टाइप करें। |
 | **Shelves → Where is it?** | **Scan a tag or shelf label, or type saree, SKU, colour…** | प्राइस टैग स्कैन करने पर पता चलता है कि आइटम कहाँ है। शेल्फ़ लेबल स्कैन करने पर पता चलता है कि उस शेल्फ़ पर क्या है। |
-| **Shelves → Put away** | **Scan the tag or filter…**, फिर **Scan the shelf label — it saves straight away** | पहले आइटम स्कैन करें, फिर शेल्फ़। यह तुरंत सेव हो जाता है। |
-| **Shelves → Move** | **Scan the shelf label the pieces are on**, फिर **Scan the shelf label — it moves straight away** | शेल्फ़ स्कैन करें, आइटम पर क्लिक करें, फिर नई शेल्फ़ स्कैन करें। |
+| **Shelves → Put away** | **Scan the tag or filter…**, फिर **Scan the shelf label to save** | पहले आइटम स्कैन करें, फिर शेल्फ़। यह तुरंत सेव हो जाता है। |
+| **Shelves → Move** | **Scan the shelf they are on**, फिर **Scan the shelf label to move** | शेल्फ़ स्कैन करें, आइटम पर क्लिक करें, फिर नई शेल्फ़ स्कैन करें। |
 | **Shelves → Pick** | **Scan the item** | हर स्कैन से एक पीस पिक होता है। |
 | **Shelves → Count** | **Scan the shelf label**, फिर **Scan a tag — each scan counts one** | शेल्फ़ स्कैन करें, फिर उस पर रखा हर पीस। आखिर में **Save count** दबाएँ। |
 
@@ -78,7 +78,7 @@ keywords: बारकोड स्कैनर स्कैन गन यूए
 ## बारकोड कहाँ से आते हैं
 
 - **Price tags** (प्राइस टैग): ScaleEzy हर साइज़ और रंग के लिए बारकोड बनाता है। प्रोडक्ट के **Variants** टैब से लेबल प्रिंट करें। [साइज़, रंग और बारकोड](/help/products/variants-and-barcodes) देखें।
-- **Shelf labels** (शेल्फ़ लेबल): इन्हें **Shelves → Racks & shelves** में प्रिंट करें। [रैक सेट करें और लेबल प्रिंट करें](/help/shelves/set-up-racks) देखें।
+- **Shelf labels** (शेल्फ़ लेबल): इन्हें **Shelves → Set up racks** में प्रिंट करें। [रैक सेट करें और लेबल प्रिंट करें](/help/shelves/set-up-racks) देखें।
 
 ## आम समस्याएँ
 

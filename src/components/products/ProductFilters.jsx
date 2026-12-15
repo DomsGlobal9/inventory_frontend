@@ -82,10 +82,22 @@ export function useOutside(open, close) {
 }
 
 export function Menu({ label, children, align, onClose }) {
+  // Lined up with the button's right edge by default for Sort, but where the button sits at the left of
+  // the screen (Customers on a tablet) that ran 87 px off the left side. Measured once it is drawn: a list
+  // that does not fit flips to the other edge. Phone sheets (position fixed) are left alone.
+  const box = React.useRef(null);
+  const [side, setSide] = React.useState(align === 'right' ? 'right' : 'left');
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || getComputedStyle(el).position === 'fixed') return;
+    const r = el.getBoundingClientRect();
+    if (side === 'right' && r.left < 8) setSide('left');
+    else if (side === 'left' && r.right > window.innerWidth - 8) setSide('right');
+  }, [side]);
   return (
     <>
       <div className="pf-backdrop" aria-hidden="true" onClick={onClose} />
-      <div className={`pf-pop${align === 'right' ? ' right' : ''}`} role="menu" aria-label={label} data-pf-keep>
+      <div ref={box} className={`pf-pop${side === 'right' ? ' right' : ''}`} role="menu" aria-label={label} data-pf-keep>
         {/* The title, shown only as a phone sheet (index.css); a tap on the dark layer above closes it. */}
         <div className="pf-sheet-head"><b>{label}</b></div>
         {children}

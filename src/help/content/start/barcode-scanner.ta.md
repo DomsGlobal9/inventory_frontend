@@ -40,8 +40,8 @@ keywords: பார்கோடு ஸ்கேனர் ஸ்கேன் ஸ�
 | **ஒவ்வொரு திரையின் மேலே** | **Search customers, bills, products...** | அந்தப் பொருளைத் திறக்கும். போனில், முதலில் மேலே உள்ள 🔍 அழுத்துங்கள். |
 | **Stock count** (எண்ணும்போது) | **Scan barcode or search SKU...** | பொருளைக் கண்டுபிடித்து, அதன் எண்ணிக்கைப் பெட்டியில் கர்சரை வைக்கும். நீங்கள் எண்ணியதை டைப் செய்யுங்கள். |
 | **Shelves → Where is it?** | **Scan a tag or shelf label, or type saree, SKU, colour…** | விலை டேக் என்றால் அந்தப் பொருள் எங்கே இருக்கிறது என்று காட்டும். ஷெல்ஃப் லேபிள் என்றால் அந்த ஷெல்ஃபில் என்ன இருக்கிறது என்று காட்டும். |
-| **Shelves → Put away** | **Scan the tag or filter…**, பிறகு **Scan the shelf label — it saves straight away** | பொருளை ஸ்கேன் செய்யுங்கள், பிறகு ஷெல்ஃபை. உடனே சேமிக்கப்படும். |
-| **Shelves → Move** | **Scan the shelf label the pieces are on**, பிறகு **Scan the shelf label — it moves straight away** | ஷெல்ஃபை ஸ்கேன் செய்து, பொருளை அழுத்தி, பிறகு புதிய ஷெல்ஃபை ஸ்கேன் செய்யுங்கள். |
+| **Shelves → Put away** | **Scan the tag or filter…**, பிறகு **Scan the shelf label to save** | பொருளை ஸ்கேன் செய்யுங்கள், பிறகு ஷெல்ஃபை. உடனே சேமிக்கப்படும். |
+| **Shelves → Move** | **Scan the shelf they are on**, பிறகு **Scan the shelf label to move** | ஷெல்ஃபை ஸ்கேன் செய்து, பொருளை அழுத்தி, பிறகு புதிய ஷெல்ஃபை ஸ்கேன் செய்யுங்கள். |
 | **Shelves → Pick** | **Scan the item** | ஒவ்வொரு ஸ்கேனும் ஒரு பீஸை எடுக்கும். |
 | **Shelves → Count** | **Scan the shelf label**, பிறகு **Scan a tag — each scan counts one** | ஷெல்ஃபை ஸ்கேன் செய்யுங்கள், பிறகு அதில் உள்ள ஒவ்வொரு பீஸையும். கடைசியில் **Save count** அழுத்துங்கள். |
 
@@ -78,7 +78,7 @@ keywords: பார்கோடு ஸ்கேனர் ஸ்கேன் ஸ�
 ## பார்கோடுகள் எங்கிருந்து வருகின்றன
 
 - **விலை டேக்குகள்** (**Price tags**): ஒவ்வொரு சைஸ், கலருக்கும் ScaleEzy ஒரு பார்கோடு உருவாக்கும். பொருளின் **Variants** டேபிலிருந்து லேபிள்களைப் பிரிண்ட் செய்யுங்கள். [சைஸ், கலர் மற்றும் பார்கோடுகள்](/help/products/variants-and-barcodes) பாருங்கள்.
-- **ஷெல்ஃப் லேபிள்கள்** (**Shelf labels**): **Shelves → Racks & shelves**-இல் பிரிண்ட் செய்யுங்கள். [ரேக் அமைத்து லேபிள் பிரிண்ட் செய்யுங்கள்](/help/shelves/set-up-racks) பாருங்கள்.
+- **ஷெல்ஃப் லேபிள்கள்** (**Shelf labels**): **Shelves → Set up racks**-இல் பிரிண்ட் செய்யுங்கள். [ரேக் அமைத்து லேபிள் பிரிண்ட் செய்யுங்கள்](/help/shelves/set-up-racks) பாருங்கள்.
 
 ## பொதுவான பிரச்சினைகள்
 

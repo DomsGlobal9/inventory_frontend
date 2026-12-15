@@ -113,7 +113,7 @@ This guide. Simple steps with real pictures for every part of ScaleEzy, a search
 
 Read the guide in **हिन्दी** (Hindi), **తెలుగు** (Telugu), **தமிழ்** (Tamil) or **ಕನ್ನಡ** (Kannada) as well as English: choose from the language button at the top of the guide, or from the **☰** menu on a phone. See [Using this guide](/help/help/using-this-guide).
 
-### Racks & shelves
+### Set up racks
 
 Know exactly which shelf every piece is on. Set up your racks, print shelf labels, scan to put stock away, and find any piece in seconds with **Where is it?**. Counter sales take pieces off the shop floor shelves by themselves. Start with [How shelves work](/help/shelves/how-shelves-work).
 

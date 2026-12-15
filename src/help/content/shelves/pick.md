@@ -16,9 +16,9 @@ keywords: pick picking pick list orders online shopify dispatch send out pack co
 
 ## 1. Choose the orders
 
-1. In the menu on the left, click **Shelves**, then the [[1]] **Pick** tab.
-2. You see every order in this store that is confirmed and still has pieces to send. Click [[2]] each order you want to pick. A green tick shows it is chosen. **Select** chooses them all (up to 30 at a time).
-3. Press [[3]] **Pick … orders**.
+1. In the menu on the left, click **Shelves**, then the [[1]] **Pick orders** tab.
+2. You see every order in this store that is confirmed and still has pieces to send. Click [[2]] each order you want to pick. A green tick shows it is chosen. **Tick all** chooses them all (up to 30 at a time).
+3. Press [[3]] **Start picking**.
 
 ![The Pick screen with three orders waiting to go out from Main Store, all ticked. The Pick tab is marked 1, order SO-000003 is marked 2 and Pick 3 orders is marked 3.](1-choose-orders.webp "The big number on the right is how many pieces the order needs.")
 
@@ -33,7 +33,7 @@ The list is in walking order. The shop floor comes first, then the back room.
 - No scanner? Press [[3]] **Picked** when you have all the pieces on that line.
 - The piece is not on the shelf? Press [[4]] **Not here**. See step 3.
 
-![The walking list: 0 of 6 picks, 7 pieces for 3 orders. The shelf FLOOR-C1-1 is marked 1, the scan box saying Go to FLOOR-C1-1, scan the item is marked 2, Picked is marked 3 and Not here is marked 4.](2-walk-the-shelves.webp "Each line shows the item, its SKU and which order it is for.")
+![The walking list: 0 of 6 picks, 7 pieces for 3 orders. The shelf FLOOR-C1-1 is marked 1, the scan box saying Scan at FLOOR-C1-1 is marked 2, Picked is marked 3 and Not here is marked 4.](2-walk-the-shelves.webp "Each line shows the item, its SKU and which order it is for.")
 
 ![The walking list on a phone, with the first shelf FLOOR-C1-1 and its Picked and Not here buttons.](2-walk-the-shelves-phone.webp "Carry the phone and a scanner as you walk. The bar at the top shows how many picks are done.")
 
@@ -51,7 +51,7 @@ Press **Not here** on that line. ScaleEzy:
 
 ## 4. Send out what you picked
 
-If your shop ships with ScaleEzy Logistics, **Pack each order** shows here in place of **Send out picked**: choose the box, type the weight and press **Packed — send to Logistics**. See [Shipping with ScaleEzy Logistics](/help/orders/couriers).
+If your shop ships with ScaleEzy Logistics, **Pack each order** shows here in place of **Send out picked**: choose the box, type the weight and press **Packed**. The order then opens on the **Logistics** page, where you compare the couriers' prices and book one. See [Shipping with ScaleEzy Logistics](/help/orders/couriers).
 
 Otherwise, at the bottom, press [[1]] **Send out picked**. You do not have to finish the whole list first. Only the pieces you picked are sent.
 

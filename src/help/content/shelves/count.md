@@ -18,7 +18,7 @@ Sales staff cannot count shelves.
 
 ## 1. Choose the shelf
 
-1. In the menu on the left, click **Shelves**, then the [[1]] **Count** tab.
+1. In the menu on the left, click **Shelves**, then the [[1]] **Count** tab. At the top, **Today's counts** says how many shelves you counted today, how many more keep you on track, and **Count next**: the shelves not counted for the longest time.
 2. [[2]] Scan the label on the shelf you are counting.
 3. No scanner? Under **Or choose it**, click [[3]] the shelf.
 
@@ -28,7 +28,7 @@ Sales staff cannot count shelves.
 
 1. [[1]] Scan the tag of every piece on the shelf, one by one. **Each scan counts one.**
 2. Or type the number, or use [[2]] **−** and **+**, next to each item.
-3. Leave [[3]] **I counted the whole shelf (anything not counted is not there)** ticked if you looked at the whole shelf. Untick it if you only counted some items.
+3. Leave [[3]] **I counted the whole shelf: anything I did not count is not on it** ticked if you looked at the whole shelf. Untick it if you only counted some items.
 4. Press [[4]] **Save count**.
 
 ![The count sheet for FLOOR-C2-1. The scan box is marked 1, the counter for Cotton Kurti size M showing 3 is marked 2, the whole shelf tick box 3 and Save count 4.](2-count-each-piece.webp "The sheet starts empty on purpose, so you count what is there, not what the screen expects.")
@@ -48,7 +48,7 @@ What a difference [[2]] means:
 | You counted | What ScaleEzy does |
 |---|---|
 | The same as recorded | Nothing. A green tick. |
-| **Fewer** than recorded | The shelf is set to your count. The missing pieces become **Not shelved**, because they are somewhere in the store. A shelf issue **Not found on the shelf** asks someone to find them. |
+| **Fewer** than recorded | The shelf is set to your count. The missing pieces become **Not shelved**, because they are somewhere in the store. A shelf issue **Missing from the shelf** asks someone to find them. |
 | **More** than recorded | The extra pieces are taken from **Not shelved**. If the store's stock is too low to allow that, a shelf issue asks you to correct the stock first, then count the shelf again. |
 
 :::tip Fabric sold by the metre

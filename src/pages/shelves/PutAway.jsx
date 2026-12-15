@@ -249,7 +249,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
           <div style={{ display: 'grid', gap: 8 }}>
             <h3 className="sh-section-title">2 · Scan the shelf label</h3>
             <ScanInput ref={shelfScanRef} value={scan} onChange={setScan} onSubmit={scanShelf} busy={resolving || put.isPending} autoFocus={false}
-              placeholder="Scan the shelf label — it saves straight away" label="Scan the shelf label" />
+              placeholder="Scan the shelf label to save" label="Scan the shelf label" />
           </div>
 
           {cameOff && (

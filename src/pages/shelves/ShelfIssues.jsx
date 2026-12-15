@@ -51,7 +51,7 @@ export default function ShelfIssues() {
       ) : rows.length === 0 ? (
         <div className="sh-card">
           <EmptyState icon={status === 'OPEN' ? CheckCircle2 : ClipboardCheck}
-            title={status === 'OPEN' ? 'Nothing needs a look' : 'No issues here'}
+            title={status === 'OPEN' ? 'Nothing needs a look' : 'No problems here'}
             text={status === 'OPEN' ? 'The shelves and the stock agree.' : 'Resolved issues will be listed here.'} />
         </div>
       ) : (

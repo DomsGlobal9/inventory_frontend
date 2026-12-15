@@ -40,8 +40,8 @@ keywords: బార్‌కోడ్ స్కానర్ స్కాన్ �
 | **ప్రతి స్క్రీన్ పైన** | **Search customers, bills, products...** | ఆ వస్తువును తెరుస్తుంది. ఫోన్‌లో ముందు పైన ఉన్న 🔍 నొక్కండి. |
 | **Stock count** (లెక్కిస్తున్నప్పుడు) | **Scan barcode or search SKU...** | వస్తువును వెతికి, దాని కౌంట్ బాక్స్‌లో కర్సర్ పెడుతుంది. మీరు ఎన్ని లెక్కపెట్టారో టైప్ చేయండి. |
 | **Shelves → Where is it?** | **Scan a tag or shelf label, or type saree, SKU, colour…** | ప్రైస్ ట్యాగ్ స్కాన్ చేస్తే ఆ వస్తువు ఎక్కడ ఉందో చూపిస్తుంది. షెల్ఫ్ లేబుల్ స్కాన్ చేస్తే ఆ షెల్ఫ్‌లో ఏముందో చూపిస్తుంది. |
-| **Shelves → Put away** | **Scan the tag or filter…**, తర్వాత **Scan the shelf label — it saves straight away** | వస్తువు స్కాన్ చేసి, తర్వాత షెల్ఫ్ స్కాన్ చేయండి. వెంటనే సేవ్ అవుతుంది. |
-| **Shelves → Move** | **Scan the shelf label the pieces are on**, తర్వాత **Scan the shelf label — it moves straight away** | షెల్ఫ్ స్కాన్ చేసి, వస్తువు నొక్కి, తర్వాత కొత్త షెల్ఫ్ స్కాన్ చేయండి. |
+| **Shelves → Put away** | **Scan the tag or filter…**, తర్వాత **Scan the shelf label to save** | వస్తువు స్కాన్ చేసి, తర్వాత షెల్ఫ్ స్కాన్ చేయండి. వెంటనే సేవ్ అవుతుంది. |
+| **Shelves → Move** | **Scan the shelf they are on**, తర్వాత **Scan the shelf label to move** | షెల్ఫ్ స్కాన్ చేసి, వస్తువు నొక్కి, తర్వాత కొత్త షెల్ఫ్ స్కాన్ చేయండి. |
 | **Shelves → Pick** | **Scan the item** | ప్రతి స్కాన్ ఒక పీస్ పిక్ చేస్తుంది. |
 | **Shelves → Count** | **Scan the shelf label**, తర్వాత **Scan a tag — each scan counts one** | షెల్ఫ్ స్కాన్ చేసి, తర్వాత దానిపై ఉన్న ప్రతి పీస్ స్కాన్ చేయండి. చివర్లో **Save count** నొక్కండి. |
 
@@ -78,7 +78,7 @@ keywords: బార్‌కోడ్ స్కానర్ స్కాన్ �
 ## బార్‌కోడ్‌లు ఎక్కడి నుండి వస్తాయి
 
 - **ప్రైస్ ట్యాగ్‌లు** (Price tags): ScaleEzy ప్రతి సైజ్, రంగుకు ఒక బార్‌కోడ్ తయారు చేస్తుంది. ప్రొడక్ట్ **Variants** ట్యాబ్ నుండి లేబుల్స్ ప్రింట్ చేయండి. [సైజులు, రంగులు, బార్‌కోడ్‌లు](/help/products/variants-and-barcodes) చూడండి.
-- **Shelf labels** (షెల్ఫ్ లేబుల్స్): **Shelves → Racks & shelves** లో ప్రింట్ చేయండి. [ర్యాక్‌లు సెటప్ చేసి లేబుల్స్ ప్రింట్ చేయండి](/help/shelves/set-up-racks) చూడండి.
+- **Shelf labels** (షెల్ఫ్ లేబుల్స్): **Shelves → Set up racks** లో ప్రింట్ చేయండి. [ర్యాక్‌లు సెటప్ చేసి లేబుల్స్ ప్రింట్ చేయండి](/help/shelves/set-up-racks) చూడండి.
 
 ## సాధారణ సమస్యలు
 

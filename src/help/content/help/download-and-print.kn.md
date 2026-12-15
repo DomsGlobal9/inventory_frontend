@@ -28,7 +28,7 @@ ScaleEzy ಯಲ್ಲಿ "ಎಲ್ಲವನ್ನೂ ಎಕ್ಸ್‌ಪೋ�
 | **Orders**, ಆರ್ಡರ್‌ಗಳನ್ನು ಟಿಕ್ ಮಾಡಿದ ನಂತರ | **Print address slips** | ಕಳುಹಿಸಿದ ಪ್ರತಿ ಪಾರ್ಸೆಲ್‌ಗೆ ಒಂದು ಅಡ್ರೆಸ್ ಸ್ಲಿಪ್, ಲೇಬಲ್ ಪ್ರಿಂಟರ್‌ನಲ್ಲಿ ಅಥವಾ A4 ಶೀಟ್‌ನಲ್ಲಿ ನಾಲ್ಕು | [ಪಾರ್ಸೆಲ್‌ಗಳನ್ನು ನೀವೇ ಕಳುಹಿಸಿ](/help/orders/ship-yourself) |
 | ಒಂದು ಕೌಂಟರ್ ಮಾರಾಟ | **Print receipt** | ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಿಂದ ಪ್ರಿಂಟ್ ಆಗುವ 80 mm ರಸೀದಿ | [ರಸೀದಿ ಪ್ರಿಂಟ್ ಮಾಡಿ](/help/orders/receipts) |
 | ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸುವ ಕೋಡ್‌ಗಳಿರುವ ಆಫರ್ | **CSV**, **Copy unused** | ಎಲ್ಲಾ ಕೋಡ್‌ಗಳ ಸ್ಪ್ರೆಡ್‌ಶೀಟ್, ಅಥವಾ ಬಳಸದ ಕೋಡ್‌ಗಳ ಕಾಪಿ | [ಆಫರ್ ಕೋಡ್‌ಗಳು](/help/offers/offer-codes) |
-| **Shelves → Racks & shelves** | **Print all labels**, **Labels** | ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಿಂದ ಪ್ರಿಂಟ್ ಆಗುವ, ಕ್ಯೂಆರ್ ಕೋಡ್ ಇರುವ ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು | [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) |
+| **Shelves → Set up racks** | **Print all labels**, **Labels** | ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಿಂದ ಪ್ರಿಂಟ್ ಆಗುವ, ಕ್ಯೂಆರ್ ಕೋಡ್ ಇರುವ ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು | [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) |
 | **Import Products** ವಿಂಡೋ | **Download template** | ಸರಿಯಾದ ಕಾಲಮ್‌ಗಳಿರುವ ಖಾಲಿ ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ | [ಪ್ರಾಡಕ್ಟ್‌ಗಳನ್ನು ಇಂಪೋರ್ಟ್ ಮಾಡಿ](/help/products/import-products) |
 | **Settings → Connected websites** | **Save what we hold** | Shopify ಗ್ರಾಹಕರೊಬ್ಬರು ಕೇಳಿದ ಅವರ ಡೇಟಾ | [Shopify ಕನೆಕ್ಟ್ ಮಾಡಿ](/help/settings/connect-shopify) |
 
@@ -96,7 +96,7 @@ Products ನಲ್ಲಿರುವ **Import Updates** **Quantity** ಕಾಲಮ�
 ### ಲೇಬಲ್‌ಗಳು
 
 - **ಪ್ರಾಡಕ್ಟ್ ಲೇಬಲ್‌ಗಳು** (Product labels): ಪ್ರಾಡಕ್ಟ್‌ನ Variants ಟ್ಯಾಬ್‌ನಲ್ಲಿರುವ **Print All Labels** ಒಂದು PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ, ಉದಾಹರಣೆಗೆ *Labels_Cotton Kurti.pdf*, ಪ್ರತಿ ಪುಟಕ್ಕೆ ಒಂದು 50 × 25 mm ಲೇಬಲ್. [ವೇರಿಯಂಟ್ ಮತ್ತು ಬಾರ್‌ಕೋಡ್‌ಗಳು](/help/products/variants-and-barcodes) ನೋಡಿ.
-- **ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು** (Shelf labels): Racks & shelves ನಲ್ಲಿರುವ **Print all labels** ಲೇಬಲ್‌ಗಳನ್ನು ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ. ಸೈಜ್ ಆರಿಸಿ, ನಂತರ **Print** ಒತ್ತಿರಿ. [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) ನೋಡಿ.
+- **ಶೆಲ್ಫ್ ಲೇಬಲ್‌ಗಳು** (Shelf labels): Set up racks ನಲ್ಲಿರುವ **Print all labels** ಲೇಬಲ್‌ಗಳನ್ನು ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ. ಸೈಜ್ ಆರಿಸಿ, ನಂತರ **Print** ಒತ್ತಿರಿ. [ರ್ಯಾಕ್ ಸೆಟ್ ಮಾಡಿ](/help/shelves/set-up-racks) ನೋಡಿ.
 
 ### ರಸೀದಿಗಳು
 

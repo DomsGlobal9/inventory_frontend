@@ -28,7 +28,7 @@ ScaleEzy doesn't have one big "export everything" button. Each screen that can g
 | **Orders**, after ticking orders | **Print address slips** | One address slip for each parcel sent, on a label printer or four to an A4 sheet | [Send parcels yourself](/help/orders/ship-yourself) |
 | A counter sale | **Print receipt** | An 80 mm receipt, printed from your browser | [Print a receipt](/help/orders/receipts) |
 | An offer with single-use codes | **CSV**, **Copy unused** | Every code in a spreadsheet, or the unused codes copied | [Offer codes](/help/offers/offer-codes) |
-| **Shelves → Racks & shelves** | **Print all labels**, **Labels** | Shelf labels with QR codes, printed from your browser | [Set up racks](/help/shelves/set-up-racks) |
+| **Shelves → Set up racks** | **Print all labels**, **Labels** | Shelf labels with QR codes, printed from your browser | [Set up racks](/help/shelves/set-up-racks) |
 | **Import Products** window | **Download template** | An empty spreadsheet with the right columns | [Import products](/help/products/import-products) |
 | **Settings → Connected websites** | **Save what we hold** | The data a Shopify customer asked for | [Connect Shopify](/help/settings/connect-shopify) |
 
@@ -96,7 +96,7 @@ On a purchase order, **Download PDF** saves the order, named with its number, fo
 ### Labels
 
 - **Product labels**: **Print All Labels** on a product's Variants tab downloads a PDF, for example *Labels_Cotton Kurti.pdf*, one 50 × 25 mm label per page. See [Variants and barcodes](/help/products/variants-and-barcodes).
-- **Shelf labels**: **Print all labels** on Racks & shelves opens the labels in a new tab. Choose the size, then press **Print**. See [Set up racks](/help/shelves/set-up-racks).
+- **Shelf labels**: **Print all labels** on Set up racks opens the labels in a new tab. Choose the size, then press **Print**. See [Set up racks](/help/shelves/set-up-racks).
 
 ### Receipts
 

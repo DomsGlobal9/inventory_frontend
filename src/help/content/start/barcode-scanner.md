@@ -41,8 +41,8 @@ The scanner types wherever the cursor is. So the box must be **active** first: c
 | **Top of every screen** | **Search customers, bills, products...** | Opens that item. On a phone, tap the 🔍 at the top first. |
 | **Stock count** (while counting) | **Scan barcode or search SKU...** | Finds the item and puts the cursor in its count box. Type how many you counted. |
 | **Shelves → Where is it?** | **Scan a tag or shelf label, or type saree, SKU, colour…** | A price tag shows where that item is. A shelf label shows what is on that shelf. |
-| **Shelves → Put away** | **Scan the tag or filter…**, then **Scan the shelf label — it saves straight away** | Scan the item, then the shelf. It saves at once. |
-| **Shelves → Move** | **Scan the shelf label the pieces are on**, then **Scan the shelf label — it moves straight away** | Scan the shelf, click the item, then scan the new shelf. |
+| **Shelves → Put away** | **Scan the tag or filter…**, then **Scan the shelf label to save** | Scan the item, then the shelf. It saves at once. |
+| **Shelves → Move** | **Scan the shelf they are on**, then **Scan the shelf label to move** | Scan the shelf, click the item, then scan the new shelf. |
 | **Shelves → Pick** | **Scan the item** | Each scan picks one piece. |
 | **Shelves → Count** | **Scan the shelf label**, then **Scan a tag — each scan counts one** | Scan the shelf, then every piece on it. Press **Save count** at the end. |
 
@@ -79,7 +79,7 @@ On the **Shelves** screens, every scan box has its own camera button: tap [[1]] 
 ## Where barcodes come from
 
 - **Price tags**: ScaleEzy makes a barcode for every size and colour. Print the labels from the product's **Variants** tab. See [Sizes, colours and barcodes](/help/products/variants-and-barcodes).
-- **Shelf labels**: print them in **Shelves → Racks & shelves**. See [Set up racks and print labels](/help/shelves/set-up-racks).
+- **Shelf labels**: print them in **Shelves → Set up racks**. See [Set up racks and print labels](/help/shelves/set-up-racks).
 
 ## Common problems
 

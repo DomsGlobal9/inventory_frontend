@@ -39,7 +39,7 @@ keywords: glossary meaning dictionary term definition what does mean sku variant
 | **Transfer** | Moving stock from one of your stores to another. |
 | **Dead stock** | Stock that has not sold for a long time. |
 
-## Racks & shelves
+## Set up racks
 
 | Word | What it means |
 |---|---|

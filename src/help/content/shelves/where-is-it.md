@@ -69,7 +69,7 @@ Someone may have moved pieces without recording it. Look on nearby shelves. If t
 :::
 
 :::faq "No shelf matches that label or address."
-The label may belong to a shelf that was removed, or it is damaged. Type the address printed on it instead, or ask your manager to reprint it from **Racks & shelves**.
+The label may belong to a shelf that was removed, or it is damaged. Type the address printed on it instead, or ask your manager to reprint it from **Set up racks**.
 :::
 
 :::faq I don't see the Move or Put away buttons

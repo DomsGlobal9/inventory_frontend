@@ -28,7 +28,7 @@ ScaleEzy-இல் "எல்லாவற்றையும் எக்ஸ்�
 | **Orders**, ஆர்டர்களை டிக் செய்த பிறகு | **Print address slips** | அனுப்பிய ஒவ்வொரு பார்சலுக்கும் ஒரு அட்ரஸ் ஸ்லிப், லேபிள் பிரிண்டரில் அல்லது A4 தாளில் நான்கு | [பார்சல்களை நீங்களே அனுப்புங்கள்](/help/orders/ship-yourself) |
 | ஒரு கவுண்டர் விற்பனை | **Print receipt** | உங்கள் பிரௌசரிலிருந்து பிரிண்ட் செய்யப்படும் 80 mm ரசீது | [ரசீதை பிரிண்ட் செய்தல்](/help/orders/receipts) |
 | ஒருமுறை மட்டும் பயன்படுத்தக்கூடிய கோடுகள் உள்ள ஆஃபர் | **CSV**, **Copy unused** | எல்லாக் கோடுகளும் ஒரு ஸ்ப்ரெட்ஷீட்டில், அல்லது பயன்படுத்தாத கோடுகள் காப்பி ஆகும் | [ஆஃபர் கோடுகள்](/help/offers/offer-codes) |
-| **Shelves → Racks & shelves** | **Print all labels**, **Labels** | QR கோடுடன் ஷெல்ஃப் லேபிள்கள், உங்கள் பிரௌசரிலிருந்து பிரிண்ட் செய்யப்படும் | [ரேக் அமைத்தல்](/help/shelves/set-up-racks) |
+| **Shelves → Set up racks** | **Print all labels**, **Labels** | QR கோடுடன் ஷெல்ஃப் லேபிள்கள், உங்கள் பிரௌசரிலிருந்து பிரிண்ட் செய்யப்படும் | [ரேக் அமைத்தல்](/help/shelves/set-up-racks) |
 | **Import Products** விண்டோ | **Download template** | சரியான காலங்களுடன் ஒரு காலி ஸ்ப்ரெட்ஷீட் | [பொருட்களை இம்போர்ட் செய்தல்](/help/products/import-products) |
 | **Settings → Connected websites** | **Save what we hold** | ஒரு Shopify வாடிக்கையாளர் கேட்ட தரவு | [Shopify-ஐ இணைத்தல்](/help/settings/connect-shopify) |
 
@@ -96,7 +96,7 @@ Products-இல் உள்ள **Import Updates**, **Quantity** காலத்
 ### லேபிள்கள்
 
 - **Product labels** (பொருள் லேபிள்கள்): ஒரு பொருளின் Variants டேபில் உள்ள **Print All Labels** ஒரு PDF-ஐ டவுன்லோட் செய்யும், உதாரணமாக *Labels_Cotton Kurti.pdf*. ஒரு பக்கத்துக்கு ஒரு 50 × 25 mm லேபிள். [சைஸ், கலர் மற்றும் பார்கோடுகள்](/help/products/variants-and-barcodes) பாருங்கள்.
-- **Shelf labels** (ஷெல்ஃப் லேபிள்கள்): Racks & shelves-இல் உள்ள **Print all labels** லேபிள்களைப் புதிய டேபில் திறக்கும். சைஸைத் தேர்ந்தெடுத்து, பிறகு **Print** அழுத்துங்கள். [ரேக் அமைத்தல்](/help/shelves/set-up-racks) பாருங்கள்.
+- **Shelf labels** (ஷெல்ஃப் லேபிள்கள்): Set up racks-இல் உள்ள **Print all labels** லேபிள்களைப் புதிய டேபில் திறக்கும். சைஸைத் தேர்ந்தெடுத்து, பிறகு **Print** அழுத்துங்கள். [ரேக் அமைத்தல்](/help/shelves/set-up-racks) பாருங்கள்.
 
 ### ரசீதுகள்
 

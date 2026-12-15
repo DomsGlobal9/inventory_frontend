@@ -77,7 +77,7 @@ export const SECTIONS = [
       ta: 'ஒவ்வொரு பொருளும் எந்த அலமாரியில் உள்ளது என்று சரியாகத் தெரிந்துகொள்ளுங்கள்.',
       kn: 'ಪ್ರತಿ ಪೀಸ್ ಯಾವ ಶೆಲ್ಫ್‌ನಲ್ಲಿದೆ ಎಂದು ನಿಖರವಾಗಿ ತಿಳಿಯಿರಿ.'
     },
-    pages: ['how-shelves-work', 'set-up-racks', 'fill-shelves', 'put-away', 'where-is-it', 'move', 'pick', 'count', 'shelf-issues', 'map'] },
+    pages: ['how-shelves-work', 'set-up-racks', 'fill-shelves', 'put-away', 'refill-floor', 'where-is-it', 'move', 'pick', 'count', 'shelf-issues', 'map'] },
   // The id stays 'transfers' so old links keep working; the app calls it Move stock (a box on Inventory) since Oct.
   { id: 'transfers', title: 'Move stock', icon: 'ArrowLeftRight',
     blurb: 'Move stock between your stores and godowns, from Inventory.',

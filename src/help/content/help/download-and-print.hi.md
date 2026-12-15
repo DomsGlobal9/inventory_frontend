@@ -28,7 +28,7 @@ ScaleEzy में "सब कुछ एक्सपोर्ट करें" �
 | **Orders**, ऑर्डर पर टिक करने के बाद | **Print address slips** | भेजे गए हर पार्सल की एक एड्रेस स्लिप, लेबल प्रिंटर पर या A4 शीट पर चार | [पार्सल खुद भेजें](/help/orders/ship-yourself) |
 | कोई काउंटर बिक्री | **Print receipt** | 80 mm की रसीद, आपके ब्राउज़र से प्रिंट होती है | [रसीद प्रिंट करें](/help/orders/receipts) |
 | एक बार इस्तेमाल होने वाले कोड वाला ऑफ़र | **CSV**, **Copy unused** | सारे कोड एक स्प्रेडशीट में, या बिना इस्तेमाल हुए कोड कॉपी | [ऑफ़र कोड](/help/offers/offer-codes) |
-| **Shelves → Racks & shelves** | **Print all labels**, **Labels** | QR कोड वाले शेल्फ़ लेबल, आपके ब्राउज़र से प्रिंट होते हैं | [रैक सेट करें](/help/shelves/set-up-racks) |
+| **Shelves → Set up racks** | **Print all labels**, **Labels** | QR कोड वाले शेल्फ़ लेबल, आपके ब्राउज़र से प्रिंट होते हैं | [रैक सेट करें](/help/shelves/set-up-racks) |
 | **Import Products** विंडो | **Download template** | सही कॉलम वाली खाली स्प्रेडशीट | [प्रोडक्ट इम्पोर्ट करें](/help/products/import-products) |
 | **Settings → Connected websites** | **Save what we hold** | वह डेटा जो किसी Shopify ग्राहक ने माँगा है | [Shopify जोड़ें](/help/settings/connect-shopify) |
 
@@ -96,7 +96,7 @@ Products पर **Import Updates** **Quantity** कॉलम को **ऊपर 
 ### लेबल
 
 - **प्रोडक्ट लेबल**: प्रोडक्ट के Variants टैब पर **Print All Labels** एक PDF डाउनलोड करता है, जैसे *Labels_Cotton Kurti.pdf*, हर पेज पर 50 × 25 mm का एक लेबल। [साइज़, रंग और बारकोड](/help/products/variants-and-barcodes) देखें।
-- **शेल्फ़ लेबल** (**Shelf labels**): Racks & shelves पर **Print all labels** लेबल नए टैब में खोलता है। साइज़ चुनें, फिर **Print** दबाएँ। [रैक सेट करें](/help/shelves/set-up-racks) देखें।
+- **शेल्फ़ लेबल** (**Shelf labels**): Set up racks पर **Print all labels** लेबल नए टैब में खोलता है। साइज़ चुनें, फिर **Print** दबाएँ। [रैक सेट करें](/help/shelves/set-up-racks) देखें।
 
 ### रसीद
 

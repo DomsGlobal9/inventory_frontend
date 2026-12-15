@@ -40,9 +40,9 @@ You now see the shelf and everything recorded on it, with how many pieces.
 1. [[1]] Use **−** and **+** to set how many pieces you are moving. **All** takes every piece of this item on the shelf.
 2. [[2]] **Scan the label on the shelf they are going to.** The pieces move straight away.
 3. No scanner? Open [[3]] **Or choose the shelf** and click the shelf. That also moves them straight away.
-4. Taking the pieces off shelves completely, for example to the packing table? Click [[4]] **Take … off the shelf (back to Not shelved)**.
+4. Taking the pieces off shelves completely, for example to the packing table? Click [[4]] **Take … off this shelf (on no shelf for now)**.
 
-![The To side. The quantity 2 is marked 1, the scan box 2, Or choose the shelf 3 and Take 2 off the shelf (back to Not shelved) 4.](3-how-many-and-where.webp "Check the number before you scan. The scan saves at once.")
+![The To side. The quantity 2 is marked 1, the scan box 2, Or choose the shelf 3 and Take 2 off this shelf (on no shelf for now) 4.](3-how-many-and-where.webp "Check the number before you scan. The scan saves at once.")
 
 ![On a phone the To side is under the From side. The quantity is marked 1 and the scan box is marked 2.](3-how-many-and-where-phone.webp "On a phone, scroll down to the To side after choosing the item.")
 

@@ -12,7 +12,7 @@ Shelves are optional. A shop with no racks set up works exactly as before, and e
 
 ## Where to find it
 
-In the menu on the left, click [[1]] **Shelves**. The tabs along the top [[2]] hold every shelf job: **Where is it?**, **Fill shelves**, **Put away**, **Move**, **Pick**, **Count**, **Map**, **Shelf issues** and **Racks & shelves**.
+In the menu on the left, click [[1]] **Shelves**. The tabs along the top [[2]] hold every shelf job: **Where is it?**, **Put away**, **Refill floor**, **Pick orders**, **Move**, **Count**, **Record shelves**, **Map**, **Problems** and **Set up racks**. On a phone, they are under **All shelf tasks**.
 
 ![The Shelves screen. Shelves in the left menu is marked 1 and the row of tabs is marked 2.](1-the-shelves-screens.webp "You only see the tabs your role allows.")
 
@@ -20,9 +20,9 @@ Who sees what:
 
 | Role | Can do |
 |---|---|
-| Owner, admin, inventory manager | Everything, including setting up racks, printing labels and marking shelf issues resolved |
-| Stock room (warehouse) | Find, fill shelves, put away, move, pick and count. Not set up racks |
-| Sales | Find stock with **Where is it?**, see the map and shelf issues. Not move anything |
+| Owner, admin, inventory manager | Everything, including setting up racks, printing labels and marking problems fixed |
+| Stock room (warehouse) | Find, record shelves, put away, refill the floor, move, pick and count. Not set up racks |
+| Sales | Find stock with **Where is it?**, see the map and problems. Not move anything |
 
 ## Every shelf has an address
 
@@ -67,16 +67,16 @@ On the order page you can see which shelves the pieces came off, under [[1]] **T
 Other stock going out works the same way when nobody chose a shelf, for example damage written off or a transfer: ScaleEzy uses **Not shelved** first, then shelves, and tells you when it had to take from a shelf.
 
 :::tip Fabric sold by the metre
-Pieces and fabric are counted apart: a shelf with 3 sarees and 18.5 m of silk shows 3 pieces · 18.50 m. Refill the floor keeps fabric by length: set how many metres of each fabric to keep on the floor (2 m to start).
+Pieces and fabric are counted apart: a shelf with 3 sarees and 18.5 m of silk shows 3 pieces · 18.50 m. [Refill floor](/help/shelves/refill-floor) keeps fabric by length: set how many metres of each fabric to keep on the floor (2 m to start).
 :::
 
 ## Problems are shown, never hidden
 
-When the shelves and your stock do not agree, ScaleEzy does not quietly fix the numbers. It lists the problem in **Shelf issues** so a person can look. For example:
+When the shelves and your stock do not agree, ScaleEzy does not quietly fix the numbers. It lists the problem in **Problems** so a person can look. For example:
 
 - a counter sale had to take a piece from a back room shelf,
 - stock went out and a shelf had to be chosen for you,
 - a stock count found fewer pieces than the shelves said,
 - someone picking an order or counting a shelf did not find the pieces.
 
-Read more in [Shelf issues](/help/shelves/shelf-issues).
+Read more in [Shelf problems](/help/shelves/shelf-issues).

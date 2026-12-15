@@ -312,7 +312,7 @@ export default {
       'Print list prints the list so you can carry it with you.',
       'Says No shop-floor shelves yet? Mark the racks customers can see as Shop floor in Set up racks.'
     ],
-    guide: '/help/shelves/how-shelves-work'
+    guide: '/help/shelves/refill-floor'
   },
 
   'shelves-pick': {
@@ -391,14 +391,14 @@ export default {
     summary: 'Describe the areas, racks and shelves of this store once, then print a label for every shelf.',
     steps: [
       { b: 'Check the store at the top.', t: 'Each store or godown has its own racks.' },
-      { b: 'Choose how to start:', t: 'Describe this place, Set it up myself from a ready layout, or Import from a spreadsheet.' },
+      { b: 'Choose how to start:', t: 'Set up step by step (a few plain questions), Set it up myself from a ready layout, or Import from a spreadsheet.' },
       { b: 'Mark each area as shop floor or back room.', t: 'Counter sales take from shop floor shelves first.' },
       { b: 'Press Print all labels', t: 'and stick each label on the front edge of its shelf.' }
     ],
     good: [
       'Every shelf gets an address like FLOOR-C1-1. Changing it later does not break printed labels.',
-      'The up and down arrows set the walking order. Pick lists and counter sales follow it.',
-      'A rack or shelf can be removed or switched off only when nothing is on it.',
+      'Earlier in the walk and Later in the walk set the walking order. Pick lists, Refill floor and till sales follow it.',
+      'A rack or shelf can be removed, or stopped with Stop using, only when nothing is on it.',
       'Totals count pieces and fabric apart, for example 3 pieces · 18.50 m. Centimetres of fabric are never added to pieces.'
     ],
     guide: '/help/shelves/set-up-racks'

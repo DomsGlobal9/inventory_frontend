@@ -99,7 +99,7 @@ export default function MoveStock() {
           <h2 className="sh-section-title" style={{ margin: 0 }}>1 · From</h2>
           {!fromId || from.isError ? (
             <>
-              <ScanInput value={fromScan} onChange={setFromScan} onSubmit={scanFrom} busy={busy} placeholder="Scan the shelf label the pieces are on" label="Scan the shelf it comes from" />
+              <ScanInput value={fromScan} onChange={setFromScan} onSubmit={scanFrom} busy={busy} placeholder="Scan the shelf they are on" label="Scan the shelf it comes from" />
               <details>
                 <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Or choose the shelf</summary>
                 <div style={{ marginTop: 10 }}><SpotPicker locationId={locationId} value={fromId} onChange={(s) => setFrom(s.id)} /></div>
@@ -175,7 +175,7 @@ export default function MoveStock() {
                 <Stepper value={quantity} onChange={setQuantity} min={1} max={item.quantity} soldBy={item.soldBy} />
                 {quantity !== item.quantity && <button type="button" className="btn-secondary" onClick={() => setQuantity(item.quantity)}>All {qtyShown(item.quantity, item.soldBy)}</button>}
               </div>
-              <ScanInput ref={toRef} value={toScan} onChange={setToScan} onSubmit={scanTo} busy={busy || move.isPending} autoFocus={false} placeholder="Scan the shelf label — it moves straight away" label="Scan the shelf it goes to" />
+              <ScanInput ref={toRef} value={toScan} onChange={setToScan} onSubmit={scanTo} busy={busy || move.isPending} autoFocus={false} placeholder="Scan the shelf label to move" label="Scan the shelf it goes to" />
               <details>
                 <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Or choose the shelf</summary>
                 <div style={{ marginTop: 10 }}>

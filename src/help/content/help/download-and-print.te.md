@@ -28,7 +28,7 @@ ScaleEzy లో "అన్నీ ఎక్స్‌పోర్ట్ చేయ�
 | **Orders**, ఆర్డర్‌లు టిక్ చేశాక | **Print address slips** | పంపిన ప్రతి పార్సెల్‌కు ఒక అడ్రస్ స్లిప్, లేబుల్ ప్రింటర్ మీద లేదా A4 షీట్ మీద నాలుగు | [పార్సెల్‌లు మీరే పంపండి](/help/orders/ship-yourself) |
 | ఒక కౌంటర్ సేల్ | **Print receipt** | మీ బ్రౌజర్ నుండి ప్రింట్ చేసే 80 mm రసీదు | [రసీదు ప్రింట్ చేయండి](/help/orders/receipts) |
 | సింగిల్-యూజ్ కోడ్‌లు ఉన్న ఆఫర్ | **CSV**, **Copy unused** | ప్రతి కోడ్ ఒక స్ప్రెడ్‌షీట్‌లో, లేదా వాడని కోడ్‌లు కాపీ | [ఆఫర్ కోడ్‌లు](/help/offers/offer-codes) |
-| **Shelves → Racks & shelves** | **Print all labels**, **Labels** | మీ బ్రౌజర్ నుండి ప్రింట్ చేసే QR కోడ్ షెల్ఫ్ లేబుల్స్ | [ర్యాక్‌లు సెటప్ చేయండి](/help/shelves/set-up-racks) |
+| **Shelves → Set up racks** | **Print all labels**, **Labels** | మీ బ్రౌజర్ నుండి ప్రింట్ చేసే QR కోడ్ షెల్ఫ్ లేబుల్స్ | [ర్యాక్‌లు సెటప్ చేయండి](/help/shelves/set-up-racks) |
 | **Import Products** విండో | **Download template** | సరైన కాలమ్‌లతో ఖాళీ స్ప్రెడ్‌షీట్ | [ప్రొడక్ట్‌లు ఇంపోర్ట్ చేయండి](/help/products/import-products) |
 | **Settings → Connected websites** | **Save what we hold** | ఒక Shopify కస్టమర్ అడిగిన డేటా | [Shopify కనెక్ట్ చేయండి](/help/settings/connect-shopify) |
 
@@ -96,7 +96,7 @@ Products లోని **Import Updates** **Quantity** కాలమ్‌ను *
 ### లేబుల్స్
 
 - **ప్రొడక్ట్ లేబుల్స్**: ప్రొడక్ట్ Variants ట్యాబ్‌లోని **Print All Labels** ఒక PDF డౌన్‌లోడ్ చేస్తుంది, ఉదాహరణకు *Labels_Cotton Kurti.pdf*, ఒక పేజీకి ఒక 50 × 25 mm లేబుల్. [సైజులు, రంగులు, బార్‌కోడ్‌లు](/help/products/variants-and-barcodes) చూడండి.
-- **Shelf labels** (షెల్ఫ్ లేబుల్స్): Racks & shelves లోని **Print all labels** లేబుల్స్‌ను కొత్త ట్యాబ్‌లో తెరుస్తుంది. సైజ్ ఎంచుకుని, **Print** నొక్కండి. [ర్యాక్‌లు సెటప్ చేయండి](/help/shelves/set-up-racks) చూడండి.
+- **Shelf labels** (షెల్ఫ్ లేబుల్స్): Set up racks లోని **Print all labels** లేబుల్స్‌ను కొత్త ట్యాబ్‌లో తెరుస్తుంది. సైజ్ ఎంచుకుని, **Print** నొక్కండి. [ర్యాక్‌లు సెటప్ చేయండి](/help/shelves/set-up-racks) చూడండి.
 
 ### రసీదులు
 

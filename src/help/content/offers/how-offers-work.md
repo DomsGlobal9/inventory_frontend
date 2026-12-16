@@ -44,6 +44,10 @@ Every offer answers four questions:
 - **Online.** Orders from your online store get it too. Under **More options** you can make an offer till only or online only, or only for some stores.
 - **On Shopify.** Shopify charges its own discounts, so you can put a copy of the offer there. See [Offers on Shopify](/help/offers/offers-on-shopify).
 
+## Offers and GST
+
+Sarees and fabric pay 5% GST whatever the offer. On **stitched clothes**, GST goes by what one piece sells for **after** the offer: a lehenga at ₹2,700 pays 18%, and with ₹200 off it sells for ₹2,500 and pays 5%. An offer on the whole bill is shared out over the items first. See [GST, simply](/help/settings/gst).
+
 ## The status of an offer
 
 | Status | Meaning |

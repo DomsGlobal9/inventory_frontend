@@ -108,10 +108,10 @@ Only someone who can see customers can save the file.
 |---|---|
 | Shopify sales | **Yes.** Each one comes into ScaleEzy as an order and takes stock from the paired store. ScaleEzy works out its GST, not Shopify. |
 | Products | **Yes, the ones you choose.** Put a product on Shopify and it goes there with its photos, sizes, price and stock. Switched off or deleted here, it is archived in Shopify, never deleted. |
-| Stock numbers | **Yes**, for products on Shopify and products matched by SKU, from your paired store only. |
+| Stock numbers | Yes, for products on Shopify and products matched by SKU, from your paired store only. |
 | Prices | **Yes.** The price on Shopify is the final price the customer pays, GST included. Shopify adds no GST of its own. |
 | Offers | **Yes, if you choose.** See [Offers on Shopify](/help/offers/offers-on-shopify). |
-| Sending the parcel | **Yes**, for shops on [ScaleEzy Logistics](/help/orders/couriers). Shopify is told the order is shipped, with the tracking number, and Shopify emails the customer. It is also told when it is delivered, and when cash on delivery was collected. |
+| Sending the parcel | Yes, for shops on [ScaleEzy Logistics](/help/orders/couriers). Shopify is told the order is shipped, with the tracking number, and Shopify emails the customer. It is also told when it is delivered, and when cash on delivery was collected. |
 
 **A change made inside Shopify is put back.** If someone changes or deletes a product, its stock or an offer in Shopify, ScaleEzy puts its own version back and rings the bell, for example *Changed in Shopify: Kanjivaram Silk Saree*. Make the change in ScaleEzy instead.
 

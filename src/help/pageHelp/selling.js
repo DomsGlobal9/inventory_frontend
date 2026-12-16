@@ -200,6 +200,7 @@ export default {
       'When two offers fit the same item, the higher priority wins. Only one applies, unless both can combine.',
       'Editing, pausing or retiring an offer changes only future bills. Past bills never change.',
       'Till rules sets the most a cashier may take off by hand. Offers do not count towards it.',
+      'On stitched clothes, GST follows one piece\'s price after the offer: a piece brought down to ₹2,625 or less pays 5% instead of 18%. Sarees and fabric stay at 5%.',
       'Only the owner or an admin can create or change offers. Everyone else can see them.'
     ],
     guide: '/help/offers/how-offers-work'

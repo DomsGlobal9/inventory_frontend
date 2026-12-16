@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { HelpCircle, X } from 'lucide-react';
 import { useDialog } from '../../hooks/useDialog';
 
@@ -107,9 +108,13 @@ function GstHelpDialog({ onClose }) {
           <div style={{ ...row, borderBottom: 'none' }}><span>Tag ₹2,950 → 18%</span><b>you keep ₹2,500</b></div>
           <p style={para}>Between ₹2,626 and ₹2,949 you keep less than at ₹2,625. The app warns you when you type such a price.</p>
 
-          <p style={h}>6. When does GST show on bills?</p>
+          <p style={h}>6. A discount can change it</p>
+          <p style={para}>The bill looks at what one stitched piece sells for <b>after</b> its discounts. A lehenga at ₹2,700 is 18%; with ₹200 off it sells for ₹2,500 and is 5%. An offer on the whole bill is shared out over the items first. Sarees and fabric stay at 5%.</p>
+
+          <p style={h}>7. When does GST show on bills?</p>
           <p style={para}>Only once your shop is set as <b>GST registered (Regular)</b> with its GSTIN, in Settings → Your shop → Name, logo and bill details. A shop that is not registered, or on the composition scheme, charges no GST on its bills.</p>
           <p style={{ ...para, marginTop: '12px', fontSize: '12.5px' }}>This is general guidance. For a product you are unsure about, ask your accountant which GST applies.</p>
+          <p style={{ ...para, marginTop: '8px' }}><Link to="/help/settings/gst" onClick={onClose} data-gst-help-guide style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>Read the full guide: GST, simply</Link></p>
         </div>
       </div>
     </div>,

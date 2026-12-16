@@ -61,6 +61,20 @@ export function useCatalogData() {
   const patterns = data?.PATTERN?.map(d => d.label) ?? [];
   const borders = data?.BORDER?.map(d => d.label) ?? [];
   const blouses = data?.BLOUSE?.map(d => d.label) ?? [];
+  // Fabric details (16 Dec 2026): lists a shop that sells fabric is given (Settings -> Catalogue -> Fabric details).
+  const weavings = data?.WEAVING?.map(d => d.label) ?? [];
+  const borderWidths = data?.BORDER_WIDTH?.map(d => d.label) ?? [];
+  const pallus = data?.PALLU?.map(d => d.label) ?? [];
+  const zaris = data?.ZARI?.map(d => d.label) ?? [];
+  const zariColours = data?.ZARI_COLOUR?.map(d => d.label) ?? [];
+  /** The types of one kind (a Border: Temple, Korvai...), the shop's own included. */
+  const kindTypesFor = (kind) => (data?.KIND_TYPE ?? []).filter(d => d.category === kind).map(d => d.label);
+  /** A saved choice ({ key, text }) as its words: the shop's list first (its renames), then the words kept with it. */
+  const fabricLabel = (type, choice, category = null) => {
+    if (!choice || typeof choice !== 'object') return choice ?? null;
+    const row = (data?.[type] ?? []).find(d => d.value === choice.key && (category == null || d.category === category));
+    return row?.label ?? choice.text ?? String(choice.key ?? '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+  };
 
   const productTypes = data?.PRODUCT_TYPE?.map(p => ({
     value: p.value,
@@ -85,6 +99,7 @@ export function useCatalogData() {
     colors,
     materials,
     designTypes, occasions, weaves, patterns, borders, blouses,
+    weavings, borderWidths, pallus, zaris, zariColours, kindTypesFor, fabricLabel,
     productTypes,
     categories,
     dressByCategory,

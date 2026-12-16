@@ -25,6 +25,7 @@ import { usePermission } from '../hooks/usePermission';
 import { isMeasured, toBase, storedPrice, priceProblem } from '../lib/units';
 import { whatOf } from '../components/products/WhatAreYouAdding';
 import { useFabrics } from '../hooks/useFabrics';
+import { FABRIC_FIELDS } from '../components/products/fabricFields';
 
 const VIEW_ORDER = ['front', 'left', 'right'];
 
@@ -691,7 +692,18 @@ export default function ProductPreview() {
     { label: 'Design', value: productData.craft },
     { label: 'Brand', value: productData.brand }
   ];
+  // The kind's type (16 Dec 2026) beside the kind: "Border · Ganga-Jamuna".
+  if (fabricHere && productData.selling?.kindType) facts[0] = { ...facts[0], value: `${facts[0].value} · ${productData.selling.kindType}` };
   const blank = [...facts.filter(f => !f.value).map(f => f.label.toLowerCase()), ...(productData.description?.trim() ? [] : ['description'])];
+  // More about it and the fabric details: only the ones filled in (all optional, so never in "Not added").
+  const fdForm = productData.fabricDetails ?? {};
+  const more = [
+    { label: 'Occasion', value: (productData.occasions ?? []).join(', ') },
+    { label: 'Saree type', value: productData.weave }, { label: 'Pattern', value: productData.pattern },
+    { label: 'Border', value: productData.border }, { label: 'Blouse', value: productData.blouse },
+    ...FABRIC_FIELDS.map(f => ({ label: f.label.replace(' (m)', ''), value: fdForm[f.key] != null && String(fdForm[f.key]).trim() !== '' ? `${fdForm[f.key]}${f.number ? ' m' : ''}` : null }))
+  ].filter(f => f.value);
+  facts.push(...more);
   const missing = checklist.filter(item => !item.done);
   const edit = (to, what) => <button type="button" className="pv-edit" onClick={() => navigate(to)} aria-label={`Edit ${what}`}>Edit</button>;
 

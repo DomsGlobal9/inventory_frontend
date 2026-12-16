@@ -2,6 +2,8 @@ import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useFabrics } from '../../hooks/useFabrics';
+import { useCatalogData } from '../../hooks/useCatalogConfig';
+import Dropdown from '../Dropdown';
 import { useDialog } from '../../hooks/useDialog';
 
 /**
@@ -117,6 +119,7 @@ function AskWhat({ current, onPick, onCancel }) {
  */
 export default function WhatAreYouAdding({ selling, onChange, isNew, onCancel, part = 'all' }) {
   const fabrics = useFabricDefault(selling, onChange);
+  const { kindTypesFor } = useCatalogData();
   const [allKinds, setAllKinds] = useState(false);
   const [asking, setAsking] = useState(false);
   if (!fabrics?.fabricsOn) return null;
@@ -126,8 +129,8 @@ export default function WhatAreYouAdding({ selling, onChange, isNew, onCancel, p
   const choose = (w) => {
     setAsking(false);
     if (w === what) return;
-    if (w === 'GARMENT') onChange({ ...selling, what: 'GARMENT', kind: null, soldBy: 'PIECE', minCut: null, rollSize: null, widthCm: null, cutReturnable: false, sellInShop: true });
-    else onChange({ ...selling, what: 'FABRIC', kind: 'FABRIC', soldBy: 'METRE', rollSize: selling.rollSize ?? fabrics.fabricRollSize });
+    if (w === 'GARMENT') onChange({ ...selling, what: 'GARMENT', kind: null, kindType: null, soldBy: 'PIECE', minCut: null, rollSize: null, widthCm: null, cutReturnable: false, sellInShop: true });
+    else onChange({ ...selling, what: 'FABRIC', kind: 'FABRIC', kindType: null, soldBy: 'METRE', rollSize: selling.rollSize ?? fabrics.fabricRollSize });
   };
 
   // The unit follows the kind (fabric and lace by the metre, buttons by the packet), unless this shop does not offer it.
@@ -135,7 +138,7 @@ export default function WhatAreYouAdding({ selling, onChange, isNew, onCancel, p
     if (selling.kind === k.key) return;
     const offered = (fabrics.units ?? []).map(u => u.code);
     const soldBy = offered.includes(k.soldBy) ? k.soldBy : 'PIECE';
-    onChange({ ...selling, what: 'FABRIC', kind: k.key, soldBy, ...(soldBy === 'METRE' ? { rollSize: selling.rollSize ?? fabrics.fabricRollSize } : { minCut: null, rollSize: null, widthCm: null, cutReturnable: false }) });
+    onChange({ ...selling, what: 'FABRIC', kind: k.key, kindType: null, soldBy, ...(soldBy === 'METRE' ? { rollSize: selling.rollSize ?? fabrics.fabricRollSize } : { minCut: null, rollSize: null, widthCm: null, cutReturnable: false }) });
   };
   const kinds = (fabrics.kinds ?? []).filter(k => allKinds || COMMON_KINDS.includes(k.key) || selling.kind === k.key);
   const popUp = both && (asking || (isNew && what === null));
@@ -165,6 +168,14 @@ export default function WhatAreYouAdding({ selling, onChange, isNew, onCancel, p
               </button>
             )}
           </div>
+          {/* The kind's type (16 Dec 2026): a Border is Temple, Korvai...; a Dori is Latkan, Potli... Optional. */}
+          {selling.kind && kindTypesFor(selling.kind).length > 0 && (
+            <div data-kind-type style={{ marginTop: 12, maxWidth: 320 }}>
+              <label className="input-label">Type <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(optional)</span></label>
+              <Dropdown value={selling.kindType ?? ''} placeholder={`Which ${(fabrics.kinds ?? []).find(k => k.key === selling.kind)?.label.toLowerCase() ?? 'type'}?`}
+                options={kindTypesFor(selling.kind)} clearLabel="Not set" onChange={(v) => onChange({ ...selling, kindType: v || null })} />
+            </div>
+          )}
         </div>
       )}
     </>

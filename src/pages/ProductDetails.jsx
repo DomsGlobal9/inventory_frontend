@@ -36,6 +36,7 @@ import { isMeasured, formatQty, formatPrice } from '../lib/units';
 import NotHere from '../components/common/NotHere';
 import PageHelp from '../components/common/PageHelp';
 import GoogleBox from '../components/products/GoogleBox';
+import { useCatalogData } from '../hooks/useCatalogConfig';
 
 /** A count shown as the plain number it always was (no grouping), whole while it counts up. */
 const whole = (v) => String(Math.round(v));
@@ -44,6 +45,8 @@ const whole = (v) => String(Math.round(v));
 const STATUS_WORDS = { ACTIVE: 'Live', DRAFT: 'Draft', ARCHIVED: 'Archived', TRASHED: 'In the Trash' };
 
 export default function ProductDetails() {
+  // Fabric details (16 Dec 2026) are kept as keys; the shop's lists give their words.
+  const { fabricLabel } = useCatalogData();
   const { id } = useParams();
   const navigate = useNavigate();
   const goBack = useGoBack('/products');
@@ -522,7 +525,7 @@ export default function ProductDetails() {
                         </div>
                       )}
                       {/* More about it (30 Nov 2026): occasion, weave, pattern, border, blouse -- only those set. */}
-                      {moreDetailsOf(product).map(([label, v]) => (
+                      {moreDetailsOf(product, fabricLabel).map(([label, v]) => (
                         <div key={label} data-more-detail>
                           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>{label}</p>
                           <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{v}</p>

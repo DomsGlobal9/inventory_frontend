@@ -72,6 +72,8 @@ export const mapProductFormToApiPayload = (formData: any) => {
     pattern: formData.pattern || null,
     border: formData.border || null,
     blouse: formData.blouse || null,
+    // Fabric details and the kind's type (16 Dec 2026): only what was filled in; the server matches the words.
+    ...fabricPayload(formData),
     basePrice: Number(formData.price) || 0,
     ...tax,
     isService: Boolean(formData.isService),
@@ -92,3 +94,12 @@ export const mapApiProductToForm = (apiData: any) => {
     isPublished: apiData.status === 'ACTIVE'
   };
 };
+
+/** The fabric details and kind type typed on Add product, for the server (empty ones left out). */
+function fabricPayload(formData: any) {
+  const fd = formData?.fabricDetails && typeof formData.fabricDetails === 'object' ? formData.fabricDetails : {};
+  const filled = Object.fromEntries(Object.entries(fd).filter(([, v]) => v != null && String(v).trim() !== '')
+    .map(([k, v]) => [k, /LengthM$/.test(k) ? Number(String(v).trim()) : String(v).trim()]));
+  const kindType = formData?.selling?.kindType;
+  return { ...(Object.keys(filled).length ? { fabricDetails: filled } : {}), ...(kindType ? { kindType } : {}) };
+}

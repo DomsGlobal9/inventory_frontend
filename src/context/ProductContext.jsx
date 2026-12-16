@@ -55,6 +55,8 @@ export const ProductProvider = ({ children }) => {
     pattern: null,
     border: null,
     blouse: null,
+    // Fabric details (16 Dec 2026): weaving, zari, pallu, lengths, Silk Mark... (components/products/fabricFields.js).
+    fabricDetails: {},
 
     /*
      * GST, asked for while the product is being added rather than only when editing it later.

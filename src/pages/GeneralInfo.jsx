@@ -168,7 +168,7 @@ export default function GeneralInfo() {
           <MoreDetails
             isSaree={/^saree$/i.test(String(productData.dressType ?? '').trim())}
             isFabric={isFabric}
-            value={{ occasions: productData.occasions ?? [], weave: productData.weave, pattern: productData.pattern, border: productData.border, blouse: productData.blouse }}
+            value={{ occasions: productData.occasions ?? [], weave: productData.weave, pattern: productData.pattern, border: productData.border, blouse: productData.blouse, fabricDetails: productData.fabricDetails ?? {} }}
             onChange={(patch) => Object.entries(patch).forEach(([k, v]) => updateProductData(k, v))}
           />
 

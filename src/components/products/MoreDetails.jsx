@@ -3,6 +3,8 @@ import React, { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import Dropdown from '../Dropdown';
 import { useCatalogData } from '../../hooks/useCatalogConfig';
+import { useFabrics } from '../../hooks/useFabrics';
+import { fieldsFor, detailsSummary, lengthProblem } from './fabricFields';
 
 /**
  * "More about it" on Add product and Edit details (30 Nov 2026, owner: "occasion, wedding-type saree and those things,
@@ -14,24 +16,32 @@ import { useCatalogData } from '../../hooks/useCatalogConfig';
  * Folded into one row until opened (owner: "it's prolonged too much"): the form stays short, and the row says what is
  * already chosen. Opens by itself when the product already has something set.
  *
- * value: { occasions: string[], weave, pattern, border, blouse }; onChange(patch).
+ * value: { occasions: string[], weave, pattern, border, blouse, fabricDetails? }; onChange(patch).
+ *
+ * A shop that sells fabric (16 Dec 2026) also fills in the fabric's details here: weaving, zari, zari colour, Silk Mark
+ * and Handloom numbers on a saree or fabric; pallu, border width and the lengths on a saree (fabricFields.js).
  */
 export default function MoreDetails({ value, onChange, isSaree, isFabric }) {
-  const { occasions, weaves, patterns, borders, blouses } = useCatalogData();
+  const catalog = useCatalogData();
+  const { occasions, weaves, patterns, borders, blouses } = catalog;
+  const { data: fabricSettings } = useFabrics();
+  const extra = fabricSettings?.fabricsOn ? fieldsFor({ isSaree, isFabric }) : [];
+  const fd = value.fabricDetails ?? {};
+  const setFd = (k, v) => onChange({ fabricDetails: { ...fd, [k]: v } });
   const chosen = new Set(value.occasions ?? []);
   const shown = [
     ...(isSaree ? [['weave', 'Saree type', weaves, 'e.g. Kanchipuram']] : []),
     ['pattern', 'Pattern', patterns, 'e.g. Floral'],
     ...(isSaree ? [['border', 'Border', borders, 'e.g. Zari border'], ['blouse', 'Blouse', blouses, 'e.g. Blouse piece']] : [])
   ];
-  const summary = [(value.occasions ?? []).join(', '), ...shown.map(([k]) => value[k]).filter(Boolean)].filter(Boolean).join(' · ');
+  const summary = [(value.occasions ?? []).join(', '), ...shown.map(([k]) => value[k]).filter(Boolean), ...detailsSummary(fd, extra)].filter(Boolean).join(' · ');
   const [open, setOpen] = useState(() => !!summary);
 
   const toggle = (o) => {
     const next = chosen.has(o) ? (value.occasions ?? []).filter(x => x !== o) : [...(value.occasions ?? []), o];
     onChange({ occasions: next });
   };
-  const hint = ['Occasion', ...shown.map(([, l]) => l.toLowerCase())].join(', ');
+  const hint = ['Occasion', ...shown.map(([, l]) => l.toLowerCase()), ...(extra.some(f => f.key === 'zari') ? ['zari'] : []), ...(extra.some(f => f.key === 'pallu') ? ['pallu'] : [])].join(', ');
 
   return (
     <div data-more-details data-open={open ? 'true' : 'false'} style={{ border: '1px solid var(--border-light)', borderRadius: '10px' }}>
@@ -75,6 +85,30 @@ export default function MoreDetails({ value, onChange, isSaree, isFabric }) {
               </div>
             ))}
           </div>
+          {extra.length > 0 && (
+            <div data-fabric-details>
+              <p style={{ margin: '2px 0 8px', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)' }}>Fabric details</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' }}>
+                {extra.map(f => {
+                  const bad = lengthProblem(f, fd[f.key]);
+                  return (
+                    <div key={f.key} style={{ minWidth: 0 }}>
+                      <label className="input-label" htmlFor={f.type ? undefined : `fd-${f.key}`}>{f.label}</label>
+                      {f.type ? (
+                        <Dropdown value={fd[f.key] ?? ''} placeholder={f.placeholder} options={catalog[f.list] ?? []} clearLabel="Not set"
+                          onChange={(v) => setFd(f.key, v || null)} />
+                      ) : (
+                        <input id={`fd-${f.key}`} className="input-field" value={fd[f.key] ?? ''} placeholder={f.placeholder}
+                          inputMode={f.number ? 'decimal' : 'text'} maxLength={f.text ?? 6} aria-invalid={bad ? 'true' : undefined}
+                          onChange={(e) => setFd(f.key, f.number ? e.target.value.replace(/[^\d.]/g, '') : e.target.value)} />
+                      )}
+                      {bad && <p role="alert" style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--accent-danger)' }}>{bad}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
             <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>To add to these lists, go to Settings → Catalogue.</p>
             <HowItWorks title="Describing a product" id="more-details">
@@ -89,6 +123,14 @@ export default function MoreDetails({ value, onChange, isSaree, isFabric }) {
               <HowItWorks.Row k="Pattern" v="The design on it: Floral, Paisley, Butta, Checks" />
               <HowItWorks.Row k="Border (sarees)" v="Zari border, Temple border, Contrast border" />
               <HowItWorks.Row k="Blouse (sarees)" v="Blouse piece, stitched blouse, or none" last />
+              {extra.length > 0 && <>
+                <HowItWorks.H>Fabric details</HowItWorks.H>
+                <HowItWorks.Row k="Weaving" v="Handloom, Powerloom, Korvai, Ikat, Jamdani" />
+                <HowItWorks.Row k="Zari" v="Pure (real silver, gold-coated), Tested (copper), Half-fine, Imitation" />
+                <HowItWorks.Row k="Pallu (sarees)" v="Rich, Running, Contrast, Self, Zari" />
+                <HowItWorks.Row k="Silk Mark / Handloom Mark" v="The number on the label, so a buyer can check it is genuine" last />
+                <HowItWorks.P>These lists are in <b>Settings → Catalogue → Fabric details</b>. Add your own words there, or disable the ones you never use.</HowItWorks.P>
+              </>}
               <HowItWorks.H>4. All of it is optional</HowItWorks.H>
               <HowItWorks.P>Leave anything you do not know. You can fill it in later from the product's <b>Edit details</b>.</HowItWorks.P>
               <HowItWorks.H>5. Something missing from a list?</HowItWorks.H>
@@ -102,9 +144,17 @@ export default function MoreDetails({ value, onChange, isSaree, isFabric }) {
 }
 
 /** For the product page: the details that are set, as label/value pairs. */
-export function moreDetailsOf(p) {
+export function moreDetailsOf(p, fabricLabel) {
+  const fd = p.fabricDetails && typeof p.fabricDetails === 'object' ? p.fabricDetails : {};
+  const kt = p.kindType && typeof p.kindType === 'object' && fabricLabel ? fabricLabel('KIND_TYPE', p.kindType, p.kind) : null;
+  const word = (type, k) => (fd[k] && fabricLabel ? fabricLabel(type, fd[k]) : null);
   return [
+    [p.kind ? `${String(p.kind).replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase())} type` : 'Type', kt],
     ['Occasion', (p.occasions ?? []).join(', ')],
-    ['Saree type', p.weave], ['Pattern', p.pattern], ['Border', p.border], ['Blouse', p.blouse]
+    ['Saree type', p.weave], ['Pattern', p.pattern], ['Border', p.border], ['Blouse', p.blouse],
+    ['Weaving', word('WEAVING', 'weaving')], ['Zari', word('ZARI', 'zari')], ['Zari colour', word('ZARI_COLOUR', 'zariColour')],
+    ['Pallu', word('PALLU', 'pallu')], ['Border width', word('BORDER_WIDTH', 'borderWidth')],
+    ['Saree length', fd.sareeLengthM != null ? `${fd.sareeLengthM} m` : null], ['Blouse piece', fd.blouseLengthM != null ? `${fd.blouseLengthM} m` : null],
+    ['Silk Mark', fd.silkMarkNo], ['Handloom Mark', fd.handloomMarkNo], ['India Handloom Brand', fd.indiaHandloomBrandNo]
   ].filter(([, v]) => v);
 }

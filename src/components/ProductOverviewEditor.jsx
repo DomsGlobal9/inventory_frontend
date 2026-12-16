@@ -1,10 +1,13 @@
 import MoreDetails from './products/MoreDetails';
 import Dropdown from './Dropdown';
 import { useCatalogData } from '../hooks/useCatalogConfig';
+import { useFabrics } from '../hooks/useFabrics';
+import { detailsToForm, detailsToPayload, fieldsFor, lengthProblem } from './products/fabricFields';
 import ServiceHelp from './products/ServiceHelp';
 import { gstPriceTrap } from './products/GstHelp';
 import GstChoice from './products/GstChoice';
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import TickWarning from './common/TickWarning';
 import { api } from '../lib/api';
 import Select from './common/Select';
@@ -30,8 +33,13 @@ const TYPES = ['READY_TO_WEAR', 'UNSTITCHED', 'ACCESSORY'];
 
 export default function ProductOverviewEditor({ product, saving, onCancel, onSave }) {
   // The shop's own lists (Settings -> Catalogue), as on Add product (30 Nov 2026: one name, one list for each).
-  const { materials, designTypes } = useCatalogData();
+  const { materials, designTypes, fabricLabel, kindTypesFor } = useCatalogData();
+  // Fabric details (16 Dec 2026): only for a shop that sells fabric, and only what fits this product.
+  const { data: fabricSettings } = useFabrics();
+  const sellsFabric = fabricSettings?.fabricsOn === true;
   const [form, setForm] = useState({
+    fabricDetails: detailsToForm(product.fabricDetails, fabricLabel),
+    kindType: product.kindType && typeof product.kindType === 'object' ? fabricLabel('KIND_TYPE', product.kindType, product.kind) : null,
     title: product.title ?? '',
     description: product.description ?? '',
     brand: product.brand ?? '',
@@ -83,6 +91,10 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
     // Said here, next to the box, rather than as a toast from the server after the round trip.
     const title = form.title.replace(/\s+/g, ' ').trim();
     if (!title) { setNameProblem('Give the product a name.'); return; }
+    const isSaree = /^saree$/i.test(String(form.dressType ?? '').trim()), isFabric = !!product.soldBy && product.soldBy !== 'PIECE';
+    const shownFabric = sellsFabric ? fieldsFor({ isSaree, isFabric }) : [];
+    const badLength = shownFabric.map(f => lengthProblem(f, form.fabricDetails?.[f.key])).find(Boolean);
+    if (badLength) { toast.error(badLength); return; }
     const out = {
       title,
       description: form.description.trim(),
@@ -106,6 +118,8 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
     if (form.taxRateBps !== '') out.taxRateBps = Number(form.taxRateBps);
     else if (product.taxRateBps != null) out.taxRateBps = null;
     if (form.basePrice !== '') out.basePrice = Number(form.basePrice);
+    if (shownFabric.length) out.fabricDetails = detailsToPayload(form.fabricDetails, shownFabric);
+    if (sellsFabric && product.kind && kindTypesFor(product.kind).length) out.kindType = form.kindType || null;
     onSave(out);
   };
 
@@ -158,6 +172,12 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
           <label className="input-label">Craft / work</label>
           <Dropdown value={form.craft} placeholder="e.g. Zari work" options={designTypes} clearLabel="Not set" onChange={(v) => setForm((f) => ({ ...f, craft: v }))} />
         </div>
+        {sellsFabric && product.kind && kindTypesFor(product.kind).length > 0 && (
+          <div data-kind-type>
+            <label className="input-label">Type</label>
+            <Dropdown value={form.kindType ?? ''} placeholder="e.g. Temple" options={kindTypesFor(product.kind)} clearLabel="Not set" onChange={(v) => setForm((f) => ({ ...f, kindType: v || null }))} />
+          </div>
+        )}
         <div style={{ gridColumn: '1 / -1' }}>
           <MoreDetails
             isSaree={/^saree$/i.test(String(form.dressType ?? '').trim())}

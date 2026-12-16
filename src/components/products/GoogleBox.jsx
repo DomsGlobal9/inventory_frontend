@@ -70,12 +70,8 @@ export default function GoogleBox({ productId, canEdit }) {
       {open && data && (
         <div className="gbox-body">
           <div className="gbox-tools">
-            <HowItWorks title="Your product on Google" id="google">
-              <HowItWorks.P>Google shows your product with a <b>title</b> (the blue link), a <b>description</b> (the lines under it), and the price and stock.</HowItWorks.P>
-              <HowItWorks.P>You do not have to do anything: both are made from the product's details (dress type, fabric, work, colour, occasion, price) and stay up to date by themselves.</HowItWorks.P>
-              <HowItWorks.P>Type your own only if you want different words. <b>Search words</b> are what people type in Google, like "pattu saree" or "bridal saree Hyderabad".</HowItWorks.P>
-              <HowItWorks.P><b>Fill it for me</b> takes your own words away and goes back to the ones made from the details.</HowItWorks.P>
-            </HowItWorks>
+            {/* Words in help/popups (every language). */}
+            <HowItWorks id="google" popup="google" />
             {canEdit && (data.own.title || data.own.description || (data.own.searchWords ?? []).length > 0) && (
               <button type="button" className="gbox-btn" disabled={update.isPending}
                 onClick={() => save({ seoTitle: null, seoDescription: null, searchWords: [] }, 'Back to the words made from the details.')}>

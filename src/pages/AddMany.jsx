@@ -434,32 +434,16 @@ export default function AddMany() {
       <button type="button" className="btn-icon" aria-label="Back to Products" onClick={() => navigate('/products')}><ArrowLeft size={18} /></button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="page-title-row"><h1 className="am-title">Add many products</h1>
-          <HowItWorks title="Add many products" id="add-many" summary="Photos first, then a quick table, then add them all at once." guide="/help/products/import-products#add-many-products-from-photos">
-            <HowItWorks.H>1. Drop the photos</HowItWorks.H>
-            <HowItWorks.P>Photograph each piece, then drop all the photos here, or choose them from your phone. Photos named alike (<b>kanchi-red-1.jpg</b>, <b>kanchi-red-2.jpg</b>) become one product. Camera photos (<b>IMG_2041.jpg</b>…) are grouped by the time you took them: a gap of over a minute starts the next piece.</HowItWorks.P>
-            <HowItWorks.H>Best: a folder for each product</HowItWorks.H>
-            <HowItWorks.P>Make one folder for each product, named the way customers should see it. Inside it, make one folder for each colour, with that colour's photos. Then drop the folder that holds them all, or press <b>Choose a folder</b>.</HowItWorks.P>
-            <pre className="am-tree" aria-label="An example of folders">{`New stock/
+          {/* Words in help/popups (every language); the folder example stays as it is (folder names are examples). */}
+          <HowItWorks id="add-many" popup="add-many" guide="/help/products/import-products#add-many-products-from-photos"
+            slots={{ tree: (
+              <pre className="am-tree" aria-label="An example of folders">{`New stock/
   Kanchi Silk Saree - 12500/
     Red/     1.jpg  2.jpg
     Green/   1.jpg
   Cotton Kurti/
     front.jpg  back.jpg`}</pre>
-            <HowItWorks.Row k="Product folder" v="One product, named from the folder" />
-            <HowItWorks.Row k="- 12500 at the end" v="Fills the price" />
-            <HowItWorks.Row k="Colour folder" v="One colour, with its own photos" />
-            <HowItWorks.Row k="Photos straight in" v="The product has no colours (or they go on every colour)" />
-            <HowItWorks.Row k="Up to 10 photos" v="For each colour. Add more on the product later" last />
-            <HowItWorks.P>Wrong group? Drag a photo onto another product, or tap <b>Move</b> on it.</HowItWorks.P>
-            <HowItWorks.H>2. Fill the table</HowItWorks.H>
-            <HowItWorks.Row k="Same for all" v="Fills every ticked row at once" />
-            <HowItWorks.Row k="↓ in a box" v="Copies that value to every row below" />
-            <HowItWorks.Row k="Paste" v="Rows from Excel, or lines like “Kanchi silk saree, ₹12,500” from WhatsApp" />
-            <HowItWorks.Row k="Sizes" v="Empty is Free Size. Type S, M, L for three sizes" />
-            <HowItWorks.Row k="Stock" v="Pieces you have of each size" last />
-            <HowItWorks.H>3. Add them</HowItWorks.H>
-            <HowItWorks.P>ScaleEzy checks first. One that looks like a product you already have is left out unless you choose <b>Add anyway</b>. Then the products are made, their photos go up, and for sarees, lehengas, anarkalis, shararas and kurtis the three catalog views start by themselves. Words for Google are made from each product's details.</HowItWorks.P>
-          </HowItWorks>
+            ) }} />
         </div>
         <p className="am-sub">Photos first, then a quick table, then add them all at once.</p>
       </div>

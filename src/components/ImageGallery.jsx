@@ -464,17 +464,8 @@ export default function ImageGallery({ productId, dressType }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0 }}>Product Images</h3>
-            <HowItWorks title="Your product photos" id="photos">
-              <HowItWorks.H>1. Changing a photo</HowItWorks.H>
-              <HowItWorks.P>Tap <b>...</b> on a photo. You can make it the main photo, turn it, hide it from your shop or delete it. Tap the photo itself to see it big.</HowItWorks.P>
-              <HowItWorks.H>2. Turning a photo that came out sideways</HowItWorks.H>
-              <HowItWorks.P>Tap <b>...</b>, then <b>Turn it</b>. Each tap is a quarter turn to the right, and it saves by itself. It shows turned everywhere: here, in your online shop{onShopify ? ', on Shopify' : ''} and at the till. Only your own photos can be turned.</HowItWorks.P>
-              <HowItWorks.H>3. Which photos customers see</HowItWorks.H>
-              <HowItWorks.P>Every photo except the faded ones marked <b>Not in your shop</b>. Those are kept for the photo studio to work from. To show one, tap <b>...</b>, then <b>Show it in your shop</b>.</HowItWorks.P>
-              <HowItWorks.H>4. A photo for each colour</HowItWorks.H>
-              <HowItWorks.P>Add photos under the colour they show, so a customer who picks Red sees the red one. A photo added to a colour is used for every size of it, and is shown here once. Photos under "Not tied to a colour" show for every colour.</HowItWorks.P>
-              {/saree/i.test(dressType || '') && <HowItWorks.P>Saree: on the photo of the pallu, tap <b>...</b>, then <b>This shows the pallu</b>. The catalog photos then copy the real pallu instead of guessing. One pallu photo per colour.</HowItWorks.P>}
-            </HowItWorks>
+            {/* Words in help/popups (every language). */}
+            <HowItWorks id="photos" popup="photos" flags={{ onShopify, saree: /saree/i.test(dressType || '') }} />
           </div>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '4px 0 0' }}>
             {/* The count, not just a list. A shop with twelve colours cannot see at a glance

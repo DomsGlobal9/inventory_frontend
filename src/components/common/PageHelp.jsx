@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import HowItWorks from './HowItWorks';
 import { PAGE_HELP } from '../../help/pageHelp';
+import { pageHelpIn } from '../../help/popupLang';
 
 /** The icons a page's help may name (pageHelp entries say `icon: 'Percent'`). Listed, not `import *`, to keep the bundle small. */
 const ICONS = {
@@ -22,7 +23,12 @@ const ICONS = {
 export default function PageHelp({ id }) {
   const h = PAGE_HELP[id];
   if (!h) return null;
-  return <HowItWorks id={`page-${id}`} title={h.title} summary={h.summary} icon={ICONS[h.icon]} steps={h.steps} good={h.good} guide={h.guide} />;
+  // In the language chosen in Help (16 Dec 2026): help/pageHelp/i18n/<lang>.txt, English where a part is missing.
+  return <HowItWorks id={`page-${id}`} title={h.title} summary={h.summary} icon={ICONS[h.icon]} steps={h.steps} good={h.good} guide={h.guide} localize={localizeFor(id)} />;
 }
 
 export const PAGE_HELP_ICONS = Object.keys(ICONS);
+
+// One function per page id, made once, so the pop-up does not reload its words on every render.
+const made = new Map();
+const localizeFor = (id) => { if (!made.has(id)) made.set(id, async (lang) => (await pageHelpIn(lang))?.[id] ?? null); return made.get(id); };

@@ -1839,6 +1839,38 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .hiw-icon { width: 34px; height: 34px; border-radius: 9px; background: var(--brand-deep); color: var(--brand); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .hiw-title { margin: 0; font-size: 17px; line-height: 1.3; color: var(--text-primary); }
 .hiw-summary { margin: 3px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-secondary); text-align: left; }
+/* The pop-up's language (16 Dec 2026): one quiet row under the title; on a narrow phone it scrolls sideways. */
+.hiw-langs { display: flex; gap: 6px; padding: 8px 18px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border-light); }
+.hiw-langs::-webkit-scrollbar { display: none; }
+.hiw-lang { flex: 0 0 auto; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-light); background: transparent; color: var(--text-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.hiw-lang.on { border-color: var(--accent-primary); color: var(--text-primary); background: var(--bg-hover); }
+/* Changing language (16 Dec 2026): one bead glides to the language picked, then the words write themselves in. */
+.hiw-langs { position: relative; }
+.hiw-lang { position: relative; z-index: 1; transition: color 200ms ease-out; }
+.hiw-lang.beaded.on { background: transparent; border-color: transparent; }
+.hiw-bead { position: absolute; left: 0; top: 0; border-radius: 999px; pointer-events: none;
+  background: color-mix(in srgb, var(--brand) 22%, var(--bg-card)); border: 1px solid var(--accent-primary); }
+/* transform only: the browser runs it off the main thread, so it stays smooth while the new script is laid out. */
+.hiw-bead.glide { transition: transform 300ms cubic-bezier(.16, 1, .3, 1); will-change: transform; }
+.hiw-ink > :not(ol):not(ul), .hiw-ink li { animation: hiw-ink 300ms cubic-bezier(.16, 1, .3, 1) both; }
+.hiw-ink > :nth-child(2), .hiw-ink li:nth-child(2) { animation-delay: 30ms; }
+.hiw-ink > :nth-child(3), .hiw-ink li:nth-child(3) { animation-delay: 60ms; }
+.hiw-ink > :nth-child(4), .hiw-ink li:nth-child(4) { animation-delay: 90ms; }
+.hiw-ink > :nth-child(5), .hiw-ink li:nth-child(5) { animation-delay: 120ms; }
+.hiw-ink > :nth-child(6), .hiw-ink li:nth-child(6) { animation-delay: 150ms; }
+.hiw-ink > :nth-child(7), .hiw-ink li:nth-child(7) { animation-delay: 180ms; }
+.hiw-ink > :nth-child(8), .hiw-ink li:nth-child(8) { animation-delay: 210ms; }
+.hiw-ink > :nth-child(n+9), .hiw-ink li:nth-child(n+9) { animation-delay: 240ms; }
+@keyframes hiw-ink {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-4px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hiw-bead.glide { transition: none; }
+  .hiw-ink > :not(ol):not(ul), .hiw-ink li { animation: hiw-fade 150ms ease-out both; animation-delay: 0s !important; }
+}
+@keyframes hiw-fade { from { opacity: 0; } to { opacity: 1; } }
+.hiw-lang:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
 .hiw-x { background: transparent; border: none; cursor: pointer; color: var(--text-secondary); padding: 4px; display: flex; border-radius: 6px; }
 .hiw-body { padding: 6px 18px 16px; overflow-y: auto; }
 .hiw-label { margin: 12px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--text-secondary); text-align: left; }

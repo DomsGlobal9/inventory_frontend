@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { HelpCircle, X } from 'lucide-react';
 import { useDialog } from '../../hooks/useDialog';
+import { useHelpLang, chrome } from '../../help/popupLang';
+import { usePopupWords, PopupBlocks, fill } from '../../help/popups';
+import { PopupLangs, useInk } from '../common/HowItWorks';
 
 /**
  * "How GST works" (30 Nov 2026, owner: "a button there; it should explain in a pop-up, clearly, with pricing").
@@ -44,77 +47,67 @@ export default function GstHelp({ label = 'How GST works' }) {
   );
 }
 
+const h = { margin: '18px 0 6px', fontSize: '14.5px', fontWeight: 700, color: 'var(--text-primary)' };
+const para = { margin: '0 0 6px', fontSize: '13.5px', lineHeight: 1.55, color: 'var(--text-secondary)' };
+const row = { display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '6px 0', borderBottom: '1px solid var(--border-light)', fontSize: '13.5px' };
+/** How the GST and service pop-ups draw their words (help/popups). */
+export const BOX_KIT = {
+  H: ({ children }) => <p style={h}>{children}</p>,
+  P: ({ children }) => <p style={para}>{children}</p>,
+  Note: ({ children }) => <p style={{ ...para, marginTop: '12px', fontSize: '12.5px' }}>{children}</p>,
+  Row: ({ k, v, last }) => <div style={last ? { ...row, borderBottom: 'none' } : row}><span>{k}</span><b>{v}</b></div>
+};
+
 function GstHelpDialog({ onClose }) {
   const titleId = useId();
   const ref = useDialog(true, { onClose });
+  const [lang, setLang] = useHelpLang();
+  const T = usePopupWords('gst', lang);
+  const W = T.words;
+  const ink = useInk(lang);
   const [price, setPrice] = useState('2000');
   const p = Number(price);
   const ok = Number.isFinite(p) && p > 0;
   const saree = ok ? splitOf(p, 5) : null;
   const sRate = ok ? stitchedRate(p) : null;
   const stitched = ok ? splitOf(p, sRate) : null;
-  const trap = ok ? gstPriceTrap(p, true) : null;
-  const h = { margin: '18px 0 6px', fontSize: '14.5px', fontWeight: 700, color: 'var(--text-primary)' };
-  const para = { margin: '0 0 6px', fontSize: '13.5px', lineHeight: 1.55, color: 'var(--text-secondary)' };
-  const row = { display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '6px 0', borderBottom: '1px solid var(--border-light)', fontSize: '13.5px' };
+  const trap = ok && gstPriceTrap(p, true) ? fill(W.trap, { price: rupee(p), keep: rupee(splitOf(p, 18).keep) }) : null;
+  const calc = (
+    <>
+      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px' }}>
+        {W.price}
+        <input className="input-field" inputMode="decimal" aria-label={W.priceLabel} value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))} style={{ width: '120px' }} />
+      </label>
+      {ok ? (
+        <div data-gst-help-calc style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', marginTop: '10px' }}>
+          {[[W.asSaree, saree], [fill(W.asStitched, { rate: sRate }), stitched]].map(([name, s]) => (
+            <div key={name} style={{ border: '1px solid var(--border-light)', borderRadius: '10px', padding: '10px 12px' }}>
+              <div style={{ fontWeight: 700, fontSize: '13px', marginBottom: '4px' }}>{name}</div>
+              <div style={row}><span>{W.pays}</span><b>{rupee(p)}</b></div>
+              <div style={row}><span>{W.gst}</span><span>{rupee(s.gst)}</span></div>
+              <div style={{ ...row, borderBottom: 'none' }}><span>{W.keep}</span><b>{rupee(s.keep)}</b></div>
+            </div>
+          ))}
+        </div>
+      ) : <p style={{ ...para, marginTop: '8px' }}>{W.typeOne}</p>}
+      {trap && <p role="note" style={{ margin: '10px 0 0', padding: '9px 12px', borderRadius: '8px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.35)', fontSize: '13px', lineHeight: 1.5 }}>{trap}</p>}
+    </>
+  );
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-gst-help-dialog
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-gst-help-dialog lang={lang}
         style={{ background: 'var(--bg-card)', borderRadius: '12px', border: '1px solid var(--border-light)', width: '100%', maxWidth: '560px', maxHeight: 'calc(100vh - 32px)', display: 'flex', flexDirection: 'column', boxShadow: 'var(--shadow-modal)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
-          <h2 id={titleId} style={{ margin: 0, fontSize: '17px' }}>How GST works on your products</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: '6px', display: 'flex' }}><X size={18} /></button>
+          <h2 key={ink.key} className={ink.className} id={titleId} style={{ margin: 0, fontSize: '17px' }}><span style={{ display: 'block' }}>{T.title}</span></h2>
+          <button type="button" aria-label={chrome(lang, 'close')} onClick={onClose} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: '6px', display: 'flex' }}><X size={18} /></button>
         </div>
+        <PopupLangs lang={lang} setLang={setLang} />
         <div style={{ padding: '4px 20px 20px', overflowY: 'auto' }}>
-          <p style={h}>1. The price you type is what the customer pays</p>
-          <p style={para}>GST is already inside it. Nothing is added on top at the counter or online. The bill shows how much of the price is GST.</p>
-
-          <p style={h}>2. Which GST</p>
-          <div style={row}><span>Saree, fabric, dress material</span><b>5% at any price</b></div>
-          <div style={row}><span>Stitched piece (kurti, blouse, lehenga, kids wear) priced ₹2,625 or less</span><b>5%</b></div>
-          <div style={{ ...row, borderBottom: 'none' }}><span>Stitched piece priced above ₹2,625</span><b>18%</b></div>
-          <p style={para}>The bill checks <b>each piece</b>, after any discount: three kurtis at ₹2,000 are 5% each. A set sold as one item (lehenga + choli + dupatta) counts as one piece.</p>
-
-          <p style={h}>3. Try a price</p>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13.5px' }}>
-            Price on the tag ₹
-            <input className="input-field" inputMode="decimal" aria-label="Price on the tag" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))} style={{ width: '120px' }} />
-          </label>
-          {ok ? (
-            <div data-gst-help-calc style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', marginTop: '10px' }}>
-              <div style={{ border: '1px solid var(--border-light)', borderRadius: '10px', padding: '10px 12px' }}>
-                <div style={{ fontWeight: 700, fontSize: '13px', marginBottom: '4px' }}>As a saree or fabric (5%)</div>
-                <div style={row}><span>Customer pays</span><b>{rupee(p)}</b></div>
-                <div style={row}><span>GST</span><span>{rupee(saree.gst)}</span></div>
-                <div style={{ ...row, borderBottom: 'none' }}><span>You keep</span><b>{rupee(saree.keep)}</b></div>
-              </div>
-              <div style={{ border: '1px solid var(--border-light)', borderRadius: '10px', padding: '10px 12px' }}>
-                <div style={{ fontWeight: 700, fontSize: '13px', marginBottom: '4px' }}>As a stitched piece ({sRate}%)</div>
-                <div style={row}><span>Customer pays</span><b>{rupee(p)}</b></div>
-                <div style={row}><span>GST</span><span>{rupee(stitched.gst)}</span></div>
-                <div style={{ ...row, borderBottom: 'none' }}><span>You keep</span><b>{rupee(stitched.keep)}</b></div>
-              </div>
-            </div>
-          ) : <p style={{ ...para, marginTop: '8px' }}>Type a price to see the split.</p>}
-          {trap && <p role="note" style={{ margin: '10px 0 0', padding: '9px 12px', borderRadius: '8px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.35)', fontSize: '13px', lineHeight: 1.5 }}>{trap}</p>}
-
-          <p style={h}>4. Want to keep a certain amount?</p>
-          <p style={para}>Multiply what you want to keep: × 1.05 for 5%, × 1.18 for 18%. To keep ₹2,000 on a saree, type ₹2,100. To keep ₹3,000 on a stitched lehenga, type ₹3,540.</p>
-
-          <p style={h}>5. The ₹2,500 line for stitched pieces</p>
-          <div style={row}><span>Tag ₹2,600 → 5%</span><b>you keep ₹2,476</b></div>
-          <div style={row}><span>Tag ₹2,700 → 18%</span><b>you keep ₹2,288</b></div>
-          <div style={{ ...row, borderBottom: 'none' }}><span>Tag ₹2,950 → 18%</span><b>you keep ₹2,500</b></div>
-          <p style={para}>Between ₹2,626 and ₹2,949 you keep less than at ₹2,625. The app warns you when you type such a price.</p>
-
-          <p style={h}>6. A discount can change it</p>
-          <p style={para}>The bill looks at what one stitched piece sells for <b>after</b> its discounts. A lehenga at ₹2,700 is 18%; with ₹200 off it sells for ₹2,500 and is 5%. An offer on the whole bill is shared out over the items first. Sarees and fabric stay at 5%.</p>
-
-          <p style={h}>7. When does GST show on bills?</p>
-          <p style={para}>Only once your shop is set as <b>GST registered (Regular)</b> with its GSTIN, in Settings → Your shop → Name, logo and bill details. A shop that is not registered, or on the composition scheme, charges no GST on its bills.</p>
-          <p style={{ ...para, marginTop: '12px', fontSize: '12.5px' }}>This is general guidance. For a product you are unsure about, ask your accountant which GST applies.</p>
-          <p style={{ ...para, marginTop: '8px' }}><Link to="/help/settings/gst" onClick={onClose} data-gst-help-guide style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>Read the full guide: GST, simply</Link></p>
+          <div key={ink.key} className={ink.className}>
+            <PopupBlocks blocks={T.blocks} slots={{ calc }} kit={BOX_KIT} />
+            <p style={{ ...para, marginTop: '8px' }}><Link to={lang === 'en' ? '/help/settings/gst' : `/help/settings/gst?lang=${lang}`} onClick={onClose} data-gst-help-guide style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>{W.guide}</Link></p>
+          </div>
         </div>
       </div>
     </div>,

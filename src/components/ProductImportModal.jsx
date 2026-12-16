@@ -204,33 +204,8 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
             {/* Where each photo goes, written down (2 Dec 2026, owner: "write how it works or instructions for imgs
                 placement"). Every rule here is what the import and the upload step really do -- checked on sphl. */}
             <div style={{ marginTop: '8px' }}>
-              <HowItWorks title="Import products with photos" id="import-photos" label="How it works, with photos"
-                summary="One sheet for the products, one folder for their photos. Both go in together." guide="/help/products/import-products">
-                <HowItWorks.H>1. The sheet</HowItWorks.H>
-                <HowItWorks.P>One row for each colour and size. Rows of the same new product share a <b>ProductKey</b> you make up (like <b>kanchi-silk</b>). Press <b>Download template</b> to start from an example.</HowItWorks.P>
-                <HowItWorks.H>2. Name the photos in the Photos column</HowItWorks.H>
-                <HowItWorks.P>Type the photo file names, with commas between them: <b>kanchi-red-1.jpg, kanchi-red-2.jpg</b>. Capital or small letters do not matter. JPG, PNG and WebP photos work. A web link starting with <b>https://</b> works too.</HowItWorks.P>
-                <HowItWorks.H>3. Where each photo goes</HowItWorks.H>
-                <HowItWorks.Row k="Row with a colour" v="That colour, on every size of it" />
-                <HowItWorks.Row k="Product with no colours" v="The whole product, every size" />
-                <HowItWorks.Row k="The first photo" v="The main photo, when the product has none yet" />
-                <HowItWorks.Row k="The order you type" v="The order customers see" />
-                <HowItWorks.Row k="How many" v="Up to 10 names on a row, 20 photos for a colour" last />
-                <HowItWorks.P>Name a colour's photos once, on any one of its rows. You do not need to repeat them on every size.</HowItWorks.P>
-                <HowItWorks.H>4. Drop the sheet and the photo folder together</HowItWorks.H>
-                <HowItWorks.P>Or drop the sheet, then press <b>Add the photo folder</b>. The screen says how many of the named photos it found, and lists the missing ones. Missing photos never stop the import: add them later on the product's <b>Images</b> tab.</HowItWorks.P>
-                <HowItWorks.H>5. What happens to each photo</HowItWorks.H>
-                <HowItWorks.Row k="Big photo" v="Any size: made smaller before it goes up" />
-                <HowItWorks.Row k="Sideways phone photo" v="Turned the right way up" />
-                <HowItWorks.Row k="iPhone HEIC photo" v="Save it as JPEG first (on the iPhone: Settings > Camera > Formats > Most Compatible)" />
-                <HowItWorks.Row k="Not really a photo" v="Skipped, and named on the screen" />
-                <HowItWorks.Row k="Already added" v="Skipped. Importing again never adds a photo twice" />
-                <HowItWorks.Row k="Catalog views" v="Start by themselves for a new saree, lehenga, anarkali, sharara or kurti with colours, as on Add product" last />
-                <HowItWorks.H>6. Photos for products you already have</HowItWorks.H>
-                <HowItWorks.P>Drop the photos alone, with no sheet. Name each one by the product's SKU or product code: <b>KS-104.jpg</b>, or <b>KS-104-red-2.jpg</b> for the second photo of the red one. ScaleEzy shows which product each photo goes to before anything is uploaded. One it cannot match, you pick by hand.</HowItWorks.P>
-                <HowItWorks.H>7. To change products you already have</HowItWorks.H>
-                <HowItWorks.P>Press <b>Download your products to edit</b>, change prices or add photo names, and import the file back. An empty cell never erases anything. Cloth sold by the metre shows its price per metre.</HowItWorks.P>
-              </HowItWorks>
+              {/* Words in help/popups (every language). */}
+              <HowItWorks id="import-photos" popup="import-photos" label="How it works, with photos" guide="/help/products/import-products" />
             </div>
           </div>
           <button className="btn-icon" onClick={close} title="Close"><X size={18} /></button>

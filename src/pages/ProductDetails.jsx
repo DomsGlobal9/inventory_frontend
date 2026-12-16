@@ -308,7 +308,8 @@ export default function ProductDetails() {
                 <ImageOff size={15} />
                 <span className="pd-miss-long">{product.variantSummary.variantsWithoutImages} {product.variantSummary.variantsWithoutImages === 1 ? 'size or colour has' : 'sizes or colours have'} no photo</span>
               <span className="pd-miss-short">{product.variantSummary.variantsWithoutImages} without photo</span>
-                <b>Add photo</b>
+                {/* Only to someone who may add one (16 Dec 2026): the line still shows which colours lack a photo. */}
+                {canEdit && <b>Add photo</b>}
               </button>
             )}
             <PageHelp id="product" />

@@ -144,7 +144,9 @@ export default function SalesOrders() {
   const tickAll = () => setTicked(t => (allTicked ? t.filter(id => !orders.some(o => o.id === id)) : [...t, ...orders.map(o => o.id).filter(id => !t.includes(id))]));
 
 
-  // Every order the filters match, as an Excel file: built here, so nothing is stored anywhere.
+  // Every order the filters match, as an Excel file: built here, so nothing is stored anywhere. Only for whoever
+  // may see the shop's sales money (the Sales page, or taking payment at the counter); the server checks it too.
+  const seesSales = can('analytics:sales') || can('sales_order:counter_sale');
   const [exporting, setExporting] = useState(false);
   const exportExcel = async () => {
     setExporting(true);
@@ -225,15 +227,19 @@ export default function SalesOrders() {
         {!isLoading && !isError && summary && (
           <div className="pf-count-line">
             <span aria-live="polite" style={{ opacity: isFetching && !isFetchingNextPage ? 0.6 : 1 }}>
-              {summary.count} {summary.count === 1 ? 'order' : 'orders'} · {formatINRExact(summary.total)} in sales
+              {summary.count} {summary.count === 1 ? 'order' : 'orders'}
+              {/* The shop's sales money: only for whoever may see it (16 Dec 2026); the server leaves it out otherwise. */}
+              {summary.total !== undefined && <> · {formatINRExact(summary.total)} in sales</>}
               {summary.due > 0 && <> · <span style={{ color: 'rgb(245, 158, 11)' }}>{formatINRExact(summary.due)} due</span></>}
             </span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <SortMenu sort={sort} onChange={(s) => setParam({ sort: s === 'new' ? '' : s })} />
-              <button type="button" className="btn-secondary" onClick={exportExcel} disabled={exporting || !summary.count}
-                style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: 13 }}>
-                <FileOutput size={14} aria-hidden="true" />{exporting ? 'Preparing…' : 'Export to Excel'}
-              </button>
+              {seesSales && (
+                <button type="button" className="btn-secondary" onClick={exportExcel} disabled={exporting || !summary.count}
+                  style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: 13 }}>
+                  <FileOutput size={14} aria-hidden="true" />{exporting ? 'Preparing…' : 'Export to Excel'}
+                </button>
+              )}
             </span>
           </div>
         )}

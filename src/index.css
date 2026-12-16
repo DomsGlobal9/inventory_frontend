@@ -1852,15 +1852,17 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   background: color-mix(in srgb, var(--brand) 22%, var(--bg-card)); border: 1px solid var(--accent-primary); }
 /* transform only: the browser runs it off the main thread, so it stays smooth while the new script is laid out. */
 .hiw-bead.glide { transition: transform 300ms cubic-bezier(.16, 1, .3, 1); will-change: transform; }
-.hiw-ink > :not(ol):not(ul), .hiw-ink li { animation: hiw-ink 300ms cubic-bezier(.16, 1, .3, 1) both; }
-.hiw-ink > :nth-child(2), .hiw-ink li:nth-child(2) { animation-delay: 30ms; }
-.hiw-ink > :nth-child(3), .hiw-ink li:nth-child(3) { animation-delay: 60ms; }
-.hiw-ink > :nth-child(4), .hiw-ink li:nth-child(4) { animation-delay: 90ms; }
-.hiw-ink > :nth-child(5), .hiw-ink li:nth-child(5) { animation-delay: 120ms; }
-.hiw-ink > :nth-child(6), .hiw-ink li:nth-child(6) { animation-delay: 150ms; }
-.hiw-ink > :nth-child(7), .hiw-ink li:nth-child(7) { animation-delay: 180ms; }
-.hiw-ink > :nth-child(8), .hiw-ink li:nth-child(8) { animation-delay: 210ms; }
-.hiw-ink > :nth-child(n+9), .hiw-ink li:nth-child(n+9) { animation-delay: 240ms; }
+/* --hiw-ink-base: on opening the writing starts once the box has grown in. */
+.hiw-ink-open { --hiw-ink-base: 140ms; }
+.hiw-ink > :not(ol):not(ul), .hiw-ink li { animation: hiw-ink 300ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--hiw-ink-base, 0ms); }
+.hiw-ink > :nth-child(2), .hiw-ink li:nth-child(2) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 30ms); }
+.hiw-ink > :nth-child(3), .hiw-ink li:nth-child(3) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 60ms); }
+.hiw-ink > :nth-child(4), .hiw-ink li:nth-child(4) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 90ms); }
+.hiw-ink > :nth-child(5), .hiw-ink li:nth-child(5) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 120ms); }
+.hiw-ink > :nth-child(6), .hiw-ink li:nth-child(6) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 150ms); }
+.hiw-ink > :nth-child(7), .hiw-ink li:nth-child(7) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 180ms); }
+.hiw-ink > :nth-child(8), .hiw-ink li:nth-child(8) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 210ms); }
+.hiw-ink > :nth-child(n+9), .hiw-ink li:nth-child(n+9) { animation-delay: calc(var(--hiw-ink-base, 0ms) + 240ms); }
 /* The clip reaches 24px to the left: a list's bullet sits outside its line, and must not stay clipped away after. */
 @keyframes hiw-ink {
   from { opacity: 0; clip-path: inset(0 100% 0 -24px); transform: translateX(-4px); }
@@ -1890,14 +1892,28 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .hiw-ok { background: var(--brand-solid); color: var(--brand-on-solid); border: none; border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
 @media (max-width: 600px) {
   .hiw-scrim { align-items: flex-end; padding: 0; }
-  .hiw-box { max-width: none; border-radius: 16px 16px 0 0; max-height: 88vh; border-bottom: none; animation: hiw-up 200ms ease-out; }
+  .hiw-box { max-width: none; border-radius: 16px 16px 0 0; max-height: 88vh; border-bottom: none; }
   .hiw-grip { display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--border-light); margin: 8px auto 0; position: absolute; left: 50%; transform: translateX(-50%); }
   .hiw-box { position: relative; }
   .hiw-head { padding-top: 20px; }
   .hiw-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
-@keyframes hiw-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .hiw-box { animation: none; } }
+/* Opening and closing (16 Dec 2026, owner: "add animation for help popups also while opening"): the box grows out
+   of the button that opened it (--hiw-fx/--hiw-fy: from its centre to the button's, set by usePop) while the page
+   behind dims; the words then write themselves in. Closing shrinks it back into the button, faster. A phone's sheet
+   rises from the bottom edge instead, and sinks back. Reduced motion: fades only. */
+/* (The box's own rules sit after "Popups as sheets" below: that app-wide rule must not win on a laptop.) */
+.hiw-fade-scrim { animation: hiw-fade 200ms ease-out both; }
+.hiw-fade-scrim.closing { animation: hiw-fade-out 150ms ease-in both; }
+@keyframes hiw-pop-in {
+  from { opacity: 0; transform: translate(var(--hiw-fx, 0px), var(--hiw-fy, 0px)) scale(.3); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hiw-pop-out { to { opacity: 0; transform: translate(var(--hiw-fx, 0px), var(--hiw-fy, 0px)) scale(.3); } }
+@keyframes hiw-fade-out { to { opacity: 0; } }
+@keyframes hiw-down { to { translate: 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .hiw-fade-scrim, .hiw-fade-scrim.closing { animation: none; } }
 
 /* A page's title and its "How it works" button: one line on a laptop (the title's own words may wrap, the button stays
    beside it), wrapping under the title only on a phone, where long titles fill the line. 30 Nov 2026. */
@@ -2263,6 +2279,17 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 }
 @media (min-width: 601px) {
   :is([aria-modal="true"], [data-sheet]):not([data-no-sheet]) { animation: sheet-pop 180ms ease-out both; }
+}
+/* "How it works" pop-ups (16 Dec 2026, owner: "add animation for help popups also while opening"): on a laptop they
+   grow out of the button that opened them and shrink back into it; on a phone they rise as a sheet like every popup
+   (the rule above) and sink back down. After the rules above on purpose: same weight, later wins. */
+@media (min-width: 601px) {
+  .hiw-pop-wait[aria-modal="true"] { animation: none; opacity: 0; }   /* measured before it is ever drawn */
+  .hiw-pop[aria-modal="true"] { animation: hiw-pop-in 300ms cubic-bezier(.16, 1, .3, 1) both; transform-origin: center; }
+  .hiw-pop.closing[aria-modal="true"] { animation: hiw-pop-out 150ms cubic-bezier(.7, 0, .84, 0) both; pointer-events: none; }
+}
+@media (max-width: 600px) {
+  .hiw-pop.closing[aria-modal="true"] { animation: hiw-down 150ms cubic-bezier(.7, 0, .84, 0) both; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   :is([aria-modal="true"], [data-sheet]), .sheet-nudge { animation: none !important; }

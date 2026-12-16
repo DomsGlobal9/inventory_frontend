@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { HelpCircle, X, BookOpen } from 'lucide-react';
@@ -26,20 +26,53 @@ import { usePopupWords, PopupBlocks } from '../../help/popups';
  * `id` names the button and the pop-up (data-how-it-works / data-how-it-works-dialog) for the robots.
  */
 export default function HowItWorks({ title, id, label = 'How it works', summary, icon: Icon, steps, good, guide, localize, popup, flags, slots, children }) {
-  const [open, setOpen] = useState(false);
+  const [from, setFrom] = useState(null);   // where it was opened from; null = closed
   return (
     <>
-      <button type="button" data-how-it-works={id} onClick={() => setOpen(true)} className="hiw-btn" aria-label={label}>
+      <button type="button" data-how-it-works={id} onClick={(e) => setFrom(centreOf(e.currentTarget))} className="hiw-btn" aria-label={label}>
         <HelpCircle size={14} aria-hidden="true" /> <span className="hiw-label">{label}</span>
       </button>
-      {open && (
+      {from && (
         <Dialog title={title} id={id} summary={summary} Icon={Icon} steps={steps} good={good} guide={guide} localize={localize}
-          popup={popup} flags={flags} slots={slots} onClose={() => setOpen(false)}>
+          popup={popup} flags={flags} slots={slots} from={from} onClose={() => setFrom(null)}>
           {children}
         </Dialog>
       )}
     </>
   );
+}
+
+/** The middle of the button that opens a pop-up: it grows out of there, and shrinks back into it. */
+export const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+
+/**
+ * Opening and closing that flow (16 Dec 2026, owner: "add animation for help popups also while opening"): the box
+ * grows out of the button that opened it while the page behind dims (a sheet slides up on a phone), then the words
+ * write themselves in; closing shrinks it back into the button. `close` plays the way out, then calls onClose.
+ * The pop-up's box takes `className={'... ' + pop.boxClass}`, its backdrop `pop.scrimClass`.
+ */
+export function usePop(boxRef, from, onClose) {
+  const [closing, setClosing] = useState(false);
+  // The grow starts only once the button's place is known: the browser fixes an animation's var() values when it
+  // starts, so starting first and measuring after made it grow from the middle. Both happen before the first paint.
+  const [armed, setArmed] = useState(false);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (box && from) {
+      const r = box.getBoundingClientRect();   // where it lands: its centre does not move while it grows
+      box.style.setProperty('--hiw-fx', `${Math.round(from.x - (r.left + r.width / 2))}px`);
+      box.style.setProperty('--hiw-fy', `${Math.round(from.y - (r.top + r.height / 2))}px`);
+    }
+    setArmed(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const latest = useRef(onClose);
+  latest.current = onClose;
+  const close = useCallback(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { latest.current(); return; }
+    setClosing(true);
+    setTimeout(() => latest.current(), 150);
+  }, []);
+  return { close, closing, boxClass: !armed ? 'hiw-pop-wait' : closing ? 'hiw-pop closing' : 'hiw-pop', scrimClass: closing ? 'hiw-fade-scrim closing' : 'hiw-fade-scrim' };
 }
 
 /**
@@ -75,13 +108,14 @@ export function PopupLangs({ lang, setLang }) {
 /**
  * The words "write themselves in" after a language change: each line of the pop-up is revealed left to right, one
  * after another. `useInk(lang)` gives the key and class for the text that should play it: a new key per language makes
- * React draw that text afresh, which starts the CSS reveal. Nothing plays on opening, only after the first change.
+ * React draw that text afresh, which starts the CSS reveal. On opening it plays too, starting once the box has grown
+ * in (hiw-ink-open), so opening and changing language move the same way.
  */
 export function useInk(lang) {
   const opened = useRef(lang);
   const changed = useRef(false);
   if (lang !== opened.current) changed.current = true;   // only ever turns on
-  return changed.current ? { key: `ink-${lang}`, className: 'hiw-ink' } : { key: 'ink', className: '' };
+  return changed.current ? { key: `ink-${lang}`, className: 'hiw-ink' } : { key: 'ink', className: 'hiw-ink hiw-ink-open' };
 }
 
 const KIT = {
@@ -90,9 +124,10 @@ const KIT = {
   Row: ({ k, v, last }) => <HowItWorks.Row k={k} v={v} last={last} />
 };
 
-function Dialog({ title: titleIn, id, summary: summaryIn, Icon, steps, good, guide, localize, popup, flags, slots, onClose, children }) {
+function Dialog({ title: titleIn, id, summary: summaryIn, Icon, steps, good, guide, localize, popup, flags, slots, from, onClose, children }) {
   const titleId = useId();
-  const ref = useDialog(true, { onClose });
+  const ref = useDialog(true, { onClose: () => pop.close() });   // Escape plays the way out too
+  const pop = usePop(ref, from, onClose);
   const [lang, setLang] = useHelpLang();
   const own = usePopupWords(popup, lang);
   const title = own?.title ?? titleIn;
@@ -118,8 +153,8 @@ function Dialog({ title: titleIn, id, summary: summaryIn, Icon, steps, good, gui
   const guideTo = guide && lang !== 'en' ? `${guide}${guide.includes('?') ? '&' : '?'}lang=${lang}` : guide;
   const ink = useInk(lang);
   return createPortal(
-    <div className="hiw-scrim" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-how-it-works-dialog={id} className="hiw-box" lang={lang}>
+    <div className={`hiw-scrim ${pop.scrimClass}`} onClick={(e) => { if (e.target === e.currentTarget) pop.close(); }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} data-how-it-works-dialog={id} className={`hiw-box ${pop.boxClass}`} lang={lang}>
         <span className="hiw-grip" aria-hidden="true" />
         <div className="hiw-head">
           {Icon && <span className="hiw-icon" aria-hidden="true"><Icon size={17} /></span>}
@@ -127,7 +162,7 @@ function Dialog({ title: titleIn, id, summary: summaryIn, Icon, steps, good, gui
             <h2 id={titleId} className="hiw-title">{T.title}</h2>
             {T.summary && <p className="hiw-summary">{T.summary}</p>}
           </div>
-          <button type="button" aria-label={chrome(lang, 'close')} onClick={onClose} className="hiw-x"><X size={18} /></button>
+          <button type="button" aria-label={chrome(lang, 'close')} onClick={pop.close} className="hiw-x"><X size={18} /></button>
         </div>
         <PopupLangs lang={lang} setLang={setLang} />
         <div className="hiw-body">
@@ -158,7 +193,7 @@ function Dialog({ title: titleIn, id, summary: summaryIn, Icon, steps, good, gui
           {guide
             ? <Link to={guideTo} className="hiw-guide" onClick={onClose}><BookOpen size={14} aria-hidden="true" /> {chrome(lang, 'guide')}</Link>
             : <span />}
-          <button type="button" className="hiw-ok" onClick={onClose}>{chrome(lang, 'ok')}</button>
+          <button type="button" className="hiw-ok" onClick={pop.close}>{chrome(lang, 'ok')}</button>
         </div>
       </div>
     </div>,

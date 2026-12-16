@@ -1861,9 +1861,10 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .hiw-ink > :nth-child(7), .hiw-ink li:nth-child(7) { animation-delay: 180ms; }
 .hiw-ink > :nth-child(8), .hiw-ink li:nth-child(8) { animation-delay: 210ms; }
 .hiw-ink > :nth-child(n+9), .hiw-ink li:nth-child(n+9) { animation-delay: 240ms; }
+/* The clip reaches 24px to the left: a list's bullet sits outside its line, and must not stay clipped away after. */
 @keyframes hiw-ink {
-  from { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateX(-4px); }
-  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+  from { opacity: 0; clip-path: inset(0 100% 0 -24px); transform: translateX(-4px); }
+  to { opacity: 1; clip-path: inset(0 0 0 -24px); transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hiw-bead.glide { transition: none; }

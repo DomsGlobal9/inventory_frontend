@@ -71,7 +71,7 @@ GST is optional. The till takes everything about it from Inventory, so you set i
   - GST registered (Regular) with a GSTIN saved: a **tax invoice**, with CGST and SGST.
   - Composition scheme with a GSTIN saved: a **Bill of Supply**, with no GST on it.
   - No GSTIN saved, or not registered: a **plain receipt**, with no GST. This is fine; nothing is held up.
-- **The GST rate of each item** comes from the product in Inventory when the till refreshes its items. An item with no rate still sells. In a GST registered shop it is billed at 0% and the till shows a quiet note, so you can add the rate later.
+- **The GST rate of each item** comes from the product in Inventory when the till refreshes its items. An item with no rate still sells. In a GST registered shop it is billed at 0% and the till shows a quiet note, so you can add the rate later. **Stitched clothes** are worked out for each piece after its discounts, exactly as in Inventory: 5% when one piece is ₹2,500 or less before GST, 18% above. See [GST, simply](/help/settings/gst).
 - **The shop's name, address, phone, GSTIN and logo** on the bill come from the same settings page.
 - **A business customer with a GSTIN**: the bill shows *Bill to* with their name, GSTIN and address. Inventory keeps those on the order and on the customer, if the customer has none saved.
 - **A bill of ₹50,000 or more to a customer without a GSTIN**: the till asks for their name and address. It never stops the sale if they are not given. When they are, the bill shows *Bill to* with them, and so does its receipt in Inventory.

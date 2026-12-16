@@ -5,7 +5,7 @@ for: Owners, admins and inventory managers
 minutes: 3
 app: /settings
 appLabel: Settings
-keywords: catalog catalogue configuration sizes colours colors shades dress type material fabric design craft category product type list dropdown add new disable
+keywords: catalog catalogue configuration fabric details kind types border types dori types weaving pallu zari zari colour saree types ready-made sizes colours colors shades dress type material fabric design craft category product type list dropdown add new disable
 ---
 
 When you add a product you choose its category, dress type, fabric, sizes and colours from lists. Your shop starts with ready-made lists. Here you can add your own entries, rename them, or switch off the ones you never use.
@@ -61,6 +61,16 @@ Click an entry to open it.
 - **Delete** shows only when no product uses the entry. It cannot be undone.
 
 ![Edit Silk. The line about how many products use it is marked 1 and the Disable button is marked 2.](5-in-use.webp "Press Cancel to close without changes.")
+
+## 6. Fabric lists (shops that sell fabric)
+
+A shop that sells fabric also sees **Fabric details** in the lists: **Kind types**, **Weaving**, **Border widths**, **Pallu**, **Zari** and **Zari colours**. Its **Fabrics**, **Saree types**, **Borders**, **Patterns**, **Craft / work**, **Occasions** and **Blouse** lists also come filled in with ready-made words.
+
+- **Kind types** are grouped by kind: the types of a **Border** (Temple, Korvai, Ganga-Jamuna...), of a **Dori** (Latkan, Potli...), and so on. When you add one, choose what it is a type of.
+- **Saree types** are grouped by state.
+- A word you already had is not added twice: your own *Silk* stands for Pure silk.
+- A ready-made word, with a small lock, cannot be deleted. **Disable** the ones you never use. **Enable** brings them back.
+- Your boutique app uses the same lists.
 
 :::warning Categories and sizes
 Products can only be saved in the categories **WOMEN**, **MEN**, **KIDS** and **UNISEX**. Do not add new categories. A size you add here shows under **Generate Variants** on a product page, but the **Add Product** screen may not show it for Women, Men or Kids, because those categories have their own size lists.

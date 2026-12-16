@@ -26,6 +26,7 @@ import BoutiquePanel, { useBoutiqueLink } from '../components/settings/BoutiqueP
 import BoxSizesPanel from '../components/logistics/BoxSizesPanel';
 import LogisticsSwitch from '../components/logistics/LogisticsSwitch';
 import { useLogistics } from '../hooks/useShippingDesk';
+import { useFabrics } from '../hooks/useFabrics';
 import { holdsEverything } from '../lib/authority';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
@@ -93,13 +94,22 @@ const CATALOG_TABS = [
   { id: 'BLOUSE', label: 'Blouse', icon: Tag, description: 'Whether a saree comes with a blouse piece or a stitched blouse' },
   { id: 'CATEGORY', label: 'Categories', icon: Grid, description: 'High-level product categories (e.g., WOMEN)' },
   { id: 'PRODUCT_TYPE', label: 'Product types', icon: ShoppingBag, description: 'Types of products (e.g., READY_TO_WEAR)' },
+  // Fabric details (16 Dec 2026): only for a shop that sells fabric. Ready-made words come filled in; add your own,
+  // rename any, disable the ones you never use.
+  { id: 'KIND_TYPE', label: 'Kind types', icon: Layers, description: 'The sort of each kind: a Border is Temple, Korvai, Ganga-Jamuna...; a Dori is Latkan, Potli...', fabricOnly: true },
+  { id: 'WEAVING', label: 'Weaving', icon: Grid, description: 'How it is woven: Handloom, Powerloom, Korvai, Ikat, Jamdani...', fabricOnly: true },
+  { id: 'BORDER_WIDTH', label: 'Border widths', icon: Grid, description: 'Thin, medium or broad border', fabricOnly: true },
+  { id: 'PALLU', label: 'Pallu', icon: Hexagon, description: 'Rich, running, contrast, self or zari pallu', fabricOnly: true },
+  { id: 'ZARI', label: 'Zari', icon: Hexagon, description: 'Pure, tested, half-fine or imitation zari', fabricOnly: true },
+  { id: 'ZARI_COLOUR', label: 'Zari colours', icon: Palette, description: 'Gold, silver, copper, antique', fabricOnly: true },
 ];
 
 /** The Catalogue page's column: the lists in three groups (the Settings home links to each group's first list). */
 const CATALOG_GROUPS = [
   { label: 'Sizes and colours', ids: ['SIZE', 'COLOR'] },
   { label: 'Describing products', ids: ['DRESS_TYPE', 'MATERIAL', 'DESIGN_TYPE', 'OCCASION', 'WEAVE', 'PATTERN', 'BORDER', 'BLOUSE'] },
-  { label: 'Categories', ids: ['CATEGORY', 'PRODUCT_TYPE'] }
+  { label: 'Categories', ids: ['CATEGORY', 'PRODUCT_TYPE'] },
+  { label: 'Fabric details', ids: ['KIND_TYPE', 'WEAVING', 'BORDER_WIDTH', 'PALLU', 'ZARI', 'ZARI_COLOUR'], fabricOnly: true }
 ];
 
 export default function Settings() {
@@ -129,7 +139,12 @@ export default function Settings() {
   const open = (section, nextPart) => setSearchParams(nextPart ? { section, part: nextPart } : { section });
   const back = () => setSearchParams({});
 
-  const activeCatalogTab = activeDomain === 'CATALOG' && CATALOG_TABS.some(t => t.id === part) ? part : 'SIZE';
+  // The fabric lists show only when the shop sells fabric (16 Dec 2026).
+  const { data: fabricSettings } = useFabrics();
+  const sellsFabric = fabricSettings?.fabricsOn === true;
+  const catalogTabs = CATALOG_TABS.filter(t => !t.fabricOnly || sellsFabric);
+  const catalogGroups = CATALOG_GROUPS.filter(g => !g.fabricOnly || sellsFabric);
+  const activeCatalogTab = activeDomain === 'CATALOG' && catalogTabs.some(t => t.id === part) ? part : 'SIZE';
 
   // Land on the part asked for. Sections fetch before they draw, so the element may not exist yet:
   // look for it for a few seconds, then stop looking.
@@ -218,11 +233,11 @@ export default function Settings() {
               `}</style>
               <div className="cat-layout">
                 <nav className="cat-nav" aria-label="Catalogue lists">
-                  {CATALOG_GROUPS.map(g => (
+                  {catalogGroups.map(g => (
                     <div key={g.label}>
                       <p className="cat-group">{g.label}</p>
                       {g.ids.map(id => {
-                        const tab = CATALOG_TABS.find(t => t.id === id);
+                        const tab = catalogTabs.find(t => t.id === id);
                         if (!tab) return null;
                         const Icon = tab.icon;
                         return (
@@ -238,7 +253,7 @@ export default function Settings() {
                 <div className="cat-pick">
                   <label className="input-label">Choose a list</label>
                   <Dropdown value={activeCatalogTab} onChange={(id) => id && open('CATALOG', id)}
-                    options={CATALOG_GROUPS.flatMap(g => g.ids).map(id => ({ value: id, label: CATALOG_TABS.find(t => t.id === id)?.label ?? id }))} />
+                    options={catalogGroups.flatMap(g => g.ids).map(id => ({ value: id, label: catalogTabs.find(t => t.id === id)?.label ?? id }))} />
                 </div>
                 <div style={{ minWidth: 0 }}>
                 {/* Catalog Manager Instance */}

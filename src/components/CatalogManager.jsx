@@ -6,9 +6,16 @@ import ConfirmModal from './ConfirmModal';
 import ColourField, { shadesOf } from './common/ColourField';
 import { useAuth } from '../context/AuthContext';
 import { useDialog } from '../hooks/useDialog';
+import { useFabrics } from '../hooks/useFabrics';
 
 export default function CatalogManager({ type }) {
   const { data: response, isLoading } = useCatalogItems();
+  // Kind types (16 Dec 2026) are kept per kind (the row's category): a Border's sorts, a Dori's sorts...
+  const { data: fabrics } = useFabrics();
+  const kindName = (k) => fabrics?.kinds?.find(x => x.key === k)?.label || String(k || '').replace(/_/g, ' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+  const categoryChoices = type === 'DRESS_TYPE'
+    ? [{ val: 'WOMEN', label: 'Women' }, { val: 'MEN', label: 'Men' }, { val: 'KIDS', label: 'Kids' }]
+    : type === 'KIND_TYPE' ? (fabrics?.kinds ?? []).filter(k => k.key !== 'OTHER').map(k => ({ val: k.key, label: k.label })) : null;
   // Every write route on this screen is guarded by `admin:catalog` server-side. Roles
   // without it (SALES, WAREHOUSE) were still shown Add New, and every chip was a live
   // edit button opening a modal whose Save/Disable/Delete could only ever 403 -- so the
@@ -34,6 +41,9 @@ export default function CatalogManager({ type }) {
   // #RGB and #RRGGBB, which is what a colour input and a hand-typed value both produce.
   const HEX_PATTERN = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
   const labelError = !formData.label.trim() ? 'Give it a name.' : '';
+  const kindError = type === 'KIND_TYPE' && !isEditing && !formData.category ? 'Choose what it is a type of.' : '';
+  // A ready-made fabric word (16 Dec 2026) is switched off, never deleted, so it can always come back.
+  const readyMade = Boolean(editingItem?.metadata?.readyMade);
   const hexError = type === 'COLOR' && !HEX_PATTERN.test(formData.hex.trim())
     ? 'Use a hex colour like #FF69B4.' : '';
   // The server refuses a bad shade hex outright rather than dropping it silently, so the
@@ -53,7 +63,7 @@ export default function CatalogManager({ type }) {
     : duplicateShade >= 0
       ? `Shade ${duplicateShade + 1} is the same colour as one above it. Change it or remove it.`
       : '';
-  const cannotSave = Boolean(labelError || hexError || shadeError);
+  const cannotSave = Boolean(labelError || kindError || hexError || shadeError);
 
   const itemsList = Array.isArray(response?.data) ? response.data : (Array.isArray(response) ? response : []);
   const items = itemsList
@@ -156,6 +166,8 @@ export default function CatalogManager({ type }) {
       // mis-categorised dress type could never be moved back to uncategorised.
       payload.category = formData.category || null;
     }
+    // A kind type belongs to its kind; it is chosen when the word is added and not moved afterwards.
+    if (type === 'KIND_TYPE' && !isEditing) payload.category = formData.category;
 
     if (type === 'COLOR') {
       // A blank name is sent as no name, not as "". The server then chooses one -- see
@@ -237,6 +249,12 @@ export default function CatalogManager({ type }) {
       case 'BLOUSE': return { label: 'e.g. Readymade blouse', value: 'e.g. READYMADE_BLOUSE' };
       case 'CATEGORY': return { label: 'e.g. Teens', value: 'e.g. TEENS' };
       case 'PRODUCT_TYPE': return { label: 'e.g. Custom Made', value: 'e.g. CUSTOM' };
+      case 'KIND_TYPE': return { label: 'e.g. Kuthu border', value: 'e.g. KUTHU' };
+      case 'WEAVING': return { label: 'e.g. Double ikat', value: 'e.g. DOUBLE_IKAT' };
+      case 'BORDER_WIDTH': return { label: 'e.g. Extra broad', value: 'e.g. EXTRA_BROAD' };
+      case 'PALLU': return { label: 'e.g. Peacock pallu', value: 'e.g. PEACOCK_PALLU' };
+      case 'ZARI': return { label: 'e.g. Gold-dipped', value: 'e.g. GOLD_DIPPED' };
+      case 'ZARI_COLOUR': return { label: 'e.g. Rose gold', value: 'e.g. ROSE_GOLD' };
       default: return { label: 'Label', value: 'Value' };
     }
   };
@@ -256,6 +274,12 @@ export default function CatalogManager({ type }) {
       case 'BLOUSE': return 'Blouse option';
       case 'CATEGORY': return 'Category';
       case 'PRODUCT_TYPE': return 'Product Type';
+      case 'KIND_TYPE': return 'Type';
+      case 'WEAVING': return 'Weaving';
+      case 'BORDER_WIDTH': return 'Border width';
+      case 'PALLU': return 'Pallu';
+      case 'ZARI': return 'Zari';
+      case 'ZARI_COLOUR': return 'Zari colour';
       default: return 'Item';
     }
   };
@@ -333,7 +357,21 @@ export default function CatalogManager({ type }) {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-start' }}>
-        {type === 'DRESS_TYPE' ? (
+        {(type === 'KIND_TYPE' || (type === 'WEAVE' && items.some(i => i.metadata?.group))) ? (
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {[...new Set(items.map(i => (type === 'KIND_TYPE' ? i.category : i.metadata?.group) || ''))].sort((x, y) => (!x) - (!y) || (type === 'KIND_TYPE' ? kindName(x).localeCompare(kindName(y)) : x.localeCompare(y))).map(g => {
+              const these = items.filter(i => ((type === 'KIND_TYPE' ? i.category : i.metadata?.group) || '') === g);
+              return (
+                <div key={g || 'NONE'} data-catalog-group={g || 'none'} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <h4 style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', margin: 0 }}>
+                    {type === 'KIND_TYPE' ? kindName(g) : (g || 'Others')}
+                  </h4>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{these.map(renderChip)}</div>
+                </div>
+              );
+            })}
+          </div>
+        ) : type === 'DRESS_TYPE' ? (
           <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '24px' }}>
             {['WOMEN', 'MEN', 'KIDS', null].map(category => {
               const catItems = items.filter(i => (i.category || null) === category);
@@ -526,9 +564,9 @@ export default function CatalogManager({ type }) {
                 </div>
               )}
 
-              {type === 'DRESS_TYPE' && (
+              {categoryChoices && !(type === 'KIND_TYPE' && isEditing) && (
                 <div style={{ position: 'relative' }}>
-                  <label style={{ display: 'block', fontSize: '13px', marginBottom: '6px', color: 'var(--text-secondary)' }}>Category</label>
+                  <label style={{ display: 'block', fontSize: '13px', marginBottom: '6px', color: 'var(--text-secondary)' }}>{type === 'KIND_TYPE' ? 'A type of' : 'Category'}</label>
                   <div 
                     onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
                     style={{ 
@@ -539,10 +577,7 @@ export default function CatalogManager({ type }) {
                     }}
                   >
                     <span>
-                      {formData.category === 'WOMEN' ? 'Women' : 
-                       formData.category === 'MEN' ? 'Men' : 
-                       formData.category === 'KIDS' ? 'Kids' : 
-                       'Select Category...'}
+                      {categoryChoices.find(c => c.val === formData.category)?.label || (type === 'KIND_TYPE' ? 'Choose: Border, Dori, Lace...' : 'Select Category...')}
                     </span>
                     <ChevronDown size={18} style={{ color: 'var(--text-primary)' }} />
                   </div>
@@ -551,15 +586,10 @@ export default function CatalogManager({ type }) {
                     <div style={{
                       position: 'absolute', top: '100%', left: 0, right: 0, marginTop: '4px',
                       background: 'var(--bg-card)', border: '1px solid var(--border-light)',
-                      borderRadius: '8px', overflow: 'hidden', zIndex: 10,
+                      borderRadius: '8px', overflowY: 'auto', maxHeight: '260px', zIndex: 10,
                       boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
                     }}>
-                      {[
-                        { val: '', label: 'Select Category...' },
-                        { val: 'WOMEN', label: 'Women' },
-                        { val: 'MEN', label: 'Men' },
-                        { val: 'KIDS', label: 'Kids' }
-                      ].map(opt => (
+                      {(type === 'KIND_TYPE' ? categoryChoices : [{ val: '', label: 'Select Category...' }, ...categoryChoices]).map(opt => (
                         <div 
                           key={opt.val}
                           onClick={() => {
@@ -578,6 +608,7 @@ export default function CatalogManager({ type }) {
                       ))}
                     </div>
                   )}
+                  {showErrors && kindError && <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: 'rgb(220, 38, 38)' }}>{kindError}</p>}
                 </div>
               )}
 
@@ -593,11 +624,13 @@ export default function CatalogManager({ type }) {
                   background: editingItem?.usageCount > 0 ? 'rgba(245, 158, 11, 0.08)' : 'var(--bg-input)',
                   color: editingItem?.usageCount > 0 ? 'var(--text-primary)' : 'var(--text-secondary)'
                 }}>
-                  {editingItem?.usageCount > 0
+                  {editingItem?.usageCount > 0 || readyMade
                     ? <Lock size={15} style={{ flexShrink: 0, marginTop: '2px', color: 'rgb(180, 120, 10)' }} />
                     : <Check size={15} style={{ flexShrink: 0, marginTop: '2px' }} />}
-                  <span>
-                    {editingItem?.usageCount > 0 ? (
+                  <span data-ready-made-note={readyMade || undefined}>
+                    {readyMade ? (
+                      <>A ready-made word, so it cannot be deleted. Rename it if you call it something else, or disable it to take it out of the lists. You can enable it again any time.</>
+                    ) : editingItem?.usageCount > 0 ? (
                       <>
                         In use by <strong>{editingItem.usageCount}</strong>{' '}
                         {editingItem.usageCount === 1 ? 'product' : 'products'}.
@@ -642,7 +675,7 @@ export default function CatalogManager({ type }) {
                   {/* Only offered when it is actually possible. A permanently disabled button
                       is a question the screen refuses to answer; the reason is stated above
                       instead, where there is room to say what to do about it. */}
-                  {!(editingItem?.usageCount > 0) && (
+                  {!(editingItem?.usageCount > 0) && !readyMade && (
                     <button
                       onClick={handleDelete}
                       disabled={deleteMutation.isPending}

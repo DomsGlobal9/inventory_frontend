@@ -15,6 +15,7 @@ import { usePermission, canTakeReturn } from '../../hooks/usePermission';
  * amount IS whole, so an ordinary order looks exactly as it did.
  */
 import { formatINRExact } from '../../utils/formatUtils';
+import { qtyShown, isMeasured, pricePerUnit, unitOf, toBase, fromBase } from '../../lib/units';
 
 import PageLoader from '../../components/PageLoader';
 import ConfirmModal from '../../components/ConfirmModal';
@@ -92,6 +93,8 @@ export default function SalesOrderDetail() {
   // Undo a recorded payment is the account owner's alone (the server checks it too).
   const isOwner = holdsEverything({ permissions: myPermissions, roles: myRoles });
   const [dispatchQuantities, setDispatchQuantities] = useState({});
+  // Metres as typed ("2." on the way to "2.5"), per fabric line; the base amount above follows each valid one.
+  const [typedMetres, setTypedMetres] = useState({});
   // A shop on ScaleEzy Logistics sends orders out by picking and packing them (28 Oct), not from here.
   const logistics = useLogistics(can('dispatch:create'));
   const onLogistics = logistics.data?.on === true;
@@ -152,6 +155,15 @@ export default function SalesOrderDetail() {
   // page invited the user to ship the whole order a second time -- and the backend
   // rejected it with "Cannot dispatch N. Only M reserved remaining."
   const remainingQty = (item) => Math.max(0, (item.quantity || 0) - (item.fulfilledQty || 0));
+  /*
+   * Fabric is kept in centimetres and priced per centimetre (lib/units). Shown as people sell it: "3.50 m" at
+   * "₹450 / m". This page printed the stored figures -- "350" at "₹4.50" -- for a 3.5 m cut (17 Dec 2026, the walk).
+   */
+  const soldByOf = (item) => item.variant?.product?.soldBy;
+  const qtyOf = (item, n) => qtyShown(n ?? 0, soldByOf(item));
+  const unitPriceOf = (item, stored) => (isMeasured(soldByOf(item))
+    ? `${formatINRExact(pricePerUnit(stored, soldByOf(item)))} / ${unitOf(soldByOf(item)).per}`
+    : formatINRExact(Number(stored)));
 
   /*
    * What a line still holds back from sale. The server reads it off the live reservations
@@ -205,6 +217,7 @@ export default function SalesOrderDetail() {
       initialQs[item.id] = remainingQty(item);
     });
     setDispatchQuantities(initialQs);
+    setTypedMetres({});
     setShipHow({ method, courierId: null, trackingNumber: '' });
     setIsDispatching(true);
   };
@@ -295,14 +308,14 @@ export default function SalesOrderDetail() {
                       <td>
                         {item.variant?.product?.id ? <Link to={`/products/${item.variant.product.id}?tab=variants&variant=${item.variantId}`} style={{ color: 'var(--brand-ink)', textDecoration: 'none', fontWeight: 600 }}>{item.variant?.product?.title}</Link> : item.variant?.product?.title}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{item.quantity}</td>
+                      <td style={{ textAlign: 'right' }}>{qtyOf(item, item.quantity)}</td>
                       {order.status !== 'DRAFT' && (
                         <>
                           <td style={{ textAlign: 'right', color: 'var(--accent-warning)', fontWeight: '500' }}>
-                            {heldQty(item)}
+                            {qtyOf(item, heldQty(item))}
                           </td>
                           <td style={{ textAlign: 'right', color: 'var(--accent-success)', fontWeight: '500' }}>
-                            {item.fulfilledQty || 0}
+                            {qtyOf(item, item.fulfilledQty || 0)}
                           </td>
                         </>
                       )}
@@ -318,10 +331,10 @@ export default function SalesOrderDetail() {
                       <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>
                         {discountOf(item) > 0 && Number(item.listUnitPrice) !== Number(item.unitPrice) && (
                           <span style={{ textDecoration: 'line-through', opacity: 0.55, marginRight: '8px' }}>
-                            {formatINRExact(Number(item.listUnitPrice))}
+                            {unitPriceOf(item, item.listUnitPrice)}
                           </span>
                         )}
-                        {formatINRExact(Number(item.unitPrice))}
+                        {unitPriceOf(item, item.unitPrice)}
                       </td>
                       {anyDiscount && (
                         <td style={{ textAlign: 'right', color: discountOf(item) > 0 ? 'var(--accent-success)' : 'var(--text-secondary)' }}>
@@ -449,10 +462,10 @@ export default function SalesOrderDetail() {
                           <div style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{formatINRExact(Number(item.totalPrice))}</div>
                         </div>
                         <div style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
-                          <span>{item.quantity} × {formatINRExact(Number(item.unitPrice))}</span>
+                          <span>{qtyOf(item, item.quantity)} × {unitPriceOf(item, item.unitPrice)}</span>
                           {discountOf(item) > 0 && <span style={{ color: 'var(--accent-success)' }}>-{formatINRExact(discountOf(item))} off</span>}
-                          {order.status !== 'DRAFT' && <span style={{ color: 'var(--accent-warning)' }}>{heldQty(item)} reserved</span>}
-                          {order.status !== 'DRAFT' && <span style={{ color: 'var(--accent-success)' }}>{item.fulfilledQty || 0} dispatched</span>}
+                          {order.status !== 'DRAFT' && <span style={{ color: 'var(--accent-warning)' }}>{qtyOf(item, heldQty(item))} reserved</span>}
+                          {order.status !== 'DRAFT' && <span style={{ color: 'var(--accent-success)' }}>{qtyOf(item, item.fulfilledQty || 0)} dispatched</span>}
                         </div>
                       </div>
                     );
@@ -749,16 +762,35 @@ export default function SalesOrderDetail() {
                   <tr key={item.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                     <td style={{ padding: '12px 8px' }}>{item.variant?.sku}</td>
                     <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                      {remainingQty(item)}
+                      {qtyOf(item, remainingQty(item))}
                       {item.fulfilledQty > 0 && (
                         <span style={{ color: 'var(--text-secondary)', fontSize: '12px', marginLeft: '6px' }}>
-                          ({item.fulfilledQty} already sent)
+                          ({qtyOf(item, item.fulfilledQty)} already sent)
                         </span>
                       )}
                     </td>
                     <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                      <input 
-                        type="number" 
+                      {isMeasured(soldByOf(item)) ? (
+                        // Fabric: typed in metres ("2.5"), kept in centimetres like the rest of the order.
+                        <input
+                          type="text" inputMode="decimal"
+                          aria-label={`How many metres of ${item.variant?.sku || 'this item'} to send now`}
+                          disabled={remainingQty(item) === 0}
+                          className="input-field"
+                          style={{ width: '80px', textAlign: 'right', padding: '6px' }}
+                          value={typedMetres[item.id] ?? (dispatchQuantities[item.id] === undefined || dispatchQuantities[item.id] === '' ? '' : String(fromBase(dispatchQuantities[item.id], soldByOf(item))))}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            setTypedMetres({ ...typedMetres, [item.id]: v });
+                            if (v === '') { setDispatchQuantities({ ...dispatchQuantities, [item.id]: '' }); return; }
+                            const base = toBase(v, soldByOf(item));
+                            if (base == null) return;   // "2." on the way to "2.5": waits for the next key
+                            setDispatchQuantities({ ...dispatchQuantities, [item.id]: Math.min(base, remainingQty(item)) });
+                          }}
+                        />
+                      ) : (
+                      <input
+                        type="number"
                         aria-label={`How many of ${item.variant?.sku || 'this item'} to send now`}
                         min="0"
                         max={remainingQty(item)}
@@ -771,6 +803,7 @@ export default function SalesOrderDetail() {
                           setDispatchQuantities({ ...dispatchQuantities, [item.id]: e.target.value === '' ? '' : capped });
                         }}
                       />
+                      )}
                     </td>
                   </tr>
                 ))}

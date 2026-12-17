@@ -8,8 +8,10 @@ import usePhone from '../../hooks/usePhone';
  * one "More" button that opens them as big tiles in a sheet from the bottom, like All shelf tasks.
  *   items: [{ key, label, icon: Icon, onClick, disabled, hint, danger, className }]  (leave out the ones this person may not use)
  *   label: the phone button's word ("More", "Actions"). One action alone is shown as itself, never behind a sheet.
+ *   forName: what the button belongs to, when a page has one per row ("PRD-000001-RED-FREESIZE"), so each says whose it
+ *   is (17 Dec 2026, the whole-app walk: every Inventory row's button was "More · 3" to a screen reader).
  */
-export default function MoreActions({ items, title = 'More actions', buttonClass = 'btn-secondary', label = 'More' }) {
+export default function MoreActions({ items, title = 'More actions', buttonClass = 'btn-secondary', label = 'More', forName }) {
   const phone = usePhone();
   const [show, setShow] = React.useState(false);
   const list = items.filter(Boolean);
@@ -30,7 +32,8 @@ export default function MoreActions({ items, title = 'More actions', buttonClass
   }
   return (
     <>
-      <button type="button" className={`${buttonClass} ma-btn`} aria-haspopup="dialog" aria-expanded={show} onClick={() => setShow(true)}>
+      <button type="button" className={`${buttonClass} ma-btn`} aria-haspopup="dialog" aria-expanded={show} onClick={() => setShow(true)}
+        aria-label={forName ? `${label} for ${forName}` : undefined}>
         <MoreHorizontal size={16} /> {label} · {list.length}
       </button>
       {show && (

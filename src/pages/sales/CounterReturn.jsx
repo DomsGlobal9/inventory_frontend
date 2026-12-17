@@ -6,6 +6,7 @@ import { useLocationContext } from '../../contexts/LocationContext';
 import { useFindSales, useSaleForReturn, useReturnPreview, useCompleteCounterReturn } from '../../hooks/useCounterReturn';
 import { RETURN_REASONS } from '../../components/sales/labels';
 import { formatINRExact } from '../../utils/formatUtils';
+import { isMeasured, qtyShown, pricePerUnit, unitOf } from '../../lib/units';
 import Select from '../../components/common/Select';
 import { useGoBack } from '../../hooks/useGoBack';
 
@@ -50,6 +51,11 @@ function BillPicker({ onPick }) {
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }} aria-label="Bills">
           {found.data.map(s => {
             const left = s.lines.reduce((a, l) => a + l.canReturn, 0);
+            // Pieces and cloth apart: cloth is kept in centimetres, so adding them read "350 pieces can come back".
+            const piecesLeft = s.lines.filter(l => !isMeasured(l.soldBy)).reduce((a, l) => a + l.canReturn, 0);
+            const clothLeft = s.lines.filter(l => isMeasured(l.soldBy) && l.canReturn > 0);
+            const canText = [piecesLeft ? `${piecesLeft} piece${piecesLeft === 1 ? '' : 's'}` : null, ...clothLeft.map(l => qtyShown(l.canReturn, l.soldBy))].filter(Boolean).join(' and ');
+            const cutOnly = left === 0 && s.lines.some(l => l.cutNotTaken);
             return (
               <li key={s.id}>
                 <button type="button" onClick={() => onPick(s.id)} disabled={left === 0}
@@ -60,7 +66,7 @@ function BillPicker({ onPick }) {
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
                     {[s.customer?.name, s.customer?.phone, dateOf(s.createdAt), s.store].filter(Boolean).join(' · ')}
-                    {left === 0 ? ' · everything already came back' : ` · ${left} piece${left === 1 ? '' : 's'} can come back`}
+                    {left === 0 ? (cutOnly ? ' · cut cloth, not taken back' : ' · everything already came back') : ` · ${canText} can come back`}
                     {s.window?.over ? ` · ${s.daysAgo} days old` : ''}
                   </div>
                 </button>
@@ -197,13 +203,17 @@ export default function CounterReturn() {
               {s.lines.map(l => {
                 const n = qty[l.dispatchItemId] ?? 0;
                 const set = (v) => setQty(prev => ({ ...prev, [l.dispatchItemId]: Math.max(0, Math.min(l.canReturn, v)) }));
+                // Cloth comes back in its smallest cut (0.25 m unless the product says otherwise), never 1 cm a press.
+                const cloth = isMeasured(l.soldBy);
+                const step = cloth ? (l.minCut || 25) : 1;
+                const q = (v) => qtyShown(v, l.soldBy);
                 return (
                   <div key={l.dispatchItemId} style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 8, alignItems: 'center', padding: '8px 10px', borderRadius: 10, background: n ? 'var(--bg-hover)' : 'transparent', border: '1px solid var(--border-light)' }}>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 500 }}>{lineName(l)}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                        {l.sku} · paid {formatINRExact(l.paidEach)} each · bought {l.sold}
-                        {l.returned ? ` · ${l.returned} already back` : ''}{l.onOpenReturn ? ` · ${l.onOpenReturn} on an open return` : ''}
+                        {l.sku} · paid {cloth ? `${formatINRExact(pricePerUnit(l.paidEach, l.soldBy))} / ${unitOf(l.soldBy).per}` : `${formatINRExact(l.paidEach)} each`} · bought {q(l.sold)}
+                        {l.returned ? ` · ${q(l.returned)} already back` : ''}{l.onOpenReturn ? ` · ${q(l.onOpenReturn)} on an open return` : ''}
                       </div>
                       {n > 0 && (
                         <div role="radiogroup" aria-label={`Condition of ${lineName(l)}`} style={{ display: 'flex', gap: 6, marginTop: 6 }}>
@@ -215,11 +225,12 @@ export default function CounterReturn() {
                         </div>
                       )}
                     </div>
-                    {l.canReturn === 0 ? <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>All back</span> : (
+                    {l.cutNotTaken ? <span style={{ fontSize: 12, color: 'var(--text-secondary)', maxWidth: 150, textAlign: 'right' }}>Cut cloth: not taken back</span>
+                      : l.canReturn === 0 ? <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>All back</span> : (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <button type="button" className="btn-icon" aria-label={`One less ${lineName(l)}`} disabled={n === 0} onClick={() => set(n - 1)}><Minus size={14} /></button>
-                        <span aria-live="polite" style={{ minWidth: 42, textAlign: 'center' }}>{n} / {l.canReturn}</span>
-                        <button type="button" className="btn-icon" aria-label={`One more ${lineName(l)}`} disabled={n >= l.canReturn} onClick={() => set(n + 1)}><Plus size={14} /></button>
+                        <button type="button" className="btn-icon" aria-label={cloth ? `${q(step)} less ${lineName(l)}` : `One less ${lineName(l)}`} disabled={n === 0} onClick={() => set(n - step)}><Minus size={14} /></button>
+                        <span aria-live="polite" style={{ minWidth: 42, textAlign: 'center' }}>{q(n)} / {q(l.canReturn)}</span>
+                        <button type="button" className="btn-icon" aria-label={cloth ? `${q(step)} more ${lineName(l)}` : `One more ${lineName(l)}`} disabled={n >= l.canReturn} onClick={() => set(n + step)}><Plus size={14} /></button>
                       </div>
                     )}
                   </div>

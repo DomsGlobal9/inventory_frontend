@@ -255,7 +255,7 @@ export default function InventoryOverview() {
                       {/* On a phone each card showed five named buttons in three rows; there the less used three are
                           one "More" (9 Dec). On a computer: the same five icons as before. */}
                       {phone ? (
-                        <MoreActions title={variant.productTitle ?? variant.sku ?? 'This item'} items={[
+                        <MoreActions title={variant.productTitle ?? variant.sku ?? 'This item'} forName={variant.sku} items={[
                           can('inventory:adjust') && { key: 'adjust', label: 'Adjust Stock', icon: Settings2, onClick: () => setModalState({ type: 'ADJUST', variant }), hint: 'Set it to what you counted' },
                           can('inventory:transfer') && { key: 'move', label: 'Move to another location', icon: ArrowLeftRight, onClick: () => setModalState({ type: 'MOVE', variant }), hint: 'To another store or the godown' },
                           { key: 'ledger', label: 'View Ledger', icon: History, onClick: () => navigate(`/inventory/ledger?variantId=${variant.variantId}`), hint: 'Every piece in and out' }

@@ -106,9 +106,10 @@ export default function GeneralInfo() {
             onCancel={() => navigate('/products')}
           />
           <div>
-            <label className="input-label">Product Name</label>
-            <input 
-              type="text" 
+            <label className="input-label" htmlFor="gi-name">Product Name</label>
+            <input
+              id="gi-name"
+              type="text"
               className="input-field" 
               placeholder={isFabric ? 'e.g. Kanchi silk, maroon' : 'e.g. Emerald Satin Evening Gown'}
               value={productData.title}
@@ -233,9 +234,10 @@ export default function GeneralInfo() {
           </div>}
           
           <div>
-            <label className="input-label">Brand / Collection</label>
-            <input 
-              type="text" 
+            <label className="input-label" htmlFor="gi-brand">Brand / Collection</label>
+            <input
+              id="gi-brand"
+              type="text"
               className="input-field" 
               placeholder="e.g. Heritage 2024"
               value={productData.brand}

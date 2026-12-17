@@ -10,6 +10,7 @@ import TickWarning from '../common/TickWarning';
 import PageHelp from '../common/PageHelp';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
+import usePhone from '../../hooks/usePhone';
 import { useWhatsAppOverview } from '../../hooks/useWhatsApp';
 import { useLoyaltySettings } from '../../hooks/useLoyalty';
 
@@ -90,6 +91,7 @@ export default function OnlineShopSettings() {
    * tab asks first, and changing the store at the top asks first.
    */
   const [savedSnap, setSavedSnap] = useState(null);
+  const phone = usePhone();
   useEffect(() => { if (form && savedSnap === null) setSavedSnap(JSON.stringify(form)); }, [form, savedSnap]);
   const dirty = !!form && savedSnap !== null && JSON.stringify(form) !== savedSnap;
   useEffect(() => {
@@ -559,7 +561,9 @@ export default function OnlineShopSettings() {
 
       <div style={{
         display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '20px',
-        ...(dirty ? { position: 'sticky', bottom: 0, zIndex: 5, padding: '12px 16px', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-dropdown)' } : {})
+        // On a phone the page's layout clips overflow, so a sticky row never stuck: it is fixed to the screen instead.
+        ...(dirty ? { zIndex: 50, padding: '12px 16px', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-dropdown)',
+          ...(phone ? { position: 'fixed', left: 12, right: 12, bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', marginBottom: 0 } : { position: 'sticky', bottom: 0 }) } : {})
       }}>
         <button id="os-save" className="btn-primary" disabled={!shop.slug || save.isPending} onClick={() => {
           const snap = JSON.stringify(form);

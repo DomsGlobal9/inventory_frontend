@@ -22,6 +22,7 @@ export default function GeneralInfo() {
   const { productData, updateProductData } = useProduct();
   const { dressByCategory, designTypes, materials, productTypes, categories } = useCatalogData();
   const { data: branding } = useBranding();
+  const chargesGst = branding?.gstRegistration === 'REGULAR' && !!String(branding?.gstNumber ?? '').trim();
 
   const PRODUCT_TYPES_LABELS = productTypes.map(p => p.label ?? p);
   const unstitchedLabel = PRODUCT_TYPES_LABELS.find(t => /unstitched/i.test(t)) ?? null;
@@ -41,6 +42,8 @@ export default function GeneralInfo() {
   // Fabric is not a garment: no dress type, no stitching choice, no clothing tax slab, not a service.
   React.useEffect(() => {
     if (!isFabric) return;
+    // Fabric by the metre is 5% (as a saree is), chosen when nothing is.
+    if ((productData.taxRateBps === '' || productData.taxRateBps == null) && !productData.taxSlabbed) updateProductData('taxRateBps', '500');
     if (productData.dressType) updateProductData('dressType', '');
     if (productData.taxSlabbed) updateProductData('taxSlabbed', false);
     if (productData.isService) updateProductData('isService', false);
@@ -63,6 +66,13 @@ export default function GeneralInfo() {
     if (unstitchedLabel && /^saree$/i.test(String(val).trim())) {
       updateProductData('productType', unstitchedLabel);
     }
+    /*
+     * A saree's GST is not a choice: fabric, 5% at any price. Chosen with the dress type when nothing is chosen yet
+     * (17 Dec 2026, the whole-app walk): it used to show "Saree or fabric" without choosing it, so every saree was saved
+     * "GST: Not set" and, once the shop registered, billed with no tax at all. Still changeable; harmless for a shop not
+     * registered, whose bills carry no GST.
+     */
+    if (/^saree$/i.test(String(val).trim()) && (productData.taxRateBps === '' || productData.taxRateBps == null) && !productData.taxSlabbed) updateProductData('taxRateBps', '500');
   };
 
   /*
@@ -244,8 +254,9 @@ export default function GeneralInfo() {
             */}
           <div className="mobile-col" style={{ display: 'flex', gap: '24px' }}>
             <div style={{ flex: 1 }}>
-              <label className="input-label">HSN code</label>
+              <label className="input-label" htmlFor="gi-hsn">HSN code</label>
               <input
+                id="gi-hsn"
                 type="text"
                 className="input-field"
                 placeholder="4, 6 or 8 digits"
@@ -319,6 +330,18 @@ export default function GeneralInfo() {
             // Fabric and services have none; a product saved before is left as it was.
             if (!isFabric && !productData.isService && !productData.id && !String(productData.dressType ?? '').trim()) {
               toast.error('Choose the dress type, like Saree or Kurti, before continuing.');
+              return;
+            }
+            // A shop whose bills carry GST needs each product's GST: without it the bill says no tax.
+            if (chargesGst && !productData.id && (productData.taxRateBps === '' || productData.taxRateBps == null) && !productData.taxSlabbed) {
+              toast.error('Choose its GST before continuing, like Saree or fabric. Your bills carry GST.');
+              return;
+            }
+            // And its HSN code: a line with no HSN carries no GST on the bill at all (pricing/freezeTax.ts), so a
+            // registered shop's ₹11,250 saree went down as ₹0 tax (17 Dec 2026, the whole-app walk).
+            if (chargesGst && !productData.id && !String(productData.hsnCode ?? '').trim()) {
+              toast.error('Add its HSN code before continuing: silk sarees are usually 5007, cotton 5208. Without it the bill carries no GST.', { duration: 8000 });
+              document.getElementById('gi-hsn')?.focus();
               return;
             }
             navigate('/add/measurements');

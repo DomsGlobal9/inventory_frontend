@@ -1,4 +1,5 @@
-import { gstPriceTrap } from '../components/products/GstHelp';
+import { gstPriceTrap, stitchedRate, splitOf } from '../components/products/GstHelp';
+import { useBranding } from '../hooks/useBranding';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ArrowLeft, Check, Plus, Package } from 'lucide-react';
@@ -111,6 +112,9 @@ export default function Measurements() {
   const [fill, setFill] = useState('');
   const [lastColour, setLastColour] = useState(null); // the colour tapped last: its shades show under the colours
   const [gstKept, setGstKept] = useState(null);   // the price the shop said to keep when asked about GST
+  // Whether this shop's bills carry GST: registered (Regular) with a GSTIN, as the server decides (registrationInForce).
+  const { data: branding } = useBranding();
+  const chargesGst = branding?.gstRegistration === 'REGULAR' && !!String(branding?.gstNumber ?? '').trim();
   const { sizesFor, colors: COLORS_PALETTE } = useCatalogData();
 
   // Which chart and which sizes this product should be offered, from the category chosen on
@@ -217,6 +221,16 @@ export default function Measurements() {
   // Chosen shades stand beside the plain colours, so everything picked is seen in one place.
   const shadesPicked = picked.filter(code => !COLORS_PALETTE.some(c => c.code === code));
   const price = Number(productData.price), cost = Number(productData.costPrice);
+  /*
+   * What the shop keeps is the price WITHOUT the GST inside it, less what it paid (17 Dec 2026, the whole-app walk: a
+   * registered shop's ₹10,500 saree said "You keep ₹2,500" -- ₹500 of it is the government's; the Day Book already
+   * counts profit without GST). Only for a shop that charges GST, and only once the product's GST is chosen.
+   */
+  const gstRate = !chargesGst || !(price > 0) ? null
+    : productData.taxSlabbed ? stitchedRate(price)
+    : (productData.taxRateBps === '' || productData.taxRateBps == null) ? null : Number(productData.taxRateBps) / 100;
+  const gstInside = gstRate ? splitOf(price, gstRate).gst : 0;
+  const keepEach = Math.round((price - gstInside - cost) * 100) / 100;
   const priceWrong = (measured && productData.price !== '' && productData.price != null && priceProblem(productData.price, selling.soldBy))
     || (hasPartPaise(productData.price) ? PAISA_MESSAGE : null);
   const amount = (v) => (measured ? Number(String(v || 0).replace(',', '.')) || 0 : parseInt(v || 0, 10) || 0);
@@ -284,7 +298,7 @@ export default function Measurements() {
             {priceWrong || hasPartPaise(productData.costPrice)
               ? <p role="alert" className="ms-bad">{priceWrong || PAISA_MESSAGE}</p>
               : <p className="ms-hint">{cost > 0 && price > 0
-                ? (price > cost ? <>You keep <b>₹{(Math.round((price - cost) * 100) / 100).toLocaleString('en-IN')}</b> on each{measured ? ` ${unit.one}` : ''}</> : 'You sell it for no more than you paid')
+                ? (keepEach > 0 ? <>You keep <b>₹{keepEach.toLocaleString('en-IN')}</b> on each{measured ? ` ${unit.one}` : ''}{gstInside > 0 ? <>, after ₹{gstInside.toLocaleString('en-IN')} GST ({gstRate}%)</> : null}</> : gstInside > 0 && price > cost ? `After the ₹${gstInside.toLocaleString('en-IN')} GST inside the price, you keep nothing on it` : 'You sell it for no more than you paid')
                 : 'What you pay is optional. It shows your profit.'}</p>}
             <div className="ms-supplier"><span id="ms-supplier">Supplier <small>Optional</small></span>
               {/* This Select builds its list from <option> CHILDREN and hands onChange a mock event, not a bare value. */}

@@ -84,7 +84,7 @@ function PhotoChoice({ colour, chosen, onChoose, isSaree, extras, onToggleExtra 
   );
 }
 
-export default function CatalogPhotosCard({ productId, dressType, variants, images, onChanged, again = null, onAgainClose }) {
+export default function CatalogPhotosCard({ productId, dressType, variants, images, onChanged, again = null, onAgainClose, onAddDressType }) {
   const category = useMemo(() => resolveTryOnCategory(dressType), [dressType]);
   const isSaree = category === 'SAREE';
   const phone = useMediaQuery('(max-width: 640px)');
@@ -210,6 +210,22 @@ export default function CatalogPhotosCard({ productId, dressType, variants, imag
   ];
 
   const news = active.length > 0 || colours.some(noteOf);
+  // No dress type at all: the studio cannot tell a saree from a shirt, so it cannot start. This card used to vanish
+  // without a word, which read as "the three views never started" (owner, 17 Dec 2026, a live saree saved without
+  // one). Say what is missing and open the box that fixes it. A dress type the studio does not make stays silent.
+  if (!category && !String(dressType ?? '').trim() && canMake && colours.length > 0 && onAddDressType) {
+    return (
+      <section className="cp" aria-label="Catalog photos">
+        <div className="cp-head">
+          <div>
+            <h3>Catalog photos</h3>
+            <p>This product has no dress type, so its photos on a model cannot be made. Choose one, like Saree or Kurti, and they can start.</p>
+          </div>
+          <button type="button" className="btn-secondary" onClick={onAddDressType}>Add the dress type</button>
+        </div>
+      </section>
+    );
+  }
   if (!category || colours.length === 0 || (!canMake && !news)) return null;
 
   const makeColours = () => ask(

@@ -660,7 +660,7 @@ export default function ProductDetails() {
             )}
 
             {activeTab === 'images' && (
-              <ImageGallery productId={product.id} dressType={product.dressType} />
+              <ImageGallery productId={product.id} dressType={product.dressType} onAddDressType={canEdit ? startEditing : undefined} />
             )}
 
             {activeTab === 'inventory' && canSeeStock && (

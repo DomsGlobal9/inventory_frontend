@@ -44,7 +44,7 @@ const wordFor = (image) => (image.generated ? VIEW_WORD[image.view] : SLOT_WORD[
 const describeVariant = (v) =>
   [v.colorName, v.size].filter(Boolean).join(' · ') || v.sku;
 
-export default function ImageGallery({ productId, dressType }) {
+export default function ImageGallery({ productId, dressType, onAddDressType }) {
   // Shopify is named only to a shop with a Shopify store connected (owner, 10 Dec 2026).
   const onShopify = !!useProductShopify(productId).data;
   const { can } = usePermission();
@@ -503,6 +503,7 @@ export default function ImageGallery({ productId, dressType }) {
             onChanged={refetch}
             again={again}
             onAgainClose={() => setAgain(null)}
+            onAddDressType={onAddDressType}
           />
         )}
         {isError ? <LoadFailed what="images" error={error} onRetry={refetch} /> : groups.map(group => (

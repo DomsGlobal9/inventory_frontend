@@ -314,6 +314,13 @@ export default function GeneralInfo() {
               toast.error('Choose a product category before continuing.');
               return;
             }
+            // A garment needs its dress type: it decides the GST and the photos on a model, which cannot be made
+            // without one. A live saree went through with none, and its views never started (owner, 17 Dec 2026).
+            // Fabric and services have none; a product saved before is left as it was.
+            if (!isFabric && !productData.isService && !productData.id && !String(productData.dressType ?? '').trim()) {
+              toast.error('Choose the dress type, like Saree or Kurti, before continuing.');
+              return;
+            }
             navigate('/add/measurements');
           }}
         >

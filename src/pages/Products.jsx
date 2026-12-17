@@ -561,7 +561,9 @@ export default function Products() {
                   <td>{product.dressType || product.category}</td>
                   <td>{product.variantSummary?.variantCount || 0}</td>
                   <td style={{ color: product.variantSummary?.lowStockVariants > 0 ? 'var(--accent-danger)' : 'inherit', fontWeight: '500' }}>
-                    {isMeasured(product.soldBy) ? formatQty(product.variantSummary?.totalUnits || 0, product.soldBy) : (product.variantSummary?.totalUnits || 0)}
+                    {/* A service keeps no stock: "Service", not a 0 that reads as sold out (17 Dec 2026, the walk). */}
+                    {product.isService ? <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>Service</span>
+                      : isMeasured(product.soldBy) ? formatQty(product.variantSummary?.totalUnits || 0, product.soldBy) : (product.variantSummary?.totalUnits || 0)}
                   </td>
                   <td style={{ fontWeight: '500', whiteSpace: 'nowrap' }}>{isMeasured(product.soldBy) ? formatPrice(product.basePrice, product.soldBy) : formatRupees(product.basePrice)}</td>
                   <td>

@@ -129,7 +129,9 @@ export default function Measurements() {
   // back out if the user backs up and switches to a sized dress type.
   const isSaree = productData.dressType?.toLowerCase() === 'saree';
   // Cloth sold by the metre has no sizes either: each colour is one fabric, its stock in metres (PLAN-onboarding-setup.md).
-  const oneSize = isSaree || measured || isFabric;
+  // A service (fall and pico, stitching) has no sizes either: "Pick at least one size" stopped it being added at all
+  // (17 Dec 2026, the whole-app walk).
+  const oneSize = isSaree || measured || isFabric || !!productData.isService;
   useEffect(() => {
     if (oneSize && productData.selectedSizes.join() !== FREE_SIZE) {
       updateProductData('selectedSizes', [FREE_SIZE]);
@@ -314,7 +316,7 @@ export default function Measurements() {
             <section>
               <div className="ms-h"><h2>Sizes</h2>{!oneSize && <button type="button" className="ms-link" onClick={() => setSheet('chart')}>Size chart</button>}</div>
               {oneSize
-                ? <p className="ms-one"><b>{FREE_SIZE}</b> {measured ? 'Cloth has no sizes' : 'A saree is one size'}</p>
+                ? <p className="ms-one"><b>{FREE_SIZE}</b> {measured ? 'Cloth has no sizes' : productData.isService ? 'A service has no sizes' : 'A saree is one size'}</p>
                 : (
                   <div className="ms-sizes" role="group" aria-label="Sizes">
                     {SIZES.map(size => {

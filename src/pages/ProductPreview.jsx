@@ -166,7 +166,8 @@ export default function ProductPreview() {
     ...(fabricHere ? [] : [{ label: 'Choose a size', to: '/add/measurements', done: productData.selectedSizes.length > 0 }]),
     { label: 'Choose a colour', to: '/add/measurements', done: productData.selectedColors.length > 0 },
     { label: 'Set the price', to: '/add/measurements', done: Number(productData.price) > 0 },
-    { label: 'Add a photo', to: '/add/upload', done: hasPhotos },
+    // A service (fall and pico) is work, not a piece on a shelf: no photo needed to sell it (17 Dec 2026, the walk).
+    ...(productData.isService ? [] : [{ label: 'Add a photo', to: '/add/upload', done: hasPhotos }]),
   ];
   const canPublish = checklist.every(item => item.done);
 
@@ -686,7 +687,7 @@ export default function ProductPreview() {
   const cost = Number(productData.costPrice || 0);
   const oneSize = productData.selectedSizes.length <= 1;
   const facts = [
-    { label: 'Type', value: fabricHere ? (kindLabel ?? 'Fabric or material') : measuredHere ? 'Unstitched' : productData.productType },
+    { label: 'Type', value: productData.isService ? 'Service' : fabricHere ? (kindLabel ?? 'Fabric or material') : measuredHere ? 'Unstitched' : productData.productType },
     ...(fabricHere ? [] : [{ label: 'Dress type', value: productData.dressType }]),
     { label: 'Fabric', value: productData.fabric },
     { label: 'Design', value: productData.craft },
@@ -781,7 +782,7 @@ export default function ProductPreview() {
 
             <div className="pv-sec">
               <div className="pv-h"><h3>Stock</h3>{edit('/add/measurements', 'prices and stock')}</div>
-              {productData.selectedColors.length === 0 ? <p className="pv-sub">No colours chosen yet.</p> : (
+              {productData.isService ? <p className="pv-sub">A service keeps no stock.</p> : productData.selectedColors.length === 0 ? <p className="pv-sub">No colours chosen yet.</p> : (
                 <dl className="pv-rows">
                   {productData.selectedColors.map(code => {
                     const info = getColorInfo(code);

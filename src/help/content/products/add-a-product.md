@@ -23,7 +23,7 @@ Adding a product has three steps: **General Information**, **Measurements** (pri
 2. [[2]] Choose the **Product Category**, for example WOMEN.
 3. [[3]] Choose the **Dress Type**, for example Saree. The list changes with the category.
 4. **Craft / work**, **Fabric**, **More about it**, **Product Description** and **Brand / Collection** are optional. They help customers find the item on your website. A shop that sells fabric also fills in **Fabric details** there (weaving, zari, pallu, saree and blouse lengths, Silk Mark and Handloom Mark numbers), and picks a **Type** under the kind: a Border can be Temple, Korvai, Ganga-Jamuna and more.
-5. **GST**: choose **Saree or fabric** for a saree or cloth (5%), or **Stitched garment** for stitched clothes (5% when one piece is ₹2,500 or less, 18% above). For anything else choose **Other** and pick the rate. Type the **HSN code** if you know it. Not sure? Ask your accountant; you can change it later. For a service such as fall & pico, blouse stitching or alteration, also tick **This is a service (no stock)** and type its SAC code in the HSN box. It sells at the POS till for its price, and no stock is ever counted for it, so it never shows as out of stock.
+5. **GST**: choose **Saree or fabric** for a saree or cloth (5%), or **Stitched garment** for stitched clothes (5% when one piece is ₹2,500 or less, 18% above). For anything else choose **Other** and pick the rate. Type the **HSN code** if you know it. Not sure? Ask your accountant; you can change it later.
 6. Click [[4]] **Continue**.
 
 ![General Information. The name box is marked 1, the category 2, the dress type 3 and the Continue button 4.](2-general-information.webp "Only the name and the category are needed to go on.")

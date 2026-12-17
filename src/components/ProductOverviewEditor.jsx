@@ -3,7 +3,6 @@ import Dropdown from './Dropdown';
 import { useCatalogData } from '../hooks/useCatalogConfig';
 import { useFabrics } from '../hooks/useFabrics';
 import { detailsToForm, detailsToPayload, fieldsFor, lengthProblem } from './products/fabricFields';
-import ServiceHelp from './products/ServiceHelp';
 import { gstPriceTrap } from './products/GstHelp';
 import GstChoice from './products/GstChoice';
 import React, { useEffect, useState } from 'react';
@@ -199,24 +198,14 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
             onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
           />
         </div>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-            <label className="input-label" style={{ margin: 0 }}>Service</label>
-            <ServiceHelp />
+        {/* No service tick on Inventory's screens (owner, 17 Dec 2026): services are the boutique's, made through our
+            server by CRM-B. One that exists says so, and saving leaves it a service. */}
+        {product.isService && (
+          <div>
+            <span className="input-label" style={{ margin: 0 }}>Service</span>
+            <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>A service from your boutique: it keeps no stock.</p>
           </div>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            <input type="checkbox" checked={form.isService}
-              onChange={(e) => setForm((f) => ({ ...f, isService: e.target.checked }))} />
-            This is a service (no stock)
-          </label>
-          <TickWarning show={!!form.isService && !product.isService}>
-            {form.dressType ? <><b>{form.dressType}</b> is a product you sell from stock, so this is probably not what you want. </> : null}
-            Saving this stops counting stock for it: it leaves Inventory, and stock added to it is not recorded. Use it only for work you charge for, like fall &amp; pico or stitching.
-          </TickWarning>
-          <TickWarning show={!form.isService && !!product.isService}>
-            Saving this makes it a product with stock again: it shows in Inventory with 0 in stock until you add some.
-          </TickWarning>
-        </div>
+        )}
       </div>
 
       <h4 style={{ margin: '28px 0 12px', fontSize: '14px', color: 'var(--text-secondary)' }}>Price</h4>

@@ -1,8 +1,6 @@
 import MoreDetails from '../components/products/MoreDetails';
-import ServiceHelp from '../components/products/ServiceHelp';
 import GstChoice from '../components/products/GstChoice';
 import React from 'react';
-import ConfirmModal from '../components/ConfirmModal';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -17,7 +15,6 @@ import { useFabrics } from '../hooks/useFabrics';
 
 
 export default function GeneralInfo() {
-  const [askService, setAskService] = React.useState(false);
   const navigate = useNavigate();
   const { productData, updateProductData } = useProduct();
   const { dressByCategory, designTypes, materials, productTypes, categories } = useCatalogData();
@@ -278,23 +275,9 @@ export default function GeneralInfo() {
 
           {isFabric ? (
             <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-secondary)' }}>Fabric is usually 5% GST. Cotton and silk fabric HSN codes start with 52 and 50.</p>
-          ) : <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-            <input
-                type="checkbox"
-                checked={productData.isService}
-                onChange={(e) => (e.target.checked ? setAskService(true) : updateProductData('isService', false))}
-              />
-              This is a service (no stock)
-            </label>
-            <ServiceHelp />
-            </div>
-            {/* Asked in a popup (owner, 10 Dec): a saree once became a service by an accidental tick, and its stock was dropped. */}
-            <ConfirmModal isOpen={askService} onClose={() => setAskService(false)} onConfirm={() => { updateProductData('isService', true); setAskService(false); }}
-              title="Is this a service?" confirmText="Yes, a service"
-              message={`${productData.dressType ? `${productData.dressType} is usually sold from stock. ` : ''}A service keeps no stock and does not show in Inventory. Use it for work you charge for, like fall and pico or stitching, with its SAC code in the HSN box.`} />
-          </div>}
+          ) : null}
+          {/* No "This is a service" tick here any more (owner, 17 Dec 2026): services (fall and pico, stitching) are the
+              boutique's, made through our server by CRM-B, never on Inventory's screens. The server side stays. */}
         </div>
       </div>
       

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { useDialog } from '../../hooks/useDialog';
 import toast from 'react-hot-toast';
 import { ArrowRight, Search, Trash2, X, Plus, Loader2 } from 'lucide-react';
 import { api } from '../../lib/api';
@@ -46,14 +47,10 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState('');
   const [newLoc, setNewLoc] = useState(null); // { name, type, code, codeTouched, error, saving }
-  const box = useRef(null);
-
-  // Escape closes; nothing is lost that was not saved anyway.
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !saving) onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, saving]);
+  // Escape closes (nothing is lost that was not saved anyway), and since 17 Dec 2026 (the whole-app walk) the shared
+  // dialog behaviour too: the cursor starts in the scan box, so a scanner works the moment the window opens; Tab stays
+  // inside; the cursor goes back to the button that opened it. It used to stay on the page behind.
+  const box = useDialog(true, { onClose, canClose: !saving, initialFocus: 'input[placeholder^="Scan or type"]' });
 
   /** The From store's stock matching the words typed (code, barcode or name), only what is there. */
   const search = async (text, limit = 8) => {

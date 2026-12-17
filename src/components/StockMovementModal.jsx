@@ -55,11 +55,11 @@ export default function StockMovementModal({ isOpen, onClose, productId }) {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="glass-panel" 
+          className="glass-panel" role="dialog" aria-modal="true" aria-label="Stock movement"
           style={{ width: '480px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '32px', position: 'relative' }}
         >
-          <button 
-            onClick={onClose} 
+          <button type="button" aria-label="Close"
+            onClick={onClose}
             style={{ position: 'absolute', top: '24px', right: '24px', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}
           >
             <X size={20} />

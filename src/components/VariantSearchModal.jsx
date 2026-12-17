@@ -134,6 +134,7 @@ export default function VariantSearchModal({ isOpen, onClose, onSelect, supplier
           initial={{ scale: 0.95, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.95, opacity: 0, y: 20 }}
+          role="dialog" aria-modal="true" aria-label="Find an item"
           style={{
             backgroundColor: 'var(--bg-card)', borderRadius: '12px',
             width: '100%', maxWidth: '600px', border: '1px solid var(--border-light)',
@@ -143,7 +144,7 @@ export default function VariantSearchModal({ isOpen, onClose, onSelect, supplier
         >
           {/* Header */}
           <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', position: 'relative' }}>
-            <button 
+            <button type="button" aria-label="Close"
               onClick={onClose}
               className="btn-icon"
               style={{ position: 'absolute', top: '24px', right: '24px' }}

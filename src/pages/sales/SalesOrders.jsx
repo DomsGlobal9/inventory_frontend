@@ -136,7 +136,9 @@ export default function SalesOrders() {
 
   // Orders ticked for Print labels / Mark delivered (components/sales/OrdersBulkBar), in the order ticked. Only for a shop
   // that ships itself: ScaleEzy Logistics prints its own labels and reports deliveries (owner 9 Dec).
-  const logistics = useLogistics(can('sales_order:view'));
+  // Asked only by whoever may send goods out (what the server wants for it): a salesperson's Orders page asked too and
+  // was refused every time (found by the whole-app walk, 17 Dec 2026). Without it nobody can tick orders here anyway.
+  const logistics = useLogistics(can('dispatch:create'));
   const mayTick = logistics.isSuccess && logistics.data?.on !== true;
   const [ticked, setTicked] = useState([]);
   const tick = (id) => setTicked(t => (t.includes(id) ? t.filter(x => x !== id) : [...t, id]));

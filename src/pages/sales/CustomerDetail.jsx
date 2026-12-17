@@ -391,7 +391,7 @@ export default function CustomerDetail() {
           }}
           onClick={(e) => { if (e.target === e.currentTarget) setReturnModalOpen(false); }}
         >
-          <div
+          <div role="dialog" aria-modal="true" aria-label="Book in a return"
             style={{
               backgroundColor: 'var(--bg-card)', borderRadius: '12px',
               width: '100%', maxWidth: '440px', border: '1px solid var(--border-light)',
@@ -405,7 +405,7 @@ export default function CustomerDetail() {
                 <Undo2 size={20} />
               </div>
               <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)' }}>Book in a return</h2>
-              <button
+              <button type="button" aria-label="Close"
                 onClick={() => setReturnModalOpen(false)}
                 className="btn-icon"
                 style={{ position: 'absolute', top: '18px', right: '18px' }}

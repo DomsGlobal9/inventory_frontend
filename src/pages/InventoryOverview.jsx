@@ -241,12 +241,14 @@ export default function InventoryOverview() {
                   <td className="phone-actions">
                     <div className="inv-row-actions" style={{ display: 'flex', gap: '4px', justifyContent: 'center' }}>
                       {can('inventory:receive') && (
-                        <button title="Receive Stock" className="btn-icon" onClick={() => setModalState({ type: 'IN', variant })}>
+                        // Named for their row, like Move (17 Dec 2026, the whole-app walk): a screen reader said "Receive Stock"
+                        // on every row with nothing to say which piece it was.
+                        <button type="button" title="Receive Stock" aria-label={`Receive stock of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'IN', variant })}>
                           <Plus size={16} />
                         </button>
                       )}
                       {can('inventory:adjust') && (
-                        <button title="Issue Stock" className="btn-icon" onClick={() => setModalState({ type: 'OUT', variant })}>
+                        <button type="button" title="Issue Stock" aria-label={`Take stock out of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'OUT', variant })}>
                           <Minus size={16} />
                         </button>
                       )}
@@ -260,16 +262,16 @@ export default function InventoryOverview() {
                         ]} />
                       ) : (<>
                       {can('inventory:adjust') && (
-                        <button title="Adjust Stock" className="btn-icon" onClick={() => setModalState({ type: 'ADJUST', variant })}>
+                        <button type="button" title="Adjust Stock" aria-label={`Adjust the stock of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'ADJUST', variant })}>
                           <Settings2 size={16} />
                         </button>
                       )}
                       {can('inventory:transfer') && (
-                        <button title="Move to another location" aria-label={`Move ${variant.sku} to another location`} className="btn-icon" onClick={() => setModalState({ type: 'MOVE', variant })}>
+                        <button type="button" title="Move to another location" aria-label={`Move ${variant.sku} to another location`} className="btn-icon" onClick={() => setModalState({ type: 'MOVE', variant })}>
                           <ArrowLeftRight size={16} />
                         </button>
                       )}
-                      <button title="View Ledger" className="btn-icon" onClick={() => navigate(`/inventory/ledger?variantId=${variant.variantId}`)}>
+                      <button type="button" title="View Ledger" aria-label={`Stock history of ${variant.sku}`} className="btn-icon" onClick={() => navigate(`/inventory/ledger?variantId=${variant.variantId}`)}>
                         <History size={16} />
                       </button>
                       </>)}

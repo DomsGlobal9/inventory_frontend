@@ -712,6 +712,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
             {isNew ? (
               <div>
                 <Select
+                  aria-label="Supplier"
                   className="input-field"
                   value={formData.supplierId}
                   onChange={e => setFormData({...formData, supplierId: e.target.value})}
@@ -740,6 +741,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
             {isNew ? (
               <div>
                 <Select
+                  aria-label="Deliver to"
                   className="input-field"
                   value={formData.locationId}
                   onChange={e => setFormData({ ...formData, locationId: e.target.value })}
@@ -755,6 +757,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
             ) : deliverToDraft !== null ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <Select
+                  aria-label="Deliver to"
                   className="input-field"
                   value={deliverToDraft}
                   onChange={e => setDeliverToDraft(e.target.value)}
@@ -917,6 +920,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                         <td style={{ padding: '16px 0', textAlign: 'right' }}>
                           {item.receivedQty < item.orderedQty ? (
                             <input
+                              aria-label={`How many ${item.sku ?? item.variant?.sku ?? 'of this item'} arrived now`}
                               type="number"
                               min="0"
                               max={item.orderedQty - item.receivedQty}

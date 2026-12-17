@@ -1,5 +1,6 @@
 import PageHelp from '../components/common/PageHelp';
 import { backdropClose } from '../lib/sheet';
+import { useDialog } from '../hooks/useDialog';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../lib/formGuard';
@@ -23,6 +24,8 @@ export default function Suppliers() {
   // ?new=1 (the Dashboard's + Supplier) opens the form at once; the address is then tidied.
   const [linkParams, setLinkParams] = useSearchParams();
   const [showAddModal, setShowAddModal] = useState(() => linkParams.get('new') === '1');
+  // A real dialog (17 Dec 2026, the whole-app walk): the cursor starts in Company Name, Tab stays inside, Escape closes.
+  const dialogRef = useDialog(showAddModal, { onClose: () => setShowAddModal(false), canClose: !createSupplier.isPending, initialFocus: '#sup-name' });
   React.useEffect(() => { if (linkParams.get('new')) setLinkParams(p => { p.delete('new'); return p; }, { replace: true }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [newSupplier, setNewSupplier] = useState({ name: '', email: '', phone: '', address: '' });
 
@@ -177,14 +180,14 @@ export default function Suppliers() {
             style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}
             onClick={(e) => backdropClose(e, () => setShowAddModal(false))}
           >
-            <motion.div data-sheet role="dialog" aria-modal="true" aria-label="Add supplier"
+            <motion.div ref={dialogRef} tabIndex={-1} data-sheet role="dialog" aria-modal="true" aria-label="Add supplier"
               initial={{ scale: 0.95, opacity: 0 }} 
               animate={{ scale: 1, opacity: 1 }} 
               exit={{ scale: 0.95, opacity: 0 }}
               className="glass-panel"
               style={{ width: '100%', maxWidth: '400px', padding: '24px', position: 'relative' }}
             >
-              <button 
+              <button type="button" aria-label="Close"
                 onClick={() => setShowAddModal(false)}
                 style={{ position: 'absolute', top: '24px', right: '24px', color: 'var(--text-muted)' }}
               >
@@ -195,8 +198,9 @@ export default function Suppliers() {
               
               <form onSubmit={handleAddSupplier} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} noValidate>
                 <div>
-                  <label className="input-label">Company Name *</label>
+                  <label className="input-label" htmlFor="sup-name">Company Name *</label>
                   <input
+                    id="sup-name"
                     required
                     type="text"
                     className="input-field"
@@ -205,8 +209,9 @@ export default function Suppliers() {
                   />
                 </div>
                 <div>
-                  <label className="input-label">Email</label>
+                  <label className="input-label" htmlFor="sup-email">Email</label>
                   <input
+                    id="sup-email"
                     type="email"
                     className="input-field"
                     value={newSupplier.email}
@@ -214,8 +219,9 @@ export default function Suppliers() {
                   />
                 </div>
                 <div>
-                  <label className="input-label">Phone</label>
+                  <label className="input-label" htmlFor="sup-phone">Phone</label>
                   <input
+                    id="sup-phone"
                     type="tel"
                     className="input-field"
                     value={newSupplier.phone}
@@ -224,8 +230,9 @@ export default function Suppliers() {
                   />
                 </div>
                 <div>
-                  <label className="input-label">Address</label>
+                  <label className="input-label" htmlFor="sup-address">Address</label>
                   <textarea
+                    id="sup-address"
                     className="input-field"
                     rows="3"
                     style={{ resize: 'none' }}

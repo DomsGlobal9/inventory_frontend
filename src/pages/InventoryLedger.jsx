@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { useGoBack } from '../hooks/useGoBack';
 import { qtyShown } from '../lib/units';
 import PageHelp from '../components/common/PageHelp';
+import { reasonWords } from '../lib/stockReasons';
 
 export default function InventoryLedger() {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export default function InventoryLedger() {
   };
 
   const getReasonBadge = (reason) => {
-    return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(255, 255, 255, 0.05)', color: 'var(--text-secondary)' }}>{reason?.replace(/_/g, ' ')}</span>;
+    return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(255, 255, 255, 0.05)', color: 'var(--text-secondary)' }}>{reasonWords(reason)}</span>;
   };
 
   const getTypeBadge = (type) => {
@@ -125,7 +126,12 @@ export default function InventoryLedger() {
                     </div>
                   </td>
                   <td>{getTypeBadge(tx.type)}</td>
-                  <td>{getReasonBadge(tx.reason)}</td>
+                  {/* The note typed with the movement ("torn at the pallu") was saved and never shown anywhere
+                      (17 Dec 2026, the whole-app walk). It is the one line that says why, so it sits under the reason. */}
+                  <td>
+                    {getReasonBadge(tx.reason)}
+                    {tx.notes && <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-secondary)', maxWidth: 260, overflowWrap: 'anywhere' }}>{tx.notes}</p>}
+                  </td>
                   <td style={{ textAlign: 'right', fontWeight: '600', color: tx.quantity > 0 ? 'var(--accent-success)' : tx.quantity < 0 ? 'var(--accent-danger)' : 'inherit' }}>
                     {qtyShown(tx.quantity, tx.variant?.product?.soldBy, { signed: true })}
                   </td>
@@ -135,7 +141,7 @@ export default function InventoryLedger() {
                   <td>
                     {tx.referenceType && tx.referenceId ? (
                       <div>
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tx.referenceType}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{reasonWords(tx.referenceType)}</span>
                         <p style={{ margin: 0, fontSize: '14px' }}>{tx.referenceId}</p>
                       </div>
                     ) : (

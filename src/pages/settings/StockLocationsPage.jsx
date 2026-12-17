@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { backdropClose } from '../../lib/sheet';
+import { useDialog } from '../../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../../lib/formGuard';
 import { api } from '../../lib/api';
@@ -40,6 +41,9 @@ export default function StockLocationsPage() {
   // is gone before it is read.
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  // The add/edit window as a real dialog (17 Dec 2026, the whole-app walk): the cursor starts in Location Name, Tab
+  // stays inside, Escape closes, and it is announced by its title. Its labels now belong to their boxes too.
+  const dialogRef = useDialog(isModalOpen, { onClose: () => setIsModalOpen(false), canClose: !saving });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -311,27 +315,27 @@ export default function StockLocationsPage() {
       {isModalOpen && (
         createPortal(<>
           <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', zIndex: 1000 }} onClick={(e) => backdropClose(e, () => setIsModalOpen(false))} />
-          <div className="card" data-sheet data-sheet-fixed role="dialog" aria-modal="true" style={{
+          <div ref={dialogRef} className="card" data-sheet data-sheet-fixed role="dialog" aria-modal="true" aria-labelledby="location-form-title" tabIndex={-1} style={{
             position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
             width: 'calc(100% - 32px)', maxWidth: '480px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', zIndex: 1000, padding: '32px',
             boxShadow: 'var(--shadow-modal)', borderRadius: '16px'
           }}>
-            <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '24px', color: 'var(--text-primary)' }}>
+            <h2 id="location-form-title" style={{ fontSize: '20px', fontWeight: 600, marginBottom: '24px', color: 'var(--text-primary)' }}>
               {editingLocation ? 'Edit Location' : 'Create New Location'}
             </h2>
 
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }} noValidate>
               <div className="form-group">
-                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>Location Name</label>
-                <input required type="text" className="input-field" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g., Downtown Store" />
+                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }} htmlFor="location-name">Location Name</label>
+                <input id="location-name" required type="text" className="input-field" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} placeholder="e.g., Downtown Store" />
               </div>
               <div className="form-group">
-                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>Location Code (Unique)</label>
-                <input required type="text" className="input-field" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value.toUpperCase()})} placeholder="e.g., DOWNTOWN-01" style={{ fontFamily: 'var(--font-mono)' }} />
+                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }} htmlFor="location-code">Location Code (Unique)</label>
+                <input id="location-code" required type="text" className="input-field" value={formData.code} onChange={e => setFormData({...formData, code: e.target.value.toUpperCase()})} placeholder="e.g., DOWNTOWN-01" style={{ fontFamily: 'var(--font-mono)' }} />
               </div>
               <div className="form-group">
-                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }}>Type</label>
-                <Select className="input-field" value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}>
+                <label style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-secondary)', marginBottom: '8px' }} htmlFor="location-type">Type</label>
+                <Select id="location-type" className="input-field" value={formData.type} onChange={e => setFormData({...formData, type: e.target.value})}>
                   <option value="STORE">Retail Store</option>
                   <option value="WAREHOUSE">Warehouse</option>
                   <option value="ONLINE">Online / Virtual</option>

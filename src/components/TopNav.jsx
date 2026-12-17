@@ -374,6 +374,7 @@ export default function TopNav({ onMenuClick }) {
             <Select
               value={currentLocation?.id || ''}
               onChange={(e) => setCurrentLocationId(e.target.value)}
+              aria-label="The store you are working in"
               variant="ghost"
               style={{ width: '100%', minWidth: 0, maxWidth: '240px' }}
             >

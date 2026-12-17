@@ -136,8 +136,16 @@ export function optimisticQuantityDelta(queryClient, variables, delta) {
       ...old,
       items: old.items.map((row) => {
         if (row.variantId !== variables.variantId) return row;
-        const quantity = Math.max(Number(row.quantity ?? 0) + delta, 0);
-        const averageCost = Number(row.averageCost ?? 0);
+        const before = Math.max(Number(row.quantity ?? 0), 0);
+        const quantity = Math.max(before + delta, 0);
+        // Pieces received at a price of their own move the average the way the server will (a weighted average), so
+        // the row does not show the new count at the old cost while the answer is on its way (17 Dec 2026, the walk:
+        // 2 at 8,000 + 4 at 8,600 read "8,000 / 48,000" for the round trip, then 8,400 / 50,400). Without a price the
+        // server values them at the average, which then stays as it is.
+        const paid = Number(variables.unitCost);
+        const averageCost = delta > 0 && variables.unitCost !== undefined && variables.unitCost !== '' && Number.isFinite(paid) && paid >= 0
+          ? (before * Number(row.averageCost ?? 0) + delta * paid) / (before + delta)
+          : Number(row.averageCost ?? 0);
 
         // Move the badge with the number it describes.
         //
@@ -157,7 +165,7 @@ export function optimisticQuantityDelta(queryClient, variables, delta) {
         // No averageCost on the row means this person may not see cost: the server left both
         // numbers out, and a value of quantity x 0 must not appear in their place.
         if (row.averageCost === undefined) return { ...row, quantity, inventoryStatus };
-        return { ...row, quantity, inventoryValue: quantity * averageCost, inventoryStatus };
+        return { ...row, quantity, averageCost, inventoryValue: quantity * averageCost, inventoryStatus };
       })
     };
   });

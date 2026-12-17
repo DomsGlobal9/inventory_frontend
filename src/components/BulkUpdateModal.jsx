@@ -155,6 +155,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
             initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
             animate={{ opacity: 1, y: '-50%', scale: 1, x: '-50%' }}
             exit={{ opacity: 0, scale: 0.95, y: '-40%', x: '-50%' }}
+            role="dialog" aria-modal="true" aria-label="Import Bulk Updates"
             style={{
               position: 'fixed',
               top: '50%',
@@ -178,7 +179,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
                   Update stock, price, or reorder levels via CSV.
                 </p>
               </div>
-              <button onClick={handleClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+              <button type="button" aria-label="Close" onClick={handleClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                 <X size={20} />
               </button>
             </div>

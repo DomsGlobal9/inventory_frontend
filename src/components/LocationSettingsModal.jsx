@@ -74,6 +74,7 @@ export function LocationSettingsModal({ variant, onClose, onSaveSuccess }) {
         initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
         animate={{ opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
         exit={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
+        role="dialog" aria-modal="true" aria-label="Location Settings"
         style={{ position: 'fixed', top: '50%', left: '50%', width: '500px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', zIndex: 1000 }}
       >
         <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -81,7 +82,7 @@ export function LocationSettingsModal({ variant, onClose, onSaveSuccess }) {
             <h3 style={{ margin: 0, fontSize: '16px' }}>Location Settings</h3>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>{variant.sku}</p>
           </div>
-          <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={18} /></button>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={18} /></button>
         </div>
         
         <div style={{ padding: '20px 24px', maxHeight: '60vh', overflowY: 'auto' }}>

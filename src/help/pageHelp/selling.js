@@ -72,7 +72,9 @@ export default {
       { b: 'Review and publish.', t: 'Look through the photos, price and stock, then press Publish product. Or press Save as draft.' }
     ],
     good: [
-      'Double-click a colour circle to add it. One click only opens its shades.',
+      // One tap picks, a second tap takes it off (pages/Measurements.jsx). The double-click belongs to the product's
+      // Variants tab, not here: following it picked a colour and took it straight off (found by the whole-app walk, 17 Dec).
+      'Press a colour once to pick it, and again to take it off. Its shades show underneath by name; All shades has the rest.',
       'The stock you type goes into the store chosen at the top of the screen.',
       'Publish product stays grey while something is missing. The page names it, and Go takes you there. Most often it is the photo.',
       'You can change the name, price and GST later, with Edit details on the product page.'

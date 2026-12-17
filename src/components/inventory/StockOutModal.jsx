@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
+import { useDialog } from '../../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../../lib/formGuard';
 import toast from 'react-hot-toast';
@@ -9,13 +10,14 @@ import Select from '../common/Select';
 import { isMeasured, toBase, fromBase, formatQty, storedPrice, pricePerUnit, priceProblem } from '../../lib/units';
 import TakeFromShelf, { fromSpotsFor } from '../shelves/TakeFromShelf';
 import { useLocationContext } from '../../contexts/LocationContext';
+import { reasonWords } from '../../lib/stockReasons';
 
 
 // Why stock may be taken off by hand -- the server accepts these three and nothing else.
 const MANUAL_REASONS = [
-  { value: 'DAMAGE', label: 'DAMAGE' },
-  { value: 'SAMPLE', label: 'SAMPLE' },
-  { value: 'RETURN_TO_VENDOR', label: 'RETURN TO VENDOR' }
+  { value: 'DAMAGE', label: reasonWords('DAMAGE') },
+  { value: 'SAMPLE', label: reasonWords('SAMPLE') },
+  { value: 'RETURN_TO_VENDOR', label: reasonWords('RETURN_TO_VENDOR') }
 ];
 
 export default function StockOutModal({ variant, onClose }) {
@@ -36,6 +38,10 @@ export default function StockOutModal({ variant, onClose }) {
     notes: ''
   });
 
+  // A real pop-up (17 Dec 2026, found by the whole-app walk): Escape closes it, focus stays inside and comes back after,
+  // and a screen reader is told what it is. It had none of that: Escape did nothing and left the page blocked.
+  const ids = useId();
+  const ref = useDialog(!!variant, { onClose, canClose: !stockOutMutation.isPending });
   if (!variant) return null;
 
   const handleSubmit = (e) => {
@@ -77,7 +83,7 @@ export default function StockOutModal({ variant, onClose }) {
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 1000, backdropFilter: 'blur(4px)' }}
         onClick={onClose}
       />
-      <motion.div key="panel"
+      <motion.div key="panel" ref={ref} role="dialog" aria-modal="true" aria-labelledby={`${ids}-t`} tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
         animate={{ opacity: 1, y: '-50%', scale: 1, x: '-50%' }}
         exit={{ opacity: 0, scale: 0.95, y: '-40%', x: '-50%' }}
@@ -89,22 +95,22 @@ export default function StockOutModal({ variant, onClose }) {
       >
         <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}><Minus size={20} /> Issue Stock</h3>
+            <h3 id={`${ids}-t`} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}><Minus size={20} aria-hidden="true" /> Issue Stock</h3>
             <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--text-secondary)' }}>Issue stock for {variant.productTitle} ({variant.sku})</p>
           </div>
-          <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={20} /></button>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={20} /></button>
         </div>
 
         <form onSubmit={handleSubmit} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto', maxHeight: '60vh' }} noValidate>
           
           <div className="form-group">
-            <label className="form-label">{measured ? `Metres to take out (there are ${formatQty(variant.quantity, variant.soldBy)})` : `Quantity to Deduct (Max: ${variant.quantity})`}</label>
-            <input type={measured ? 'text' : 'number'} inputMode={measured ? 'decimal' : undefined} required min="1" max={measured ? undefined : variant.quantity} className="input-field" value={formData.quantity} onChange={e => setFormData({...formData, quantity: e.target.value})} placeholder={measured ? 'e.g. 2.5' : `e.g. ${Math.min(5, variant.quantity)}`} />
+            <label className="form-label" htmlFor={`${ids}-f1`}>{measured ? `Metres to take out (there are ${formatQty(variant.quantity, variant.soldBy)})` : `Quantity to Deduct (Max: ${variant.quantity})`}</label>
+            <input id={`${ids}-f1`} type={measured ? 'text' : 'number'} inputMode={measured ? 'decimal' : undefined} required min="1" max={measured ? undefined : variant.quantity} className="input-field" value={formData.quantity} onChange={e => setFormData({...formData, quantity: e.target.value})} placeholder={measured ? 'e.g. 2.5' : `e.g. ${Math.min(5, variant.quantity)}`} />
           </div>
 
           <div className="form-group">
-            <label className="form-label">Reason</label>
-            <Select className="input-field" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})} aria-required="true">
+            <label className="form-label" htmlFor={`${ids}-f2`}>Reason</label>
+            <Select id={`${ids}-f2`} className="input-field" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})} aria-required="true">
               <option value="">Choose a reason…</option>
               {/* Not SALE: a sale takes its pieces off by itself. */}
               {MANUAL_REASONS.filter(r => !metadata?.inventoryReasons || metadata.inventoryReasons.includes(r.value)).map(r => (
@@ -117,18 +123,18 @@ export default function StockOutModal({ variant, onClose }) {
 
           <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div className="form-group">
-              <label className="form-label">Reference Type</label>
-              <input type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. SUPPLIER_RETURN" />
+              <label className="form-label" htmlFor={`${ids}-f3`}>Reference Type</label>
+              <input id={`${ids}-f3`} type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. SUPPLIER_RETURN" />
             </div>
             <div className="form-group">
-              <label className="form-label">Reference No</label>
-              <input type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. SO-9923" />
+              <label className="form-label" htmlFor={`${ids}-f4`}>Reference No</label>
+              <input id={`${ids}-f4`} type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. SO-9923" />
             </div>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Notes</label>
-            <textarea className="input-field" rows="2" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Optional notes..."></textarea>
+            <label className="form-label" htmlFor={`${ids}-f5`}>Notes</label>
+            <textarea id={`${ids}-f5`} className="input-field" rows="2" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Optional notes..."></textarea>
           </div>
 
           <div className="mobile-sticky-footer" style={{ borderTop: '1px solid var(--border-light)', paddingTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>

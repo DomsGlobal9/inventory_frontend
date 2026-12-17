@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
+import { useDialog } from '../../hooks/useDialog';
 import { createPortal } from 'react-dom';
 import { firstMissingField, missingFieldMessage } from '../../lib/formGuard';
 import toast from 'react-hot-toast';
@@ -7,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAdjustment, useInventoryMetadata } from '../../hooks/useInventory';
 import Select from '../common/Select';
 import { isMeasured, toBase, fromBase, formatQty } from '../../lib/units';
+import { reasonWords } from '../../lib/stockReasons';
 
 
 export default function AdjustModal({ variant, onClose }) {
@@ -21,6 +23,10 @@ export default function AdjustModal({ variant, onClose }) {
     notes: ''
   });
 
+  // A real pop-up (17 Dec 2026, found by the whole-app walk): Escape closes it, focus stays inside and comes back after,
+  // and a screen reader is told what it is. It had none of that: Escape did nothing and left the page blocked.
+  const ids = useId();
+  const ref = useDialog(!!variant, { onClose, canClose: !adjustMutation.isPending });
   if (!variant) return null;
 
   const handleSubmit = (e) => {
@@ -56,7 +62,7 @@ export default function AdjustModal({ variant, onClose }) {
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 1000, backdropFilter: 'blur(4px)' }}
         onClick={onClose}
       />
-      <motion.div key="panel"
+      <motion.div key="panel" ref={ref} role="dialog" aria-modal="true" aria-labelledby={`${ids}-t`} tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
         animate={{ opacity: 1, y: '-50%', scale: 1, x: '-50%' }}
         exit={{ opacity: 0, scale: 0.95, y: '-40%', x: '-50%' }}
@@ -68,17 +74,17 @@ export default function AdjustModal({ variant, onClose }) {
       >
         <div style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}><Settings2 size={20} /> Stock Adjustment</h3>
+            <h3 id={`${ids}-t`} style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}><Settings2 size={20} aria-hidden="true" /> Stock Adjustment</h3>
             <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--text-secondary)' }}>Adjust stock for {variant.productTitle} ({variant.sku})</p>
           </div>
-          <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={20} /></button>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X size={20} /></button>
         </div>
 
         <form onSubmit={handleSubmit} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', overflowY: 'auto', maxHeight: '60vh' }} noValidate>
           
           <div className="form-group">
-            <label className="form-label">{isMeasured(variant.soldBy) ? 'Counted length (metres)' : 'Counted Physical Stock'}</label>
-            <input type={isMeasured(variant.soldBy) ? 'text' : 'number'} inputMode={isMeasured(variant.soldBy) ? 'decimal' : undefined} required className="input-field" value={formData.countedStock} onChange={e => setFormData({...formData, countedStock: e.target.value})} placeholder={`Current stock: ${variant.quantity}`} />
+            <label className="form-label" htmlFor={`${ids}-f1`}>{isMeasured(variant.soldBy) ? 'Counted length (metres)' : 'Counted Physical Stock'}</label>
+            <input id={`${ids}-f1`} type={isMeasured(variant.soldBy) ? 'text' : 'number'} inputMode={isMeasured(variant.soldBy) ? 'decimal' : undefined} required className="input-field" value={formData.countedStock} onChange={e => setFormData({...formData, countedStock: e.target.value})} placeholder={`Current stock: ${variant.quantity}`} />
             <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
               {isMeasured(variant.soldBy)
                 ? <>System says: {formatQty(variant.quantity, variant.soldBy)}. Adjustment will be: {formData.countedStock !== '' && toBase(formData.countedStock, 'METRE') !== null ? formatQty(toBase(formData.countedStock, 'METRE') - variant.quantity, variant.soldBy) : '0.00 m'}</>
@@ -87,28 +93,28 @@ export default function AdjustModal({ variant, onClose }) {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Reason</label>
-            <Select className="input-field" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})} required>
+            <label className="form-label" htmlFor={`${ids}-f2`}>Reason</label>
+            <Select id={`${ids}-f2`} className="input-field" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})} required>
               {metadata?.inventoryReasons?.filter(r => ['AUDIT', 'MANUAL_ADJUSTMENT', 'MANUAL_CORRECTION', 'AUDIT_CORRECTION'].includes(r)).map(r => (
-                <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>
+                <option key={r} value={r}>{reasonWords(r)}</option>
               ))}
             </Select>
           </div>
 
           <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div className="form-group">
-              <label className="form-label">Reference Type</label>
-              <input type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. MANUAL" />
+              <label className="form-label" htmlFor={`${ids}-f3`}>Reference Type</label>
+              <input id={`${ids}-f3`} type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. MANUAL" />
             </div>
             <div className="form-group">
-              <label className="form-label">Reference No</label>
-              <input type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. ADJ-001" />
+              <label className="form-label" htmlFor={`${ids}-f4`}>Reference No</label>
+              <input id={`${ids}-f4`} type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. ADJ-001" />
             </div>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Notes</label>
-            <textarea className="input-field" rows="2" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Optional notes..."></textarea>
+            <label className="form-label" htmlFor={`${ids}-f5`}>Notes</label>
+            <textarea id={`${ids}-f5`} className="input-field" rows="2" value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Optional notes..."></textarea>
           </div>
 
           <div className="mobile-sticky-footer" style={{ borderTop: '1px solid var(--border-light)', paddingTop: '16px', display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '8px' }}>

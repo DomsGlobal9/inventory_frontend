@@ -173,18 +173,24 @@ export default function Select({
   // an empty list that could not be opened, and a form that then refused for want of a reason.
   const flatten = (nodes) => React.Children.toArray(nodes).flatMap(child =>
     React.isValidElement(child) && child.type === React.Fragment ? flatten(child.props.children) : [child]);
-  const options = flatten(children)
+  const allOptions = flatten(children)
     .filter(child => React.isValidElement(child) && child.type === 'option')
     .map(child => ({
       value: child.props.value,
       label: child.props.children,
       // A placeholder such as "Choose..." is disabled so it cannot be chosen back. It used to be
       // clickable here, which quietly un-chose a decision the form then refused.
-      disabled: !!child.props.disabled
+      disabled: !!child.props.disabled,
+      hidden: !!child.props.hidden
     }));
+  // <option value="" hidden> is the question on the closed box ("Why is it coming back?"), as in HTML: shown while
+  // nothing is chosen, never in the list (17 Dec 2026, the whole-app walk: it was listed as a choice, and picking it
+  // looked like an answer while the form still said "Say why it is coming back").
+  const options = allOptions.filter(opt => !opt.hidden);
+  const placeholder = allOptions.find(opt => opt.hidden && String(opt.value) === String(value));
 
   const selectedIndex = options.findIndex(opt => String(opt.value) === String(value));
-  const selectedOption = options[selectedIndex] || options[0];
+  const selectedOption = options[selectedIndex] || placeholder || options[0];
 
   /**
    * Work out where the menu should sit, in viewport coordinates.

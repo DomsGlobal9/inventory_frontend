@@ -169,7 +169,7 @@ export default function OnboardingPage() {
                 <Field label="City"><input type="text" value={form.city} onChange={set('city')} placeholder="Vijayawada" className="input-field" style={INPUT} /></Field>
                 <Field label="State">
                   <Select value={form.stateCode} onChange={set('stateCode')} aria-label="State">
-                    <option value="">Choose…</option>
+                    <option value="" hidden>Choose…</option>
                     {GST_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                   </Select>
                 </Field>

@@ -143,7 +143,7 @@ export default function StockMovementModal({ isOpen, onClose, productId }) {
                   {formData.type === 'OUT' && (
                     <>
                       {/* No Sale, and nothing chosen for the person: a sale takes its pieces off by itself. */}
-                      <option value="" disabled>Choose a reason…</option>
+                      <option value="" hidden disabled>Choose a reason…</option>
                       <option value="DAMAGE">Damage</option>
                       <option value="SAMPLE">Sample</option>
                       <option value="RETURN_TO_VENDOR">Return to vendor</option>

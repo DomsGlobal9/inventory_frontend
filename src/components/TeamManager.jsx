@@ -34,7 +34,7 @@ function RecentActivity({ onClose }) {
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>What your team changed lately. Sign-ins and passwords are in the Security log.</p>
             </div>
           </div>
-          <button onClick={onClose} style={{ background: 'var(--bg-input)', border: '1px solid var(--border-light)', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px' }}><X size={16} /></button>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ background: 'var(--bg-input)', border: '1px solid var(--border-light)', cursor: 'pointer', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', borderRadius: '8px' }}><X size={16} /></button>
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto', minHeight: '200px', paddingRight: '4px' }}>
@@ -167,7 +167,7 @@ function CredentialsPanel({ recipientName, email, password, roleLabel, emailed, 
       <div data-sheet role="dialog" aria-modal="true" aria-label="Login details" style={{ border: '1px solid var(--accent-gold)', background: 'var(--bg-card)', borderRadius: '16px', padding: '24px', width: '100%', maxWidth: '420px', boxShadow: 'var(--shadow-modal)' }} onClick={e => e.stopPropagation()}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
         <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '15px' }}>Credentials for {recipientName}</div>
-        <button onClick={onDone} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={18} /></button>
+        <button type="button" aria-label="Close" onClick={onDone} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={18} /></button>
       </div>
       <div style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', background: 'var(--bg-input)', borderRadius: '8px', padding: '12px', marginBottom: '12px' }}>
         <div>Email: {email}</div>
@@ -336,7 +336,7 @@ function InviteForm({ roles, onDone }) {
       <form data-sheet role="dialog" aria-modal="true" aria-label="Add team member" onSubmit={handleSubmit} noValidate onClick={e => e.stopPropagation()} style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', maxWidth: '420px', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '16px', padding: '24px', boxShadow: 'var(--shadow-modal)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: '15px' }}>Add Team Member</div>
-        <button type="button" onClick={onDone} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={18} /></button>
+        <button type="button" aria-label="Close" onClick={onDone} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={18} /></button>
       </div>
       <div>
         <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }} htmlFor="team-name">Name</label>
@@ -352,8 +352,8 @@ function InviteForm({ roles, onDone }) {
         <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>Their login is sent here on WhatsApp, from your shop's number.</p>
       </div>
       <div>
-        <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Role</label>
-        <Select className="input-field" value={roleId} onChange={e => setRoleId(e.target.value)}>
+        <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }} htmlFor="tm-role">Role</label>
+        <Select id="tm-role" className="input-field" value={roleId} onChange={e => setRoleId(e.target.value)}>
           {roles?.map(r => <option key={r.id} value={r.id}>{r.name.replace(/_/g, ' ')}</option>)}
         </Select>
       </div>

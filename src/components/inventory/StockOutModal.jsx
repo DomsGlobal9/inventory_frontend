@@ -111,7 +111,7 @@ export default function StockOutModal({ variant, onClose }) {
           <div className="form-group">
             <label className="form-label" htmlFor={`${ids}-f2`}>Reason</label>
             <Select id={`${ids}-f2`} className="input-field" value={formData.reason} onChange={e => setFormData({...formData, reason: e.target.value})} aria-required="true">
-              <option value="">Choose a reason…</option>
+              <option value="" hidden>Choose a reason…</option>
               {/* Not SALE: a sale takes its pieces off by itself. */}
               {MANUAL_REASONS.filter(r => !metadata?.inventoryReasons || metadata.inventoryReasons.includes(r.value)).map(r => (
                 <option key={r.value} value={r.value}>{r.label}</option>

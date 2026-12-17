@@ -185,7 +185,7 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
           <div>
             <label style={label} htmlFor="ms-from">From</label>
             <Select id="ms-from" className="input-field" value={from} onChange={(e) => changeFrom(e.target.value)} style={{ width: '100%' }}>
-              <option value="">Choose a location</option>
+              <option value="" hidden>Choose a location</option>
               {locations.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
             </Select>
           </div>
@@ -193,7 +193,7 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
           <div>
             <label style={label} htmlFor="ms-to">To</label>
             <Select id="ms-to" className="input-field" value={to} onChange={(e) => changeTo(e.target.value)} style={{ width: '100%' }}>
-              <option value="">Choose a location</option>
+              <option value="" hidden>Choose a location</option>
               {locations.filter(l => l.id !== from).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
               {mayAddLocation && <option value={NEW_LOCATION}>+ Add a new location</option>}
             </Select>

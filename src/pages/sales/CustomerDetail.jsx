@@ -461,7 +461,7 @@ export default function CustomerDetail() {
                 value={returnReason}
                 onChange={(e) => setReturnReason(e.target.value)}
               >
-                <option value="">Choose a reason...</option>
+                <option value="" hidden>Choose a reason...</option>
                 {RETURN_REASONS.map(r => (
                   <option key={r.value} value={r.value}>{r.label}</option>
                 ))}

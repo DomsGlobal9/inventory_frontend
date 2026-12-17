@@ -266,7 +266,7 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
                     <label className="gi-label" htmlFor="letterhead-gstStateCode">State</label>
                     <Select id="letterhead-gstStateCode" className="input-field" value={stateValue} disabled={!!stateFromNumber}
                       onChange={(e) => setDraft({ ...values, gstStateCode: e.target.value })} style={{ width: '100%' }}>
-                      <option value="">Choose the state</option>
+                      <option value="" hidden>Choose the state</option>
                       {GST_STATES.map(([code, name]) => <option key={code} value={code}>{code} — {name}</option>)}
                     </Select>
                     <p className="gi-hint" style={{ margin: '4px 0 0' }}>{stateFromNumber ? 'Filled in from the GSTIN.' : 'Decides CGST+SGST or IGST on a bill.'}</p>

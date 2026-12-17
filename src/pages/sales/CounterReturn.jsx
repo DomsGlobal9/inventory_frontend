@@ -228,7 +228,7 @@ export default function CounterReturn() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
               <Select className="input-field" aria-label="Why is it coming back?" value={reason} onChange={(e) => setReason(e.target.value)}>
-                <option value="">Why is it coming back?</option>
+                <option value="" hidden>Why is it coming back?</option>
                 {RETURN_REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
               </Select>
               <input className="input-field" aria-label="Note" placeholder="Note (optional), e.g. zari loose near the pallu" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />

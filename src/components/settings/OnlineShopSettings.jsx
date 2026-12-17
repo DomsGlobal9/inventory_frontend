@@ -9,6 +9,7 @@ import ShopIcon from './ShopIcon';
 import TickWarning from '../common/TickWarning';
 import PageHelp from '../common/PageHelp';
 import { useLocationContext } from '../../contexts/LocationContext';
+import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import { useWhatsAppOverview } from '../../hooks/useWhatsApp';
 import { useLoyaltySettings } from '../../hooks/useLoyalty';
 
@@ -81,6 +82,23 @@ export default function OnlineShopSettings() {
       grievanceEmail: shop.grievanceEmail ?? ''
     });
   }, [shop]);
+
+  /*
+   * Changes not saved yet (17 Dec 2026, the whole-app walk). Every tick on this long page waits for the one Save at the
+   * bottom, and leaving lost them without a word -- "Let customers order" ticked, the page left, the shop still not
+   * taking orders. While anything differs from what was saved, the Save row stays on screen at the bottom, closing the
+   * tab asks first, and changing the store at the top asks first.
+   */
+  const [savedSnap, setSavedSnap] = useState(null);
+  useEffect(() => { if (form && savedSnap === null) setSavedSnap(JSON.stringify(form)); }, [form, savedSnap]);
+  const dirty = !!form && savedSnap !== null && JSON.stringify(form) !== savedSnap;
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  useUnsavedWork(dirty, 'changes to your online shop that are not saved yet');
 
   if (isLoading || !shop || !form) {
     return <div className="card" style={{ ...card, color: 'var(--text-muted)' }}><Loader2 size={16} className="animate-spin" /> Loading…</div>;
@@ -539,14 +557,21 @@ export default function OnlineShopSettings() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '20px' }}>
-        <button id="os-save" className="btn-primary" disabled={!shop.slug || save.isPending} onClick={() => save.mutate({
-          ...form,
-          // Typed as "500029, 500034" and saved as a list; the server keeps only real PIN codes.
-          deliverPincodes: String(form.deliverPincodes ?? '').split(/[^0-9]+/).filter(Boolean)
-        }, { onSuccess: () => toast.success('Saved.') })}>
+      <div style={{
+        display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '20px',
+        ...(dirty ? { position: 'sticky', bottom: 0, zIndex: 5, padding: '12px 16px', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-dropdown)' } : {})
+      }}>
+        <button id="os-save" className="btn-primary" disabled={!shop.slug || save.isPending} onClick={() => {
+          const snap = JSON.stringify(form);
+          save.mutate({
+            ...form,
+            // Typed as "500029, 500034" and saved as a list; the server keeps only real PIN codes.
+            deliverPincodes: String(form.deliverPincodes ?? '').split(/[^0-9]+/).filter(Boolean)
+          }, { onSuccess: () => { setSavedSnap(snap); toast.success('Saved.'); } });
+        }}>
           {save.isPending ? 'Saving…' : 'Save'}
         </button>
+        {dirty && <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Changes not saved yet.</span>}
       </div>
 
       {/* ── Sharing it ──────────────────────────────────────────────────────────────── */}

@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { CameraButton } from './PhotoCamera';
 import { useIsTouchDevice } from '../hooks/useIsTouchDevice';
-import { putImageBytes, registerImage, MAX_PICK_BYTES, NOT_A_PHOTO, isHeic, asJpegIfHeic, HEIC_WORDS } from '../services/image.service';
+import { putImageBytes, registerImage, MAX_PICK_BYTES, NOT_A_PHOTO, isHeic, asJpegIfHeic, HEIC_WORDS, shrinkForUpload } from '../services/image.service';
 
 /*
  * Add photos to one colour of a saree, the way Add Product asks for them: a box for the Saree (full drape), the Blouse
@@ -69,8 +69,10 @@ export default function SareePhotosModal({ productId, group, onClose, onDone }) 
     const out = [];
     for (const f of [...list]) {
       if (f.size > MAX_PICK_BYTES) { toast.error(`"${f.name}" is far bigger than a photo. Save it as a JPEG and choose it again.`); continue; }
-      if (!isHeic(f)) { out.push(f); continue; }
-      try { out.push(await asJpegIfHeic(f)); } catch { toast.error(`"${f.name}" ${HEIC_WORDS}`, { duration: 9000 }); }
+      // Made the size it will go up at, now, not at upload: the camera's original (up to ~190 MB once drawn) was kept
+      // and previewed in the meantime, and on Android that is what gets the page closed while the camera is open
+      // (17 Dec 2026, "not enough memory", found by TryOn). shrinkForUpload remembers it, so the upload does not redo it.
+      try { out.push(await shrinkForUpload(isHeic(f) ? await asJpegIfHeic(f) : f)); } catch { toast.error(`"${f.name}" ${HEIC_WORDS}`, { duration: 9000 }); }
     }
     return out;
   };

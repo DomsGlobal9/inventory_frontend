@@ -469,7 +469,7 @@ export default function ReturnDetail() {
                   >
                     {/* No "Pending" option: picking it saved a disposition the rest of the
                         workflow treats as undecided, permanently blocking completion. */}
-                    <option value="" disabled>Choose…</option>
+                    <option value="" hidden disabled>Choose…</option>
                     <option value="RESTOCK">Restock (Add to Inventory)</option>
                     <option value="DAMAGED">Damaged</option>
                     <option value="SCRAP">Scrap</option>

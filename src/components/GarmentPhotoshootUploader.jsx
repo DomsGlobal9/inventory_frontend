@@ -8,15 +8,20 @@ import { resolveTryOnCategory } from '../lib/photoSets';
 import { usePermission } from '../hooks/usePermission';
 import PhotoAskSheet from './PhotoAskSheet';
 import ConfirmModal from './ConfirmModal';
-import { asJpegIfHeic, isHeic, MAX_PICK_BYTES } from '../services/image.service';
+import { asJpegIfHeic, isHeic, MAX_PICK_BYTES, shrinkForUpload } from '../services/image.service';
 
-/** iPhone HEIC photos made JPEGs as they are added (or refused in words), so the preview and the shop can show them. */
+/*
+ * Every photo, as it is added: iPhone HEIC made a JPEG (or refused in words), and a big camera photo made the size it
+ * will be uploaded at, ONCE, here (17 Dec 2026). The page used to keep the camera's original -- 40 MB, 48 MP, about
+ * 190 MB once drawn -- for every colour and preview it until upload; on Android, Chrome is sent to the background while
+ * the camera is open and a page that big is the first one closed ("not enough memory", found by TryOn). The upload's
+ * own shrink then has nothing left to do (shrinkForUpload remembers what it made).
+ */
 async function settleHeic(list, onRefused) {
   const out = [], refused = [];
   for (const f of list) {
     if (f.size > MAX_PICK_BYTES) { refused.push(`"${f.name}" is far bigger than a photo. Save it as a JPEG and choose it again.`); continue; }
-    if (!isHeic(f)) { out.push(f); continue; }
-    try { out.push(await asJpegIfHeic(f)); } catch (e) { refused.push(e?.message); }
+    try { out.push(isHeic(f) ? await shrinkForUpload(await asJpegIfHeic(f)) : await shrinkForUpload(f)); } catch (e) { refused.push(e?.message); }
   }
   if (refused.length) onRefused([...new Set(refused)].join(' '));
   return out;

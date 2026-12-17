@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import TickWarning from './common/TickWarning';
 import { api } from '../lib/api';
 import Select from './common/Select';
+import { fromBase, toBase, isMeasured } from '../lib/units';
 
 /**
  * Editing what a product IS: its description, how it is described, and what it costs.
@@ -55,7 +56,11 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
     hsnCode: product.hsnCode ?? '',
     taxRateBps: product.taxRateBps == null ? '' : String(product.taxRateBps),
     taxSlabbed: Boolean(product.taxSlabbed),
-    isService: Boolean(product.isService),
+    // How it is sold (owner, 17 Dec 2026): fabric settings can be changed after adding. Typed in metres, kept in cm.
+    minCut: product.minCut == null ? '' : String(fromBase(product.minCut, 'METRE')),
+    rollSize: product.rollSize == null ? '' : String(fromBase(product.rollSize, 'METRE')),
+    widthCm: product.widthCm == null ? '' : String(product.widthCm),
+    cutReturnable: Boolean(product.cutReturnable),
     basePrice: product.basePrice == null ? '' : String(product.basePrice)
   });
   const [impact, setImpact] = useState(null);
@@ -63,6 +68,8 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const priceChanged = String(form.basePrice) !== String(product.basePrice ?? '');
+  const measured = isMeasured(product.soldBy);
+  const shopMinCut = fabricSettings?.fabricMinCut == null ? null : fromBase(fabricSettings.fabricMinCut, 'METRE');
 
   /*
    * What the new price would carry with it, asked while they are still typing.
@@ -110,9 +117,21 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
       blouse: form.blouse || null,
       // An emptied box means "not set". The server turns '' into null for exactly this reason.
       hsnCode: form.hsnCode.trim(),
-      taxSlabbed: form.taxSlabbed,
-      isService: form.isService
+      taxSlabbed: form.taxSlabbed
     };
+    // Fabric settings: sent only when changed, so a saree's save never touches them. The server checks each one.
+    if (measured) {
+      const cm = (t) => (String(t).trim() === '' ? null : toBase(String(t).trim(), 'METRE'));
+      const width = String(form.widthCm).trim() === '' ? null : Number(form.widthCm);
+      const minCut = cm(form.minCut), rollSize = cm(form.rollSize);
+      if (String(form.minCut).trim() !== '' && minCut == null) { toast.error('Type the minimum cut in metres, like 0.5.'); return; }
+      if (String(form.rollSize).trim() !== '' && rollSize == null) { toast.error('Type the roll length in metres, like 25.'); return; }
+      if (width != null && !(Number.isInteger(width) && width > 0)) { toast.error('Type the width as whole centimetres, like 112.'); return; }
+      if (minCut !== (product.minCut ?? null)) out.minCut = minCut;
+      if (rollSize !== (product.rollSize ?? null)) out.rollSize = rollSize;
+      if (width !== (product.widthCm ?? null)) out.widthCm = width;
+      if (form.cutReturnable !== Boolean(product.cutReturnable)) out.cutReturnable = form.cutReturnable;
+    }
     // "Not set" clears a rate the product had; a stitched garment keeps 5% as its base (its bills choose 5% or 18%).
     if (form.taxRateBps !== '') out.taxRateBps = Number(form.taxRateBps);
     else if (product.taxRateBps != null) out.taxRateBps = null;
@@ -186,6 +205,35 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
           />
         </div>
       </div>
+
+      {measured && (
+        <section aria-label="How it is sold">
+          <h4 style={{ margin: '28px 0 4px', fontSize: '14px', color: 'var(--text-secondary)' }}>How it is sold</h4>
+          <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--text-muted)' }}>Fabric, sold by the metre. Changing these never changes the stock you hold.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
+            <label style={{ display: 'grid', gap: 6 }}>
+              <span className="input-label" style={{ marginBottom: 0 }}>Minimum cut</span>
+              <input className="input-field" inputMode="decimal" placeholder={shopMinCut == null ? 'e.g. 0.5' : String(shopMinCut)} value={form.minCut} onChange={set('minCut')} />
+              <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>In metres.{shopMinCut == null ? '' : ` Empty uses your shop's ${shopMinCut} m.`}</span>
+            </label>
+            <label style={{ display: 'grid', gap: 6 }}>
+              <span className="input-label" style={{ marginBottom: 0 }}>Bought in rolls of</span>
+              <input className="input-field" inputMode="decimal" placeholder="e.g. 25" value={form.rollSize} onChange={set('rollSize')} />
+              <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>In metres. "2 rolls" then adds that much.</span>
+            </label>
+            <label style={{ display: 'grid', gap: 6 }}>
+              <span className="input-label" style={{ marginBottom: 0 }}>Width (optional)</span>
+              <input className="input-field" inputMode="numeric" placeholder="e.g. 112" value={form.widthCm} onChange={set('widthCm')} />
+              <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>In centimetres. 44 inches is 112 cm.</span>
+            </label>
+          </div>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32, marginTop: 12, fontSize: 13.5 }}>
+            <input type="checkbox" checked={form.cutReturnable} onChange={(e) => setForm((f) => ({ ...f, cutReturnable: e.target.checked }))} />
+            <span>Cut cloth can be returned</span>
+          </label>
+          <TickWarning show={form.cutReturnable}>Customers will be able to return cut lengths of this cloth. Most shops do not take cut cloth back.</TickWarning>
+        </section>
+      )}
 
       <h4 style={{ margin: '28px 0 12px', fontSize: '14px', color: 'var(--text-secondary)' }}>Tax</h4>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>

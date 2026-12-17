@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PageHelp from '../common/PageHelp';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { api } from '../../lib/api';
@@ -52,7 +53,10 @@ export function LowStockPanel() {
   if (isError) return <p className="lows-hint">This could not be read just now. <button type="button" className="ms-link" onClick={() => refetch()}>Try again</button></p>;
   return (
     <div className="lows">
-      <h3>Low stock warning</h3>
+      <div className="page-title-row">
+        <h3>Low stock warning</h3>
+        <PageHelp id="settings-low-stock" />
+      </div>
       <p>Warn me when a product comes down to</p>
       {data ? <Picks value={data.at} busy={save.isPending} onPick={(at) => at !== data.at && save.mutate(at)} /> : <div className="lows-picks wait" />}
       <p className="lows-hint">{data?.at === 0

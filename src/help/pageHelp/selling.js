@@ -169,6 +169,24 @@ export default {
     guide: '/help/returns/take-a-return'
   },
 
+  'take-return': {
+    title: 'How taking a return works',
+    icon: 'RotateCcw',
+    summary: 'A customer at the counter brings something back: find the bill, take the pieces back and give the money back, in one go.',
+    steps: [
+      { b: 'Find the bill.', t: "Type the bill number from the receipt, or the customer's phone or name, and click the bill." },
+      { b: 'Choose what comes back.', t: 'Use + and − on each item, choose Back on sale or Damaged, and say why.' },
+      { b: 'Give the money back.', t: 'Choose Cash, UPI, Card or Store credit, then press the button and hand it over.' }
+    ],
+    good: [
+      'The money back is what the customer paid after discounts, not the price on the tag.',
+      'Cloth sold by the metre is taken back in metres. Cut cloth is not taken back unless the fabric is set to allow it.',
+      'Store credit keeps the money on the customer\'s page, to spend on a later bill.',
+      "Past your shop's return days or money limit, a manager must take the return."
+    ],
+    guide: '/help/returns/take-a-return'
+  },
+
   return: {
     title: 'How a return works',
     icon: 'RotateCcw',

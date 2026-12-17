@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { shrinkForUpload } from '../services/image.service';
 import { Loader2, Upload, Trash2, Save, Building2, RotateCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -8,6 +8,9 @@ import ConfirmModal from './ConfirmModal';
 import Select from './common/Select';
 import PageHelp from './common/PageHelp';
 import { GST_STATES, stateFromGstin } from '../utils/gstStates';
+import HsnGapsModal from './products/HsnGapsModal';
+import { usePermission } from '../hooks/usePermission';
+import { api } from '../lib/api';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -60,6 +63,17 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
   const [draft, setDraft] = useState(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  // Products with no HSN code (17 Dec 2026): asked right after the shop registers for GST, and kept as a line under the
+  // GST choice while any are left. Only for people who may change products.
+  const { can } = usePermission();
+  const mayFix = can('product:update');
+  const [gaps, setGaps] = useState(0);
+  const [showGaps, setShowGaps] = useState(false);
+  const registered = branding?.gstRegistration === 'REGULAR';
+  const countGaps = async () => {
+    try { const res = await api.get('/products/hsn-gaps'); const n = res?.data?.count ?? 0; setGaps(n); return n; } catch { return 0; }
+  };
+  useEffect(() => { if (registered && mayFix && !embedded) countGaps(); }, [registered, mayFix, embedded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const savedName = branding?.businessName || '';
   const nameValue = nameDraft ?? savedName;
@@ -109,12 +123,14 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
         setNameDraft(null);
       }
       if (detailsChanged) {
+        const nowRegistered = values.gstRegistration === 'REGULAR' && saved.gstRegistration !== 'REGULAR';
         await saveDetails.mutateAsync({
           ...Object.fromEntries(FIELDS.map(f => [f.key, (values[f.key] || '').trim() || null])),
           gstRegistration: values.gstRegistration,
           gstStateCode: stateValue || null
         });
         setDraft(null);
+        if (nowRegistered && mayFix && !embedded && (await countGaps()) > 0) setShowGaps(true);
       }
       return true;
     } catch {
@@ -276,6 +292,13 @@ const CompanyBrandingEditor = forwardRef(function CompanyBrandingEditor({ embedd
               {values.gstRegistration === 'REGULAR' && !(values.gstNumber || '').trim() && (
                 <p className="gi-hint" style={{ margin: 0 }}>Registered with no GSTIN saved: bills cannot be printed as tax invoices until it is filled in.</p>
               )}
+              {registered && values.gstRegistration === 'REGULAR' && gaps > 0 && mayFix && !embedded && (
+                <p className="gi-hint" style={{ margin: 0 }}>
+                  {gaps} product{gaps === 1 ? ' has' : 's have'} no HSN code, so {gaps === 1 ? 'its' : 'their'} bills show no tax.
+                  <button type="button" className="ms-link" onClick={() => setShowGaps(true)}>Fill them in</button>
+                </p>
+              )}
+              <HsnGapsModal isOpen={showGaps} onClose={() => setShowGaps(false)} onSaved={(left) => setGaps(left)} />
             </div>
             {/* Only on the counter receipt; the letterhead preview does not show it. */}
             {field(byKey.receiptFooter)}

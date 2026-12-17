@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import PageHelp from '../../components/common/PageHelp';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Search, Undo2, Banknote, Smartphone, CreditCard, Wallet, CheckCircle2, Loader2, AlertTriangle, Minus, Plus, Globe } from 'lucide-react';
@@ -173,7 +174,10 @@ export default function CounterReturn() {
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <button className="btn-icon" aria-label="Back" onClick={goBack}><ArrowLeft size={18} /></button>
         <div>
-          <h1 style={{ fontSize: 26, margin: 0 }}>Take a return</h1>
+          <div className="page-title-row">
+            <h1 style={{ fontSize: 26, margin: 0 }}>Take a return</h1>
+            <PageHelp id="take-return" />
+          </div>
           <div style={{ color: 'var(--text-secondary)', fontSize: 14 }}>A customer has brought something back{currentLocation ? ` to ${currentLocation.name}` : ''}.</div>
         </div>
       </div>

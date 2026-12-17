@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import PageHelp from '../common/PageHelp';
 import { Plus, Star, Trash2, Pencil } from 'lucide-react';
 import { useCouriers, useAddCourier, useEditCourier, useRemoveCourier } from '../../hooks/useShipping';
 import ConfirmModal from '../ConfirmModal';
@@ -27,7 +28,10 @@ export default function CouriersPanel() {
 
   return (
     <div>
-      <h2 style={{ fontSize: 24, margin: '0 0 8px', color: 'var(--text-primary)' }}>Couriers</h2>
+      <div className="page-title-row" style={{ marginBottom: 8 }}>
+        <h2 style={{ fontSize: 24, margin: 0, color: 'var(--text-primary)' }}>Couriers</h2>
+        <PageHelp id="settings-couriers" />
+      </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 14, margin: '0 0 20px' }}>
         Who you send parcels with. When you dispatch an order you choose one and type the tracking number from the slip;
         the order then shows a Track button and you can send the number to the customer on WhatsApp.

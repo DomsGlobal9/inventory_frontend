@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PageHelp from '../common/PageHelp';
 import toast from 'react-hot-toast';
 import { useFabrics, useSetFabrics } from '../../hooks/useFabrics';
 import { useShopSetup, SELLS_OPTIONS } from '../../hooks/useShopSetup';
@@ -61,7 +62,10 @@ export default function FabricsPanel() {
   const row = { display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start', padding: '14px 0', borderBottom: '1px solid var(--border-light, #e5e7eb)', flexWrap: 'wrap' };
   return (
     <div style={{ display: 'grid' }}>
-      <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>What you sell</h2>
+      <div className="page-title-row" style={{ marginBottom: 6 }}>
+        <h2 style={{ margin: 0, fontSize: 18 }}>What you sell</h2>
+        <PageHelp id="settings-fabrics" />
+      </div>
       <p style={{ margin: '0 0 14px', color: 'var(--text-muted)', fontSize: 13 }}>
         This decides how products are added and displayed. With ready-made garments only, length-based
         options remain hidden; fabrics are sold by the metre and accessories by the packet.
@@ -107,7 +111,7 @@ export default function FabricsPanel() {
             <div>
               <strong>Quick lengths in the online shop</strong>
               <p style={{ margin: '2px 0 0', color: 'var(--text-muted)', fontSize: 12.5, maxWidth: 560 }}>
-                One-tap lengths under the length picker, in metres. For example 1 m, 2.5 m for a blouse, 5.5 m for a saree.
+                One-tap lengths on the product page, in metres. For example 1 m, 2.5 m for a blouse, 5.5 m for a saree. Shoppers can also type any length.
               </p>
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

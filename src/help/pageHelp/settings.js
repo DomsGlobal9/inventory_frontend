@@ -313,5 +313,57 @@ export default {
       'Salespeople take returns from Returns → Take a return.'
     ],
     guide: '/help/returns/take-a-return'
+  },
+
+  'settings-fabrics': {
+    title: 'How fabric settings work',
+    icon: 'Layers',
+    summary: 'What your shop sells, and the usual lengths for cloth sold by the metre.',
+    steps: [
+      { b: 'Check What you sell.', t: 'ScaleEzy sets it for your shop. Fabric settings show only for a shop that sells fabric.' },
+      { b: 'Pick the Minimum cut length.', t: 'Cloth is sold in steps of this length, for example 0.25 m. A fabric can have its own on its Edit form.' },
+      { b: 'Type the Usual roll length.', t: 'Filled in for new fabric bought in rolls, so "2 rolls" adds that many metres.' },
+      { b: 'Type the Quick lengths.', t: 'One-tap lengths in the online shop, for example 1, 2.5, 5.5. Shoppers can also type any length with Other.' }
+    ],
+    good: [
+      'Each setting saves as soon as you pick it or leave the box.',
+      'Changing these never changes the stock you hold, only how new cloth is cut and added.',
+      'A fabric of its own: open the product, press Edit, and change How it is sold.',
+      'To sell fabric when your shop does not yet, contact ScaleEzy.'
+    ]
+  },
+
+  'settings-low-stock': {
+    title: 'How low stock warnings work',
+    icon: 'AlertTriangle',
+    summary: 'One number for the whole shop: you are warned when a product comes down to it.',
+    steps: [
+      { b: 'Press 3, 5 or 10.', t: 'Or press Other and type your own number. It saves at once.' },
+      { b: 'Or press Never.', t: 'No warnings at all, except for a product given its own number.' },
+      { b: 'Give one product its own number.', t: 'Open the product, then Variants, and press Change on the line Low stock warning.' }
+    ],
+    good: [
+      'A product that never had more than the number is not warned about. A saree with one piece just shows Sold out.',
+      'Cloth is counted in metres, so its number is in metres too.',
+      'Warnings show on the Dashboard and in Inventory as soon as you save.'
+    ],
+    guide: '/help/settings/low-stock-warning'
+  },
+
+  'settings-couriers': {
+    title: 'How couriers work',
+    icon: 'Truck',
+    summary: 'The couriers you send parcels with, when your shop ships orders itself.',
+    steps: [
+      { b: 'Add your couriers.', t: 'Tap one under Add with one tap, or type any other with its tracking page.' },
+      { b: 'Press Make default', t: 'on the one you use most. It comes first when you ship an order.' },
+      { b: 'Ship an order.', t: 'On the order, press Ship this order, choose the courier and type the tracking number from the slip.' }
+    ],
+    good: [
+      'Your own delivery person? Tick No tracking number (own delivery).',
+      'The order then shows a Track button, and you can send the number to the customer on WhatsApp.',
+      'With ScaleEzy Logistics switched on, Logistics books the courier for you and this list is not used.'
+    ],
+    guide: '/help/orders/ship-yourself'
   }
 };

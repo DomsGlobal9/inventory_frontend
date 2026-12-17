@@ -679,7 +679,7 @@ export default function VariantTable({ productId, productName, productCode, prod
             }}
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
-            <Plus size={16} />
+            {showGenerator ? <X size={16} /> : <Plus size={16} />}
             {showGenerator ? 'Cancel' : 'Generate Variants'}
           </button>
           )}
@@ -726,14 +726,19 @@ export default function VariantTable({ productId, productName, productCode, prod
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '10px', flexWrap: 'wrap' }}>
                 <p style={{ fontSize: '11px', letterSpacing: '0.05em', color: 'var(--text-secondary)', margin: 0, textTransform: 'uppercase' }}>2. Select Colors</p>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Click for shades • Double-click for base color</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Press a colour to pick it, again to take it off. Its shades show underneath.</span>
               </div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {/* One press picks, as in Add product (17 Dec 2026, the whole-app walk). It was double-click for the
+                    colour and one click for its shades: a keyboard (Enter is one click) could never add a colour,
+                    a phone's double tap zooms instead, and Add product had gone the other way. */}
                 {COLORS_PALETTE.map((color, i) => (
                   <button
                     key={`${color.code}-${i}`}
-                    onClick={() => setActiveShadeColor(color)}
-                    onDoubleClick={() => toggleColor(color)}
+                    type="button"
+                    onClick={() => { toggleColor(color); setActiveShadeColor(color); }}
+                    aria-label={color.name}
+                    aria-pressed={selectedColors.some(c => c.code === color.code)}
                     title={color.name}
                     style={{
                       width: '28px', height: '28px', borderRadius: '50%',
@@ -959,7 +964,8 @@ export default function VariantTable({ productId, productName, productCode, prod
               onClick={handleGenerate}
               disabled={selectedSizes.length === 0 || selectedColors.length === 0 || bulkCreateMutation.isPending}
             >
-              {bulkCreateMutation.isPending ? 'Generating...' : 'Confirm Generation'}
+              {/* Says what it will make (17 Dec 2026, the whole-app walk; it said "Confirm Generation"). */}
+              {bulkCreateMutation.isPending ? 'Adding…' : `Add ${selectedSizes.length * selectedColors.length || ''} ${selectedSizes.length * selectedColors.length === 1 ? 'variant' : 'variants'}`.replace('  ', ' ')}
             </button>
           </div>
         </div>
@@ -983,6 +989,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                 <th style={{ width: '40px', paddingLeft: '16px' }}>
                   <input 
                     type="checkbox" 
+                    aria-label="Select every variant"
                     checked={variants.length > 0 && selectedVariants.length === variants.length}
                     onChange={toggleAllVariants}
                     style={{ cursor: 'pointer' }}
@@ -1022,6 +1029,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                     <td style={{ paddingLeft: '16px' }}>
                       <input 
                         type="checkbox" 
+                        aria-label={`Select ${v.sku}`}
                         checked={isSelected}
                         onChange={() => toggleVariantSelection(v.id)}
                         style={{ cursor: 'pointer' }}

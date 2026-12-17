@@ -236,7 +236,7 @@ function CountSheet({ shelf, onDone }) {
               </span>
               <span className="sh-stepper">
                 <button type="button" aria-label="One fewer" disabled={!i.counted} onClick={() => bump(i.variantId, -1)}><Minus size={16} /></button>
-                <input type={isMeasured(i.soldBy) ? 'text' : 'number'} inputMode={isMeasured(i.soldBy) ? 'decimal' : 'numeric'} min={0} value={i.typed ?? (i.counted == null ? '' : (isMeasured(i.soldBy) ? fromBase(i.counted, i.soldBy) : i.counted))} placeholder={isMeasured(i.soldBy) ? 'm' : '?'} title="Not counted yet: scan it, press +, or type how many" aria-label={`How many ${i.title} you counted`} onChange={(e) => setCount(i.variantId, e.target.value)} />
+                <input type={isMeasured(i.soldBy) ? 'text' : 'number'} inputMode={isMeasured(i.soldBy) ? 'decimal' : 'numeric'} min={0} value={i.typed ?? (i.counted == null ? '' : (isMeasured(i.soldBy) ? fromBase(i.counted, i.soldBy) : i.counted))} placeholder={isMeasured(i.soldBy) ? 'm' : '?'} title="Not counted yet: scan it, press +, or type how many" aria-label={`How many ${i.title}, ${String(itemDetail(i) ?? '').split(' · ').slice(0, 2).join(', ')} you counted`} onChange={(e) => setCount(i.variantId, e.target.value)} />
                 <button type="button" aria-label="One more" onClick={() => bump(i.variantId, 1)}><Plus size={16} /></button>
               </span>
             </div>

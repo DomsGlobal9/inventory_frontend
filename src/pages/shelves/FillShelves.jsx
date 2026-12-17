@@ -245,9 +245,12 @@ export default function FillShelves() {
                           <strong style={{ display: 'block' }}>{l.title}</strong>
                           <span className="sh-muted" style={{ fontSize: 12 }}>{l.detail}</span>
                         </span>
+                        {/* Named with the colour and size: two colours of one saree on a shelf were both "Quantity" and
+                            "Remove Walk Kanchi Silk Saree" to a screen reader (17 Dec 2026, the whole-app walk). */}
                         <Stepper value={Number(l.quantity)} min={1} soldBy={l.soldBy}
+                          label={`Quantity of ${[l.title, ...(l.detail ? String(l.detail).split(' · ').slice(0, 2) : [])].join(', ')}`}
                           onChange={(v) => setLines(old => old.map((x, j) => (j === i ? { ...x, quantity: v, problem: null } : x)))} />
-                        <button type="button" className="sh-iconbtn" aria-label={`Remove ${l.title}`}
+                        <button type="button" className="sh-iconbtn" aria-label={`Remove ${[l.title, ...(l.detail ? String(l.detail).split(' · ').slice(0, 2) : [])].join(', ')}`}
                           onClick={() => setLines(old => old.filter((_, j) => j !== i))}><Trash2 size={16} /></button>
                       </div>
                       {l.problem && (

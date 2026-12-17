@@ -342,7 +342,7 @@ export default function SalesOrderDetail() {
       
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px', flexWrap: 'wrap' }}>
-        <button onClick={goBack} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+        <button type="button" aria-label="Back" onClick={goBack} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
           <ArrowLeft size={24} />
         </button>
         <div>
@@ -619,7 +619,7 @@ export default function SalesOrderDetail() {
                   </button>
                 )}
                 <p style={{ margin: '8px 0 0', fontSize: '12px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  Dispatching will deduct physical inventory and recognize revenue.
+                  Sending it takes the pieces out of stock and counts the sale.
                 </p>
               </div>
             )}

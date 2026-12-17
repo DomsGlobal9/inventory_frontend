@@ -2671,7 +2671,9 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .ms-col { display: grid; gap: 28px; align-content: start; min-width: 0; }
 .ms-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; min-height: 28px; }
 .ms section > h2 { margin-bottom: 12px; }
-.ms-link { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 14px; color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+/* A small outlined button, never an underlined text link (owner 18 Nov: underlines read as native; 17 Dec: "no default text type buttons"). */
+.ms-link { border: 1px solid var(--border-light); background: transparent; border-radius: 8px; padding: 4px 10px; margin-left: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-primary); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease; }
+.ms-link:hover { background: var(--bg-hover); border-color: var(--border-focus, var(--border-light)); }
 .ms-count { font-size: 13px; color: var(--text-secondary); }
 .ms-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ms-prices label > span, .ms-supplier > span, .ms-fill > span { display: block; margin-bottom: 6px; font-size: 13.5px; color: var(--text-primary); }
@@ -3067,3 +3069,19 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .clog span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
 .clog-pay { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: var(--bg-hover); }
 .clog-pay button { min-height: 42px; }
+
+
+/* ── No underlined text buttons (owner 18 Nov 2026, again 17 Dec: "no default text type buttons") ─────────────────
+   Underlines had crept back on eight action links. Action links are small outlined buttons; a link inside words is the
+   brand colour and semibold; hover changes the colour, never adds an underline. Kept last so these win. */
+.am-edit, .bulk-clear, .oa-change, .pv-edit, .cp-link, .shp-all {
+  text-decoration: none; border: 1px solid var(--border-light); border-radius: 8px; padding: 4px 10px;
+  background: transparent; font-size: 13px; font-weight: 600; color: var(--text-primary); min-height: 0;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.am-edit:hover, .bulk-clear:hover, .oa-change:hover, .pv-edit:hover, .cp-link:hover, .shp-all:hover { background: var(--bg-hover); }
+.pv-edit { margin: 0 0 0 8px; }
+.hiw-guide { text-decoration: none; color: var(--brand-ink, var(--accent-primary)); }
+.hiw-guide:hover { color: var(--accent-primary); }
+.shp-who:hover b { text-decoration: none; color: var(--brand-ink, var(--accent-primary)); }
+.lim-new em { text-decoration: none; font-weight: 700; }

@@ -95,7 +95,7 @@ export default function CouriersPanel() {
                       <div style={{ fontWeight: 600 }}>{c.name}</div>
                       {c.isDefault
                         ? <span style={{ fontSize: 12, color: 'var(--accent-success)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Star size={12} fill="currentColor" /> Default</span>
-                        : <button type="button" onClick={() => edit.mutate({ id: c.id, isDefault: true })} style={{ background: 'none', border: 'none', padding: 0, fontSize: 12, color: 'var(--text-secondary)', textDecoration: 'underline', cursor: 'pointer' }}>Make default</button>}
+                        : <button type="button" onClick={() => edit.mutate({ id: c.id, isDefault: true })} className="ms-link" style={{ marginLeft: 0, fontSize: 12 }}>Make default</button>}
                       {!c.needsNumber && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No tracking number</div>}
                     </td>
                     <td style={{ ...td, color: 'var(--text-secondary)', wordBreak: 'break-all', fontSize: 13 }}>

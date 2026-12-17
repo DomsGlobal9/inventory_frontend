@@ -66,7 +66,7 @@ export default function GstChoice({ value, onChange, fabricLike, name = 'gst-kin
           {/* Undo a choice (7 Dec 2026, owner: "there is no option to unselect"): back to Not set, as if never picked. */}
           {kind && (
             <button type="button" onClick={clear} data-gst-clear
-              style={{ background: 'none', border: 0, padding: '4px 0', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+              className="ms-link" style={{ marginLeft: 0 }}>
               Clear
             </button>
           )}

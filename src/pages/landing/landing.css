@@ -37,7 +37,7 @@
 .lx-btn.sm { min-height: 40px; padding: 0 18px; font-size: 14px; }
 .lx-link { background: none; border: 0; padding: 8px 2px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 600;
   color: var(--m-primary); text-decoration: none; text-underline-offset: 4px; }
-.lx-link:hover { text-decoration: underline; }
+.lx-link:hover { text-decoration: none; opacity: .8; }
 .lx button { -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; font-family: inherit; }
 .lx a { -webkit-tap-highlight-color: transparent; }
 .lx a:focus-visible, .lx button:focus-visible { outline: 2px solid var(--m-primary); outline-offset: 3px; border-radius: 8px; }

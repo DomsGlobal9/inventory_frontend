@@ -14,6 +14,7 @@ import OfferStatusPill from '../components/OfferStatusPill';
 import OfferShopifyPanel, { ShopifyChip } from '../components/OfferShopifyPanel';
 import { useGoBack } from '../hooks/useGoBack';
 import PageHelp from '../components/common/PageHelp';
+import { useShopifyStatus } from '../hooks/useShopify';
 
 /**
  * One offer: what it does, whether it worked, who used it, and every change made to it.
@@ -63,6 +64,8 @@ export default function OfferDetail() {
   const navigate = useNavigate();
   const goBack = useGoBack('/offers');
   const { can } = usePermission();
+  // Shopify only with a store linked, or for an offer already there (17 Dec 2026, the whole-app walk).
+  const shopifyLinked = !!useShopifyStatus().data;
   const { data: offer, isLoading, error } = useOffer(id);
   const updateMutation = useUpdateOffer();
   const statusMutation = useSetOfferStatus();
@@ -158,7 +161,7 @@ export default function OfferDetail() {
                 <CopyPlus size={15} />
               </button>
             )}
-            {(can('offer:publish_external') || offer.shopify) && (
+            {((can('offer:publish_external') && shopifyLinked) || offer.shopify) && (
               <button className="btn-secondary" aria-label="Shopify" title="Shopify" style={{ display: 'flex', alignItems: 'center', gap: '6px' }} onClick={() => setOnShopify(true)}>
                 <Store size={15} /><span className="mobile-hide">Shopify</span>
               </button>

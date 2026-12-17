@@ -14,6 +14,7 @@ import OfferStatusPill, { OFFER_TONE } from '../components/OfferStatusPill';
 import { describeOffer, offerSummaryInput } from '../utils/offerSummary';
 import { rowLink } from '../components/common/rowLink';
 import PageHelp from '../components/common/PageHelp';
+import { useShopifyStatus } from '../hooks/useShopify';
 
 /**
  * Every discount this shop runs, in one place.
@@ -117,12 +118,13 @@ export default function Offers() {
    * What can be done to one offer. The same buttons in the table and on a phone's card, so the two
    * layouts can never offer different things.
    */
+  const shopifyLinked = !!useShopifyStatus().data;
   const actionsFor = (offer) => (
     <>
       {can('offer:update') && offer.status !== 'ARCHIVED' && (
         <>
           {offer.status === 'ACTIVE' ? (
-            <button className="btn-secondary" title="Pause this offer"
+            <button type="button" className="btn-secondary" title="Pause this offer" aria-label={`Pause ${offer.name}`}
               style={{ padding: '6px 10px', marginRight: '6px' }}
               onClick={() => statusMutation.mutate({ id: offer.id, status: 'PAUSED' })}>
               <Pause size={15} />
@@ -131,8 +133,9 @@ export default function Offers() {
             // "Schedule" when its start is still ahead. Pressing Start on an offer
             // that begins next Friday and watching nothing happen is how a
             // merchant concludes the button is broken.
-            <button className="btn-secondary"
+            <button type="button" className="btn-secondary"
               title={new Date(offer.startsAt) > new Date() ? 'Schedule this offer' : 'Start this offer'}
+              aria-label={`${new Date(offer.startsAt) > new Date() ? 'Schedule' : 'Start'} ${offer.name}`}
               style={{ padding: '6px 10px', marginRight: '6px' }}
               onClick={() => statusMutation.mutate({ id: offer.id, status: 'ACTIVE' })}>
               {new Date(offer.startsAt) > new Date()
@@ -156,7 +159,9 @@ export default function Offers() {
           <CopyPlus size={15} />
         </button>
       )}
-      {offer.status !== 'ARCHIVED' && (can('offer:publish_external') || offer.shopify) && (
+      {/* Only with a Shopify store linked, or for an offer already there (17 Dec 2026, the whole-app walk: every
+          shop saw it, connected or not -- "Shopify only when connected"). */}
+      {offer.status !== 'ARCHIVED' && ((can('offer:publish_external') && shopifyLinked) || offer.shopify) && (
         <button className="btn-secondary" title="Shopify"
           aria-label={`${offer.name} on Shopify`}
           style={{ padding: '6px 10px', marginRight: '6px' }} onClick={() => setOnShopify(offer)}>
@@ -164,7 +169,7 @@ export default function Offers() {
         </button>
       )}
       {can('offer:archive') && can('offer:update') && offer.status !== 'ARCHIVED' && (
-        <button className="btn-secondary" title="Retire this offer"
+        <button type="button" className="btn-secondary" title="Retire this offer" aria-label={`Retire ${offer.name}`}
           style={{ padding: '6px 10px' }} onClick={() => setRetiring(offer)}>
           <Archive size={15} />
         </button>

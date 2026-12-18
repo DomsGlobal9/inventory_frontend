@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Truck, Bike, Store, Plus } from 'lucide-react';
 import { useCouriers, useAddCourier } from '../../hooks/useShipping';
 
@@ -17,10 +17,17 @@ const METHODS = [
   { id: 'PICKUP', label: 'Collect', icon: Store },
 ];
 
-export default function ShipHow({ value, onChange }) {
+export default function ShipHow({ value, onChange, customer = null }) {
   const { data } = useCouriers();
   const add = useAddCourier(true);
   const [typing, setTyping] = useState(false);
+  /*
+   * What is typed NOW. Adding a courier takes a moment, and a tracking number typed meanwhile was wiped when the courier
+   * came back: the answer was written over the form as it stood at the press (found 18 Dec 2026, a message went out
+   * without its number).
+   */
+  const latest = useRef(value);
+  latest.current = value;
   const [name, setName] = useState('');
   const mine = (data?.couriers ?? []).filter(c => c.name !== OWN);
   const ideas = (data?.suggestions ?? []).filter(s => s.name !== OWN);
@@ -37,12 +44,12 @@ export default function ShipHow({ value, onChange }) {
     if (method === 'OWN') {
       // "Own delivery" is a courier with no tracking number; made once, the first time it is used.
       if (own) onChange({ method, courierId: own.id, trackingNumber: '' });
-      else add.mutate({ name: OWN, needsNumber: false }, { onSuccess: (c) => onChange({ method, courierId: c.id, trackingNumber: '' }) });
+      else add.mutate({ name: OWN, needsNumber: false }, { onSuccess: (c) => onChange({ ...latest.current, method, courierId: c.id, trackingNumber: '' }) });
       return;
     }
     onChange({ method, courierId: method === 'COURIER' ? (mine.find(c => c.isDefault)?.id ?? null) : null, trackingNumber: '' });
   };
-  const addAndPick = (body) => add.mutate(body, { onSuccess: (c) => { onChange({ ...value, courierId: c.id }); setTyping(false); setName(''); } });
+  const addAndPick = (body) => add.mutate(body, { onSuccess: (c) => { onChange({ ...latest.current, courierId: c.id }); setTyping(false); setName(''); } });
   const chosen = mine.find(c => c.id === value.courierId);
 
   return (
@@ -77,10 +84,23 @@ export default function ShipHow({ value, onChange }) {
           <input id="ship-number" className="input-field sh-number" maxLength={40} disabled={!chosen}
             placeholder={chosen ? 'On the courier slip (you can add it later)' : 'Choose the courier first'}
             value={value.trackingNumber ?? ''} onChange={(e) => onChange({ ...value, trackingNumber: e.target.value })} />
+          {/* The courier's own tracking page for this parcel (18 Dec 2026). A courier with a saved page needs nothing typed. */}
+          <label className="sh-label" htmlFor="ship-link">Tracking link</label>
+          <input id="ship-link" className="input-field sh-number" maxLength={300} inputMode="url" autoComplete="off" disabled={!chosen}
+            placeholder={!chosen ? 'Choose the courier first' : chosen.trackingLink ? `${chosen.name}'s page is used by itself` : 'Paste the courier\'s tracking link (optional)'}
+            value={value.trackingUrl ?? ''} onChange={(e) => onChange({ ...value, trackingUrl: e.target.value })} />
         </>
       )}
       {value.method === 'OWN' && <p className="sh-note">Your own delivery person takes it. No tracking number is needed; mark it delivered when it arrives.</p>}
       {value.method === 'PICKUP' && <p className="sh-note">The customer collects it at the shop. It counts as delivered when you press the button below.</p>}
+      {/* Our tracking page goes to the customer on WhatsApp by itself (owner 18 Dec 2026); untick to send nothing. */}
+      {value.method !== 'PICKUP' && customer?.phone ? (
+        <label className="sh-tell">
+          <input type="checkbox" checked={value.notify !== false} onChange={(e) => onChange({ ...value, notify: e.target.checked })} />
+          <span><b>Send {customer.name ? customer.name.split(' ')[0] : 'the customer'} the tracking link on WhatsApp</b>
+            <small>Goes as soon as you press Mark as sent, with your shop's tracking page.</small></span>
+        </label>
+      ) : null}
     </div>
   );
 }
@@ -88,5 +108,5 @@ export default function ShipHow({ value, onChange }) {
 /** What the server wants with a new dispatch. */
 export const courierForDispatch = (v) =>
   v?.method === 'PICKUP' ? { method: 'PICKUP' }
-    : v?.courierId ? { courierId: v.courierId, trackingNumber: (v.trackingNumber ?? '').trim() || null }
+    : v?.courierId ? { courierId: v.courierId, trackingNumber: (v.trackingNumber ?? '').trim() || null, trackingUrl: (v.trackingUrl ?? '').trim() || null, notify: v.notify !== false }
     : null;

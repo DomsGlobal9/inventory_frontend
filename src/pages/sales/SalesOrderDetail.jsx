@@ -813,7 +813,7 @@ export default function SalesOrderDetail() {
             {/* Who carries it (owner 9 Dec): a courier and its number, the shop's own delivery, or collected here. */}
             {onLogistics
               ? <p className="sh-note">The customer collects it at the shop. Nothing goes to ScaleEzy Logistics, and it counts as delivered when you press the button below.</p>
-              : <ShipHow value={shipHow} onChange={setShipHow} />}
+              : <ShipHow value={shipHow} onChange={setShipHow} customer={{ name: order.customerName || order.customer?.name, phone: order.customerPhone || order.customer?.phone }} />}
             {shipHow.method !== 'PICKUP' && (
               <div className="sh-to">
                 <span>To: {(order.shippingAddress || 'no delivery address yet').split('\n').join(', ')}</span>

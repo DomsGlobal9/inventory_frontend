@@ -66,7 +66,14 @@ export const useCreateDispatch = () => {
       }
       toast.error(error?.message || 'Could not create the dispatch.');
     },
-    onSuccess: () => toast.success('Dispatch created. Stock has been shipped out.'),
+    // What the customer was told (18 Dec 2026, services/shipping/track-link): said with the success, never as an error --
+    // the order went out either way.
+    onSuccess: (res) => {
+      const told = res?.data?.notified ?? res?.notified;
+      toast.success(told === 'sent' ? 'Sent. The customer has the tracking link on WhatsApp.' : 'Dispatch created. Stock has been shipped out.');
+      if (told === 'no-phone') toast('Not sent on WhatsApp: this order has no phone number.', { icon: 'ℹ️' });
+      if (told === 'failed' || told === 'not-set-up') toast('Not sent on WhatsApp: check Settings → WhatsApp. The order page has the tracking link to share.', { icon: 'ℹ️' });
+    },
     onSettled: (_data, _err, variables) => {
       queryClient.invalidateQueries({ queryKey: ['sales-orders', variables.salesOrderId] });
       queryClient.invalidateQueries({ queryKey: ['sales-orders'] });

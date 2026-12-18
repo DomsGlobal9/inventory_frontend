@@ -118,7 +118,7 @@ export default function Offers() {
    * What can be done to one offer. The same buttons in the table and on a phone's card, so the two
    * layouts can never offer different things.
    */
-  const shopifyLinked = !!useShopifyStatus().data;
+  const shopifyLinked = !!useShopifyStatus({ enabled: can('admin:locations') }).data;
   const actionsFor = (offer) => (
     <>
       {can('offer:update') && offer.status !== 'ARCHIVED' && (

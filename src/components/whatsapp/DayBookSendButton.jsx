@@ -28,7 +28,7 @@ const STATUS = {
 
 const GREEN = { color: '#25D366', borderColor: 'rgba(37,211,102,0.4)' };
 
-export default function DayBookSendButton({ what, whatLabel, disabled, fallbackHref }) {
+export default function DayBookSendButton({ what, whatLabel, disabled, fallbackHref, onSetUp }) {
   const { data: sending } = useDayBookSending();
   const send = useSendDayBook();
   const busy = useRef(false);
@@ -105,7 +105,9 @@ export default function DayBookSendButton({ what, whatLabel, disabled, fallbackH
       ) : null}
       {!sending.to && sending.isOwner ? (
         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-          <Link to="/settings?section=WHATSAPP">Save your WhatsApp number</Link> to get it there.
+          {onSetUp
+            ? <button type="button" className="ms-link" onClick={onSetUp}>Save your WhatsApp number</button>
+            : <Link to="/reports/daybook">Save your WhatsApp number</Link>} to get it there.
         </span>
       ) : null}
     </span>

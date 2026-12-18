@@ -15,6 +15,7 @@ import Select from '../components/common/Select';
 import DateField from '../components/common/DateField';
 import PageHelp from '../components/common/PageHelp';
 import CountUp from '../components/common/CountUp';
+import NightlyDayBook from '../components/daybook/NightlyDayBook';
 
 /**
  * One business day, closed off the way a shop owner closes a till.
@@ -57,6 +58,7 @@ const shortDay = (key) => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-IN
 const weekDay = (key) => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
 export default function DayBook() {
+  const [nightlyOpen, setNightlyOpen] = useState(false);
   const [date, setDate] = useState('');       // '' means today, resolved server-side
   // One day, or a run of days. The two ends are typed freely; only a range that makes sense is
   // asked for, so a half-typed or backwards range never blanks the page.
@@ -280,7 +282,8 @@ export default function DayBook() {
             </Select>
           </div>
           {/* PDF and Share as one pair, pushed to the right: on a tablet Share wrapped alone onto a second row (9 Dec). */}
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto' }}>
+          {/* Wraps on a phone: PDF, the nightly button and Send made one row wider than the screen (18 Dec 2026). */}
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
           <button className="btn-secondary" onClick={downloadPdf} disabled={printing || !d || isFetching}
             style={{
               display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13px',
@@ -291,12 +294,15 @@ export default function DayBook() {
             {(printing || isFetching) ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
             {printing ? 'Preparing...' : 'PDF'}
           </button>
+          {/* The nightly Day Book on WhatsApp is set here, where it is read (moved from Settings > WhatsApp, 18 Dec 2026). */}
+          <NightlyDayBook open={nightlyOpen} onOpenChange={setNightlyOpen} />
           {d && (
             <DayBookSendButton
               what={{ ...(isRange ? { from: d.range.from, to: d.range.to } : { date: shownDate }), ...(locationId ? { locationId } : {}) }}
               whatLabel={heading}
               disabled={isFetching || Boolean(rangeProblem)}
               fallbackHref={waUrl}
+              onSetUp={() => setNightlyOpen(true)}
             />
           )}
           </div>

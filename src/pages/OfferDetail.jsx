@@ -65,7 +65,7 @@ export default function OfferDetail() {
   const goBack = useGoBack('/offers');
   const { can } = usePermission();
   // Shopify only with a store linked, or for an offer already there (17 Dec 2026, the whole-app walk).
-  const shopifyLinked = !!useShopifyStatus().data;
+  const shopifyLinked = !!useShopifyStatus({ enabled: can('admin:locations') }).data;
   const { data: offer, isLoading, error } = useOffer(id);
   const updateMutation = useUpdateOffer();
   const statusMutation = useSetOfferStatus();

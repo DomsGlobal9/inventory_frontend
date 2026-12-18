@@ -15,9 +15,12 @@ import { api } from '../lib/api';
  */
 
 /** What this workspace currently has connected, if anything. */
-export const useShopifyStatus = () =>
+// `enabled: false` for someone who may not see it (the server asks admin:locations): Offers asked anyway, and every
+// sales and warehouse visit there was refused (found by the screen sweep, 18 Dec 2026).
+export const useShopifyStatus = ({ enabled = true } = {}) =>
   useQuery({
     queryKey: ['shopify', 'status'],
+    enabled,
     queryFn: async () => (await api.get('/shopify-connect/status')).data ?? null,
     staleTime: 30_000,
     // Kept current on screen: a card left open used to keep its old answer until a reload.

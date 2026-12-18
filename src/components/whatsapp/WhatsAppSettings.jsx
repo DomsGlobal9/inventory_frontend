@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { MessageCircle, QrCode, KeyRound, Loader2, Unlink, Send, BookOpen, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { MessageCircle, QrCode, KeyRound, Loader2, Unlink, BookOpen, RefreshCw } from 'lucide-react';
 import ConfirmModal from '../ConfirmModal';
-import TimeField from '../common/TimeField';
-import TickWarning from '../common/TickWarning';
 import { typedPhone } from '../../utils/phone';
 import {
   useWhatsAppOverview, useLinkWhatsApp, useDisconnectWhatsApp, useSendWhatsAppTest,
-  useSaveDayBookWhatsApp, useSendDayBookNow,
   useStartShopNumberChange, useFinishShopNumberChange
 } from '../../hooks/useWhatsApp';
 
@@ -275,75 +273,6 @@ function LinkPanel({ onLinked }) {
   );
 }
 
-function DayBookCard({ dayBook }) {
-  const save = useSaveDayBookWhatsApp();
-  const sendNow = useSendDayBookNow();
-  const [enabled, setEnabled] = useState(dayBook.enabled);
-  const [time, setTime] = useState(dayBook.time || '22:00');
-  const [to, setTo] = useState(dayBook.to || '');
-
-  const dirty = enabled !== dayBook.enabled || time !== dayBook.time || (to || '') !== (dayBook.to || '');
-
-  const onSave = async (e) => {
-    e.preventDefault();
-    try {
-      const saved = await save.mutateAsync({ enabled, time, to });
-      setTo(saved.to || '');
-      toast.success(saved.enabled ? `The Day Book will come on WhatsApp every day at ${saved.time}.` : 'The nightly Day Book is off.');
-    } catch (err) {
-      toast.error(err?.message || 'It could not be saved. Please try again.');
-    }
-  };
-
-  const onSendNow = async () => {
-    try {
-      const r = await sendNow.mutateAsync({ nonce: crypto.randomUUID() });
-      toast.success(`Today's Day Book so far is on its way to ${r.to}.`);
-    } catch (err) {
-      toast.error(err?.message || 'It could not be sent. Please try again.');
-    }
-  };
-
-  return (
-    <section style={card} aria-labelledby="wa-daybook-title">
-      <h3 id="wa-daybook-title" style={{ margin: '0 0 4px', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <BookOpen size={18} /> The Day Book, every night
-      </h3>
-      <p style={{ margin: '0 0 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-        ScaleEzy sends you today's Day Book as a PDF on WhatsApp, from ScaleEzy's own number. Only you see this setting.
-      </p>
-      <form onSubmit={onSave} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', cursor: 'pointer' }}>
-          <input type="checkbox" checked={enabled} onChange={e => setEnabled(e.target.checked)} />
-          Send me the Day Book every night
-        </label>
-        <TickWarning show={!!enabled} style={{ margin: '-6px 0 0' }}>Every night a WhatsApp message with the Day Book goes to the number below, at the time you set.</TickWarning>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ flex: '0 1 160px' }}>
-            <label htmlFor="wa-daybook-time" className="input-label">Time</label>
-            <TimeField id="wa-daybook-time" aria-label="Time" value={time} onChange={setTime} />
-          </div>
-          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-            <label htmlFor="wa-daybook-to" className="input-label">Your WhatsApp number</label>
-            <input id="wa-daybook-to" className="input-field" inputMode="tel" placeholder="98480 22338"
-              value={to} onChange={e => setTo(typedPhone(e.target.value))} />
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <button type="submit" className="btn-primary" disabled={save.isPending || !dirty}>
-            {save.isPending ? 'Saving…' : 'Save'}
-          </button>
-          <button type="button" className="btn-secondary" onClick={onSendNow} disabled={sendNow.isPending || !dayBook.to || dirty}
-            title={!dayBook.to ? 'Save your number first' : dirty ? 'Save your changes first' : undefined}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            {sendNow.isPending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />} Send me today's now
-          </button>
-        </div>
-      </form>
-    </section>
-  );
-}
-
 export default function WhatsAppSettings() {
   const { data, isLoading, isError, refetch } = useWhatsAppOverview();
   const disconnect = useDisconnectWhatsApp();
@@ -476,7 +405,18 @@ export default function WhatsAppSettings() {
         ) : null}
       </section>
 
-      {data.isOwner && data.dayBook ? <DayBookCard dayBook={data.dayBook} /> : null}
+      {/* The nightly Day Book moved to the Day Book page, where it is read (owner, 18 Dec 2026). */}
+      {data.isOwner && data.dayBook ? (
+        <section style={card} aria-labelledby="wa-daybook-title">
+          <h3 id="wa-daybook-title" style={{ margin: '0 0 4px', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <BookOpen size={18} /> The Day Book, every night
+          </h3>
+          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--text-secondary)' }}>
+            {data.dayBook.enabled && data.dayBook.to ? `On: it comes to ${data.dayBook.to} every night at ${data.dayBook.time}.` : 'Off.'} Set it on the Day Book page, with "Every night on WhatsApp".
+          </p>
+          <Link className="ms-link" to="/reports/daybook">Open the Day Book</Link>
+        </section>
+      ) : null}
 
       <ConfirmModal
         isOpen={confirmUnlink}

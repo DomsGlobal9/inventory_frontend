@@ -9,6 +9,7 @@ import { useCountSpot, useSpotTree, isLabelScan, looksLikeAddress, resolveSpot }
 import { api } from '../../lib/api';
 import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, itemDetail } from '../../components/shelves/ShelfBits';
 import SpotPicker, { holdingSpots } from '../../components/shelves/SpotPicker';
+import ConfirmModal from '../../components/ConfirmModal';
 
 /**
  * Count one shelf. Scan its label, then scan every piece on it (or type the numbers). What is recorded
@@ -175,15 +176,21 @@ function CountSheet({ shelf, onDone }) {
   const countedLines = items.filter(i => i.counted !== null);
   const notCounted = items.filter(i => i.counted === null);
   const sending = useRef(false);
-  useEffect(() => { setSureMissing(false); }, [complete, notCounted.length]);
-  const submit = () => {
-    if (sending.current || count.isPending) return;
-    if (complete && notCounted.length > 0 && !sureMissing) { setSureMissing(true); return; }
+  const send = () => new Promise((resolve, reject) => {
+    if (sending.current || count.isPending) return resolve();
     sending.current = true;
     count.mutate({ spotId: shelf.spot.id, complete, counts: countedLines.map(i => ({ variantId: i.variantId, counted: i.counted })) }, {
-      onSuccess: (r) => setResult(r),
+      onSuccess: (r) => { setResult(r); resolve(); },
+      onError: reject,
       onSettled: () => { sending.current = false; }
     });
+  });
+  // "Whole shelf" with items left uncounted: asked in a pop-up at the press, listing them (owner rule: warnings are
+  // pop-ups; it used to be a paragraph under the tick and a Save button that changed its words, 18 Dec 2026).
+  const submit = () => {
+    if (sending.current || count.isPending) return;
+    if (complete && notCounted.length > 0) { setSureMissing(true); return; }
+    send().catch(() => {});
   };
 
   const nameOf = useMemo(() => new Map(items.map(i => [i.variantId, i])), [items]);
@@ -248,18 +255,23 @@ function CountSheet({ shelf, onDone }) {
         <input type="checkbox" checked={complete} onChange={(e) => setComplete(e.target.checked)} />
         I counted the whole shelf: anything I did not count is not on it
       </label>
-      {complete && notCounted.length > 0 && (
-        <div role="alert" style={{ fontSize: 13, color: 'var(--accent-warning)', marginTop: -6 }}>
-          {notCounted.length} {notCounted.length === 1 ? 'item' : 'items'} not counted ({notCounted.slice(0, 3).map(i => i.title).join(', ')}{notCounted.length > 3 ? '…' : ''}) will be recorded as not on this shelf.
-        </div>
-      )}
       <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--border-light)', paddingTop: 12 }}>
         <span className="sh-muted">{countedLines.length} of {items.length} {items.length === 1 ? 'item' : 'items'} counted</span>
         <button type="button" className="btn-primary" onClick={submit} disabled={count.isPending || (!complete && countedLines.length === 0)} style={{ minHeight: 44, display: 'flex', gap: 8, alignItems: 'center' }}>
           {count.isPending ? <Loader2 size={16} className="animate-spin" /> : <ClipboardCheck size={18} />}
-          {sureMissing ? `Yes, ${notCounted.length} not on the shelf: save` : 'Save count'}
+          Save count
         </button>
       </div>
+      <ConfirmModal isOpen={sureMissing} onClose={() => setSureMissing(false)} onConfirm={send}
+        title={`${notCounted.length} not counted`} confirmText={`Save: ${notCounted.length} not on this shelf`}
+        message={<div style={{ display: 'grid', gap: 8 }}>
+          <span>You ticked that you counted the whole shelf, so {notCounted.length === 1 ? 'this item is' : 'these items are'} recorded as <strong>not on this shelf</strong>:</span>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {notCounted.slice(0, 6).map(i => <li key={i.variantId}>{i.title}{itemDetail(i) ? ` · ${itemDetail(i)}` : ''}</li>)}
+            {notCounted.length > 6 && <li>and {notCounted.length - 6} more</li>}
+          </ul>
+          <span>If {notCounted.length === 1 ? 'it is' : 'they are'} there, cancel and count {notCounted.length === 1 ? 'it' : 'them'}.</span>
+        </div>} />
     </section>
   );
 }

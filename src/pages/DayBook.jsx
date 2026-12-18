@@ -72,6 +72,12 @@ export default function DayBook() {
   // While the ends on the screen do not make a range (backwards, too long, half typed), the last
   // range that did stays on the page, rather than the page jumping to some single day.
   const typedRange = mode === 'range' && from && to && !rangeProblem ? { from, to } : null;
+  // A range that does not make sense pops up (owner rule: warnings are pop-ups, never text in the page), once per
+  // problem: one toast id, so typing on does not stack them.
+  useEffect(() => {
+    if (rangeProblem) toast.error(`${rangeProblem} The page still shows the last days that were chosen.`, { id: 'daybook-range' });
+    else toast.dismiss('daybook-range');
+  }, [rangeProblem]);
   const lastGoodRange = useRef(null);
   // Opening a day from the Day by day table jumps back up to its header, so the day chosen is
   // what the person sees, not the bottom of a page they were scrolling.
@@ -309,11 +315,6 @@ export default function DayBook() {
         </div>
       </div>
 
-      {rangeProblem && (
-        <div role="alert" style={{ margin: '-10px 0 18px', fontSize: '13px', color: 'var(--accent-warning)' }}>
-          {rangeProblem} The page still shows the last days that were chosen.
-        </div>
-      )}
 
       {/* ── Nothing happened ────────────────────────────────────────────── */}
       {d?.quiet && (

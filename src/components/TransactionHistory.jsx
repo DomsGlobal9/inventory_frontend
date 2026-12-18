@@ -7,8 +7,10 @@ import Select from './common/Select';
 
 
 import PageLoader from '../components/PageLoader';
+import { useExportWarning } from '../hooks/useExportWarning';
 
 export default function TransactionHistory({ productId, onNewTransaction }) {
+  const [askExport, exportWarning] = useExportWarning();
   const [filters, setFilters] = useState({
     productId,
     type: '',
@@ -56,13 +58,14 @@ export default function TransactionHistory({ productId, onNewTransaction }) {
         <div style={{ display: 'flex', gap: '12px' }}>
           <button 
             className="btn-secondary" 
-            onClick={handleExport}
+            onClick={() => askExport({ what: 'the stock history', count: transactions.length, holds: 'every stock change and its notes' }, handleExport)}
             disabled={!transactions.length}
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <Download size={16} />
             Export
           </button>
+          {exportWarning}
           {/* The parent leaves this out for someone who cannot change stock. */}
           {onNewTransaction && (
           <button 

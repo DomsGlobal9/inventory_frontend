@@ -3,6 +3,7 @@ import { Loader2, Copy, Download, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
 import { useOfferCodes, useMakeOfferCodes, fetchAllOfferCodes } from '../hooks/useOffers';
+import { useExportWarning } from '../hooks/useExportWarning';
 
 /**
  * An offer's single-use codes: make a batch, see which were spent and on what, take them away.
@@ -44,6 +45,7 @@ async function copyText(text) {
 }
 
 export default function OfferCodesPanel({ offer, canEdit }) {
+  const [askExport, exportWarning] = useExportWarning();
   const [status, setStatus] = useState('UNUSED');
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
@@ -107,10 +109,11 @@ export default function OfferCodesPanel({ offer, canEdit }) {
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               {busy === 'copy' ? <Loader2 size={15} className="animate-spin" /> : <Copy size={15} />} Copy unused
             </button>
-            <button className="btn-secondary" disabled={!!busy} onClick={() => takeAway('file')} aria-label="Download all codes as a spreadsheet"
+            <button className="btn-secondary" disabled={!!busy} onClick={() => askExport({ what: 'all the codes', count: data.total, holds: 'every code, used and unused: each one takes money off a bill' }, () => takeAway('file'))} aria-label="Download all codes as a spreadsheet"
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               {busy === 'file' ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />} CSV
             </button>
+            {exportWarning}
           </div>
         )}
       </div>

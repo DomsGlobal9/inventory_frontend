@@ -9,8 +9,10 @@ import { usePermission } from '../hooks/usePermission';
 import { useGoBack } from '../hooks/useGoBack';
 import { qtyShown, isMeasured } from '../lib/units';
 import PageHelp from '../components/common/PageHelp';
+import { useExportWarning } from '../hooks/useExportWarning';
 
 export default function AlertCenter() {
+  const [askExport, exportWarning] = useExportWarning();
   const navigate = useNavigate();
   const goBack = useGoBack('/dashboard');
   const { can } = usePermission();
@@ -81,9 +83,10 @@ export default function AlertCenter() {
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Review items that need immediate attention.</p>
           </div>
         </div>
-        <button className="btn-secondary" onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+        <button className="btn-secondary" onClick={() => askExport({ what: activeTab === 'out_of_stock' ? 'the out-of-stock list' : 'the low-stock list', count: (activeTab === 'out_of_stock' ? outOfStock : lowStock).length, holds: 'stock counts' }, handleExport)} disabled={!(activeTab === 'out_of_stock' ? outOfStock : lowStock).length} title={(activeTab === 'out_of_stock' ? outOfStock : lowStock).length ? undefined : 'Nothing on this list to download'} style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}>
           <Download size={16} /> Export Report
         </button>
+        {exportWarning}
       </motion.div>
 
       {/* Tabs */}

@@ -28,6 +28,7 @@ import { useSuppliers } from '../hooks/useSuppliers';
 import { useProductShopify } from '../hooks/useShopify';
 import PageLoader from './PageLoader';
 import Select from './common/Select';
+import { useExportWarning } from '../hooks/useExportWarning';
 
 /**
  * Sub-text under a money box, holding its line whether or not there is anything to say.
@@ -57,6 +58,7 @@ const sourceLabel = (source) => ({ SHOPIFY: 'Shopify', POS: 'Till', ONLINE_SHOP:
 const FREE_SIZE = 'Free Size';
 
 export default function VariantTable({ productId, productName, productCode, productCategory, productDressType, productBasePrice, highlightVariantId, productSoldBy = 'PIECE', priceFromBoutique = false, stitchedGst = false }) {
+  const [askExport, exportWarning] = useExportWarning();
   // Shopify is named only to a shop with a Shopify store connected (owner, 10 Dec 2026).
   const onShopify = !!useProductShopify(productId).data;
   // Cloth by the metre (PLAN-fabrics.md): prices are stored per cm and shown/typed per metre; stock is cm, shown in m.
@@ -634,7 +636,7 @@ export default function VariantTable({ productId, productName, productCode, prod
         <div style={{ display: 'flex', gap: '12px' }}>
           <button
             className="btn-secondary"
-            onClick={handleExport}
+            onClick={() => askExport({ what: `the colours of ${productName || 'this product'}`, count: variants.length, holds: showCost ? 'stock, selling prices, costs and margins' : 'stock and selling prices' }, handleExport)}
             disabled={!variants.length || showGenerator}
             title={showGenerator ? 'Finish or cancel generating variants first' : undefined}
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
@@ -642,6 +644,7 @@ export default function VariantTable({ productId, productName, productCode, prod
             <Download size={16} />
             Export
           </button>
+          {exportWarning}
 
           {selectedVariants.length > 0 ? (
             <button

@@ -3,6 +3,7 @@ import { ShieldCheck, Download, Loader2 } from 'lucide-react';
 import { useShopifyPrivacyRequests, useExportShopifyPrivacyRequest } from '../hooks/useShopify';
 import { usePermission } from '../hooks/usePermission';
 import { sectionStyle, headerButton, hint } from './ShopifyLocationPairing';
+import { useExportWarning } from '../hooks/useExportWarning';
 
 /**
  * Privacy requests Shopify sent on behalf of a customer or the store.
@@ -45,6 +46,7 @@ function summaryText(topic, summary) {
 }
 
 export default function ShopifyPrivacyRequests() {
+  const [askExport, exportWarning] = useExportWarning();
   const { data } = useShopifyPrivacyRequests();
   const exportRequest = useExportShopifyPrivacyRequest();
   const { can } = usePermission();
@@ -59,6 +61,7 @@ export default function ShopifyPrivacyRequests() {
 
   return (
     <section style={sectionStyle}>
+      {exportWarning}
       <button type="button" onClick={() => setExpanded(!open)} aria-expanded={open} style={headerButton}>
         <ShieldCheck size={16} />
         <span style={{ fontWeight: 600 }}>Privacy requests</span>
@@ -111,7 +114,7 @@ export default function ShopifyPrivacyRequests() {
                       <button type="button" className={r.status === 'WAITING_FOR_MERCHANT' ? 'btn-primary' : 'btn-secondary'}
                         // Pinned open first: once this was the last request waiting, the panel would
                         // otherwise fold itself away the moment the save finished.
-                        disabled={busy} onClick={() => { setExpanded(true); exportRequest.mutate(r.id); }}
+                        disabled={busy} onClick={() => askExport({ what: "this customer's data", holds: 'their name, phone, addresses and orders' }, () => { setExpanded(true); exportRequest.mutate(r.id); })}
                         style={{ marginTop: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px' }}>
                         {busy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
                         {r.exportedAt ? 'Save again' : 'Save what we hold'}

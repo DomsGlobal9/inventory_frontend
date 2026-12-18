@@ -24,9 +24,11 @@ import { formatRupees } from '../utils/money';
 import ProductGrid from '../components/ProductGrid';
 import { usePermission } from '../hooks/usePermission';
 import PageHelp from '../components/common/PageHelp';
+import { useExportWarning } from '../hooks/useExportWarning';
 
 
 export default function Products() {
+  const [askExport, exportWarning] = useExportWarning();
   const navigate = useNavigate();
   const { resumePath } = useProduct();
   const { can, isOwner } = usePermission();
@@ -332,6 +334,8 @@ export default function Products() {
   };
 
   return (
+    <>
+    {exportWarning}
     // The whole page scrolls, with search, filters and the count pinned at the top (.pf-sticky). Only the
     // list used to scroll, inside a box that got shorter as the filters were added: one row of cards showed.
     <div className="mobile-no-scroll products-page" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
@@ -382,7 +386,7 @@ export default function Products() {
               first screen (9 Dec). Two imports, deliberately separate: "Import Updates" edits stock and prices on
               variants that already exist, matched on SKU; "Import Products" creates and updates whole products. */}
           <MoreActions title="Products: more" items={[
-            { key: 'export', label: 'Export', icon: FileOutput, onClick: handleExport, disabled: !products.length, hint: 'Download the list for Excel' },
+            { key: 'export', label: 'Export', icon: FileOutput, onClick: () => askExport({ what: 'the product list', count: products.length, holds: 'prices and stock' }, handleExport), disabled: !products.length, hint: 'Download the list for Excel' },
             can('inventory:adjust') && { key: 'updates', label: 'Import Updates', icon: FileInput, onClick: () => setIsBulkUpdateModalOpen(true), hint: 'New stock or reorder levels from a file' },
             (can('product:create') || canEdit) && { key: 'import', label: 'Import Products & Photos', icon: FileSpreadsheet, onClick: () => setIsImportOpen(true), hint: 'Many products from a sheet', data: { 'data-import-products': '' } }
           ]} />
@@ -643,5 +647,6 @@ export default function Products() {
         onDone={() => refetch?.()}
       />
     </div>
+    </>
   );
 }

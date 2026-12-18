@@ -18,6 +18,7 @@ import BillsAtPosNote from '../../components/sales/BillsAtPosNote';
 import OrdersBulkBar from '../../components/sales/OrdersBulkBar';
 import { useLogistics } from '../../hooks/useShippingDesk';
 import PageHelp from '../../components/common/PageHelp';
+import { useExportWarning } from '../../hooks/useExportWarning';
 
 const PAYMENT = {
   PAID: { label: 'Paid', color: '16, 185, 129' },
@@ -75,6 +76,7 @@ const keptPill = (order) => {
 };
 
 export default function SalesOrders() {
+  const [askExport, exportWarning] = useExportWarning();
   const navigate = useNavigate();
   const { can } = usePermission();
   const narrow = useMediaQuery('(max-width: 760px)');
@@ -237,11 +239,12 @@ export default function SalesOrders() {
             <span style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <SortMenu sort={sort} onChange={(s) => setParam({ sort: s === 'new' ? '' : s })} />
               {seesSales && (
-                <button type="button" className="btn-secondary" onClick={exportExcel} disabled={exporting || !summary.count}
+                <button type="button" className="btn-secondary" onClick={() => askExport({ what: 'these orders', count: summary.count, holds: "customers' names and phone numbers, and the money on each order" }, exportExcel)} disabled={exporting || !summary.count}
                   style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', fontSize: 13 }}>
                   <FileOutput size={14} aria-hidden="true" />{exporting ? 'Preparing…' : 'Export to Excel'}
                 </button>
               )}
+              {seesSales && exportWarning}
             </span>
           </div>
         )}

@@ -9,6 +9,7 @@ import Select from '../../components/common/Select';
 import { useGoBack } from '../../hooks/useGoBack';
 import PageHelp from '../../components/common/PageHelp';
 import CountUp from '../../components/common/CountUp';
+import ConfirmModal from '../../components/ConfirmModal';
 
 /**
  * Gift vouchers sold at the till: what the shop still owes, each voucher's balance and history.
@@ -49,7 +50,7 @@ export default function GiftVouchers() {
 
       {q.isError ? <LoadFailed onRetry={q.refetch} /> : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
             <Metric label="Still owed to customers" value={q.data ? <CountUp value={Number(q.data.summary.owedPaise)} format={countRupees(Number(q.data.summary.owedPaise))} /> : '…'} sub={q.data ? `${q.data.summary.openVouchers} open vouchers` : ''} />
             <Metric label="Sold this month" value={q.data ? <CountUp value={Number(q.data.summary.soldThisMonthPaise)} format={countRupees(Number(q.data.summary.soldThisMonthPaise))} /> : '…'} sub={q.data ? `${q.data.summary.soldThisMonth} vouchers` : ''} />
             <Metric label="Expiring in 30 days" value={q.data ? <CountUp value={q.data.summary.expiringIn30Days} format={(v) => String(Math.round(v))} /> : '…'} sub="still have money on them" />
@@ -114,16 +115,22 @@ function VoucherDetail({ id }) {
   const unblock = useUnblockGiftVoucher();
   const [months, setMonths] = useState('3');
   const [reason, setReason] = useState('');
-  const [problem, setProblem] = useState(null);
+  // Block, Unblock and Extend each ask first, in a pop-up that says what happens (owner rule: warnings are pop-ups).
+  const [asking, setAsking] = useState(null); // 'BLOCK' | 'UNBLOCK' | 'EXTEND'
   if (d.isError) return <div style={{ marginTop: '12px' }}><LoadFailed onRetry={d.refetch} /></div>;
   if (d.isLoading) return <p style={{ margin: '12px 0 0', color: 'var(--text-secondary)' }}>Loading…</p>;
   const v = d.data;
   const expired = new Date(v.expiresAt).getTime() < Date.now();
   const busy = extend.isPending || block.isPending || unblock.isPending;
+  // A refusal pops up and the window stays open, so the person can change it and press again.
   const run = async (m, body, done) => {
-    setProblem(null);
-    try { await m.mutateAsync({ id, ...body }); toast.success(done); setReason(''); }
-    catch (e) { setProblem(e?.message || 'That did not work. Try again.'); }
+    try { await m.mutateAsync({ id, ...body }); toast.success(done); setReason(''); setAsking(null); }
+    catch (e) { toast.error(e?.message || 'That did not work. Please try again.'); throw e; }
+  };
+  const until = (() => { const d = new Date(v.expiresAt); d.setMonth(d.getMonth() + Number(months)); return day(d); })();
+  const confirmBlock = async () => {
+    if (!reason.trim()) { toast.error('Write why you are blocking it first.'); throw new Error('no reason'); }
+    await run(block, { reason: reason.trim() }, 'Voucher blocked');
   };
 
   return (
@@ -155,25 +162,32 @@ function VoucherDetail({ id }) {
                   {[1, 3, 6, 12].map(n => <option key={n} value={n}>{n}</option>)}
                 </Select>
               </div>
-              <button type="button" className="btn-secondary" disabled={busy} onClick={() => run(extend, { months: Number(months) }, 'Voucher extended')}>Extend</button>
+              <button type="button" className="btn-secondary" disabled={busy} onClick={() => setAsking('EXTEND')}>Extend</button>
             </div>
           )}
           {v.status === 'ACTIVE' ? (
-            <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end', flex: '1 1 260px' }}>
-              <div style={{ flex: 1 }}>
-                <label htmlFor={`gv-r-${id}`} style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>Why block it?</label>
-                <input id={`gv-r-${id}`} className="input-field" placeholder="For example: customer lost it" value={reason} onChange={e => { setReason(e.target.value); setProblem(null); }} />
-              </div>
-              <button type="button" className="btn-secondary" style={{ color: 'var(--accent-danger)' }} disabled={busy}
-                onClick={() => reason.trim() ? run(block, { reason: reason.trim() }, 'Voucher blocked') : setProblem('Write why you are blocking it first.')}>Block</button>
-            </div>
+            <button type="button" className="btn-secondary" style={{ color: 'var(--accent-danger)' }} disabled={busy} onClick={() => setAsking('BLOCK')}>Block</button>
           ) : (
-            <button type="button" className="btn-secondary" disabled={busy} onClick={() => run(unblock, {}, 'Voucher unblocked')}>Unblock</button>
+            <button type="button" className="btn-secondary" disabled={busy} onClick={() => setAsking('UNBLOCK')}>Unblock</button>
           )}
           {expired && v.status === 'ACTIVE' && <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>Expired vouchers cannot be extended. The unused money stays with the shop.</p>}
         </div>
       )}
-      {problem && <p role="alert" style={{ margin: 0, color: 'var(--accent-danger)', fontSize: '13px' }}>{problem}</p>}
+      <ConfirmModal isOpen={asking === 'EXTEND'} onClose={() => setAsking(null)} onConfirm={() => run(extend, { months: Number(months) }, 'Voucher extended')}
+        title={`Extend ${v.code}?`} confirmText={`Extend by ${months} month${months === '1' ? '' : 's'}`}
+        message={<>It will be valid until <strong>{until}</strong> instead of {day(v.expiresAt)}. The {rupees(v.balancePaise)} on it stays the same.</>} />
+      <ConfirmModal isOpen={asking === 'BLOCK'} onClose={() => { setAsking(null); setReason(''); }} onConfirm={confirmBlock}
+        title={`Block ${v.code}?`} confirmText="Block voucher" confirmStyle="danger"
+        message={<div style={{ display: 'grid', gap: '10px' }}>
+          <span>No till can take it until it is unblocked. The {rupees(v.balancePaise)} on it is kept, not lost.</span>
+          <span>
+            <label htmlFor={`gv-r-${id}`} style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '4px' }}>Why block it?</label>
+            <input id={`gv-r-${id}`} className="input-field" maxLength={200} autoFocus placeholder="For example: customer lost it" value={reason} onChange={e => setReason(e.target.value)} />
+          </span>
+        </div>} />
+      <ConfirmModal isOpen={asking === 'UNBLOCK'} onClose={() => setAsking(null)} onConfirm={() => run(unblock, {}, 'Voucher unblocked')}
+        title={`Unblock ${v.code}?`} confirmText="Unblock voucher"
+        message={<>Any till can take it again, for the {rupees(v.balancePaise)} left on it{expired ? ', though it has expired' : `, until ${day(v.expiresAt)}`}.</>} />
     </div>
   );
 }

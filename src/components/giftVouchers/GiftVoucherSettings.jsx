@@ -19,14 +19,15 @@ export default function GiftVoucherSettings() {
   const { can } = usePermission();
   const mayChange = can('voucher:manage');
   const [f, setF] = useState(null);
-  const [problem, setProblem] = useState(null);
 
   useEffect(() => {
     if (data && !f) setF({ enabled: data.enabled, validMonths: String(data.validMonths), min: String(data.minPaise / 100), max: String(data.maxPaise / 100) });
   }, [data, f]);
   if (isError) return <LoadFailed what="the gift voucher settings" error={error} onRetry={refetch} />;
   if (isLoading || !f) return <PageLoader text="LOADING..." />;
-  const set = (k) => (v) => { setF(p => ({ ...p, [k]: v })); setProblem(null); };
+  const set = (k) => (v) => setF(p => ({ ...p, [k]: v }));
+  // A problem pops up (owner rule: warnings are pop-ups, never text in the page).
+  const setProblem = (m) => { toast.error(m); };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -77,7 +78,6 @@ export default function GiftVoucherSettings() {
         A voucher still unused when it expires stays with the shop. Staff can extend one before it expires on the{' '}
         <Link to="/customers/gift-vouchers">Gift vouchers</Link> page. Cash of ₹2,00,000 or more for one voucher is always refused (section 269ST).
       </p>
-      {problem && <p role="alert" style={{ margin: 0, color: 'var(--accent-danger)', fontSize: '13px' }}>{problem}</p>}
       {mayChange && (
         <div><button type="submit" className="btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button></div>
       )}

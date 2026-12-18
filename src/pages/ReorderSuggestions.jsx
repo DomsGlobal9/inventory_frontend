@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useReorderSuggestions, useCreateReorderDrafts } from '../hooks/useReorder';
+import SendPoPrompt from '../components/whatsapp/SendPoPrompt';
 import { usePermission } from '../hooks/usePermission';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import CountUp from '../components/common/CountUp';
@@ -33,6 +34,8 @@ export default function ReorderSuggestions() {
   // variantId -> { selected, qty }. Seeded lazily from the server suggestion.
   const [edits, setEdits] = useState({});
   const [createdOrders, setCreatedOrders] = useState(null);
+  // The drafts just made: "Send them to their suppliers on WhatsApp?" (SendPoPrompt, owner 18 Dec 2026).
+  const [askSend, setAskSend] = useState(null);
 
   const suppliers = data?.suppliers || [];
   const unassigned = data?.unassigned || [];
@@ -88,6 +91,7 @@ export default function ReorderSuggestions() {
     createDrafts.mutate({ groups, locationId: data?.location?.id }, {
       onSuccess: (res) => {
         setCreatedOrders(res.created || []);
+        if (res.created?.length) setAskSend(res.created.map(po => po.id));
         const n = res.created?.length || 0;
         toast.success(`${n} draft purchase order${n === 1 ? '' : 's'} created${data?.location ? ` for ${data.location.name}` : ''}`);
         if (res.failed?.length) {
@@ -97,11 +101,15 @@ export default function ReorderSuggestions() {
     });
   };
 
+  // On every screen this page can show: once the drafts are made the list often empties ("Nothing to order").
+  const prompt = askSend ? <SendPoPrompt ids={askSend} onClose={() => setAskSend(null)} /> : null;
+
   if (isLoading) {
     return (
       <div style={{ padding: '120px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', color: 'var(--text-muted)' }}>
         <Loader2 size={36} className="animate-spin" style={{ color: 'var(--text-primary)' }} />
         <span style={{ fontSize: '15px', fontWeight: '500' }}>Analyzing inventory levels...</span>
+        {prompt}
       </div>
     );
   }
@@ -148,6 +156,7 @@ export default function ReorderSuggestions() {
     return (
       <div style={{ padding: '120px 32px', textAlign: 'center', color: 'var(--text-muted)' }}>
         <PackageCheck size={56} style={{ opacity: 0.2, marginBottom: '24px' }} />
+        {prompt}
         <div className="page-title-row" style={{ justifyContent: 'center', marginBottom: '12px' }}>
           <h3 style={{ fontSize: '22px', fontWeight: '600', letterSpacing: '-0.02em', color: 'var(--text-primary)', margin: 0 }}>
             {healthy ? 'Inventory is Healthy' : 'Nothing to order right now'}
@@ -455,6 +464,7 @@ export default function ReorderSuggestions() {
           </table>
         </div>
       )}
+      {prompt}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import CreditDeliveries from './CreditDeliveries';
 import { usePermission } from '../hooks/usePermission';
 import { rowLink } from '../components/common/rowLink';
 import PageHelp from '../components/common/PageHelp';
+import SendPoPrompt from '../components/whatsapp/SendPoPrompt';
 
 export default function PurchaseOrders() {
   const location = useLocation();
@@ -101,6 +102,10 @@ export default function PurchaseOrders() {
           : activeTab === 'suppliers' && canSeeSuppliers ? <Suppliers />
           : <PurchaseOrdersList />}
       </div>
+      {/* A purchase order just made: send it to the supplier on WhatsApp now? (SendPoPrompt). Asked once. */}
+      {location.state?.askSend?.length ? (
+        <SendPoPrompt ids={location.state.askSend} onClose={() => navigate(location.pathname + location.search, { replace: true, state: null })} />
+      ) : null}
     </div>
   );
 }

@@ -288,8 +288,9 @@ export default function PurchaseOrderDetails() {
       totalAmount: grandTotal
     };
 
-    await createPO.mutateAsync(payload);
-    navigate('/inventory/purchase-orders');
+    const created = await createPO.mutateAsync(payload);
+    // Asked at once (owner 18 Dec 2026): "Send it to the supplier on WhatsApp?" -- SendPoPrompt on the list.
+    navigate('/inventory/purchase-orders', { state: created?.id ? { askSend: [created.id] } : undefined });
   };
 
   const supplierEmail = po?.supplier?.email?.trim();

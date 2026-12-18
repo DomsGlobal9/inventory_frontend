@@ -21,7 +21,7 @@ import {
   useRecordCreditPayment, useCancelDelivery
 } from '../hooks/useSupplierCredit';
 import {
-  StatusPill, PIECES_LEFT, qtyText, inr, longDate, relativeDay, todayKey, PAY_METHODS, methodWords, typedQty, CreditDialog, RadioRow
+  StatusPill, PIECES_LEFT, qtyText, inr, longDate, relativeDay, todayKey, daysAheadKey, PAY_METHODS, methodWords, typedQty, CreditDialog, RadioRow
 } from '../components/supplierCredit/shared';
 
 /**
@@ -354,9 +354,20 @@ function SettleDialog({ open, onClose, busy, onConfirm, supplierName, giveN, buy
 
 function ExtendDialog({ open, onClose, d }) {
   const extend = useExtendDelivery();
-  const [dueDate, setDueDate] = useState('');
+  /*
+   * Ready to press (18 Dec 2026): it opened on an empty "Pick a date". Now it starts 7 days on -- from today when the due
+   * date has passed, from the due date when it has not -- with +7 / +15 / +30 days one tap away.
+   */
+  const daysOnFrom = (n) => {
+    const due = d.dueAt ? new Date(d.dueAt) : null;
+    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    if (!due || due < todayStart) return daysAheadKey(n);
+    const t = new Date(due.getFullYear(), due.getMonth(), due.getDate() + n);
+    return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  };
+  const [dueDate, setDueDate] = useState(() => daysOnFrom(7));
   const [reason, setReason] = useState('');
-  React.useEffect(() => { if (open) { setDueDate(''); setReason(''); } }, [open]);
+  React.useEffect(() => { if (open) { setDueDate(daysOnFrom(7)); setReason(''); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async () => {
     if (!dueDate) { toast.error('Choose the new due date.'); return; }
     if (!reason.trim()) { toast.error('Say why the supplier gave more time (for example "agreed on the phone").'); return; }
@@ -372,6 +383,13 @@ function ExtendDialog({ open, onClose, d }) {
       <div>
         <label className="input-label">New due date</label>
         <DateField aria-label="New due date" value={dueDate} onChange={setDueDate} min={todayKey()} clearable={false} />
+        <div role="group" aria-label="Quick choices" style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          {[7, 15, 30].map(n => {
+            const k = daysOnFrom(n);
+            return <button key={n} type="button" className={`btn-secondary${dueDate === k ? ' on' : ''}`} aria-pressed={dueDate === k} onClick={() => setDueDate(k)}
+              style={{ padding: '5px 12px', fontSize: 13, ...(dueDate === k ? { borderColor: 'var(--text-primary)', fontWeight: 600 } : {}) }}>+{n} days</button>;
+          })}
+        </div>
       </div>
       <div>
         <label className="input-label" htmlFor="cr-extend-reason">Why</label>

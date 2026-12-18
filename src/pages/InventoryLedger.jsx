@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import LoadFailed from '../components/LoadFailed';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, History, Search } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useInventoryTransactions } from '../hooks/useInventory';
 import PageLoader from '../components/PageLoader';
@@ -10,10 +10,29 @@ import { useGoBack } from '../hooks/useGoBack';
 import { qtyShown } from '../lib/units';
 import PageHelp from '../components/common/PageHelp';
 import { reasonWords } from '../lib/stockReasons';
+import usePhone from '../hooks/usePhone';
+
+// Notes the app wrote itself that only repeat the reason and the reference beside them.
+const AUTO_NOTE = /^(PO Receipt|Restock from return RET-\d+)$/;
+const noteOf = (tx) => (tx.notes && !AUTO_NOTE.test(tx.notes.trim()) ? tx.notes : null);
+// What it came from, as the shop knows it -- SO-000003, RET-000001, PO-000001 -- and a click opens it. It used to print
+// the raw reference, a long internal code for every sale (18 Dec 2026).
+function RefCell({ tx }) {
+  if (!tx.ref) return <span style={{ color: 'var(--text-muted)' }}>-</span>;
+  return (
+    <div>
+      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{tx.ref.kind}</span>
+      {tx.ref.label && (tx.ref.link
+        ? <p style={{ margin: 0, fontSize: '14px' }}><Link className="ms-link" style={{ marginLeft: 0, display: 'inline-block', marginTop: 2 }} to={tx.ref.link}>{tx.ref.label}</Link></p>
+        : <p style={{ margin: 0, fontSize: '14px' }}>{tx.ref.label}</p>)}
+    </div>
+  );
+}
 
 export default function InventoryLedger() {
   const navigate = useNavigate();
   const goBack = useGoBack('/inventory');
+  const phone = usePhone();
   const [searchParams] = useSearchParams();
   const initialVariantId = searchParams.get('variantId') || '';
 
@@ -73,22 +92,23 @@ export default function InventoryLedger() {
             <h1 style={{ fontSize: '28px', color: 'var(--text-primary)', margin: 0 }}>Inventory Ledger</h1>
             <PageHelp id="stock-history" />
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Immutable history of all stock movements.</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Every stock change in the shop, newest first. Nothing here can be changed.</p>
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 }}>
         {initialVariantId && (
           <div style={{ padding: '8px 12px', background: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-success)', borderRadius: '8px', fontSize: '14px', fontWeight: '500' }}>
-            Viewing history for specific variant.
+            {/* Which item, by name (18 Dec 2026: it said "Viewing history for specific variant."). */}
+            Showing one item{transactions[0]?.variant ? <>: <strong>{transactions[0].variant.product?.title}</strong> · {transactions[0].variant.sku}</> : ''}
             <button 
               onClick={() => {
                 navigate('/inventory/ledger', { replace: true });
                 setFilters(prev => ({ ...prev, variantId: '' }));
               }}
-              style={{ marginLeft: '12px', background: 'transparent', border: 'none', color: 'var(--accent-success)', cursor: 'pointer', textDecoration: 'none', fontWeight: 600 }}
+              type="button" className="ms-link" style={{ marginLeft: '12px' }}
             >
-              Clear Filter
+              Show all items
             </button>
           </div>
         )}
@@ -101,11 +121,34 @@ export default function InventoryLedger() {
           <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
             No transactions found.
           </div>
+        ) : phone ? (
+          // A phone gets a list made for it, one card per change (owner: layout made per device); the laptop's nine
+          // columns did not fit 390 px.
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {transactions.map(tx => (
+              <li key={tx.id} style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-light)', display: 'grid', gap: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'baseline' }}>
+                  <strong style={{ fontSize: '14px', color: 'var(--text-primary)' }}>{tx.variant?.product?.title}</strong>
+                  <span style={{ fontWeight: 700, whiteSpace: 'nowrap', color: tx.quantity > 0 ? 'var(--accent-success)' : tx.quantity < 0 ? 'var(--accent-danger)' : 'inherit' }}>{qtyShown(tx.quantity, tx.variant?.product?.soldBy, { signed: true })}</span>
+                </div>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>{tx.variant?.sku} · {tx.location?.name ?? '-'}</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span>{getTypeBadge(tx.type)} {getReasonBadge(tx.reason)}</span>
+                  {tx.ref && <RefCell tx={tx} />}
+                </div>
+                {noteOf(tx) && <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>{noteOf(tx)}</p>}
+                <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  {dayjs(tx.createdAt).format('D MMM YYYY, HH:mm')} · {tx.createdBy || 'System'} · {qtyShown(tx.balanceAfter, tx.variant?.product?.soldBy)} in stock after
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : (
           <motion.table variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>
                 <th>Date</th>
+                <th>Store</th>
                 <th>Product & SKU</th>
                 <th>Type</th>
                 <th>Reason</th>
@@ -118,7 +161,8 @@ export default function InventoryLedger() {
             <tbody>
               {transactions.map(tx => (
                 <motion.tr variants={item} key={tx.id}>
-                  <td>{dayjs(tx.createdAt).format('MMM D, YYYY HH:mm')}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{dayjs(tx.createdAt).format('D MMM YYYY, HH:mm')}</td>
+                  <td>{tx.location?.name ?? '-'}</td>
                   <td>
                     <div>
                       <p style={{ margin: 0, fontWeight: '500', fontSize: '14px', color: 'var(--text-primary)' }}>{tx.variant?.product?.title}</p>
@@ -130,7 +174,7 @@ export default function InventoryLedger() {
                       (17 Dec 2026, the whole-app walk). It is the one line that says why, so it sits under the reason. */}
                   <td>
                     {getReasonBadge(tx.reason)}
-                    {tx.notes && <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-secondary)', maxWidth: 260, overflowWrap: 'anywhere' }}>{tx.notes}</p>}
+                    {noteOf(tx) && <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-secondary)', maxWidth: 260, overflowWrap: 'anywhere' }}>{noteOf(tx)}</p>}
                   </td>
                   <td style={{ textAlign: 'right', fontWeight: '600', color: tx.quantity > 0 ? 'var(--accent-success)' : tx.quantity < 0 ? 'var(--accent-danger)' : 'inherit' }}>
                     {qtyShown(tx.quantity, tx.variant?.product?.soldBy, { signed: true })}
@@ -139,14 +183,7 @@ export default function InventoryLedger() {
                     {qtyShown(tx.balanceAfter, tx.variant?.product?.soldBy)}
                   </td>
                   <td>
-                    {tx.referenceType && tx.referenceId ? (
-                      <div>
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{reasonWords(tx.referenceType)}</span>
-                        <p style={{ margin: 0, fontSize: '14px' }}>{tx.referenceId}</p>
-                      </div>
-                    ) : (
-                      <span style={{ color: 'var(--text-muted)' }}>-</span>
-                    )}
+                    <RefCell tx={tx} />
                   </td>
                   <td>
                     {tx.createdBy ? <span style={{ fontSize: '14px' }}>{tx.createdBy}</span> : <span style={{ color: 'var(--text-muted)' }}>System</span>}

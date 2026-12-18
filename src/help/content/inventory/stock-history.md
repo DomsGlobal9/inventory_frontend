@@ -23,7 +23,7 @@ The **Inventory Ledger** lists every stock change in your shop, newest first.
 
 On the item's line in **Inventory**, click the clock button (View Ledger) at the end of the line. Now only that item's changes show.
 
-1. [[1]] The line *Viewing history for specific variant.* means you are looking at one item only. **Clear Filter** shows all items again.
+1. [[1]] The line *Showing one item*, with the item's name, means you are looking at one item only. **Show all items** shows every item again.
 2. [[2]] **Type**: **IN** (came in), **OUT** (went out) or **ADJ** (corrected).
 3. [[3]] **Qty Change**: how many pieces, **+** for in and **−** for out.
 4. [[4]] **Balance After**: how many the store had right after this change.
@@ -31,7 +31,7 @@ On the item's line in **Inventory**, click the clock button (View Ledger) at the
 
 ![The ledger for Chanderi Dupatta. The filter note is marked 1, Type 2, Qty Change 3, Balance After 4 and User / System 5.](3-one-item.webp "Read from the bottom up to follow the item's story.")
 
-The **Reason** column says why (for example PURCHASE RECEIPT, SALE, DAMAGE, AUDIT). **Reference** shows the purchase order number or bill number when there is one. For a sent order it shows DISPATCH and a long code.
+The **Reason** column says why (for example Sold, Purchase order delivery, Damaged, Stock count). **Reference** says where the change came from: the order number for a sale, the return number for a return, or the purchase order number. Click the number to open it.
 
 :::note Nothing here can be changed or deleted
 The ledger is a permanent record. To fix a mistake, make a new correction with [Correct stock](/help/inventory/correct-stock). Both lines then show.
@@ -40,7 +40,7 @@ The ledger is a permanent record. To fix a mistake, make a new correction with [
 ## Common problems
 
 :::faq The ledger shows changes from another store
-The ledger lists every store together and has no store column. **Balance After** is the stock of the store where that change happened. Open one item's history to follow it more easily.
+The ledger lists every store together. The **Store** column says where each change happened, and **Balance After** is that store's stock right after it. Open one item's history to follow it more easily.
 :::
 
 :::faq A shelf move is not in the list

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Truck, Bike, Store, Plus } from 'lucide-react';
 import { useCouriers, useAddCourier } from '../../hooks/useShipping';
 
@@ -22,12 +22,12 @@ export default function ShipHow({ value, onChange, customer = null }) {
   const add = useAddCourier(true);
   const [typing, setTyping] = useState(false);
   /*
-   * What is typed NOW. Adding a courier takes a moment, and a tracking number typed meanwhile was wiped when the courier
-   * came back: the answer was written over the form as it stood at the press (found 18 Dec 2026, a message went out
-   * without its number).
+   * Every change touches only its own field of the form AS IT IS NOW (an updater, never a copy taken earlier). Two bugs
+   * came from copies: a number typed while a new courier was being added was wiped when it came back (17 Dec), and the
+   * new courier itself was put back to the old one by the next box typed in, so the parcel went with the wrong courier
+   * (18 Dec, on a phone). `onChange` is the page's state setter, which takes an updater.
    */
-  const latest = useRef(value);
-  latest.current = value;
+  const set = (patch) => onChange(prev => ({ ...prev, ...patch }));
   const [name, setName] = useState('');
   const mine = (data?.couriers ?? []).filter(c => c.name !== OWN);
   const ideas = (data?.suggestions ?? []).filter(s => s.name !== OWN);
@@ -37,19 +37,21 @@ export default function ShipHow({ value, onChange, customer = null }) {
   useEffect(() => {
     if (!data || value.method !== 'COURIER' || value.courierId) return;
     const def = mine.find(c => c.isDefault) ?? (mine.length === 1 ? mine[0] : null);
-    if (def) onChange({ ...value, courierId: def.id });
+    if (def) onChange(prev => (prev.courierId ? prev : { ...prev, courierId: def.id }));
   }, [data, value.method]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (method) => {
     if (method === 'OWN') {
       // "Own delivery" is a courier with no tracking number; made once, the first time it is used.
       if (own) onChange({ method, courierId: own.id, trackingNumber: '' });
-      else add.mutate({ name: OWN, needsNumber: false }, { onSuccess: (c) => onChange({ ...latest.current, method, courierId: c.id, trackingNumber: '' }) });
+      else add.mutate({ name: OWN, needsNumber: false }, { onSuccess: (c) => set({ method, courierId: c.id, trackingNumber: '' }) });
       return;
     }
     onChange({ method, courierId: method === 'COURIER' ? (mine.find(c => c.isDefault)?.id ?? null) : null, trackingNumber: '' });
   };
-  const addAndPick = (body) => add.mutate(body, { onSuccess: (c) => { onChange({ ...latest.current, courierId: c.id }); setTyping(false); setName(''); } });
+  const addAndPick = (body) => add.mutate(body, { onSuccess: (c) => { set({ courierId: c.id }); setTyping(false); setName(''); } });
+  // Open as soon as a courier is chosen: a courier just added is not in the list for a moment, and the boxes were shut
+  // for that moment -- whatever was typed then was lost (18 Dec 2026, on a phone).
   const chosen = mine.find(c => c.id === value.courierId);
 
   return (
@@ -67,7 +69,7 @@ export default function ShipHow({ value, onChange, customer = null }) {
           <div className="sh-label">Courier</div>
           <div className="sh-chips">
             {mine.map(c => (
-              <button key={c.id} type="button" className={value.courierId === c.id ? 'on' : ''} aria-pressed={value.courierId === c.id} onClick={() => onChange({ ...value, courierId: c.id })}>{c.name}</button>
+              <button key={c.id} type="button" className={value.courierId === c.id ? 'on' : ''} aria-pressed={value.courierId === c.id} onClick={() => set({ courierId: c.id })}>{c.name}</button>
             ))}
             {ideas.map(s => (
               <button key={s.name} type="button" className="idea" disabled={add.isPending} onClick={() => addAndPick(s)}><Plus size={12} /> {s.name}</button>
@@ -81,14 +83,14 @@ export default function ShipHow({ value, onChange, customer = null }) {
             </div>
           )}
           <label className="sh-label" htmlFor="ship-number">Tracking number</label>
-          <input id="ship-number" className="input-field sh-number" maxLength={40} disabled={!chosen}
-            placeholder={chosen ? 'On the courier slip (you can add it later)' : 'Choose the courier first'}
-            value={value.trackingNumber ?? ''} onChange={(e) => onChange({ ...value, trackingNumber: e.target.value })} />
+          <input id="ship-number" className="input-field sh-number" maxLength={40} disabled={!value.courierId}
+            placeholder={value.courierId ? 'On the courier slip (you can add it later)' : 'Choose the courier first'}
+            value={value.trackingNumber ?? ''} onChange={(e) => set({ trackingNumber: e.target.value })} />
           {/* The courier's own tracking page for this parcel (18 Dec 2026). A courier with a saved page needs nothing typed. */}
           <label className="sh-label" htmlFor="ship-link">Tracking link</label>
-          <input id="ship-link" className="input-field sh-number" maxLength={300} inputMode="url" autoComplete="off" disabled={!chosen}
-            placeholder={!chosen ? 'Choose the courier first' : chosen.trackingLink ? `${chosen.name}'s page is used by itself` : 'Paste the courier\'s tracking link (optional)'}
-            value={value.trackingUrl ?? ''} onChange={(e) => onChange({ ...value, trackingUrl: e.target.value })} />
+          <input id="ship-link" className="input-field sh-number" maxLength={300} inputMode="url" autoComplete="off" disabled={!value.courierId}
+            placeholder={!value.courierId ? 'Choose the courier first' : chosen?.trackingLink ? `${chosen.name}'s page is used by itself` : 'Paste the courier\'s tracking link (optional)'}
+            value={value.trackingUrl ?? ''} onChange={(e) => set({ trackingUrl: e.target.value })} />
         </>
       )}
       {value.method === 'OWN' && <p className="sh-note">Your own delivery person takes it. No tracking number is needed; mark it delivered when it arrives.</p>}
@@ -96,7 +98,7 @@ export default function ShipHow({ value, onChange, customer = null }) {
       {/* Our tracking page goes to the customer on WhatsApp by itself (owner 18 Dec 2026); untick to send nothing. */}
       {value.method !== 'PICKUP' && customer?.phone ? (
         <label className="sh-tell">
-          <input type="checkbox" checked={value.notify !== false} onChange={(e) => onChange({ ...value, notify: e.target.checked })} />
+          <input type="checkbox" checked={value.notify !== false} onChange={(e) => set({ notify: e.target.checked })} />
           <span><b>Send {customer.name ? customer.name.split(' ')[0] : 'the customer'} the tracking link on WhatsApp</b>
             <small>Goes as soon as you press Mark as sent, with your shop's tracking page.</small></span>
         </label>

@@ -12,6 +12,7 @@ import { useCatalogData } from '../hooks/useCatalogConfig';
 import { isHeic, asJpegIfHeic } from '../services/image.service';
 import { resolveTryOnCategory } from '../lib/photoSets';
 import { usePermission } from '../hooks/usePermission';
+import { useLocationContext } from '../contexts/LocationContext';
 
 /*
  * Add many products (2 Dec 2026; the mockup the owner saw: "drop photos, fill a quick table with shortcuts, then add
@@ -180,6 +181,9 @@ export function readPasted(text) {
 const COLS = ['name', 'type', 'fabric', 'colour', 'sizes', 'price', 'stock'];
 
 export default function AddMany() {
+  // Their stock goes to the store being worked in (18 Dec 2026: it went to the first place by code, often the Godown).
+  const { currentLocation } = useLocationContext();
+  const locationId = currentLocation?.id || undefined;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { colors, materials, occasions, dressByCategory } = useCatalogData();
@@ -374,7 +378,7 @@ export default function AddMany() {
     setChecking(true);
     try {
       const { out, rowOf } = buildImport(rows);
-      const res = await api.post('/products/import/validate', { rows: out });
+      const res = await api.post('/products/import/validate', { rows: out, locationId });
       const d = res.data;
       const dupes = new Set((d.warnings || []).filter(w => /already have a product called/i.test(w.message)).map(w => rowOf.get(w.rowNumber)).filter(Boolean));
       setSkip(dupes);
@@ -396,9 +400,9 @@ export default function AddMany() {
     try {
       const { out, files } = buildImport(keep);
       // Checked again with only the products being added: the server imports exactly what it was shown.
-      const v = await api.post('/products/import/validate', { rows: out });
+      const v = await api.post('/products/import/validate', { rows: out, locationId });
       if (v.data?.errors?.length) { setPlan(p => ({ ...p, errors: v.data.errors })); toast.error('Something needs fixing first.'); return; }
-      const res = await api.post('/products/import/apply', { rows: out, fingerprint: v.data.fingerprint });
+      const res = await api.post('/products/import/apply', { rows: out, fingerprint: v.data.fingerprint, locationId });
       const d = res.data;
       invalidateDerivedViews(queryClient);
       setAdded({ products: d.createdProducts, productIds: d.productIds || [] });
@@ -692,6 +696,7 @@ export default function AddMany() {
                   })}
                 </div>
                 <p className="am-tip">Words for Google are made for each one from its details. You can change them on any product later.</p>
+                {plan?.stockTo?.length ? <p className="am-tip" data-stock-to>Their stock goes to <b>{plan.stockTo.join(', ')}</b>.</p> : null}
                 <h2 className="am-h2">When should they go on sale?</h2>
                 <div className="am-when" role="radiogroup" aria-label="When to put them on sale">
                   <button type="button" role="radio" aria-checked={!publishNow} onClick={() => setPublishNow(false)}><b>Save as drafts</b><span>Check them, then publish</span></button>

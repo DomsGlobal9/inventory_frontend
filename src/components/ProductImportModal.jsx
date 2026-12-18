@@ -9,6 +9,7 @@ import { parseImportFile, buildTemplateCsv, isPhotoFile, toCsv } from '../utils/
 import { filesFromDrop } from './BulkPhotosModal';
 import { FolderOpen, Image as ImageIcon } from 'lucide-react';
 import HowItWorks from './common/HowItWorks';
+import { useLocationContext } from '../contexts/LocationContext';
 
 const SHEET = /\.(csv|xlsx|xls|xlsm)$/i;
 const PHOTO = /\.(jpe?g|png|webp)$/i;
@@ -62,6 +63,8 @@ const IssueList = ({ items, tone, icon: Icon, title, limit = 8 }) => {
 const isHeicName = (n) => /\.(heic|heif)$/i.test(n || '');
 
 export default function ProductImportModal({ isOpen, onClose, onImported, onAddPhotos, onPhotosOnly, onAddMany }) {
+  // New stock goes to the row's own store (its Location column), else the store being worked in (18 Dec 2026).
+  const { currentLocation } = useLocationContext();
   const queryClient = useQueryClient();
   const [file, setFile] = useState(null);
   const [rows, setRows] = useState(null);
@@ -151,7 +154,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
       const parsed = await parseImportFile(f);
       if (!parsed.length) { toast.error('That file has no rows in it.'); setBusy(false); return; }
       setRows(parsed);
-      const res = await api.post('/products/import/validate', { rows: parsed });
+      const res = await api.post('/products/import/validate', { rows: parsed, locationId: currentLocation?.id || undefined });
       setPlan(res.data);
     } catch (err) {
       toast.error(err?.message || 'Could not read that file.');
@@ -164,7 +167,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
   const runImport = async () => {
     setBusy(true);
     try {
-      const res = await api.post('/products/import/apply', { rows, fingerprint: plan.fingerprint });
+      const res = await api.post('/products/import/apply', { rows, fingerprint: plan.fingerprint, locationId: currentLocation?.id || undefined });
       const d = res.data;
       toast.success(`Imported ${d.createdProducts} products and ${d.createdVariants + d.updatedVariants} variants`);
       // Stock, values and alerts all moved: the bell and Stock alerts are re-checked on the
@@ -318,6 +321,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
 
               <IssueList items={plan.errors} tone="var(--accent-danger)" icon={AlertTriangle} title="Must be fixed" />
               <IssueList items={plan.warnings} tone="var(--accent-warning)" icon={AlertTriangle} title="Worth checking" />
+              {plan.stockTo?.length ? <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-secondary)' }} data-stock-to>New stock goes to <b>{plan.stockTo.join(', ')}</b>.</p> : null}
 
               {plan.canApply && hasWarnings && (
                 <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', marginTop: '14px', fontSize: '13px', color: 'var(--text-secondary)', cursor: 'pointer' }}>

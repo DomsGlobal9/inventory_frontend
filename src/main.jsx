@@ -95,10 +95,11 @@ createRoot(document.getElementById('root')).render(
         <ThemeProvider>
           <AuthProvider>
             <App />
-            {/* Top right: the bottom-right corner is where the buttons people press after reading a refusal
-              live (Complete sale, Put away), and a toast sitting on one -- pausing its own timer while
-              the pointer is on it -- made the button unpressable. */}
-            <Toaster position="top-right" />
+            {/* Top centre (18 Dec 2026). Bottom right is where the buttons people press after reading a refusal live
+              (Complete sale, Put away); top right is where every page header keeps its actions (Complete Audit,
+              Cancel count, Create PO) -- two toasts there covered them for seconds, unpressable. Titles sit on the
+              left and actions on the right, so the middle is the one place a message covers nothing. */}
+            <Toaster position="top-center" />
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>

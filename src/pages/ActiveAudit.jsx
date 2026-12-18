@@ -179,7 +179,15 @@ export default function ActiveAudit() {
     setConfirmState({
       isOpen: true,
       title: 'Complete Audit',
-      message: 'Are you sure you want to complete this audit? This will generate automatic inventory adjustments for any discrepancies and cannot be undone.',
+      // Says what will happen, in numbers (18 Dec 2026): it read as though every row would be changed, and an owner could
+      // fear that a row left blank becomes 0. A row not counted is left as it is (stock-count.service skips it).
+      message: (() => {
+        const items = audit?.items ?? [];
+        const counted = items.filter(i => i.countedQty != null);
+        const differ = counted.filter(i => i.countedQty !== i.expectedQty).length;
+        const notCounted = items.length - counted.length;
+        return `${counted.length} of ${items.length} items counted. ${differ === 0 ? 'Every count matches: no stock changes.' : `${differ} ${differ === 1 ? 'differs' : 'differ'} from the stock: ${differ === 1 ? 'it is' : 'they are'} set to what you counted, and the history says it was a stock count.`}${notCounted ? ` The ${notCounted} not counted ${notCounted === 1 ? 'is' : 'are'} left as ${notCounted === 1 ? 'it is' : 'they are'}.` : ''} This cannot be undone.`;
+      })(),
       confirmText: 'Complete Audit',
       // Not caught here on purpose. The mutation already toasts what went wrong, and letting
       // the rejection reach the modal is what keeps it open so the person can read the message
@@ -317,9 +325,13 @@ export default function ActiveAudit() {
         
         {/* Toolbar */}
         <div style={{ padding: '16px', borderBottom: '1px solid var(--border-light)', display: 'flex', gap: '16px' }}>
-          <div className="search-bar" style={{ maxWidth: '400px' }}>
-            <Search size={18} color="var(--text-muted)" />
+          {/* "search-bar" had no styles anywhere: a bare box squeezed against its icon (18 Dec 2026). */}
+          <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
+            <Search size={18} color="var(--text-muted)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
             <input 
+              className="input-field"
+              style={{ paddingLeft: 38, width: '100%' }}
+              aria-label="Scan a barcode or search by SKU"
               type="text" 
               placeholder="Scan barcode or search SKU..." 
               value={searchQuery}

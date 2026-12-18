@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSalesOrderDetails, useConfirmOrder, useCancelOrder } from '../../hooks/useSalesOrders';
 import { useCreateDispatch } from '../../hooks/useDispatches';
-import { ArrowLeft, Loader2, CheckCircle, XCircle, Truck, Printer, Undo2, Package } from 'lucide-react';
+import { ArrowLeft, Loader2, CheckCircle, XCircle, Truck, Printer, Undo2, Package, FileText } from 'lucide-react';
 import { usePermission, canTakeReturn } from '../../hooks/usePermission';
 /*
  * Exact throughout this page, not rounded.
@@ -36,7 +36,7 @@ import { holdsEverything } from '../../lib/authority';
 import { buildWhatsAppUrl } from '../../utils/whatsappUtils';
 import { api } from '../../lib/api';
 import BillPDF from '../../components/BillPDF';
-import { makePdf } from '../../components/pdf/downloadPdf';
+import { makePdf, downloadPdf } from '../../components/pdf/downloadPdf';
 import { logoAsPng } from '../../components/pdf/pdfLogo';
 import { useGoBack } from '../../hooks/useGoBack';
 import NotHere from '../../components/common/NotHere';
@@ -83,6 +83,7 @@ export default function SalesOrderDetail() {
   const cancelMutation = useCancelOrder();
   const dispatchMutation = useCreateDispatch();
   // How it leaves the shop (9 Dec): courier + number, our delivery, or the customer collects; and picking its address.
+  const [makingInvoice, setMakingInvoice] = useState(false);   // the invoice PDF being made (18 Dec 2026)
   const [shipHow, setShipHow] = useState({ method: 'COURIER', courierId: null, trackingNumber: '' });
   const [pickingAddress, setPickingAddress] = useState(false);
 
@@ -268,6 +269,19 @@ export default function SalesOrderDetail() {
     });
   };
 
+  const invoiceable = !order.atCounter && !['SCALEEZY_POS', 'SHOPIFY'].includes(order.sourceSystem) && !['DRAFT', 'CANCELLED'].includes(order.status);
+  const invoiceDoc = async () => {
+    const sale = (await api.get(`/counter-sales/${order.id}/receipt`)).data;
+    return { element: <BillPDF sale={sale} logo={await logoAsPng(sale?.shop?.logoUrl)} />, fileName: `Invoice-${order.orderNumber}.pdf` };
+  };
+  const downloadInvoice = async () => {
+    if (makingInvoice) return;
+    setMakingInvoice(true);
+    try { const { element, fileName } = await invoiceDoc(); await downloadPdf(element, fileName); }
+    catch (err) { toast.error(err?.message || 'The invoice could not be made. Try again.'); }
+    finally { setMakingInvoice(false); }
+  };
+
   const LINES_SHOWN = 6;
   const lineCount = order.items?.length ?? 0;
   const shownLines = allLines ? (order.items ?? []) : (order.items ?? []).slice(0, LINES_SHOWN);
@@ -405,6 +419,26 @@ export default function SalesOrderDetail() {
               // already typed, the same as the return note page offers.
               fallbackHref={buildWhatsAppUrl(order.customer?.phone,
                 `Hello${order.customer?.name ? ` ${order.customer.name}` : ''}, your bill ${order.orderNumber} is ready.`)}
+            />
+          </div>
+        )}
+        {/* An online or app-made order's invoice (owner, 18 Dec 2026): the same A4 bill, headed TAX INVOICE when GST was
+            charged, with where it was shipped. Shopify sends its own; the POS till prints its own. */}
+        {invoiceable && (
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            <button className="btn-secondary" disabled={makingInvoice} onClick={downloadInvoice}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              {makingInvoice ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />} Download invoice
+            </button>
+            <WhatsAppSendButton
+              kind="BILL"
+              id={order.id}
+              permission="sales_order:view"
+              fileName={`Invoice-${order.orderNumber}.pdf`}
+              recipientLabel={order.customer?.name}
+              buildPdf={async () => { const { element } = await invoiceDoc(); return makePdf(element); }}
+              fallbackHref={buildWhatsAppUrl(order.customer?.phone,
+                `Hello${order.customer?.name ? ` ${order.customer.name}` : ''}, the invoice for your order ${order.orderNumber} is ready.`)}
             />
           </div>
         )}

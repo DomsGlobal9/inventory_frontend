@@ -1,6 +1,13 @@
 import React from 'react';
 import { Document, Page, Text, View } from '@react-pdf/renderer';
 import { Letterhead, LetterheadFooter, pdfStyles as s, rupees, printDate } from './pdf/Letterhead';
+import { gstStateName } from '../utils/gstStates';
+
+/*
+ * What the document is (18 Dec 2026, an online order's invoice too): GST charged by a registered shop makes it a TAX
+ * INVOICE, a composition shop's a BILL OF SUPPLY (which must say so), anything else a plain BILL. Frozen on the order.
+ */
+const HEADING = { TAX_INVOICE: 'TAX INVOICE', BILL_OF_SUPPLY: 'BILL OF SUPPLY' };
 
 /**
  * A counter sale's bill, as a PDF: what Send on WhatsApp gives the customer.
@@ -25,19 +32,25 @@ const BillPDF = ({ sale, logo = null }) => {
   const payments = (sale.payments || []).filter(p => p.kind === 'PAYMENT');
   const refunds = (sale.payments || []).filter(p => p.kind === 'REFUND');
   const change = payments.reduce((sum, p) => sum + (Number(p.changeGiven) || 0), 0);
+  // A tax invoice only when tax was actually charged on it; a registered shop's untaxed sale stays a bill.
+  const heading = (sale.documentKind === 'TAX_INVOICE' && !(sale.gst || []).length) ? 'BILL' : (HEADING[sale.documentKind] || 'BILL');
+  // Where it was supplied: the order's own, or -- for a sale inside the shop's state -- the state in the shop's GSTIN.
+  const supplyCode = sale.placeOfSupply || (!sale.interState && /^\d{2}/.test(sale.shop?.gstNumber || '') ? sale.shop.gstNumber.slice(0, 2) : null);
+  const supply = supplyCode ? `${gstStateName(supplyCode) || 'State'} (${supplyCode})` : null;
 
   return (
-    <Document title={`Bill ${sale.orderNumber}`} author={shop.businessName || undefined}>
+    <Document title={`${heading === 'BILL' ? 'Bill' : heading === 'TAX INVOICE' ? 'Tax invoice' : 'Bill of supply'} ${sale.orderNumber}`} author={shop.businessName || undefined}>
       <Page size="A4" style={s.page}>
         <Letterhead
           shop={shop}
           logo={logo}
-          title="BILL"
+          title={heading}
           number={sale.orderNumber}
           meta={[
             ['Date', printDate(sale.createdAt, true)],
             ['Store', sale.store?.name],
-            ['Sold by', sale.soldBy]
+            ...(sale.atCounter === false ? [] : [['Sold by', sale.soldBy]]),
+            ...(heading !== 'BILL' && supply ? [['Place of supply', supply]] : [])
           ]}
         />
 
@@ -54,6 +67,12 @@ const BillPDF = ({ sale, logo = null }) => {
                 <Text style={s.boxName}>{sale.buyer.name || sale.customer.name}</Text>
                 {sale.buyer.gstin ? <Text style={s.boxLine}>GSTIN {sale.buyer.gstin}</Text> : null}
                 {sale.buyer.address ? <Text style={s.boxLine}>{sale.buyer.address}</Text> : null}
+              </View>
+            ) : null}
+            {sale.shipTo ? (
+              <View style={s.box}>
+                <Text style={s.boxTitle}>Ship to</Text>
+                <Text style={s.boxLine}>{sale.shipTo}</Text>
               </View>
             ) : null}
           </View>
@@ -146,7 +165,10 @@ const BillPDF = ({ sale, logo = null }) => {
         </Text>
         <Text style={{ marginTop: 6, fontSize: 10 }}>Thank you!</Text>
 
-        <LetterheadFooter shop={shop} label={`Bill ${sale.orderNumber}`} />
+        {heading === 'BILL OF SUPPLY' ? (
+          <Text style={{ fontSize: 9, color: '#374151', marginTop: 10 }}>Composition taxable person, not eligible to collect tax on supplies.</Text>
+        ) : null}
+        <LetterheadFooter shop={shop} label={`${heading === 'BILL' ? 'Bill' : heading === 'TAX INVOICE' ? 'Tax invoice' : 'Bill of supply'} ${sale.orderNumber}`} />
       </Page>
     </Document>
   );

@@ -20,8 +20,8 @@ Most problems are one of these:
 ScaleEzy doesn't send reset emails. Your shop owner or manager sets a new password for you in **Settings → Team members**. [Full answer](/help/start/sign-in#forgot-your-password)
 :::
 
-:::faq "Invalid credentials"
-The email or password is wrong, or your account has been switched off. Check for a space before or after the email and that Caps Lock is off, then ask your owner. [Full answer](/help/start/sign-in#invalid-credentials)
+:::faq "The email or password is not right"
+The email or password is wrong, or your account has been switched off. Check for a space before or after the email and that Caps Lock is off, then ask your owner. [Full answer](/help/start/sign-in#the-email-or-password-is-not-right)
 :::
 
 :::faq I was signed out by myself

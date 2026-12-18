@@ -49,7 +49,7 @@ This only sends an enquiry to the ScaleEzy team. It does **not** make an account
 
 ## Common problems
 
-:::faq "Invalid credentials"
+:::faq "The email or password is not right"
 The email or password is wrong, or your account has been switched off. Check for a space before or after your email, and that Caps Lock is off. Still stuck? Ask your owner. They can set a new password or switch your account back on.
 :::
 

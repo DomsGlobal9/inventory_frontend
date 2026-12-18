@@ -20,8 +20,8 @@ keywords: समस्या दिक्कत गड़बड़ एरर न
 ScaleEzy पासवर्ड रीसेट का ईमेल नहीं भेजता। आपकी दुकान के मालिक या मैनेजर **Settings → Team members** में आपके लिए नया पासवर्ड सेट करते हैं। [पूरा जवाब](/help/start/sign-in#forgot-your-password)
 :::
 
-:::faq "Invalid credentials" लिखा आ रहा है
-ईमेल या पासवर्ड गलत है, या आपका अकाउंट बंद कर दिया गया है। देखें कि ईमेल के आगे या पीछे खाली जगह (space) तो नहीं है और Caps Lock बंद है। फिर अपने मालिक से पूछें। [पूरा जवाब](/help/start/sign-in#invalid-credentials)
+:::faq "The email or password is not right" लिखा आ रहा है
+ईमेल या पासवर्ड गलत है, या आपका अकाउंट बंद कर दिया गया है। देखें कि ईमेल के आगे या पीछे खाली जगह (space) तो नहीं है और Caps Lock बंद है। फिर अपने मालिक से पूछें। [पूरा जवाब](/help/start/sign-in#the-email-or-password-is-not-right)
 :::
 
 :::faq मैं अपने-आप साइन आउट हो गया

@@ -21,7 +21,7 @@ import PageLoader from '../../components/PageLoader';
 import ConfirmModal from '../../components/ConfirmModal';
 import toast from 'react-hot-toast';
 import { ShelvesUsed, PickThisOrder } from '../../components/shelves/ShelfLinks';
-import { ORDER_STATUS, StatusPill } from '../../components/sales/labels';
+import { ORDER_STATUS, SHOWN_STATUS, shownStatusOf, StatusPill } from '../../components/sales/labels';
 import { useDialog } from '../../hooks/useDialog';
 import WhatsAppSendButton from '../../components/whatsapp/WhatsAppSendButton';
 import RecordPaymentModal from '../../components/sales/RecordPaymentModal';
@@ -375,7 +375,7 @@ export default function SalesOrderDetail() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '32px', margin: 0, color: 'var(--text-primary)' }}>Order {order.orderNumber}</h1>
-            <StatusPill map={ORDER_STATUS} value={order.status} />
+            {shownStatusOf(order) ? <StatusPill map={SHOWN_STATUS} value={shownStatusOf(order)} /> : <StatusPill map={ORDER_STATUS} value={order.status} />}
             <PageHelp id="order" />
           </div>
           <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)' }}>

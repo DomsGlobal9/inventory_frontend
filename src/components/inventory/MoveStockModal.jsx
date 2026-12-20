@@ -73,11 +73,16 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, from]);
 
+  // A piece in words the shop uses (20 Dec 2026): "Kanchipuram Pure Silk Saree (Dark Red)", not PRD-000056-DAR-FREESIZE.
+  const nameOf = (i) => {
+    const bits = [i.colour, i.size && !/^free\s*size$/i.test(i.size) ? i.size : null].filter(Boolean);
+    return i.title ? `${i.title}${bits.length ? ` (${bits.join(', ')})` : ''}` : i.sku;
+  };
   const add = (v) => {
     setProblem('');
     setItems(list => list.some(i => i.variantId === v.variantId)
       ? list
-      : [...list, { variantId: v.variantId, sku: v.sku, title: v.productTitle, available: v.quantity, soldBy: v.soldBy ?? 'PIECE',
+      : [...list, { variantId: v.variantId, sku: v.sku, title: v.productTitle, colour: v.colorName ?? v.colour ?? v.color ?? null, size: v.size ?? null, available: v.quantity, soldBy: v.soldBy ?? 'PIECE',
         quantity: isMeasured(v.soldBy) ? String(fromBase(Math.min(100, v.quantity), v.soldBy)) : 1, fromSpot: null }]);
     setQ(''); setFound([]);
   };
@@ -146,9 +151,9 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
     if (!items.length) return setProblem('Add at least one item to move.');
     for (const i of items) {
       const n = baseOf(i);
-      if (isMeasured(i.soldBy) && n === null) return setProblem(`Type the metres of ${i.sku} to move, like 2.5 (up to 2 decimals).`);
-      if (!n || n < 1) return setProblem(`Say how much of ${i.sku} to move.`);
-      if (n > i.available) return setProblem(`Only ${qtyShown(i.available, i.soldBy)} of ${i.sku} ${i.available === 1 ? 'is' : 'are'} at ${locations.find(l => l.id === from)?.name}.`);
+      if (isMeasured(i.soldBy) && n === null) return setProblem(`Type the metres of ${nameOf(i)} to move, like 2.5 (up to 2 decimals).`);
+      if (!n || n < 1) return setProblem(`Say how much of ${nameOf(i)} to move.`);
+      if (n > i.available) return setProblem(`Only ${qtyShown(i.available, i.soldBy)} of ${nameOf(i)} ${i.available === 1 ? 'is' : 'are'} at ${locations.find(l => l.id === from)?.name}.`);
     }
     setSaving(true); setProblem('');
     try {
@@ -246,7 +251,7 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
                 : found.map(v => (
                   <button key={v.variantId} type="button" role="option" aria-selected="false" onClick={() => add(v)}
                     style={{ display: 'flex', justifyContent: 'space-between', gap: 10, width: '100%', textAlign: 'left', padding: '9px 12px', border: 'none', background: 'none', cursor: 'pointer', color: 'var(--text-primary)', fontSize: 13 }}>
-                    <span style={{ minWidth: 0 }}><b>{v.productTitle}</b> <span style={{ color: 'var(--text-secondary)' }}>· {v.sku}</span></span>
+                    <span style={{ minWidth: 0 }}><b>{v.productTitle}</b> <span style={{ color: 'var(--text-secondary)' }}>· {[v.colorName, v.size && !/^free\s*size$/i.test(v.size) ? v.size : null, v.sku].filter(Boolean).join(' · ')}</span></span>
                     <span style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{qtyShown(v.quantity, v.soldBy)} here</span>
                   </button>
                 ))}

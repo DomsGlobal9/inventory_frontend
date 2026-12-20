@@ -130,7 +130,11 @@ export default function SalesPage() {
               <div className="an" style={{ opacity: isFetching ? 0.6 : 1, transition: 'opacity .15s' }}>
                 <div className="an-grid4">
                   <Stat label="Total sales" value={<CountMoney value={t.sales} compact={phone} />}
-                    note={t.change != null
+                    note={t.change != null && t.change > 500 && t.previous != null
+                      // Far above the last period (20 Dec 2026: "+14,015%"): a percentage of almost nothing says nothing,
+                      // so the rupees it went up by are said instead.
+                      ? <span className="an-up"><TrendingUp size={12} /> {rupees(t.sales - t.previous)} more than the previous period ({rupees(t.previous)})</span>
+                      : t.change != null
                       ? <span className={t.change >= 0 ? 'an-up' : 'an-down'}>{t.change >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />} {t.change >= 0 ? '+' : ''}{Math.abs(t.change) >= 100 ? Math.round(t.change).toLocaleString('en-IN') : t.change}% vs previous period</span>
                       : 'No sales in the previous period'} />
                   <Stat label="Invoices" value={<CountNum value={t.bills} grouped />} note={`${t.tillBills} in store · ${t.onlineBills} online`} />

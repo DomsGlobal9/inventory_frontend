@@ -847,6 +847,9 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                     <tr key={idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
                       <td style={{ padding: '16px 0' }}>
                         <div style={{ fontWeight: '500', color: 'var(--text-primary)' }}>{item.productTitle || item.variant?.product?.title}</div>
+                        {/* Colour and size first (20 Dec 2026): two colours can share SKU letters, so the SKU alone does not say which one is ordered. */}
+                        {(() => { const c = item.color || item.variant?.colorName; const z = item.size || item.variant?.size; const words = [c, z && !/^free\s*size$/i.test(z) ? z : null].filter(Boolean).join(' · ');
+                          return words ? <div style={{ fontSize: '13px', color: 'var(--text-primary)', marginTop: '4px' }}>{words}</div> : null; })()}
                         <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{item.sku}</div>
                       </td>
                       <td style={{ padding: '16px 0', textAlign: 'right' }}>

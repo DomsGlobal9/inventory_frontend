@@ -206,6 +206,8 @@ export default function InventoryOverview() {
                   <td>
                     <div>
                       <p style={{ margin: 0, fontWeight: '500', fontSize: '14px', color: 'var(--text-primary)' }}>{variant.productTitle}</p>
+                      {/* Colour and size (20 Dec 2026): SKU letters alone do not tell Dark Red from Dark Goldenrod. */}
+                      {(variant.colorName || (variant.size && !/^free\s*size$/i.test(variant.size))) && <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>{[variant.colorName, variant.size && !/^free\s*size$/i.test(variant.size) ? variant.size : null].filter(Boolean).join(' · ')}</p>}
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{variant.sku}</span>
                     </div>
                   </td>

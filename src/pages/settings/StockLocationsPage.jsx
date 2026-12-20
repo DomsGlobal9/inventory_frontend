@@ -386,7 +386,7 @@ export default function StockLocationsPage() {
                   </span>
                 </label>
               </div>
-              <TickWarning show={!formData.active}>An inactive location stops selling at the till and online, and can't take in stock from purchase orders. Its stock is kept.</TickWarning>
+              <TickWarning show={!formData.active}>An inactive location stops selling at the till and online, and can't take in stock from purchase orders. A store can be switched off only once its stock is moved out and its open orders are finished.</TickWarning>
 
               {formError && (
                 <p role="alert" style={{ margin: 0, padding: '10px 12px', borderRadius: '8px', fontSize: '13px', lineHeight: 1.5, color: 'var(--accent-danger)', background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>

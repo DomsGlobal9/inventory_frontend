@@ -25,9 +25,10 @@ import {
   Handshake
 } from 'lucide-react';
 import BuyingTerms from '../components/supplierCredit/BuyingTerms';
-import { typedPhone } from '../utils/phone';
+import { typedPhone, formatPhone } from '../utils/phone';
 import { useQuery } from '@tanstack/react-query';
-import { useUpdateSupplier } from '../hooks/useSuppliers';
+import { useUpdateSupplier, SAME_PHONE } from '../hooks/useSuppliers';
+import ConfirmModal from '../components/ConfirmModal';
 import SupplierProductsPanel from '../components/SupplierProductsPanel';
 import TickWarning from '../components/common/TickWarning';
 import { api } from '../lib/api';
@@ -48,6 +49,7 @@ export default function SupplierDetails() {
   const goBack = useGoBack('/inventory/suppliers');
   const { can } = usePermission();
   const updateSupplier = useUpdateSupplier();
+  const [samePhone, setSamePhone] = useState(null);   // another supplier has this number: asked in a pop-up
 
   const [showEditModal, setShowEditModal] = useState(false);
   const [copiedField, setCopiedField] = useState(null);
@@ -99,7 +101,8 @@ export default function SupplierDetails() {
     if (missing) { toast.error(missingFieldMessage(missing)); return; }
     try {
       await updateSupplier.mutateAsync({ id, data: editForm });
-    } catch {
+    } catch (err) {
+      if (SAME_PHONE.test(err?.message || '')) setSamePhone(err.message);
       return;
     }
     setShowEditModal(false);
@@ -362,7 +365,7 @@ export default function SupplierDetails() {
                       style={{ color: 'var(--text-primary)', fontSize: '14px', textDecoration: 'none', fontWeight: 500 }}
                       className="hover-underline"
                     >
-                      {supplier.phone}
+                      {formatPhone(supplier.phone)}
                     </a>
                     <button
                       onClick={() => copyToClipboard(supplier.phone, 'Phone number')}
@@ -740,6 +743,12 @@ export default function SupplierDetails() {
         </AnimatePresence>,
         document.body
       )}
+      <ConfirmModal isOpen={!!samePhone} onClose={() => setSamePhone(null)} title="This number is already a supplier's"
+        message={samePhone || ''} confirmText="Save anyway" cancelText="Change the number"
+        onConfirm={async () => {
+          try { await updateSupplier.mutateAsync({ id, data: { ...editForm, samePhoneOk: true } }); } catch { return; }
+          setSamePhone(null); setShowEditModal(false);
+        }} />
     </motion.div>
   );
 }

@@ -10,7 +10,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Truck, Plus, Search, ChevronRight, Building2, Phone, Mail, X } from 'lucide-react';
 import { typedPhone } from '../utils/phone';
-import { useSuppliers, useCreateSupplier } from '../hooks/useSuppliers';
+import { useSuppliers, useCreateSupplier, SAME_PHONE } from '../hooks/useSuppliers';
+import ConfirmModal from '../components/ConfirmModal';
+import { formatPhone } from '../utils/phone';
 import PageLoader from '../components/PageLoader';
 import { usePermission } from '../hooks/usePermission';
 
@@ -19,6 +21,7 @@ export default function Suppliers() {
   const { can } = usePermission();
   const { data: suppliers = [], isLoading, isError, error, refetch } = useSuppliers();
   const createSupplier = useCreateSupplier();
+  const [samePhone, setSamePhone] = useState(null);   // another supplier has this number: asked in a pop-up
   
   const [searchTerm, setSearchTerm] = useState('');
   // ?new=1 (the Dashboard's + Supplier) opens the form at once; the address is then tidied.
@@ -42,7 +45,8 @@ export default function Suppliers() {
     if (missing) { toast.error(missingFieldMessage(missing)); return; }
     try {
       await createSupplier.mutateAsync(newSupplier);
-    } catch {
+    } catch (err) {
+      if (SAME_PHONE.test(err?.message || '')) setSamePhone(err.message);
       // Refused -- a name another supplier has, say. The toast gives the reason; the form stays
       // open with what was typed.
       return;
@@ -140,7 +144,7 @@ export default function Suppliers() {
               {supplier.phone && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                   <Phone size={14} style={{ color: 'var(--text-muted)' }} />
-                  {supplier.phone}
+                  {formatPhone(supplier.phone)}
                 </div>
               )}
             </div>
@@ -265,6 +269,12 @@ export default function Suppliers() {
       </AnimatePresence>,
         document.body
       )}
+      <ConfirmModal isOpen={!!samePhone} onClose={() => setSamePhone(null)} title="This number is already a supplier's"
+        message={samePhone || ''} confirmText="Save anyway" cancelText="Change the number"
+        onConfirm={async () => {
+          try { await createSupplier.mutateAsync({ ...newSupplier, samePhoneOk: true }); } catch { return; }
+          setSamePhone(null); setShowAddModal(false); setNewSupplier({ name: '', email: '', phone: '', address: '' });
+        }} />
     </motion.div>
   );
 }

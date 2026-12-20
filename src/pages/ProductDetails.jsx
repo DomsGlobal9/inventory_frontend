@@ -165,12 +165,26 @@ export default function ProductDetails() {
         }
         break;
       }
-      case 'unpublish':
-        updateMutation.mutate(
-          { id, data: { status: 'DRAFT' } },
-          { onSuccess: () => toast.success(`${product.title} is back to a draft`) }
-        );
+      case 'unpublish': {
+        // Asked first (20 Dec 2026): a draft is off the till AND the online shop at once, and one tap took a kurti with
+        // 13 pieces off the counter. "Till only" (Where it is sold) is the gentler choice, and the pop-up says so.
+        const units = product.variantSummary?.totalUnits || 0;
+        setConfirmState({
+          isOpen: true,
+          title: `Stop selling ${product.title} everywhere?`,
+          message: `As a draft it cannot be sold at the till or online${units > 0 ? `, though ${units} ${units === 1 ? 'piece is' : 'pieces are'} in stock` : ''}. To keep selling it at the counter and only hide it online, choose "Till only" under Where it is sold instead.`,
+          confirmText: 'Make it a draft',
+          confirmStyle: 'danger',
+          onConfirm: () => {
+            updateMutation.mutate(
+              { id, data: { status: 'DRAFT' } },
+              { onSuccess: () => toast.success(`${product.title} is back to a draft`) }
+            );
+            setConfirmState({ isOpen: false });
+          }
+        });
         break;
+      }
       case 'archive':
         archiveMutation.mutate(id);
         break;
@@ -486,7 +500,8 @@ export default function ProductDetails() {
                       {product.productType && (
                         <div>
                           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Type</p>
-                          <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{product.productType}</p>
+                          {/* Plain words (20 Dec 2026), not the stored code READY_TO_WEAR. */}
+                          <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{({ READY_TO_WEAR: 'Ready to wear', UNSTITCHED: 'Unstitched', STITCHED: 'Stitched' })[product.productType] ?? String(product.productType).replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}</p>
                         </div>
                       )}
                       {product.dressType && (
@@ -587,15 +602,7 @@ export default function ProductDetails() {
                           </button>
                         </div>
                       </div>
-                      <div>
-                        <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)' }}>Product ID (UUID)</span>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '4px' }}>
-                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-secondary)', wordBreak: 'break-all', paddingRight: '8px' }}>{product.id}</span>
-                          <button onClick={() => handleCopy(product.id, 'prd-id')} style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--text-muted)', flexShrink: 0 }} title="Copy UUID">
-                            {copiedId === 'prd-id' ? <CheckCircle2 size={16} color="#10b981" /> : <Copy size={16} />}
-                          </button>
-                        </div>
-                      </div>
+                      {/* The internal id (a long UUID) is no longer shown to the shop (20 Dec 2026): the product code is the one they use. */}
                       
                       {/* The try-on code, for printing on the garment's tag.
                           The address comes from the server (`tryOnScanUrl`), not from this

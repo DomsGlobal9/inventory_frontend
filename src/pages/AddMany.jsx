@@ -371,13 +371,19 @@ export default function AddMany() {
   };
 
   const [tried, setTried] = useState(false);
+  // A row nobody started (no name, price, stock or photo) is dropped, not reported (20 Dec 2026): the table starts with
+  // three blank rows, and two left blank stopped "Next" with red "Needs a name and a price" until removed by hand.
+  const untouched = (r) => !String(r.name || '').trim() && !String(r.price || '').trim() && !String(r.stock || '').trim() && !(r.photos?.length) && !(r.colours?.length);
   const check = async () => {
     setTried(true);
-    if (!rows.length) { toast.error('Add a product first.'); return; }
+    if (rows.some(untouched) && rows.some(r => !untouched(r))) { setRows(rs => rs.filter(r => !untouched(r))); }
+    const live = rows.filter(r => !untouched(r));
+    if (!live.length) { toast.error('Add a product first.'); return; }
+    const withProblems = live.filter(r => problemsOf(r).length);
     if (withProblems.length) { toast.error(`${withProblems.length} ${withProblems.length === 1 ? 'row needs' : 'rows need'} more: see the red rows.`); return; }
     setChecking(true);
     try {
-      const { out, rowOf } = buildImport(rows);
+      const { out, rowOf } = buildImport(live);
       const res = await api.post('/products/import/validate', { rows: out, locationId });
       const d = res.data;
       const dupes = new Set((d.warnings || []).filter(w => /already have a product called/i.test(w.message)).map(w => rowOf.get(w.rowNumber)).filter(Boolean));
@@ -405,7 +411,7 @@ export default function AddMany() {
       const res = await api.post('/products/import/apply', { rows: out, fingerprint: v.data.fingerprint, locationId });
       const d = res.data;
       invalidateDerivedViews(queryClient);
-      setAdded({ products: d.createdProducts, productIds: d.productIds || [] });
+      setAdded({ products: d.createdProducts, productIds: d.productIds || [], withPhotos: !!d.photoLinks?.length });
       toast.success(`${d.createdProducts} ${d.createdProducts === 1 ? 'product' : 'products'} added${publishNow ? '' : ' as drafts'}.`);
       if (d.photoLinks?.length) setPhotosFor({ links: d.photoLinks, files });
       else if (publishNow && d.productIds?.length) toast('Products with no photo stay as drafts: a customer needs a photo to buy.', { duration: 7000 });
@@ -717,7 +723,10 @@ export default function AddMany() {
               <CheckCircle2 size={22} color="var(--accent-success)" />
               <div>
                 <b>{added.products} {added.products === 1 ? 'product is' : 'products are'} in{publishNow ? '' : ', as drafts'}.</b>
-                <p>Their photos are added in the window that opened. The catalog views start by themselves for sarees, lehengas, anarkalis, shararas and kurtis.</p>
+                {/* Said as it is (20 Dec 2026): with no photos chosen there is no photo window to point at. */}
+                <p>{added.withPhotos
+                  ? 'Their photos are added in the window that opened. The catalog views start by themselves for sarees, lehengas, anarkalis, shararas and kurtis.'
+                  : 'Added without photos. Add photos from each product\'s page (Images); the catalog views then start by themselves for sarees, lehengas, anarkalis, shararas and kurtis.'}</p>
                 <div className="am-foot" style={{ marginTop: 10 }}>
                   <button type="button" className="btn-secondary" onClick={() => { setRows([]); setPlan(null); setAdded(null); setSkip(new Set()); setRefused([]); setStep(1); }}>Add more</button>
                   <button type="button" className="btn-primary" onClick={() => navigate('/products')}>See them in Products</button>

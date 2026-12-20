@@ -124,7 +124,8 @@ export function useAdjustment() {
       queryClient.invalidateQueries({ queryKey: ['inventory-variants'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-transactions'] });
       invalidateDerivedViews(queryClient); // Dashboard + reports + inventory rollups
-      toast.success('Stock adjusted successfully');
+      // What changed, said (20 Dec 2026): "Stock changed by +1" rather than a bare success.
+      { const d = Number(variables?.quantity); toast.success(Number.isFinite(d) && d !== 0 ? `Stock changed by ${d > 0 ? '+' : ''}${d}.` : 'Stock checked: no change.'); }
     },
     onError: (error) => {
       toast.error(error?.message || 'Failed to adjust stock');

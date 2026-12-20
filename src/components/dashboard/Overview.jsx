@@ -382,7 +382,8 @@ export default function Overview({ actions, summary }) {
                   <span className="meta">
                     <span>{o.orderNumber}</span>
                     <span className={`ov-pill ${isOnline(o.channel) ? 'online' : ''}`}>{isOnline(o.channel) ? 'Online' : 'Till'}</span>
-                    <span className={`ov-pill ${o.status === 'DISPATCHED' ? 'ok' : ''}`}>{o.status === 'DISPATCHED' ? 'Sent' : o.status === 'CANCELLED' ? 'Cancelled' : 'To pack'}</span>
+                    {/* A till bill is taken home, not sent (20 Dec 2026). */}
+                    <span className={`ov-pill ${o.status === 'DISPATCHED' ? 'ok' : ''}`}>{o.status === 'DISPATCHED' ? (isOnline(o.channel) ? 'Sent' : 'Taken home') : o.status === 'CANCELLED' ? 'Cancelled' : 'To pack'}</span>
                   </span>
                   <span className="meta" style={{ justifyContent: 'flex-end' }}>{timeAgo(o.at)}</span>
                 </Link>

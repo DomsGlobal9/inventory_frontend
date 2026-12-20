@@ -18,6 +18,26 @@ export const ORDER_STATUS = {
   CANCELLED: { label: 'Cancelled', color: '239, 68, 68' }
 };
 
+/**
+ * What a sent order really is (20 Dec 2026): the server says it (order-filters `shown`), the list shows it instead of
+ * the bare "Dispatched" that a till bill, a packed parcel and one on its way all had.
+ */
+export const SHOWN_STATUS = {
+  TAKEN_HOME: { label: 'Taken home', color: '107, 114, 128' },
+  PACKED: { label: 'Packed', color: '245, 158, 11' },
+  SENT: { label: 'Sent', color: '59, 130, 246' },
+  DELIVERED: { label: 'Delivered', color: '16, 185, 129' }
+};
+
+/** The same word worked out from one order with its parcels (the order page has them all). */
+export function shownStatusOf(order) {
+  if (!order || order.status !== 'DISPATCHED' || order.handover === 'KEEP_FOR_CUSTOMER') return null;
+  const parcels = (order.dispatches || []).filter(d => d.courierName && d.status !== 'CANCELLED');
+  if ((order.sourceSystem === 'SCALEEZY_POS' || order.handover === 'TAKEN_NOW') && !parcels.length) return 'TAKEN_HOME';
+  if (!parcels.length) return 'PACKED';
+  return parcels.every(d => d.status === 'DELIVERED') ? 'DELIVERED' : 'SENT';
+}
+
 export const RETURN_STATUS = {
   REQUESTED: { label: 'Requested', color: '245, 158, 11' },
   RECEIVED: { label: 'Received', color: '59, 130, 246' },

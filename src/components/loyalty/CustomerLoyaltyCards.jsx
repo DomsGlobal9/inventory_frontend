@@ -9,7 +9,7 @@ import { useUpdateCustomer } from '../../hooks/useCustomers';
 import { usePermission } from '../../hooks/usePermission';
 import { useCrm } from '../../hooks/useCrm';
 import Select from '../common/Select';
-import TickWarning from '../common/TickWarning';
+import ConfirmModal from '../ConfirmModal';
 
 /**
  * Two cards on a customer's page: whether they hear about offers on WhatsApp (and their birthday
@@ -95,34 +95,24 @@ export function CustomerOffersCard({ customer }) {
           </span>
         </label>
       )}
-      {!data.stoppedAt && asking !== null && (
-        <div role="alertdialog" aria-label={asking ? 'Confirm the customer agreed to offers' : 'Confirm stopping offers'} data-consent-ask
-          onKeyDown={(e) => { if (e.key === 'Escape' && !setConsent.isPending) setAsking(null); }}>
-          <TickWarning show style={{ marginBottom: '0' }}>
-            {asking
-              ? <><b>Did {customer.name || 'the customer'} say yes?</b> They will get offers and birthday wishes on WhatsApp from your shop's number. Only confirm if they agreed.</>
-              : <><b>Stop offers for {customer.name || 'this customer'}?</b> They will no longer get offers or birthday wishes on WhatsApp. Their bills still reach them.</>}
-          </TickWarning>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
-            <button type="button" className="btn-primary" autoFocus disabled={setConsent.isPending} style={{ padding: '6px 14px' }}
-              onClick={async () => {
-                if (saving.current) return;
-                saving.current = true;
-                try {
-                  await setConsent.mutateAsync(asking);
-                  toast.success(asking ? 'Saved: agrees to offers on WhatsApp.' : 'Saved: no offers on WhatsApp.');
-                  setAsking(null);
-                } catch (err) { toast.error(err?.message || 'Could not save. Please try again.'); }
-                finally { saving.current = false; }
-              }}>
-              {setConsent.isPending ? 'Saving…' : asking ? 'Yes, they agreed' : 'Yes, stop offers'}
-            </button>
-            <button type="button" className="btn-secondary" disabled={setConsent.isPending} style={{ padding: '6px 14px' }} onClick={() => setAsking(null)}>
-              {asking ? 'Cancel' : 'Keep offers'}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Asked in a pop-up (20 Dec 2026, owner rule: warnings are pop-ups, never a box pushing the page down).
+          Only "Yes" saves; the tick itself never does. */}
+      <ConfirmModal isOpen={!data.stoppedAt && asking !== null} onClose={() => { if (!setConsent.isPending) setAsking(null); }}
+        title={asking ? `Did ${customer.name || 'the customer'} say yes?` : `Stop offers for ${customer.name || 'this customer'}?`}
+        message={asking
+          ? "They will get offers and birthday wishes on WhatsApp from your shop's number. Only confirm if they agreed."
+          : 'They will no longer get offers or birthday wishes on WhatsApp. Their bills still reach them.'}
+        confirmText={asking ? 'Yes, they agreed' : 'Yes, stop offers'} cancelText={asking ? 'Cancel' : 'Keep offers'}
+        onConfirm={async () => {
+          if (saving.current) return;
+          saving.current = true;
+          try {
+            await setConsent.mutateAsync(asking);
+            toast.success(asking ? 'Saved: agrees to offers on WhatsApp.' : 'Saved: no offers on WhatsApp.');
+            setAsking(null);
+          } catch (err) { toast.error(err?.message || 'Could not save. Please try again.'); }
+          finally { saving.current = false; }
+        }} />
 
       <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '14px' }}>
         {days ? (

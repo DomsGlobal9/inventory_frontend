@@ -72,6 +72,7 @@ export default function OfferDetail() {
   const duplicateMutation = useDuplicateOffer();
   const [editing, setEditing] = useState(false);
   const [retiring, setRetiring] = useState(false);
+  const [pausing, setPausing] = useState(false);   // asked first (20 Dec 2026): a pause stops the offer everywhere at once
   const [onShopify, setOnShopify] = useState(false);
 
   if (isLoading) return <PageLoader text="LOADING OFFER..." />;
@@ -141,7 +142,7 @@ export default function OfferDetail() {
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {can('offer:update') && (offer.status === 'ACTIVE' ? (
               <button className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-                onClick={() => statusMutation.mutate({ id: offer.id, status: 'PAUSED' })} disabled={statusMutation.isPending}>
+                onClick={() => setPausing(true)} disabled={statusMutation.isPending}>
                 <Pause size={15} /> Pause
               </button>
             ) : (
@@ -350,6 +351,18 @@ export default function OfferDetail() {
       )}
 
       {onShopify && <OfferShopifyPanel offer={offer} onClose={() => setOnShopify(false)} />}
+
+      <ConfirmModal
+        isOpen={pausing}
+        onClose={() => setPausing(false)}
+        title={`Pause ${offer.name}?`}
+        message="Customers stop getting it at the till and online right away. You can start it again later."
+        confirmText="Pause offer"
+        onConfirm={async () => {
+          await statusMutation.mutateAsync({ id: offer.id, status: 'PAUSED' });
+          setPausing(false);
+        }}
+      />
 
       <ConfirmModal
         isOpen={retiring}

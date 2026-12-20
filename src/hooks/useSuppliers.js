@@ -4,6 +4,9 @@ import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { optimisticRowPatch, restoreRows } from '../lib/invalidate';
 
+/** The server's answer when another supplier already has the number typed (asked, then saved with samePhoneOk). */
+export const SAME_PHONE = /already has this number/i;
+
 export const useSuppliers = () => {
   // Several screens borrow this list (a purchase order, the variant table); somebody who may not
   // see suppliers gets an empty list instead of a refused request.
@@ -41,6 +44,8 @@ export const useCreateSupplier = () => {
       queryClient.invalidateQueries({ queryKey: ['suppliers'] });
     },
     onError: (error) => {
+      // "X already has this number" is asked in a pop-up by the page, not toasted (20 Dec 2026).
+      if (SAME_PHONE.test(error?.message || '')) return;
       toast.error(error?.message || 'Failed to create supplier');
     }
   });
@@ -62,6 +67,7 @@ export const useUpdateSupplier = () => {
       queryClient.invalidateQueries({ queryKey: ['supplier', variables.id] });
     },
     onError: (error) => {
+      if (SAME_PHONE.test(error?.message || '')) return;
       toast.error(error?.message || 'Failed to update supplier');
     }
   });

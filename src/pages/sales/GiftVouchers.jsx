@@ -10,6 +10,7 @@ import { useGoBack } from '../../hooks/useGoBack';
 import PageHelp from '../../components/common/PageHelp';
 import CountUp from '../../components/common/CountUp';
 import ConfirmModal from '../../components/ConfirmModal';
+import { formatPhone } from '../../utils/phone';
 
 /**
  * Gift vouchers sold at the till: what the shop still owes, each voucher's balance and history.
@@ -52,11 +53,11 @@ export default function GiftVouchers() {
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
             <Metric label="Still owed to customers" value={q.data ? <CountUp value={Number(q.data.summary.owedPaise)} format={countRupees(Number(q.data.summary.owedPaise))} /> : '…'} sub={q.data ? `${q.data.summary.openVouchers} open vouchers` : ''} />
-            <Metric label="Sold this month" value={q.data ? <CountUp value={Number(q.data.summary.soldThisMonthPaise)} format={countRupees(Number(q.data.summary.soldThisMonthPaise))} /> : '…'} sub={q.data ? `${q.data.summary.soldThisMonth} vouchers` : ''} />
+            <Metric label="Sold this month" value={q.data ? <CountUp value={Number(q.data.summary.soldThisMonthPaise)} format={countRupees(Number(q.data.summary.soldThisMonthPaise))} /> : '…'} sub={q.data ? `${q.data.summary.soldThisMonth} ${q.data.summary.soldThisMonth === 1 ? 'voucher' : 'vouchers'}` : ''} />
             <Metric label="Expiring in 30 days" value={q.data ? <CountUp value={q.data.summary.expiringIn30Days} format={(v) => String(Math.round(v))} /> : '…'} sub="still have money on them" />
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); setSearch(typed.trim()); }} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+          <form onSubmit={(e) => { e.preventDefault(); if (!typed.trim() && !search) { toast('Type a voucher code, a phone number or a name, then press Find.'); return; } setSearch(typed.trim()); }} style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
             <label htmlFor="gv-search" className="sr-only">Code, phone or name</label>
             <input id="gv-search" className="input-field" style={{ flex: '1 1 220px' }} placeholder="Code, phone or name" value={typed} onChange={e => setTyped(e.target.value)} />
             <button type="submit" className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}><Search size={14} /> Find</button>
@@ -81,7 +82,7 @@ export default function GiftVouchers() {
                       style={{ all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', flexWrap: 'wrap' }}>
                       {openId === v.id ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                       <span style={{ fontFamily: 'monospace', fontWeight: 600, minWidth: '130px' }}>{v.code}</span>
-                      <span style={{ flex: '1 1 140px', color: 'var(--text-secondary)', fontSize: '14px' }}>{v.buyerName || 'No name'}{v.buyerPhone ? ` · ${v.buyerPhone}` : ''}</span>
+                      <span style={{ flex: '1 1 140px', color: 'var(--text-secondary)', fontSize: '14px' }}>{v.buyerName || 'No name'}{v.buyerPhone ? ` · ${formatPhone(v.buyerPhone)}` : ''}</span>
                       <span style={{ fontWeight: 600 }}>{rupees(v.balancePaise)} <span style={{ fontWeight: 400, color: 'var(--text-secondary)', fontSize: '13px' }}>of {rupees(v.initialPaise)}</span></span>
                       <span style={{ fontSize: '13px', color: 'var(--text-secondary)', minWidth: '120px' }}>Until {day(v.expiresAt)}</span>
                       <span style={{ fontSize: '12px', fontWeight: 600, color: STATE_COLOUR[v.state] }}>{STATES[v.state]}</span>

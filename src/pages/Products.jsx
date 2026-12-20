@@ -336,8 +336,8 @@ export default function Products() {
   return (
     <>
     {exportWarning}
-    // The whole page scrolls, with search, filters and the count pinned at the top (.pf-sticky). Only the
-    // list used to scroll, inside a box that got shorter as the filters were added: one row of cards showed.
+    {/* The whole page scrolls, with search, filters and the count pinned at the top (.pf-sticky). Only the
+        list used to scroll, inside a box that got shorter as the filters were added: one row of cards showed. */}
     <div className="mobile-no-scroll products-page" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
       {/* Seven controls in one row that could not wrap: on a laptop the buttons squeezed and their words broke
           onto two lines ("Import / Updates"). Now the words stay on one line and the row wraps under the title
@@ -550,8 +550,11 @@ export default function Products() {
                   </td>}
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ width: '40px', height: '40px', background: 'var(--bg-input)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <Package size={20} color="var(--text-secondary)" />
+                      {/* Its photo (20 Dec 2026): every row was the same grey box, so the list could not be scanned by eye. */}
+                      <div style={{ width: '40px', height: '40px', background: 'var(--bg-input)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
+                        {(product.coverImageUrl || product.colours?.find?.(c => c?.photoUrl)?.photoUrl)
+                          ? <img src={product.coverImageUrl || product.colours.find(c => c?.photoUrl).photoUrl} alt="" loading="lazy" width="40" height="40" style={{ width: '40px', height: '40px', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                          : <Package size={20} color="var(--text-secondary)" />}
                       </div>
                       <div>
                         {/* A very long name used to stretch the table until CATEGORY, STOCK and

@@ -9,7 +9,7 @@ import OrderFilters, { ActiveFilters, SortMenu, LIST_KEYS, optionLabel, dateLabe
 import { usePermission } from '../../hooks/usePermission';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { COUNTER_PHONE_QUERY } from '../../hooks/useCounterSale';
-import { ORDER_STATUS as STATUS } from '../../components/sales/labels';
+import { ORDER_STATUS as STATUS, SHOWN_STATUS } from '../../components/sales/labels';
 import { rowLink } from '../../components/common/rowLink';
 import { useTillLocations } from '../../hooks/useTillLocations';
 import { useUpiClaims } from '../../hooks/useOnlineShop';
@@ -166,7 +166,7 @@ export default function SalesOrders() {
         'Where from': optionLabel('source', r.source),
         'Customer': r.customer ?? '',
         'Phone': r.phone ?? '',
-        'Status': STATUS[r.status]?.label ?? r.status,
+        'Status': SHOWN_STATUS[r.shownStatus]?.label ?? STATUS[r.status]?.label ?? r.status,
         'Pieces': r.pieces,
         'Total (₹)': r.total,
         'Paid (₹)': r.paid,
@@ -273,7 +273,7 @@ export default function SalesOrders() {
                   {order.customer?.name} · {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {whereFrom(order)}{order.createdBy?.name ? ` · ${order.createdBy.name}` : ''}
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <Pill {...(STATUS[order.status] || STATUS.DRAFT)} />
+                  <Pill {...(SHOWN_STATUS[order.shownStatus] || STATUS[order.status] || STATUS.DRAFT)} />
                   {paymentPill(order, upiBy.get(order.id))}
                   {keptPill(order)}
                 </div>
@@ -329,7 +329,7 @@ export default function SalesOrders() {
                       )}
                     </td>
                     <td style={{ ...td, textAlign: 'right', fontWeight: 500 }}>{formatINRExact(Number(order.total))}</td>
-                    <td style={td}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Pill {...(STATUS[order.status] || STATUS.DRAFT)} />{keptPill(order)}</div></td>
+                    <td style={td}><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><Pill {...(SHOWN_STATUS[order.shownStatus] || STATUS[order.status] || STATUS.DRAFT)} />{keptPill(order)}</div></td>
                     <td style={td}>{paymentPill(order, upiBy.get(order.id)) ?? <span style={{ color: 'var(--text-muted)' }}>—</span>}</td>
                     <td style={{ ...td, textAlign: 'right' }}>
                       <button className="btn-secondary" onClick={() => navigate(`/orders/${order.id}`)} style={{ padding: '6px 12px', fontSize: 13 }}>View</button>

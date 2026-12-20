@@ -41,7 +41,7 @@ export default function ShelfIssues() {
           ))}
         </div>
         <label className="sh-row sh-muted" style={{ gap: 8, cursor: 'pointer' }}>
-          <input type="checkbox" checked={everywhere} onChange={(e) => { setEverywhere(e.target.checked); setPage(1); }} />
+          <input type="checkbox" aria-label="Every location" checked={everywhere} onChange={(e) => { setEverywhere(e.target.checked); setPage(1); }} />
           Every location
         </label>
       </div>

@@ -114,7 +114,10 @@ export default function OrderFilters({ facets, value, onChange }) {
       {LIST_KEYS.map(k => {
         const options = sorted(k);
         // A filter with one choice for this whole shop filters nothing: left out until it could.
-        if (options.length < 2 && !(value[k]?.length)) return null;
+        // While a search is typed the filters stay (20 Dec 2026): a search matching one order left every filter with one
+        // choice, and they all vanished from under the person, as if searching had switched them off.
+        if (!options.length && !(value[k]?.length)) return null;
+        if (options.length < 2 && !(value[k]?.length) && !value.q) return null;
         const n = value[k]?.length ?? 0;
         return (
           <span key={k} className="pf-btn" data-pf-keep>

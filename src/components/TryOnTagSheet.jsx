@@ -125,8 +125,9 @@ export default function TryOnTagSheet({ product, onClose }) {
                   <p className="tryon-tag-variant">
                     {[v.colorName, v.size].filter(Boolean).join(' · ')}
                   </p>
-                  {v.sellingPrice != null && (
-                    <p className="tryon-tag-price">₹{Number(v.sellingPrice).toLocaleString('en-IN')}</p>
+                  {/* The product's price when the colour has none of its own (20 Dec 2026): only one of four tags had one. */}
+                  {(v.sellingPrice ?? product.basePrice) != null && (
+                    <p className="tryon-tag-price">₹{Number(v.sellingPrice ?? product.basePrice).toLocaleString('en-IN')}</p>
                   )}
                   <p className="tryon-tag-code">{v.variantCode}</p>
                 </div>

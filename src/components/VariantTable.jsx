@@ -1142,6 +1142,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                               <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>₹</span>
                               {canEditCost ? <>
                               <input
+                                aria-label={`${[v.colorName, v.size].filter(Boolean).join(' ') || v.sku}: you pay`}
                                 type="number"
                                 className="input-field"
                                 value={shownCost}
@@ -1186,6 +1187,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                             <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
                               {/* It only fills in the price box, so without that box it shows the markup instead. */}
                               {canEditPrice ? <input
+                                aria-label={`${[v.colorName, v.size].filter(Boolean).join(' ') || v.sku}: profit %`}
                                 type="number"
                                 className="input-field"
                                 value={pctValue}
@@ -1218,6 +1220,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                             <span style={{ color: 'var(--text-muted)', fontSize: '13px' }}>₹</span>
                             {canEditPrice ? <>
                             <input
+                              aria-label={`${[v.colorName, v.size].filter(Boolean).join(' ') || v.sku}: you sell at`}
                               type="number"
                               className="input-field"
                               value={shownValue}

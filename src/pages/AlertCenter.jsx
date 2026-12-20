@@ -271,6 +271,11 @@ export default function AlertCenter() {
                             sku: v.sku,
                             orderedQty: v.reorderQty || v.reorderLevel || 10,
                             title: v.productTitle,
+                            // Filled from the alert (20 Dec 2026): the usual supplier, its price, colour and size.
+                            supplierId: v.supplierId ?? undefined,
+                            costPrice: v.costPrice ?? undefined,
+                            color: v.colorName ?? '',
+                            size: v.size ?? '',
                             // The alert is about one store; the order is for that store.
                             locationId: v.locationId
                           }

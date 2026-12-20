@@ -127,9 +127,16 @@ export default function Products() {
 
   // With a colour, price or stock filter on, each product carries only the colours that matched, so
   // the photo view shows the blue ones when Blue was picked rather than whichever colour comes first.
-  const products = React.useMemo(() => (data?.pages ?? []).flatMap(p => p?.data ?? []).map(p =>
-    Array.isArray(p.matches) ? { ...p, colours: (p.colours ?? []).filter(c => p.matches.includes(c.id)) } : p
-  ), [data]);
+  // A colour typed in the search (20 Dec 2026, owner's sphl test: "maroon" showed the saree's Dark Red photo) puts
+  // that colour first, so the photo shown is the one searched for.
+  const typed = (filters.q ?? '').trim().toLowerCase();
+  const products = React.useMemo(() => (data?.pages ?? []).flatMap(p => p?.data ?? []).map(p => {
+    const one = Array.isArray(p.matches) ? { ...p, colours: (p.colours ?? []).filter(c => p.matches.includes(c.id)) } : p;
+    if (typed.length < 3 || !Array.isArray(one.colours)) return one;
+    const hit = (c) => String(c?.colorName ?? '').toLowerCase().includes(typed) || typed.split(/\s+/).some(w => w.length > 2 && String(c?.colorName ?? '').toLowerCase().includes(w));
+    const first = one.colours.filter(hit);
+    return first.length ? { ...one, colours: [...first, ...one.colours.filter(c => !hit(c))], searchedColour: first[0] } : one;
+  }), [data, typed]);
 
   // A selection belongs to the list it was made from. Changing the filter shows different
   // products, and acting on ids the merchant can no longer see is how somebody publishes
@@ -552,8 +559,8 @@ export default function Products() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       {/* Its photo (20 Dec 2026): every row was the same grey box, so the list could not be scanned by eye. */}
                       <div style={{ width: '40px', height: '40px', background: 'var(--bg-input)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
-                        {(product.coverImageUrl || product.colours?.find?.(c => c?.photoUrl)?.photoUrl)
-                          ? <img src={product.coverImageUrl || product.colours.find(c => c?.photoUrl).photoUrl} alt="" loading="lazy" width="40" height="40" style={{ width: '40px', height: '40px', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                        {(product.searchedColour?.photoUrl || product.coverImageUrl || product.colours?.find?.(c => c?.photoUrl)?.photoUrl)
+                          ? <img src={product.searchedColour?.photoUrl || product.coverImageUrl || product.colours.find(c => c?.photoUrl).photoUrl} alt="" loading="lazy" width="40" height="40" style={{ width: '40px', height: '40px', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                           : <Package size={20} color="var(--text-secondary)" />}
                       </div>
                       <div>

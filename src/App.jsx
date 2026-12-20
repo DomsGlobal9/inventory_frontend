@@ -51,6 +51,7 @@ const AddMany = lazy(() => import('./pages/AddMany'));
 const Settings = lazy(() => import('./pages/Settings'));
 const StockLocationsPage = lazy(() => import('./pages/settings/StockLocationsPage'));
 const InventoryOverview = lazy(() => import('./pages/InventoryOverview'));
+const Transfers = lazy(() => import('./pages/Transfers'));
 const InventoryLedger = lazy(() => import('./pages/InventoryLedger'));
 const AlertCenter = lazy(() => import('./pages/AlertCenter'));
 const AuditList = lazy(() => import('./pages/AuditList'));
@@ -223,7 +224,7 @@ function App() {
           <Route path="/inventory/purchase-orders/new" element={<Guard allOf={['purchase_order:view', 'purchase_order:create']} what="raise purchase orders"><PurchaseOrderDetails /></Guard>} />
           <Route path="/inventory/ledger" element={<Guard permission="inventory:view"><InventoryLedger /></Guard>} />
           {/* Moving stock is the Move stock box on Inventory now (24 Oct); old links and bookmarks open it there. */}
-          <Route path="/inventory/transfers" element={<Navigate to="/inventory?transfer=1" replace />} />
+          <Route path="/inventory/transfers" element={<Guard permission="inventory:view"><Transfers /></Guard>} />
           <Route path="/inventory" element={<Guard permission="inventory:view"><InventoryOverview /></Guard>} />
           <Route path="/shelves" element={<Guard permission="shelf:view" what="look up where an item is"><WhereIsIt /></Guard>} />
           <Route path="/shelves/put-away" element={<Guard permission="shelf:putaway" what="put stock away"><PutAway /></Guard>} />

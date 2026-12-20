@@ -153,7 +153,10 @@ export default function PackOrders({ orders, linesOf, boxes, onAllDone, onPackin
   };
   const finish = () => {
     onAllDone();
-    queryClient.invalidateQueries({ queryKey: ['shelves'] });
+    // The finished walk's own list is dropped, never asked for again (20 Dec 2026): leaving goes back to the order a
+    // moment later, and in that moment a refresh got "SO-… is dispatched, so there is nothing to pick for it" in red.
+    queryClient.removeQueries({ queryKey: ['shelves', 'pick-list'] });
+    queryClient.invalidateQueries({ queryKey: ['shelves'], predicate: (q) => q.queryKey[1] !== 'pick-list' });
   };
 
   // The last one is packed: on to the Logistics page, where the couriers' prices wait.

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { usePurchaseOrder, useCreatePurchaseOrder, useUpdatePurchaseOrderStatus, useReceiveGoods, useEmailPurchaseOrder, useSetPurchaseOrderDeliverTo } from '../hooks/usePurchaseOrders';
+import { usePurchaseOrder, useCreatePurchaseOrder, useUpdatePurchaseOrderStatus, useReceiveGoods, useEmailPurchaseOrder, useSetPurchaseOrderDeliverTo, useSetDraftLines } from '../hooks/usePurchaseOrders';
 import { useSuppliers } from '../hooks/useSuppliers';
 import { ArrowLeft, CheckCircle2, Box, Truck, Plus, Save, Download, Loader2, MessageCircle, Mail, FileText, MapPin, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -94,6 +94,9 @@ export default function PurchaseOrderDetails() {
   const { user } = useAuth();
   const createPO = useCreatePurchaseOrder();
   const updateStatus = useUpdatePurchaseOrderStatus();
+  const setDraftLines = useSetDraftLines();
+  // A draft can be corrected before it goes to the supplier (20 Dec 2026): its lines open for change.
+  const [editingDraft, setEditingDraft] = useState(false);
   const receiveGoods = useReceiveGoods();
   const emailPO = useEmailPurchaseOrder();
   const setDeliverTo = useSetPurchaseOrderDeliverTo();
@@ -309,6 +312,28 @@ This actually sends it. Once it goes, the order is marked as Sent and you can st
       onConfirm: async () => {
         await emailPO.mutateAsync({ id });
       }
+    });
+  };
+
+  const saveDraftLines = async () => {
+    const items = formData.items.filter(i => Number(i.orderedQty) > 0)
+      .map(i => ({ variantId: i.variantId, orderedQty: Number(i.orderedQty), unitPrice: Number(i.unitPrice) || 0 }));
+    if (!items.length) { toast.error('Keep at least one item with 1 or more to order, or cancel the order instead.'); return; }
+    try { await setDraftLines.mutateAsync({ id, items }); setEditingDraft(false); }
+    catch (e) { toast.error(e?.response?.data?.message || 'The order could not be changed. Try again.'); }
+  };
+
+  const handleCancelOrder = () => {
+    setConfirmState({
+      isOpen: true,
+      title: `Cancel ${po.poNumber}?`,
+      message: po.status === 'DRAFT'
+        ? 'The order is kept in your list as Cancelled, so its number is not used again. Nothing has been sent to the supplier.'
+        : 'The order is kept in your list as Cancelled. If you already sent it, tell the supplier yourself -- cancelling here does not message them.',
+      confirmText: 'Cancel order',
+      cancelText: 'Keep the order',
+      confirmStyle: 'danger',
+      onConfirm: async () => { await updateStatus.mutateAsync({ id, status: 'CANCELLED' }); setEditingDraft(false); }
     });
   };
 
@@ -667,7 +692,20 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                 )
               )}
 
-              {canUpdate && po.status === 'DRAFT' && (
+              {canUpdate && po.status === 'DRAFT' && (editingDraft ? (
+                <>
+                  <button className="btn-secondary" onClick={() => { setEditingDraft(false); setFormData(f => ({ ...f, items: po.items.map(i => ({ ...f.items.find(x => x.id === i.id), ...i })) })); }}>Keep as it was</button>
+                  <button className="btn-primary" disabled={setDraftLines.isPending} onClick={saveDraftLines}>{setDraftLines.isPending ? 'Saving...' : 'Save changes'}</button>
+                </>
+              ) : (
+                <button className="btn-secondary" onClick={() => setEditingDraft(true)}>Change items</button>
+              ))}
+
+              {canUpdate && (po.status === 'DRAFT' || po.status === 'SENT') && !editingDraft && (
+                <button className="btn-secondary" style={{ color: 'var(--accent-danger)' }} onClick={handleCancelOrder}>Cancel order</button>
+              )}
+
+              {canUpdate && po.status === 'DRAFT' && !editingDraft && (
                 <button
                   onClick={handleMarkSent}
                   className="btn-primary"
@@ -691,7 +729,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
       </motion.div>
 
       {/* Grid Layout */}
-      <motion.div variants={itemVariants} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', flex: 1, overflowY: 'auto', paddingBottom: '32px' }} className="mobile-stack-grid">
+      <motion.div variants={itemVariants} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', flex: 1, overflowY: 'auto', paddingBottom: '32px' }} className="mobile-stack-grid po-grid">
 
         {/* Left Column (Main Info) */}
         {/* minWidth 0: a grid column otherwise grows to fit its widest child, and the line items
@@ -853,7 +891,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                         <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{item.sku}</div>
                       </td>
                       <td style={{ padding: '16px 0', textAlign: 'right' }}>
-                        {isNew ? (
+                        {(isNew || editingDraft) ? (
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}>
                               <span style={{ color: 'var(--text-muted)' }}>₹</span>
@@ -894,11 +932,12 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                         )}
                       </td>
                       <td style={{ padding: '16px 0', textAlign: 'right' }}>
-                        {isNew ? (
+                        {(isNew || editingDraft) ? (
                           <input
                             type="text"
                             inputMode="numeric"
                             aria-label={`How many ${item.sku} to order`}
+                            title={editingDraft ? 'Set 0 to take this line off the order' : undefined}
                             className="input-field"
                             style={{ width: '80px', textAlign: 'right', padding: '6px 8px' }}
                             value={item.orderedQty}
@@ -1058,12 +1097,8 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                   <option key={l.id} value={l.id}>{l.name}{l.code ? ` (${l.code})` : ''}{l.id === po?.locationId ? ' — this order' : ''}</option>
                 ))}
               </Select>
-              {po?.location && receiveLocationId && receiveLocationId !== po.location.id && (
-                <p role="status" style={{ margin: '-4px 0 12px', fontSize: '12.5px', color: 'var(--accent-warning, #f59e0b)', display: 'flex', gap: '6px' }}>
-                  <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
-                  <span>{po.location.active ? `This order is for ${po.location.name}.` : `This order was for ${po.location.name}, which is switched off.`}</span>
-                </p>
-              )}
+              {/* No warning line here (20 Dec 2026, owner rule: warnings are pop-ups): receiving into another store is asked
+                  in the pop-up at Confirm, which already says which store the order is for. */}
 
               <label className="form-label" htmlFor="grn-receiver" style={{ display: 'block', fontSize: '12.5px', marginBottom: '6px' }}>
                 Received by <span style={{ color: 'var(--accent-danger)' }} aria-hidden="true">*</span>
@@ -1178,6 +1213,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
         message={confirmState.message}
         confirmText={confirmState.confirmText}
         confirmStyle={confirmState.confirmStyle}
+        cancelText={confirmState.cancelText}
       />
     </motion.div>
   );

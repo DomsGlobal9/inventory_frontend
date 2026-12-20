@@ -6,7 +6,8 @@ import Dropdown from '../Dropdown';
 import DateField from '../common/DateField';
 import VariantSearchModal from '../VariantSearchModal';
 import { useSuppliers } from '../../hooks/useSuppliers';
-import { useReceiveOnCredit } from '../../hooks/useSupplierCredit';
+import { useReceiveOnCredit, useSetBuyingTerms } from '../../hooks/useSupplierCredit';
+import ConfirmModal from '../ConfirmModal';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { hasPartPaise, PAISA_MESSAGE } from '../../utils/money';
 import { CreditDialog, daysAheadKey, todayKey, typedQty, inr } from './shared';
@@ -25,6 +26,17 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
   const receive = useReceiveOnCredit();
 
   const onCredit = useMemo(() => (Array.isArray(suppliers) ? suppliers : []).filter(s => s.buyingTerms === 'ON_CREDIT' && s.isActive !== false), [suppliers]);
+  // Every working supplier is listed (20 Dec 2026, owner's sphl test: a new supplier was simply missing, with no hint
+  // why). One who is paid first is asked to be switched to On credit when picked.
+  const active = useMemo(() => (Array.isArray(suppliers) ? suppliers : []).filter(s => s.isActive !== false)
+    .sort((a, b) => (a.buyingTerms === 'ON_CREDIT' ? 0 : 1) - (b.buyingTerms === 'ON_CREDIT' ? 0 : 1)), [suppliers]);
+  const setTerms = useSetBuyingTerms();
+  const [switchAsk, setSwitchAsk] = useState(null);
+  const choose = (id) => {
+    const s = active.find(x => x.id === id);
+    if (s && s.buyingTerms !== 'ON_CREDIT') { setSwitchAsk(s); return; }
+    setSupplierId(id); setDueTouched(false);
+  };
   const stores = locations.filter(l => l.active !== false);
 
   const [supplierId, setSupplierId] = useState('');
@@ -38,7 +50,9 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
 
   useEffect(() => {
     if (!open) return;
-    setSupplierId(initialSupplierId && onCredit.some(s => s.id === initialSupplierId) ? initialSupplierId : (onCredit.length === 1 ? onCredit[0].id : ''));
+    // The supplier you came from, never another one in their place (it opened with xyz handlooms chosen).
+    setSupplierId(initialSupplierId ? (onCredit.some(s => s.id === initialSupplierId) ? initialSupplierId : '') : (onCredit.length === 1 ? onCredit[0].id : ''));
+    if (initialSupplierId) { const s = active.find(x => x.id === initialSupplierId); if (s && s.buyingTerms !== 'ON_CREDIT') setSwitchAsk(s); }
     setDueDate(''); setDueTouched(false); setChallanNo(''); setLines([]);
     setStoreId(currentLocation?.id ?? stores[0]?.id ?? '');
     requestId.current = newRequestId();
@@ -107,7 +121,7 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
   return (
     <>
       <CreditDialog
-        open={open && !picking}
+        open={open && !picking && !switchAsk}
         onClose={onClose}
         busy={busy}
         width={640}
@@ -120,9 +134,9 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
           </button>
         </>}
       >
-        {onCredit.length === 0 ? (
+        {active.length === 0 ? (
           <div className="cr-banner cr-neutral">
-            No supplier is on credit yet. Open the supplier's page and choose <b>On credit (sale or return)</b> under Buying terms, then come back here.
+            No suppliers yet. Add the supplier on the Suppliers page, then come back here.
           </div>
         ) : (
           <>
@@ -131,9 +145,9 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
               <Dropdown
                 className="cr-supplier"
                 value={supplierId}
-                onChange={(v) => { setSupplierId(v); setDueTouched(false); }}
+                onChange={choose}
                 placeholder="Choose the supplier"
-                options={onCredit.map(s => ({ value: s.id, label: s.name }))}
+                options={active.map(s => ({ value: s.id, label: s.buyingTerms === 'ON_CREDIT' ? s.name : `${s.name} (paid first)` }))}
               />
             </div>
 
@@ -198,6 +212,19 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
         )}
       </CreditDialog>
       <VariantSearchModal isOpen={open && picking} onClose={() => setPicking(false)} onSelect={addItem} title="Add an item on credit" />
+      <ConfirmModal
+        isOpen={open && !!switchAsk}
+        onClose={() => setSwitchAsk(null)}
+        title={`Switch ${switchAsk?.name ?? 'this supplier'} to On credit?`}
+        message={`${switchAsk?.name ?? 'This supplier'} is set to be paid first. Pieces received on credit are paid for only when they sell, and the rest go back. Switch them to On credit (sale or return)? You can change it back on their page.`}
+        confirmText="Switch to On credit"
+        cancelText="Not now"
+        onConfirm={async () => {
+          const s = switchAsk;
+          await setTerms.mutateAsync({ supplierId: s.id, buyingTerms: 'ON_CREDIT' });
+          setSupplierId(s.id); setDueTouched(false); setSwitchAsk(null);
+        }}
+      />
     </>
   );
 }

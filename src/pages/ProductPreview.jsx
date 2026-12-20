@@ -640,8 +640,8 @@ export default function ProductPreview() {
               // Told rather than left to be discovered on a label later.
               if (summary.adjusted?.length) {
                 const list = summary.adjusted
-                  .map((a) => `${a.requested} -> ${a.used}`).slice(0, 3).join(', ');
-                toast(`Renamed to keep SKUs unique: ${list}`, { duration: 8000, icon: 'ℹ️' });
+                  .map((a) => `${a.used}`).slice(0, 3).join(', ');
+                toast(`Two sizes or colours would have had the same code, so ${list.includes(',') ? 'these were' : 'this one was'} given its own: ${list}`, { duration: 8000, icon: 'ℹ️' });
               }
             } catch (err) {
               console.error('Variant creation failed:', err);
@@ -691,11 +691,14 @@ export default function ProductPreview() {
     ...(fabricHere ? [] : [{ label: 'Dress type', value: productData.dressType }]),
     { label: 'Fabric', value: productData.fabric },
     { label: 'Design', value: productData.craft },
-    { label: 'Brand', value: productData.brand }
+    { label: 'Brand', value: productData.brand },
+    // Tax on the review too (20 Dec 2026), so a wrong HSN or rate is caught before publishing, not on the first bill.
+    { label: 'HSN code', value: String(productData.hsnCode ?? '').trim() || null },
+    { label: 'GST', value: productData.taxSlabbed ? '5% up to ₹2,500 a piece, 18% above' : (productData.taxRateBps !== '' && productData.taxRateBps != null ? `${Number(productData.taxRateBps) / 100}%` : null) }
   ];
   // The kind's type (16 Dec 2026) beside the kind: "Border · Ganga-Jamuna".
   if (fabricHere && productData.selling?.kindType) facts[0] = { ...facts[0], value: `${facts[0].value} · ${productData.selling.kindType}` };
-  const blank = [...facts.filter(f => !f.value).map(f => f.label.toLowerCase()), ...(productData.description?.trim() ? [] : ['description'])];
+  const blank = [...facts.filter(f => !f.value && f.label !== 'HSN code' && f.label !== 'GST').map(f => f.label.toLowerCase()), ...(productData.description?.trim() ? [] : ['description'])];
   // More about it and the fabric details: only the ones filled in (all optional, so never in "Not added").
   const fdForm = productData.fabricDetails ?? {};
   const more = [

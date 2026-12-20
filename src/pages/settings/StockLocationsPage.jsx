@@ -83,6 +83,13 @@ export default function StockLocationsPage() {
     if (saving) return;
     // The PIN code has its own box only where couriers need it; everywhere else the address is one text, as before.
     const { pin, ...fields } = formData;
+    // A courier collects from here, so the full address, PIN and a mobile are needed (20 Dec 2026, owner's sphl test:
+    // two stores were saved without them and couriers could not be booked). Only for a store that is switched on.
+    if (courier.data?.on && fields.active) {
+      if (!fields.address.trim()) { setFormError('Add the street address: couriers collect parcels from here.'); return; }
+      if (!pin) { setFormError('Add the 6-digit PIN code: couriers need it to collect from this store.'); return; }
+      if (!String(fields.phone ?? '').replace(/\D/g, '').length) { setFormError('Add a mobile number at this store: the courier calls it when collecting.'); return; }
+    }
     if (courier.data?.on && pin && !/^[1-9]\d{5}$/.test(pin)) { setFormError('Please enter a valid 6-digit PIN code.'); return; }
     const sent = courier.data?.on ? { ...fields, address: [fields.address.trim(), pin].filter(Boolean).join(fields.address.trim() ? ' ' : '') } : fields;
     setSaving(true);

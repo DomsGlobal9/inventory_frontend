@@ -316,7 +316,9 @@ export default function CatalogPhotosCard({ productId, dressType, variants, imag
   const makeWords = ticked.length === 0 ? 'Tick a colour to make' : ticked.length === 1 ? `Make ${ticked[0].name}` : `Make ${ticked.length} colours`;
   const makeButton = <button type="button" className="btn-primary" disabled={busy || ticked.length === 0} onClick={makeColours}>{makeWords}</button>;
   const counts = ticked.length > 0 && <span className="cp-small">Counts as {ticked.length} photo set{ticked.length === 1 ? '' : 's'}.{waiting.filter(c => !unticked[c.name]).length > ticked.length ? ` ${MAX_AT_ONCE} at a time; make the rest after these.` : ''}</span>;
-  const copyWords = from && <p>We copy the {from.name} photos and change only the colour of the cloth. The design, the model and the pose stay the same.</p>;
+  // Said plainly (20 Dec 2026, owner's sphl test: Maroon got 3 photos where Dark Green has 7): a colour copy makes the
+  // photos on the model; the saree-alone shots (folded, close-up, on a table) are not copied.
+  const copyWords = from && <p>We copy the {from.name} photos on the model and change only the colour of the cloth. The design, the model and the pose stay the same.{isSaree ? ' The saree-alone photos (folded, close-up, on a table) are not copied: press Make product photos beside the colour once it is made.' : ''}</p>;
   const copySelect = from && fronts.length > 1 && (
     <div className="cp-from"><span>Copy from</span>
       <Select className="input-field" aria-label="Copy from which colour" value={from.name} onChange={(e) => setCopyFrom(e.target.value)}>

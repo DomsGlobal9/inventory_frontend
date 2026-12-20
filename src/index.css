@@ -3147,3 +3147,9 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
   .nd-veil { align-items: flex-end; padding: 0; }
   .nd-box { max-width: none; border-radius: 18px 18px 0 0; max-height: 88vh; }
 }
+
+/* A purchase order's lines need ~560 px (20 Dec 2026): with the side panel beside them on a small laptop or a narrow
+   window the Total column fell off the card and names were cut. One column until there is room for both. */
+@media (max-width: 1180px) {
+  .po-grid { grid-template-columns: 1fr !important; }
+}

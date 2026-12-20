@@ -47,6 +47,19 @@ export const useCreatePurchaseOrder = () => {
  * Change the store an order is for. Answers with the order as it now stands, the store it was for
  * before, and whether the supplier had already been sent it for that store.
  */
+/** A draft's lines changed before it is sent (20 Dec 2026): quantities, prices, lines dropped. */
+export const useSetDraftLines = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, items }) => (await api.put(`/purchase-orders/${id}/lines`, { items })).data,
+    onSuccess: (_d, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ['purchase-orders'] });
+      queryClient.invalidateQueries({ queryKey: ['purchase-orders', id] });
+      toast.success('Order changed.');
+    }
+  });
+};
+
 export const useSetPurchaseOrderDeliverTo = () => {
   const queryClient = useQueryClient();
   return useMutation({

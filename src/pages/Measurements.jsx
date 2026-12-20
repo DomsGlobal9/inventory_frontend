@@ -415,10 +415,11 @@ export default function Measurements() {
       )}
       {sheet === 'shades' && (
         <BottomSheet title="All shades" onClose={() => setSheet(null)} foot={<button type="button" className="btn-primary" onClick={() => setSheet(null)}>{shadesPicked.length ? `Done, ${shadesPicked.length} picked` : 'Done'}</button>}>
-          {COLORS_PALETTE.filter(c => shadesFor(c).length > 0).map(c => (
+          {/* Each shade once (20 Dec 2026): one grey was listed under Black and again under White. */}
+          {(() => { const seen = new Set(); return COLORS_PALETTE.map(c => ({ c, list: shadesFor(c).filter(s => !seen.has(s.hex) && seen.add(s.hex)) })); })().filter(x => x.list.length > 0).map(({ c, list }) => (
             <section key={c.code} className="ms-shades"><h4>{c.name}</h4>
               <div className="ms-swatches" role="group" aria-label={`${c.name} shades`}>
-                {shadesFor(c).map(s => <Swatch key={s.hex} name={s.name} value={s.hex} on={isColorSelected(shadeCodeFor(c, s.hex))} onTap={() => toggleShade(s.hex, c)} />)}
+                {list.map(s => <Swatch key={s.hex} name={s.name} value={s.hex} on={isColorSelected(shadeCodeFor(c, s.hex))} onTap={() => toggleShade(s.hex, c)} />)}
               </div>
             </section>
           ))}

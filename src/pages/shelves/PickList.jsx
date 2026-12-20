@@ -197,7 +197,10 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
     // nothing to pick for it", and that refusal was shown in red beside "1 order sent out."
     if (sent) onDone();
     invalidateDerivedViews(queryClient);
-    queryClient.invalidateQueries({ queryKey: ['shelves'] });
+    // The finished walk's own list is dropped, never asked for again (20 Dec 2026): leaving goes back to the order a
+    // moment later, and in that moment a refresh got "SO-… is dispatched, so there is nothing to pick for it" in red.
+    queryClient.removeQueries({ queryKey: ['shelves', 'pick-list'] });
+    queryClient.invalidateQueries({ queryKey: ['shelves'], predicate: (q) => q.queryKey[1] !== 'pick-list' });
     queryClient.invalidateQueries({ queryKey: ['sales-orders'] });
   };
 

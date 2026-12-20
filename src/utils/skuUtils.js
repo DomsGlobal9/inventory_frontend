@@ -33,11 +33,23 @@ const safe = (value, len) =>
  * not given the product it is adding to -- so it throws instead of quietly inventing one,
  * which is exactly the behaviour that produced the SE- prefixes.
  */
+/**
+ * A colour's part of the code (20 Dec 2026): one word keeps its first three letters (MAROON -> MAR); several words give
+ * the first letter of each but the last, then three of the last -- Dark Red DRED, Dark Green DGRE, Dark Goldenrod DGOL.
+ * The first three letters alone made Dark Red, Dark Green and Dark Goldenrod all "DAR", and the server renamed one -2.
+ */
+export function colourPart(colorName) {
+  const words = String(colorName || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+  if (!words.length) return '';
+  if (words.length === 1) return words[0].substring(0, 3);
+  return (words.slice(0, -1).map(w => w[0]).join('') + words[words.length - 1].substring(0, 3)).substring(0, 6);
+}
+
 export function buildVariantSku(productCode, colorName, size) {
   if (!productCode) {
     throw new Error('buildVariantSku: productCode is required -- refusing to invent a SKU prefix');
   }
-  const safeColor = safe(colorName, 3) || 'STD';
+  const safeColor = colourPart(colorName) || 'STD';
   // 'STD' rather than an empty segment: a size of "-" or "??" would otherwise leave the SKU
   // ending in a stray hyphen.
   const safeSize = safe(size, 8) || 'STD';

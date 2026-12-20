@@ -82,10 +82,10 @@ export const useBulkCreateVariants = (productId: string) => {
       // discovering it later on a label.
       if (payload.adjusted?.length) {
         const list = payload.adjusted
-          .map((a: any) => `${a.requested} -> ${a.used}`)
+          .map((a: any) => `${a.used}`)
           .slice(0, 3)
           .join(', ');
-        toast(`Renamed to keep SKUs unique: ${list}`, { duration: 8000, icon: 'ℹ️' });
+        toast(`Two sizes or colours would have had the same code, so ${list.includes(',') ? 'these were' : 'this one was'} given its own: ${list}`, { duration: 8000, icon: 'ℹ️' });
       }
     },
     onError: (error: any) => {
@@ -123,7 +123,8 @@ export const useBulkUpdateVariants = () => {
           { duration: 12000 }
         );
       } else {
-        toast.success(`Successfully updated ${payload.updated} variants.`);
+        // Said as a person would (20 Dec 2026): "1 size or colour updated", not "Successfully updated 1 variants".
+        toast.success(`${payload.updated} ${payload.updated === 1 ? 'size or colour' : 'sizes and colours'} updated from the file.`, { duration: 6000 });
       }
     },
     onError: (error: any) => {

@@ -11,6 +11,10 @@ import StatusPill from '../components/StockCountStatus';
 import { rowLink } from '../components/common/rowLink';
 import { usePermission } from '../hooks/usePermission';
 import PageHelp from '../components/common/PageHelp';
+import BottomSheet from '../components/common/BottomSheet';
+import Dropdown from '../components/Dropdown';
+import { useLocationContext } from '../contexts/LocationContext';
+import { api } from '../lib/api';
 
 export default function AuditList() {
   const navigate = useNavigate();
@@ -19,15 +23,38 @@ export default function AuditList() {
   const { data, isLoading, isError, error, refetch } = useStockCounts();
   const createMutation = useCreateStockCount();
   const [isCreating, setIsCreating] = useState(false);
+  // What to count is asked first (20 Dec 2026, owner's sphl test: New Audit always made a count of all 131 items).
+  const { locations = [], currentLocation } = useLocationContext();
+  const stores = locations.filter(l => l.active !== false);
+  const [asking, setAsking] = useState(false);
+  const [storeId, setStoreId] = useState('');
+  const [what, setWhat] = useState('held');
+  const [chosen, setChosen] = useState([]);
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState([]);
+  React.useEffect(() => {
+    if (what !== 'chosen' || q.trim().length < 2) { setFound([]); return; }
+    const t = setTimeout(async () => {
+      try { const r = await api.get('/products', { params: { q: q.trim(), limit: 8 } }); setFound(Array.isArray(r?.data) ? r.data : []); } catch { setFound([]); }
+    }, 250);
+    return () => clearTimeout(t);
+  }, [q, what]);
+  const openAsk = () => { setStoreId(currentLocation?.id ?? stores[0]?.id ?? ''); setWhat('held'); setChosen([]); setQ(''); setAsking(true); };
 
   const handleCreate = async () => {
     setIsCreating(true);
     try {
       const month = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+      const store = stores.find(l => l.id === storeId);
+      const kind = what === 'all' ? 'Full Count' : what === 'held' ? 'Stock Count' : `Count of ${chosen.length} ${chosen.length === 1 ? 'product' : 'products'}`;
       const result = await createMutation.mutateAsync({
-        name: `${month} Full Count`,
+        name: `${month} ${kind}${store ? `, ${store.name}` : ''}`,
+        locationId: storeId || undefined,
+        ...(what === 'held' ? { onlyHeld: true } : {}),
+        ...(what === 'chosen' ? { productIds: chosen.map(c => c.id) } : {}),
         createdBy: user?.name || user?.id
       });
+      setAsking(false);
       // `result` is already the created stock count: api.ts unwraps the HTTP body to
       // { success, data }, and useCreateStockCount returns `.data` on top of that. Reading
       // `result.data.id` threw a TypeError that this catch swallowed into console.error --
@@ -64,7 +91,7 @@ export default function AuditList() {
         </div>
         {can('stock_count:create') && <button 
           className="btn-primary" 
-          onClick={handleCreate}
+          onClick={openAsk}
           disabled={isCreating}
           style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', flexShrink: 0 }}
         >
@@ -151,6 +178,46 @@ export default function AuditList() {
           </table>
         )}
       </motion.div>
+      {asking && (
+        <BottomSheet title="New audit" onClose={() => setAsking(false)} foot={<>
+          <button type="button" className="btn-secondary" onClick={() => setAsking(false)}>Cancel</button>
+          <button type="button" className="btn-primary" disabled={isCreating || !storeId || (what === 'chosen' && chosen.length === 0)} onClick={handleCreate}>
+            {isCreating ? 'Starting...' : 'Start the count'}
+          </button>
+        </>}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div>
+              <label className="input-label">Store to count</label>
+              <Dropdown value={storeId} onChange={setStoreId} placeholder="Choose the store" options={stores.map(l => ({ value: l.id, label: l.name }))} />
+            </div>
+            <div role="radiogroup" aria-label="What to count" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {[['held', 'Everything this store holds', 'Only items with stock here.'], ['all', 'Every item in the shop', 'Also items that should be here but show none.'], ['chosen', 'Chosen products', 'For one shelf or a few pieces.']].map(([k, t, d]) => (
+                <button key={k} type="button" role="radio" aria-checked={what === k} onClick={() => setWhat(k)}
+                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: '10px', cursor: 'pointer', background: what === k ? 'var(--bg-hover, rgba(22,75,30,0.06))' : 'transparent', border: `1.5px solid ${what === k ? 'var(--accent-primary, #164B1E)' : 'var(--border-light)'}`, color: 'var(--text-primary)' }}>
+                  <b style={{ fontWeight: 500 }}>{t}</b><br /><small style={{ color: 'var(--text-secondary)' }}>{d}</small>
+                </button>
+              ))}
+            </div>
+            {what === 'chosen' && (
+              <div>
+                <input className="input-field" aria-label="Find a product to count" placeholder="Type a product name or code" value={q} onChange={e => setQ(e.target.value)} />
+                {found.filter(p => !chosen.some(c => c.id === p.id)).map(p => (
+                  <button key={p.id} type="button" className="hover-underline" style={{ display: 'block', background: 'none', border: 'none', padding: '6px 0', cursor: 'pointer', color: 'var(--text-primary)', textAlign: 'left' }}
+                    onClick={() => setChosen(c => [...c, { id: p.id, title: p.title }])}>+ {p.title}</button>
+                ))}
+                {chosen.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                    {chosen.map(c => (
+                      <button key={c.id} type="button" className="btn-secondary" style={{ padding: '4px 10px', fontSize: '13px' }} aria-label={`Take ${c.title} off the count`}
+                        onClick={() => setChosen(x => x.filter(y => y.id !== c.id))}>{c.title} ×</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </BottomSheet>
+      )}
     </motion.div>
   );
 }

@@ -439,12 +439,25 @@ export default function DayBook() {
           </div>
           <SimpleTable
             head={['How', 'Taken', 'Paid back']}
-            rows={['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'CHEQUE', 'POINTS', 'CREDIT', 'VOUCHER', 'ONLINE'].filter(m => d.money.taken[m] || d.money.paidBack[m]).map(m => [
-              { CASH: 'Cash', UPI: 'UPI', CARD: 'Card', BANK_TRANSFER: 'Bank transfer', CHEQUE: 'Cheque', POINTS: 'Loyalty points', CREDIT: 'Store credit', VOUCHER: 'Gift voucher', ONLINE: 'Online (Razorpay)' }[m],
+            rows={['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'CHEQUE', 'ONLINE'].filter(m => d.money.taken[m] || d.money.paidBack[m]).map(m => [
+              { CASH: 'Cash', UPI: 'UPI', CARD: 'Card', BANK_TRANSFER: 'Bank transfer', CHEQUE: 'Cheque', ONLINE: 'Online (Razorpay)' }[m],
               d.money.taken[m] ? money(d.money.taken[m].amount) : '—',
               d.money.paidBack[m] ? money(d.money.paidBack[m].amount) : '—'
             ])}
           />
+          {/* Points, store credit and vouchers in their own words (20 Dec 2026, owner's sphl test): "Store credit: Taken
+              ₹1,799, Paid back ₹1,799" read as money in and out. It is credit USED to pay on bills, and credit PUT BACK
+              on the customer when goods came back (any part paid out in cash shows under Cash, paid back). */}
+          {['POINTS', 'CREDIT', 'VOUCHER'].some(m => d.money.taken[m] || d.money.paidBack[m]) && (
+            <SimpleTable
+              head={['Not cash', 'Used on bills', 'Put back on returns']}
+              rows={['POINTS', 'CREDIT', 'VOUCHER'].filter(m => d.money.taken[m] || d.money.paidBack[m]).map(m => [
+                { POINTS: 'Loyalty points', CREDIT: 'Store credit', VOUCHER: 'Gift voucher' }[m],
+                d.money.taken[m] ? money(d.money.taken[m].amount) : '—',
+                d.money.paidBack[m] ? money(d.money.paidBack[m].amount) : '—'
+              ])}
+            />
+          )}
         </Panel>
       )}
 

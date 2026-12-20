@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 import { X, Save, Loader2, User, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useCreateCustomer, useUpdateCustomer } from '../../hooks/useCustomers';
 import { normalisePhone, formatPhone, typedPhone } from '../../utils/phone';
+import ConfirmModal from '../ConfirmModal';
 
 const EMPTY = { phone: '', name: '', email: '', companyName: '', gstNumber: '', status: 'ACTIVE' };
 
@@ -46,6 +47,9 @@ const CustomerModal = ({ isOpen, onClose, customer, onSaved, initialPhone }) => 
   // while they are still reading it. `existing` is set when the number already belongs to somebody.
   const [saveError, setSaveError] = useState(null);
   const [existing, setExisting] = useState(null);
+  // Saved under another name the number already had (CRM knew it): asked, never replaced in silence (20 Dec 2026).
+  const [otherName, setOtherName] = useState(null);
+  const renamed = useRef(null);
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   // The server's word on the email, when it refuses one this form thought was fine.
@@ -123,6 +127,12 @@ const CustomerModal = ({ isOpen, onClose, customer, onSaved, initialPhone }) => 
       setSaveError(error?.message || 'That did not save. Try again in a moment.');
     };
     const onSuccess = (result) => {
+      const saved = String(result?.data?.name ?? '').trim();
+      const typed = String(formData.name ?? '').trim();
+      if (!isEditing && saved && typed && saved.toLowerCase() !== typed.toLowerCase()) {
+        setOtherName({ customer: result.data, saved, typed });
+        return;
+      }
       toast.success(isEditing ? 'Customer updated' : `${result?.data?.name || 'Customer'} added`);
       onSaved?.(result?.data);
       onClose();
@@ -252,6 +262,23 @@ const CustomerModal = ({ isOpen, onClose, customer, onSaved, initialPhone }) => 
         </form>
 
       </div>
+      <ConfirmModal
+        isOpen={!!otherName}
+        onClose={() => { const o = otherName; setOtherName(null); if (o) { const c = renamed.current ?? o.customer; renamed.current = null; toast.success(`${c.name} added`); onSaved?.(c); onClose(); } }}
+        title={`This number is already ${otherName?.saved}'s`}
+        message={`${formatPhone(otherName?.customer?.phone) || 'This number'} was already known as ${otherName?.saved}, so the customer was saved with that name. Keep ${otherName?.saved}, or change the name to ${otherName?.typed}?`}
+        confirmText={`Change to ${otherName?.typed ?? ''}`}
+        cancelText={`Keep ${otherName?.saved ?? ''}`}
+        onConfirm={async () => {
+          try {
+            const r = await updateMutation.mutateAsync({ id: otherName.customer.id, data: { name: otherName.typed } });
+            renamed.current = { ...otherName.customer, ...(r?.data ?? {}), name: r?.data?.name ?? otherName.typed };
+          } catch (err) {
+            toast.error(err?.message || 'The name could not be changed. Change it on the customer page.');
+            throw err;
+          }
+        }}
+      />
     </div>, document.body)
   );
 };

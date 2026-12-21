@@ -95,6 +95,10 @@ export default function DeleteCustomer({ customer }) {
                     {p.loyaltyPoints > 0 && <> Their {p.loyaltyPoints.toLocaleString('en-IN')} points go with them.</>} This cannot be undone.
                   </p>
                 )}
+                {/* The till erases its own copy within minutes, for good (21 Dec 2026): said before, not found out after. */}
+                <p style={{ fontSize: '14px', lineHeight: 1.55, margin: '0 0 12px' }}>
+                  If you bill on the ScaleEzy till, they are removed there too, and their name comes off their bills at the till.
+                </p>
                 <label style={{ display: 'grid', gap: '6px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                   Type {asks} to confirm
                   <input className="input-field" value={typed} onChange={e => { setTyped(e.target.value); setSaid(null); }} autoFocus

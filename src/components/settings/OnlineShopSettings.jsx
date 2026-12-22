@@ -10,6 +10,7 @@ import ShopIcon from './ShopIcon';
 import TickWarning from '../common/TickWarning';
 import PageHelp from '../common/PageHelp';
 import { CreditDialog } from '../supplierCredit/shared';
+import { Switch, Row } from './SettingsKit';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import usePhone from '../../hooks/usePhone';
@@ -45,28 +46,6 @@ const OLD_PART = { 'os-orders': 'orders', 'os-accounts': 'accounts', 'os-banners
 
 const label = { display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' };
 const hint = { fontSize: '12.5px', color: 'var(--text-secondary)', margin: '4px 0 0' };
-
-/** An on/off switch drawn in the app's look (no native tick box), a real switch to the keyboard and screen readers. */
-function Switch({ on, onChange, disabled, label: name }) {
-  return (
-    <button type="button" role="switch" aria-checked={!!on} aria-label={name} disabled={disabled}
-      className={`osx-switch${on ? ' on' : ''}`} onClick={() => !disabled && onChange(!on)} />
-  );
-}
-
-/** One setting: what it is and what it does on the left, its control on the right, a note underneath when it matters. */
-function Row({ title, desc, control, children, sub, off }) {
-  return (
-    <div className={`osx-row${sub ? ' sub' : ''}${off ? ' off' : ''}`}>
-      <div style={{ minWidth: 0 }}>
-        <div className="osx-row-t">{title}</div>
-        {desc ? <div className="osx-row-d">{desc}</div> : null}
-      </div>
-      <div className="osx-row-c">{control}</div>
-      {children ? <div className="osx-row-x">{children}</div> : null}
-    </div>
-  );
-}
 
 export default function OnlineShopSettings() {
   const { data: shop, isLoading } = useOnlineShop();

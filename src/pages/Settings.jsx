@@ -304,11 +304,7 @@ export default function Settings() {
             </div>
           )}
 
-          {activeDomain === 'RETURNS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
-              <ReturnRulesPanel />
-            </div>
-          )}
+          {activeDomain === 'RETURNS' && <ReturnRulesPanel />}
 
           {/* Its own layout (22 Dec 2026 redesign): a status header, a side menu and one part at a time. */}
           {activeDomain === 'ONLINE_SHOP' && <OnlineShopSettings />}
@@ -349,17 +345,9 @@ export default function Settings() {
             </div>
           )}
 
-          {activeDomain === 'GIFT_VOUCHERS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
-              <GiftVoucherSettings />
-            </div>
-          )}
+          {activeDomain === 'GIFT_VOUCHERS' && <GiftVoucherSettings />}
 
-          {activeDomain === 'LOYALTY' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
-              <LoyaltySettings />
-            </div>
-          )}
+          {activeDomain === 'LOYALTY' && <LoyaltySettings />}
 
           {activeDomain === 'SERVICES' && (
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>

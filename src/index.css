@@ -3226,3 +3226,22 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .osx.phone .osx-pane { padding: 16px; border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) { .osx-switch, .osx-switch::after { transition: none; } }
 .osx-open:disabled { opacity: 1; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.55); }
+/* Settings kit (22 Dec 2026): Loyalty, Gift vouchers, Returns and Online shop share these. */
+.osx-intro { margin: -6px 0 16px; color: var(--text-secondary); font-size: 14px; max-width: 760px; }
+.osx-stack { display: flex; flex-direction: column; gap: 16px; max-width: 860px; }
+.osx-sec { padding: 6px 24px 6px; }
+.osx-sec .osx-sec-h { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; margin: 16px 0 2px; color: var(--text-primary); }
+.osx-sec .osx-sec-d { font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 4px; line-height: 1.45; }
+.osx-sec .osx-rows { margin-top: 0; }
+.osx-row-t label { cursor: pointer; }
+.osx-num { display: inline-flex; align-items: center; gap: 8px; }
+.osx-num .input-field { text-align: right; padding: 8px 10px; }
+.osx-num-u { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+.osx-example { margin: 0; font-size: 12.5px; color: var(--text-secondary); background: var(--bg-hover); border-radius: 8px; padding: 9px 12px; }
+.osx.phone .osx-sec { padding: 4px 16px; }
+.osx.phone .osx-row:has(.osx-num) { grid-template-columns: 1fr; }
+.osx.phone .osx-row:has(.osx-num) .osx-row-c { justify-self: start; }
+/* The phone rule that makes every button at least 44px tall stretched the switch into a circle: the switch keeps its
+   shape, and a clear area around it is still easy to tap. */
+.osx-switch, .osx.phone .osx-switch { min-height: 26px !important; height: 26px !important; min-width: 44px !important; width: 44px !important; box-sizing: border-box; }
+.osx-row-c { display: flex; align-items: center; min-height: 32px; }

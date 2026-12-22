@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Sparkles } from 'lucide-react';
 import Dropdown from '../Dropdown';
 import DateField from '../common/DateField';
 import VariantSearchModal from '../VariantSearchModal';
@@ -46,6 +46,10 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
   const [challanNo, setChallanNo] = useState('');
   const [lines, setLines] = useState([]);
   const [picking, setPicking] = useState(false);
+  // A brand-new piece from the supplier (22 Dec 2026): made as a product with the delivery, no leaving this screen.
+  const [making, setMaking] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const [cheapAsk, setCheapAsk] = useState(null);
   const requestId = useRef(newRequestId());
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
     // The supplier you came from, never another one in their place (it opened with xyz handlooms chosen).
     setSupplierId(initialSupplierId ? (onCredit.some(s => s.id === initialSupplierId) ? initialSupplierId : '') : (onCredit.length === 1 ? onCredit[0].id : ''));
     if (initialSupplierId) { const s = active.find(x => x.id === initialSupplierId); if (s && s.buyingTerms !== 'ON_CREDIT') setSwitchAsk(s); }
-    setDueDate(''); setDueTouched(false); setChallanNo(''); setLines([]);
+    setDueDate(''); setDueTouched(false); setChallanNo(''); setLines([]); setMaking(false); setCheapAsk(null);
     setStoreId(currentLocation?.id ?? stores[0]?.id ?? '');
     requestId.current = newRequestId();
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,11 +75,34 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
 
   const addItem = (v) => {
     setPicking(false);
-    if (lines.some(l => l.variantId === v.id)) { toast.error(`${v.productTitle} is already on the list. Change its quantity there.`); return; }
+    if (lines.some(l => l.key === v.id)) { toast.error(`${v.productTitle} is already on the list. Change its quantity there.`); return; }
     setLines(prev => [...prev, {
-      variantId: v.id, name: v.productTitle || v.sku, sku: v.sku,
+      key: v.id, variantId: v.id, name: v.productTitle || v.sku, sku: v.sku,
       detail: [v.color, v.size].filter(Boolean).join(' · '), quantity: '', agreedPrice: ''
     }]);
+  };
+  const blankDraft = () => ({ title: '', color: '', size: '', sellingPrice: '', category: 'WOMEN' });
+  const openNew = () => { setDraft(blankDraft()); setMaking(true); };
+  const draftProblem = (d) => {
+    if (String(d.title).trim().length < 2) return 'Give the new item a name, for example "Kanchi silk saree".';
+    const p = Number(d.sellingPrice);
+    if (String(d.sellingPrice).trim() === '' || !Number.isFinite(p) || p <= 0) return 'Enter the selling price: what a customer pays.';
+    if (hasPartPaise(d.sellingPrice)) return PAISA_MESSAGE;
+    const same = lines.some(l => l.newItem && l.newItem.title.trim().toLowerCase() === d.title.trim().toLowerCase()
+      && l.newItem.color.trim().toLowerCase() === d.color.trim().toLowerCase() && l.newItem.size.trim().toLowerCase() === d.size.trim().toLowerCase());
+    if (same) return `${d.title.trim()} is already on the list. Change its quantity there.`;
+    return null;
+  };
+  const addNew = () => {
+    const p = draftProblem(draft);
+    if (p) { toast.error(p); return; }
+    const d = { ...draft, title: draft.title.trim(), color: draft.color.trim(), size: draft.size.trim() };
+    setLines(prev => [...prev, {
+      key: `new-${Date.now()}-${prev.length}`, newItem: d, name: d.title,
+      detail: ['New item', d.color, d.size || 'Free Size', `sells for ${inr(Number(d.sellingPrice))}`].filter(Boolean).join(' · '),
+      quantity: '', agreedPrice: ''
+    }]);
+    setMaking(false);
   };
   const setLine = (i, patch) => setLines(prev => prev.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   const removeLine = (i) => setLines(prev => prev.filter((_, j) => j !== i));
@@ -95,19 +122,26 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
       const p = Number(l.agreedPrice);
       if (String(l.agreedPrice).trim() === '' || !Number.isFinite(p) || p <= 0) return `Enter the agreed price for ${l.name}: what you pay the supplier for each one you sell.`;
       if (hasPartPaise(l.agreedPrice)) return PAISA_MESSAGE;
+      if (l.newItem && !Number.isInteger(q)) return `${l.name} is a new item sold by the piece: enter whole pieces.`;
     }
     return null;
   };
 
-  const submit = async () => {
+  const submit = async (sure = false) => {
     const p = problem();
     if (p) { toast.error(p); return; }
+    // A new item that would sell for less than the shop pays: asked once, in a pop-up (owner's rule: warnings are pop-ups).
+    const cheap = lines.filter(l => l.newItem && Number(l.newItem.sellingPrice) < Number(l.agreedPrice));
+    if (cheap.length && !sure) { setCheapAsk(cheap); return; }
+    setCheapAsk(null);
     try {
       const d = await receive.mutateAsync({
         supplierId, dueDate, requestId: requestId.current,
         ...(storeId ? { storeId } : {}),
         ...(challanNo.trim() ? { challanNo: challanNo.trim() } : {}),
-        lines: lines.map(l => ({ variantId: l.variantId, quantity: typedQty(l.quantity), agreedPrice: Number(l.agreedPrice) }))
+        lines: lines.map(l => (l.newItem
+          ? { newItem: { ...l.newItem, sellingPrice: Number(l.newItem.sellingPrice) }, quantity: typedQty(l.quantity), agreedPrice: Number(l.agreedPrice) }
+          : { variantId: l.variantId, quantity: typedQty(l.quantity), agreedPrice: Number(l.agreedPrice) }))
       });
       onClose();
       navigate(`/inventory/credit-deliveries/${d.id}`);
@@ -121,7 +155,7 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
   return (
     <>
       <CreditDialog
-        open={open && !picking && !switchAsk}
+        open={open && !picking && !switchAsk && !making && !cheapAsk}
         onClose={onClose}
         busy={busy}
         width={640}
@@ -129,7 +163,7 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
         sub="Pieces a supplier gives you unpaid. You pay only for what sells and give back the rest."
         footer={<>
           <button type="button" className="btn-secondary" onClick={onClose} disabled={busy}>Cancel</button>
-          <button type="button" className="btn-primary cr-receive-save" onClick={submit} disabled={busy || !onCredit.length}>
+          <button type="button" className="btn-primary cr-receive-save" onClick={() => submit(false)} disabled={busy || !onCredit.length}>
             {busy ? 'Saving…' : 'Receive on credit'}
           </button>
         </>}
@@ -174,14 +208,20 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                 <span className="input-label" style={{ margin: 0 }}>Items</span>
-                <button type="button" className="btn-secondary cr-add-item" onClick={() => setPicking(true)} disabled={busy}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '13px' }}>
-                  <Plus size={14} /> Add item
-                </button>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button type="button" className="btn-secondary cr-new-item" onClick={openNew} disabled={busy}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '13px' }}>
+                    <Sparkles size={14} /> New item
+                  </button>
+                  <button type="button" className="btn-secondary cr-add-item" onClick={() => setPicking(true)} disabled={busy}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '13px' }}>
+                    <Plus size={14} /> Add item
+                  </button>
+                </div>
               </div>
               {lines.length === 0 ? (
                 <div style={{ padding: '16px 0', fontSize: '13px', color: 'var(--text-muted)' }}>
-                  No items yet. Press Add item and search by name, SKU or barcode. Each supplier's credit pieces need their own item, not one that holds your own stock.
+                  No items yet. Something you have never stocked? Press New item: it becomes a product when you save. Already in your shop? Press Add item and search by name, SKU or barcode. Each supplier's credit pieces need their own item, not one that holds your own stock.
                 </div>
               ) : (
                 <div>
@@ -189,7 +229,7 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
                     <span className="cr-line-name">Item</span><span>Quantity</span><span>Agreed price ₹</span><span />
                   </div>
                   {lines.map((l, i) => (
-                    <div className="cr-line" key={l.variantId}>
+                    <div className="cr-line" key={l.key}>
                       <div className="cr-line-name" style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{l.name}</div>
                         <div className="cr-sub">{[l.detail, l.sku].filter(Boolean).join(' · ')}</div>
@@ -211,6 +251,64 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
           </>
         )}
       </CreditDialog>
+      <CreditDialog
+        open={open && making}
+        onClose={() => setMaking(false)}
+        width={520}
+        title="New item"
+        sub="A piece you have never stocked. It is added to your products when you save this delivery, as a draft until it has a photo. The till can sell it straight away."
+        footer={<>
+          <button type="button" className="btn-secondary" onClick={() => setMaking(false)}>Back</button>
+          <button type="button" className="btn-primary cr-new-item-add" onClick={addNew}>Add to delivery</button>
+        </>}
+      >
+        {draft && (
+          <>
+            <div>
+              <label className="input-label" htmlFor="cr-new-title">Name</label>
+              <input id="cr-new-title" className="input-field" value={draft.title} maxLength={120} autoFocus
+                onChange={(e) => setDraft(d => ({ ...d, title: e.target.value }))} placeholder="e.g. Kanchi silk saree" />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '12px' }}>
+              <div>
+                <label className="input-label" htmlFor="cr-new-colour">Colour (optional)</label>
+                <input id="cr-new-colour" className="input-field" value={draft.color} maxLength={40}
+                  onChange={(e) => setDraft(d => ({ ...d, color: e.target.value }))} placeholder="e.g. Maroon" />
+              </div>
+              <div>
+                <label className="input-label" htmlFor="cr-new-size">Size (optional)</label>
+                <input id="cr-new-size" className="input-field" value={draft.size} maxLength={20}
+                  onChange={(e) => setDraft(d => ({ ...d, size: e.target.value }))} placeholder="Free Size" />
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '12px' }}>
+              <div>
+                <label className="input-label" htmlFor="cr-new-price">Selling price ₹</label>
+                <input id="cr-new-price" className="input-field" inputMode="decimal" value={draft.sellingPrice}
+                  onChange={(e) => setDraft(d => ({ ...d, sellingPrice: e.target.value.replace(/[^\d.]/g, '') }))} placeholder="What a customer pays" />
+              </div>
+              <div>
+                <label className="input-label">For</label>
+                <Dropdown className="cr-new-category" value={draft.category} onChange={(v) => setDraft(d => ({ ...d, category: v }))}
+                  options={[{ value: 'WOMEN', label: 'Women' }, { value: 'MEN', label: 'Men' }, { value: 'KIDS', label: 'Kids' }, { value: 'UNISEX', label: 'Everyone' }]} />
+              </div>
+            </div>
+            <div className="cr-sub">
+              By the piece. Cloth sold by the metre needs its width and cut: add it on Add product first, then use Add item.
+              Photos, GST and more details can be added later on the product's page.
+            </div>
+          </>
+        )}
+      </CreditDialog>
+      <ConfirmModal
+        isOpen={open && !!cheapAsk}
+        onClose={() => setCheapAsk(null)}
+        title="Selling for less than you pay?"
+        message={`${(cheapAsk ?? []).map(l => `${l.name}: sells for ${inr(Number(l.newItem.sellingPrice))}, you pay ${inr(Number(l.agreedPrice))}`).join('. ')}. Each sale would lose money. Save anyway?`}
+        confirmText="Save anyway"
+        cancelText="Change prices"
+        onConfirm={() => submit(true)}
+      />
       <VariantSearchModal isOpen={open && picking} onClose={() => setPicking(false)} onSelect={addItem} title="Add an item on credit" />
       <ConfirmModal
         isOpen={open && !!switchAsk}

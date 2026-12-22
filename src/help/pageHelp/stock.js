@@ -190,7 +190,7 @@ export default {
     summary: 'Pieces a supplier gives you unpaid. You pay only for what sells, and give the rest back by the due date.',
     steps: [
       { b: 'Set the supplier to On credit.', t: 'On their page, under Buying terms, with their usual credit period in days.' },
-      { b: 'Press Receive on credit.', t: 'Choose the supplier, the due date, and each item with how many came and the agreed price each.' },
+      { b: 'Press Receive on credit.', t: 'Choose the supplier, the due date, and each item with how many came and the agreed price each. A piece you have never stocked? Press New item: give its name and selling price, and it becomes a product when you save.' },
       { b: 'Sell as usual.', t: 'Each piece sold is owed to the supplier at the agreed price, whatever you sold it for.' },
       { b: 'Open a delivery when it is due.', t: 'Give back what is left or buy it out, pay what you owe, and print the return note.' }
     ],

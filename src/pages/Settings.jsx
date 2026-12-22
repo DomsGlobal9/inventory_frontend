@@ -310,11 +310,8 @@ export default function Settings() {
             </div>
           )}
 
-          {activeDomain === 'ONLINE_SHOP' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
-              <OnlineShopSettings />
-            </div>
-          )}
+          {/* Its own layout (22 Dec 2026 redesign): a status header, a side menu and one part at a time. */}
+          {activeDomain === 'ONLINE_SHOP' && <OnlineShopSettings />}
 
           {activeDomain === 'PAYMENTS' && (
             <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>

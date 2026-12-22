@@ -3153,3 +3153,76 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 @media (max-width: 1180px) {
   .po-grid { grid-template-columns: 1fr !important; }
 }
+
+/* ── Settings → Online shop (22 Dec 2026 redesign): status header, side menu, one part at a time ── */
+.osx { min-width: 0; }
+.osx-top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.osx-top h2 { font-size: 24px; margin: 0; color: var(--text-primary); }
+.osx-status { background: var(--brand-deep); color: #fff; border-radius: 16px; padding: 20px 24px; display: flex; gap: 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.osx-status h2 { margin: 4px 0 8px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+.osx-status-addr { font-size: 13px; color: rgba(255,255,255,0.72); overflow-wrap: anywhere; }
+.osx-status-addr b { color: var(--brand); font-weight: 600; }
+.osx-status-addr button { background: none; border: 0; color: #fff; text-decoration: underline; font: inherit; cursor: pointer; margin-left: 8px; padding: 0; }
+.osx-status-todo { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: rgba(255,255,255,0.82); }
+.osx-status-todo span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); margin-right: 7px; vertical-align: 1px; }
+.osx-status-todo span.miss::before { background: #f3b340; }
+.osx-status-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.osx-ghost, .osx-open { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; font-weight: 600; border-radius: 10px; padding: 9px 15px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.osx-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+.osx-ghost:hover { background: rgba(255,255,255,0.18); }
+.osx-open { background: var(--brand); color: var(--brand-deep); border: 1px solid var(--brand); }
+.osx-open:disabled, .osx-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+.osx-ghost:focus-visible, .osx-open:focus-visible, .osx-status-addr button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.osx-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; margin-top: 20px; align-items: start; }
+.osx-nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 12px; }
+.osx-nav-i { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+.osx-nav-i:hover { background: var(--bg-hover); color: var(--text-primary); }
+.osx-nav-i.on { background: var(--bg-card); color: var(--text-primary); font-weight: 600; box-shadow: 0 0 0 1px var(--border-light); }
+.osx-nav-i:focus-visible { outline: 2px solid var(--brand-solid); outline-offset: 1px; }
+.osx-nav-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.osx-nav-s { font-size: 12.5px; color: var(--text-muted); font-weight: 400; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.osx-nav-s.warn { color: #b7791f; }
+.osx-dot { width: 7px; height: 7px; border-radius: 50%; background: #f3b340; flex-shrink: 0; }
+.osx-chev { color: var(--text-muted); flex-shrink: 0; }
+
+.osx-pane { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px 26px; min-width: 0; }
+.osx-pane > h2 { font-size: 18px; margin: 0 0 14px; color: var(--text-primary); }
+.osx-fields { display: grid; gap: 14px; grid-template-columns: minmax(0, 420px); }
+.osx-fields.three { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.osx-rows { margin-top: 6px; }
+.osx-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; align-items: center; padding: 15px 0; }
+.osx-rows > .osx-row + .osx-row { border-top: 1px solid var(--border-light); }
+.osx-row.sub { padding-left: 22px; }
+.osx-row.off .osx-row-t, .osx-row.off .osx-row-d { opacity: 0.55; }
+.osx-row-t { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.osx-row-d { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; line-height: 1.45; }
+.osx-row-x { grid-column: 1 / -1; margin-top: 4px; }
+.osx-switch { width: 44px; height: 26px; border-radius: 999px; border: 0; background: var(--border-light); position: relative; cursor: pointer; flex-shrink: 0; padding: 0; transition: background-color 150ms ease-out; }
+.osx-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 150ms ease-out; }
+.osx-switch.on { background: var(--brand-solid); }
+.osx-switch.on::after { transform: translateX(18px); }
+.osx-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+.osx-switch:focus-visible { outline: 2px solid var(--brand-solid); outline-offset: 2px; }
+.osx-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-light); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.osx-chip.on { background: color-mix(in srgb, var(--brand) 18%, transparent); border-color: color-mix(in srgb, var(--brand) 55%, transparent); color: var(--text-primary); font-weight: 600; }
+.osx-chip:focus-visible { outline: 2px solid var(--brand-solid); outline-offset: 2px; }
+.osx-addr { display: flex; align-items: center; flex: 1 1 320px; min-width: 0; border: 1px solid var(--border-light); background: var(--bg-input); border-radius: 10px; padding: 0 0 0 12px; }
+.osx-addr span { font-size: 13px; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap; }
+.osx-addr input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 10px 12px 10px 2px; font: inherit; font-family: var(--font-mono); font-size: 14px; color: var(--text-primary); outline: none; }
+.osx-addr:focus-within { border-color: var(--brand-solid); }
+.osx-empty { padding: 26px; border: 1px dashed var(--border-light); border-radius: 12px; text-align: center; font-size: 14px; color: var(--text-secondary); }
+.osx-banners .card { box-shadow: none; border: 0; padding: 0 !important; margin: 0 !important; background: transparent; }
+.osx-back { display: inline-flex; align-items: center; gap: 2px; background: none; border: 0; padding: 0 0 10px; font: inherit; font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+
+.osx.phone .osx-status { padding: 16px; border-radius: 14px; }
+.osx.phone .osx-status-acts { width: 100%; }
+.osx.phone .osx-status-acts > * { flex: 1; justify-content: center; }
+.osx.phone .osx-nav { position: static; margin-top: 16px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; overflow: hidden; gap: 0; }
+.osx.phone .osx-nav-i { border-radius: 0; padding: 14px; }
+.osx.phone .osx-nav-i + .osx-nav-i { border-top: 1px solid var(--border-light); }
+.osx.phone .osx-nav-t { font-weight: 600; color: var(--text-primary); }
+.osx.phone .osx-body { display: block; margin-top: 16px; }
+.osx.phone .osx-pane { padding: 16px; border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .osx-switch, .osx-switch::after { transition: none; } }
+.osx-open:disabled { opacity: 1; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.55); }

@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { Globe, Check, Loader2, AlertTriangle, ExternalLink, Copy, Share2, Printer, ShoppingBag, UserRound } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useSearchParams, Link } from 'react-router-dom';
+import { Globe, Check, Loader2, ExternalLink, Copy, Share2, Printer, ShoppingBag, UserRound, Palette, Truck, Image as ImageIcon, BadgeCheck, ChevronRight, ChevronLeft } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import toast from 'react-hot-toast';
 import { useOnlineShop, useChooseShopAddress, useSaveOnlineShop, useSetShopOpen, useShopPayments } from '../../hooks/useOnlineShop';
-import { Link } from 'react-router-dom';
 import ShopBanners from './ShopBanners';
 import ShopIcon from './ShopIcon';
 import TickWarning from '../common/TickWarning';
 import PageHelp from '../common/PageHelp';
+import { CreditDialog } from '../supplierCredit/shared';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
 import usePhone from '../../hooks/usePhone';
@@ -15,42 +17,93 @@ import { useWhatsAppOverview } from '../../hooks/useWhatsApp';
 import { useLoyaltySettings } from '../../hooks/useLoyalty';
 
 /**
- * Settings -> Online shop: the owner claims an address, says which stores sell online, and opens
- * the shop.
+ * Settings -> Online shop (redesigned 22 Dec 2026, owner: "too messy... not like an A4 sheet").
  *
- * The address is the part to be careful with, and the screen says so. Once the shop has been open
- * on an address it is kept for good -- customers may have scanned it off a poster or saved it from
- * a WhatsApp message that cannot be edited -- so the box stops being editable after the first
- * opening rather than failing later with a refusal the owner cannot act on.
+ * It was one long column of eight cards with Save floating in the middle and "Open your shop" at the very bottom. Now:
+ *   - a status header first: the address, open or not, what is still missing, and Preview / Share / Open;
+ *   - one part at a time: a side menu on a computer; on a phone a list (each line says what is set) opening one part;
+ *   - each setting one row with a switch; the payment ways sit under "Take orders";
+ *   - sharing (link, WhatsApp, the printable code) in a pop-up from Share;
+ *   - one "Unsaved changes" bar at the bottom while anything is not saved.
+ * Every setting, rule and warning of the old page is kept; only where things are changed.
+ *
+ * The address is the part to be careful with: once the shop has been open on an address it is kept for good, so the
+ * box stops being editable after the first opening.
  */
 
-const card = { padding: '20px 22px', marginBottom: '16px' };
-const h3 = { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: 600, margin: '0 0 4px', color: 'var(--text-primary)' };
-const hint = { fontSize: '12px', color: 'var(--text-secondary)', margin: '0 0 14px' };
+const PARTS = [
+  { key: 'address', title: 'Web address', icon: Globe },
+  { key: 'look', title: 'Look', icon: Palette },
+  { key: 'orders', title: 'Orders & payment', icon: ShoppingBag },
+  { key: 'delivery', title: 'Delivery', icon: Truck },
+  { key: 'accounts', title: 'Customer accounts', icon: UserRound },
+  { key: 'banners', title: 'Banners', icon: ImageIcon },
+  { key: 'details', title: 'Your details', icon: BadgeCheck }
+];
+// Old links (?part=os-orders) still land on their part.
+const OLD_PART = { 'os-orders': 'orders', 'os-accounts': 'accounts', 'os-banners': 'banners', 'os-share': 'share' };
+
 const label = { display: 'block', fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' };
+const hint = { fontSize: '12.5px', color: 'var(--text-secondary)', margin: '4px 0 0' };
+
+/** An on/off switch drawn in the app's look (no native tick box), a real switch to the keyboard and screen readers. */
+function Switch({ on, onChange, disabled, label: name }) {
+  return (
+    <button type="button" role="switch" aria-checked={!!on} aria-label={name} disabled={disabled}
+      className={`osx-switch${on ? ' on' : ''}`} onClick={() => !disabled && onChange(!on)} />
+  );
+}
+
+/** One setting: what it is and what it does on the left, its control on the right, a note underneath when it matters. */
+function Row({ title, desc, control, children, sub, off }) {
+  return (
+    <div className={`osx-row${sub ? ' sub' : ''}${off ? ' off' : ''}`}>
+      <div style={{ minWidth: 0 }}>
+        <div className="osx-row-t">{title}</div>
+        {desc ? <div className="osx-row-d">{desc}</div> : null}
+      </div>
+      <div className="osx-row-c">{control}</div>
+      {children ? <div className="osx-row-x">{children}</div> : null}
+    </div>
+  );
+}
 
 export default function OnlineShopSettings() {
   const { data: shop, isLoading } = useOnlineShop();
-  // Whether the shop's WhatsApp is linked: it sends the code customers prove their number with before a try-on.
+  // Whether the shop's WhatsApp is linked: it sends the code customers prove their number with.
   const { data: whatsapp, isSuccess: whatsappReady } = useWhatsAppOverview();
   const whatsappLinked = whatsapp?.account?.status === 'CONNECTED';
   const { locations } = useLocationContext();
   const chooseAddress = useChooseShopAddress();
   const save = useSaveOnlineShop();
-  // Whether the shop's Razorpay account can take real money right now -- the server's answer, not
-  // a guess from what the keys look like. It decides whether "Online" can be switched on.
+  // Whether the shop's Razorpay account can take real money right now -- the server's answer.
   const { data: payments } = useShopPayments();
   const payReady = !!payments?.readyForCustomers;
-  // Pay by UPI can be ticked once Settings → Payments has it set up (a UPI ID, or working Razorpay keys).
   const upiReady = !!shop?.upiReady;
   const upiWay = shop?.upiWay ?? 'DIRECT';
-  const toPayments = <Link to="/settings?section=PAYMENTS">Settings → Razorpay account</Link>;
+  const toPayments = <Link to="/settings?section=PAYMENTS">Settings → Payments</Link>;
   const setOpen = useSetShopOpen();
   const { data: loyalty } = useLoyaltySettings();
   const loyaltyOn = !!loyalty?.enabled;
+  const phone = usePhone();
+  const [params, setParams] = useSearchParams();
 
   const [slug, setSlug] = useState('');
   const [form, setForm] = useState(null);
+  const [sharing, setSharing] = useState(false);
+
+  // The part on show. A computer always shows one; a phone shows the list until a part is tapped.
+  const asked = OLD_PART[params.get('part')] ?? params.get('part');
+  const [part, setPart] = useState(() => (PARTS.some(p => p.key === asked) ? asked : null));
+  useEffect(() => {
+    if (asked === 'share') setSharing(true);
+    else if (PARTS.some(p => p.key === asked)) setPart(asked);
+  }, [asked]);
+  const go = (key) => {
+    setPart(key);
+    const next = new URLSearchParams(params); next.set('part', key); setParams(next, { replace: true });
+    if (phone) window.scrollTo({ top: 0 });
+  };
 
   useEffect(() => {
     if (!shop) return;
@@ -59,8 +112,7 @@ export default function OnlineShopSettings() {
       displayName: shop.displayName ?? '',
       locationIds: shop.locationIds ?? [],
       hideOutOfStock: !!shop.hideOutOfStock,
-      // Defaults to on for a shop that has never been asked, matching the column's own default --
-      // otherwise opening Settings and pressing Save would quietly switch it off.
+      // On for a shop that has never been asked (the column's own default), so Save never quietly switches it off.
       showFewLeft: shop.showFewLeft !== false,
       acceptsOrders: !!shop.acceptsOrders,
       payOnDelivery: shop.payOnDelivery !== false,
@@ -72,7 +124,6 @@ export default function OnlineShopSettings() {
       deliverPincodes: (shop.deliverPincodes ?? []).join(', '),
       tryOn: !!shop.tryOn,
       showAllPhotos: shop.showAllPhotos !== false,
-      // On unless the shop said no (the columns' own default), so Save never switches them off.
       accounts: shop.accounts !== false,
       wishlist: shop.wishlist !== false,
       reviews: shop.reviews !== false,
@@ -85,13 +136,11 @@ export default function OnlineShopSettings() {
   }, [shop]);
 
   /*
-   * Changes not saved yet (17 Dec 2026, the whole-app walk). Every tick on this long page waits for the one Save at the
-   * bottom, and leaving lost them without a word -- "Let customers order" ticked, the page left, the shop still not
-   * taking orders. While anything differs from what was saved, the Save row stays on screen at the bottom, closing the
-   * tab asks first, and changing the store at the top asks first.
+   * Changes not saved yet (17 Dec 2026): every switch waits for the one Save, and leaving lost them without a word. While
+   * anything differs from what was saved, the bar shows at the bottom, closing the tab asks first, and changing the store
+   * at the top asks first.
    */
   const [savedSnap, setSavedSnap] = useState(null);
-  const phone = usePhone();
   useEffect(() => { if (form && savedSnap === null) setSavedSnap(JSON.stringify(form)); }, [form, savedSnap]);
   const dirty = !!form && savedSnap !== null && JSON.stringify(form) !== savedSnap;
   useEffect(() => {
@@ -102,8 +151,26 @@ export default function OnlineShopSettings() {
   }, [dirty]);
   useUnsavedWork(dirty, 'changes to your online shop that are not saved yet');
 
+  // The bar lines up with this page (not over the side menu); measured, so a collapsed menu is followed.
+  const rootRef = useRef(null);
+  const [span, setSpan] = useState(null);
+  useLayoutEffect(() => {
+    if (!dirty || phone) return undefined;
+    const measure = () => {
+      const el = rootRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      setSpan({ left: Math.round(r.left), width: Math.round(r.width) });
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro && rootRef.current) ro.observe(rootRef.current);
+    window.addEventListener('resize', measure);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', measure); };
+  }, [dirty, phone]);
+
   if (isLoading || !shop || !form) {
-    return <div className="card" style={{ ...card, color: 'var(--text-muted)' }}><Loader2 size={16} className="animate-spin" /> Loading…</div>;
+    return <div className="card" style={{ padding: '20px 22px', color: 'var(--text-muted)' }}><Loader2 size={16} className="animate-spin" /> Loading…</div>;
   }
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -111,30 +178,15 @@ export default function OnlineShopSettings() {
   const toggleLocation = (id) =>
     set('locationIds', form.locationIds.includes(id) ? form.locationIds.filter(x => x !== id) : [...form.locationIds, id]);
 
-  /**
-   * The part of the address before the shop's own name.
-   *
-   * Taken from the address the server gave rather than written in here: on a test setup shops live
-   * somewhere else entirely, and a box that says shop.scaleezy.com while the link underneath says
-   * something different is a screen telling the owner something untrue.
-   */
+  // The part of the address before the shop's own name, from the address the server gave (test setups differ).
   const addressPrefix = shop.url
     ? shop.url.replace(/^https?:\/\//, '').replace(new RegExp(`${shop.slug}$`), '')
     : 'shop.scaleezy.com/';
-
-  /**
-   * A message an owner would actually send: their shop's name and the link, nothing salesy. They
-   * can edit it in WhatsApp before sending, which is why it is short.
-   */
   const shareHref = shop.url
     ? `https://wa.me/?text=${encodeURIComponent(`${shop.displayName || 'Our shop'} is online. Have a look: ${shop.url}`)}`
     : null;
 
-  /**
-   * Printing just the code, not the whole settings page. A new window rather than a print
-   * stylesheet on this screen: the owner wants a card to stick by the till, and everything else
-   * on this page -- their grievance email, their return policy -- has no business on it.
-   */
+  /** Printing just the code in a new window: a card for the till, not this settings page. */
   const printQr = () => {
     const svg = document.getElementById('shop-qr')?.innerHTML;
     if (!svg) return;
@@ -152,47 +204,66 @@ export default function OnlineShopSettings() {
     w.focus();
     w.print();
   };
-
   const copy = async () => {
     try { await navigator.clipboard.writeText(shop.url); toast.success('Address copied.'); }
     catch { toast.error('Could not copy it. Select the address and copy it by hand.'); }
   };
+  const doSave = () => {
+    const snap = JSON.stringify(form);
+    save.mutate({
+      ...form,
+      // Typed as "500029, 500034" and saved as a list; the server keeps only real PIN codes.
+      deliverPincodes: String(form.deliverPincodes ?? '').split(/[^0-9]+/).filter(Boolean)
+    }, { onSuccess: () => { setSavedSnap(snap); toast.success('Saved.'); } });
+  };
+  const discard = () => { if (savedSnap) setForm(JSON.parse(savedSnap)); };
 
-  return (
-    <div>
-      {/* ── The address ─────────────────────────────────────────────────────────────── */}
-      <div className="card" style={card}>
-        <div className="page-title-row">
-          <h3 style={h3}><Globe size={16} /> Your shop's web address</h3>
-          <PageHelp id="settings-online-shop" />
-        </div>
-        <p style={hint}>
+  /* ── What each part says on the phone list, and which still needs something ── */
+  const pins = String(form.deliverPincodes ?? '').split(/[^0-9]+/).filter(Boolean);
+  const ways = [form.payByUpi && 'UPI', form.payOnDelivery && 'cash on delivery', form.payOnline && 'pay now'].filter(Boolean);
+  const storesOn = sellable.filter(l => form.locationIds.includes(l.id)).map(l => l.name);
+  const summary = {
+    address: shop.slug ? `${addressPrefix}${shop.slug}` : 'Not chosen yet',
+    look: [form.displayName || 'Shop name from General Info', storesOn.length ? storesOn.join(', ') : 'no store sells online', form.tryOn ? 'try-on on' : null].filter(Boolean).join(' · '),
+    orders: form.acceptsOrders ? (ways.length ? `Taking orders · ${ways.join(', ')}` : 'Taking orders · no way to pay') : 'Look and ask on WhatsApp only',
+    delivery: !form.acceptsOrders ? 'Only when taking orders' : [pins.length ? `${pins.length} PIN code${pins.length === 1 ? '' : 's'}` : 'Everywhere', Number(form.deliveryFee) ? `₹${form.deliveryFee}` : 'free', form.freeDeliveryAbove ? `free above ₹${form.freeDeliveryAbove}` : null].filter(Boolean).join(' · '),
+    accounts: form.accounts ? ['WhatsApp sign-in', form.wishlist && 'wishlist', form.reviews && 'reviews'].filter(Boolean).join(', ') : 'Off',
+    banners: shop.slug ? 'Pictures on your shop' : 'Choose an address first',
+    details: form.grievanceName && form.grievancePhone ? `${form.grievanceName} · ${form.grievancePhone}` : 'Contact needed'
+  };
+  const needs = {
+    address: !shop.slug,
+    look: storesOn.length === 0,
+    orders: form.acceptsOrders && !ways.length,
+    details: !(form.grievanceName && form.grievancePhone)
+  };
+  const current = part ?? (phone ? null : (shop.slug ? 'look' : 'address'));
+
+  /* ── The parts ─────────────────────────────────────────────────────────────── */
+  const parts = {
+    address: (
+      <>
+        <p style={{ ...hint, margin: '0 0 14px' }}>
           {shop.isLive
             ? 'Your shop is open at this address. It cannot be changed while the shop is open, because customers may have saved it or scanned it from a poster.'
-            : 'Customers will open this to see your shop. Choose it carefully: once your shop has been open on an address, it is yours for good and cannot be swapped.'}
+            : 'Customers open this to see your shop. Choose it carefully: once your shop has been open on an address, it is yours for good and cannot be swapped.'}
         </p>
-
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2px', flex: '1 1 320px', minWidth: 0 }}>
-            <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{addressPrefix}</span>
-            <input className="input-field" value={slug} disabled={shop.isLive}
-              onChange={(e) => setSlug(e.target.value)} placeholder="lakshmi-silks" aria-label="Your shop's web address"
-              style={{ flex: 1, minWidth: 0, fontFamily: 'var(--font-mono)' }} />
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="osx-addr">
+            <span>{addressPrefix}</span>
+            <input value={slug} disabled={shop.isLive} onChange={(e) => setSlug(e.target.value)} placeholder="lakshmi-silks" aria-label="Your shop's web address" />
           </div>
           {!shop.isLive && (
-            /* The server tidies "Lakshmi Silks" into "lakshmi-silks"; echo back what was
-               actually saved, or the box keeps showing what is not the shop's address. */
-            <button className="btn-secondary" disabled={!slug.trim() || chooseAddress.isPending}
+            /* The server tidies "Lakshmi Silks" into "lakshmi-silks"; the box shows what was actually saved. */
+            <button className="btn-primary" disabled={!slug.trim() || chooseAddress.isPending}
               onClick={() => chooseAddress.mutate(slug, { onSuccess: (r) => setSlug(r.slug) })}>
               {shop.slug ? 'Change it' : 'Claim it'}
             </button>
           )}
         </div>
-
         {shop.url ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', flexWrap: 'wrap' }}>
-            <a href={shop.url} target="_blank" rel="noopener noreferrer"
-              style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '36px' }}>
+            <a href={shop.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '36px' }}>
               {shop.url} <ExternalLink size={13} />
             </a>
             <button className="btn-secondary" onClick={copy} style={{ padding: '4px 10px', fontSize: '12px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
@@ -200,340 +271,184 @@ export default function OnlineShopSettings() {
             </button>
           </div>
         ) : shop.slug ? (
-          <p style={{ ...hint, marginTop: '12px', marginBottom: 0 }}>
-            Shops are not switched on for ScaleEzy yet, so there is no address to open. Your name is saved.
-          </p>
+          <p style={{ ...hint, marginTop: '12px' }}>Shops are not switched on for ScaleEzy yet, so there is no address to open. Your name is saved.</p>
         ) : null}
-      </div>
+      </>
+    ),
 
-      {/* ── What the shop shows ─────────────────────────────────────────────────────── */}
-      <div className="card" style={card}>
-        <h3 style={h3}>What customers see</h3>
-        <p style={hint}>Leave the name empty to use your shop's name from General Info.</p>
-
-        <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+    look: (
+      <>
+        <div className="osx-fields">
           <div>
             <label style={label} htmlFor="os-name">Shop name</label>
             <input id="os-name" className="input-field" value={form.displayName} maxLength={60}
-              onChange={(e) => set('displayName', e.target.value)} placeholder="Lakshmi Silks" style={{ width: '100%' }} />
+              onChange={(e) => set('displayName', e.target.value)} placeholder="Empty: your name from General Info" style={{ width: '100%' }} />
           </div>
         </div>
-
-        <div style={{ marginTop: '16px' }}>
-          <span style={label}>Which stores sell online</span>
-          <p style={{ ...hint, marginBottom: '8px' }}>
-            Only the stock in these is offered. Nothing is sold online until you tick at least one.
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            {sellable.map(l => (
-              <label key={l.id} style={{
-                display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '7px 12px', cursor: 'pointer',
-                border: '1px solid var(--border-light)', borderRadius: '8px',
-                background: form.locationIds.includes(l.id) ? 'var(--bg-hover)' : 'transparent'
-              }}>
-                <input type="checkbox" checked={form.locationIds.includes(l.id)} onChange={() => toggleLocation(l.id)} />
-                <span style={{ fontSize: '13px' }}>{l.name} <span style={{ color: 'var(--text-muted)' }}>({l.code})</span></span>
-              </label>
-            ))}
-            {sellable.length === 0 && <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Add a store in Settings → Stock locations first.</span>}
-          </div>
-        </div>
-
-        {/* One switch for the whole catalogue. Nobody is going to set this on four hundred
-            products one at a time, which is what made it worth a shop-level setting. */}
-        <ShopIcon shop={shop} />
-
-        {/*
-          "Show every photo of a product" stood here and has been taken away.
-
-          It decided whether customers saw RAW_UPLOAD pictures -- and RAW_UPLOAD had meanwhile
-          become the way a merchant says "not in my shop". The Images tab's hide button sets it,
-          the gallery labels those pictures NOT IN YOUR SHOP, and the flat-lay upload promises
-          the flat-lay stays out of the shop. With this switched on, all three were untrue: one
-          shop had twenty-two pictures it had hidden, every one of them live, and pressing hide
-          again did nothing because this outranked it.
-
-          A decision about one picture beats a default about all of them. So the picture wins,
-          and a switch that can only contradict it is not worth keeping. The column stays in the
-          database for now; nothing reads it.
-        */}
-
-        {/* Try-on, the same one a customer gets by scanning a tag in the shop -- on the page, for
-            somebody at home. Every try-on spends a generation from this shop's own allowance, so
-            it is the shop's decision, and it cannot be switched on where the platform has no
-            try-on at all. */}
-        <label style={{
-          display: 'flex', gap: '9px', alignItems: 'flex-start', marginTop: '16px',
-          cursor: shop.tryOnAvailable ? 'pointer' : 'not-allowed', opacity: shop.tryOnAvailable ? 1 : 0.55
-        }}>
-          <input type="checkbox" checked={form.tryOn} disabled={!shop.tryOnAvailable}
-            onChange={(e) => set('tryOn', e.target.checked)}
-            style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-          <span style={{ fontSize: '13px' }}>
-            Let customers see it on themselves
-            <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              {shop.tryOnAvailable
-                ? 'A "See it on you" button on every piece with a photo. Each one uses a try-on from your allowance, and the customer’s photograph is deleted straight after.'
-                : 'Try-on is not switched on for this deployment yet.'}
-            </span>
-          </span>
-        </label>
-        <TickWarning show={!!form.tryOn && !!shop.tryOnAvailable} style={{ margin: '8px 0 0 25px' }}>Every try-on a customer makes is taken from your shop's try-on allowance.</TickWarning>
-        {/* Customers prove their WhatsApp number before a try-on, so you know who tried what -- only
-            when your WhatsApp is connected (it sends the code). Without it try-ons still work, anonymous. */}
-        {form.tryOn && whatsappReady && !whatsappLinked && (
-          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', margin: '6px 0 0 25px' }}>
-            <Link to="/settings?section=WHATSAPP">Connect WhatsApp</Link> to know who tried what. Until then, try-ons work without a number.
-          </p>
-        )}
-
-        <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', marginTop: '16px', cursor: 'pointer' }}>
-          <input type="checkbox" checked={form.hideOutOfStock} onChange={(e) => set('hideOutOfStock', e.target.checked)}
-            style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-          <span style={{ fontSize: '13px' }}>
-            Hide pieces that are sold out
-            <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Off: they still show, greyed, so customers see the range and can ask.
-            </span>
-          </span>
-        </label>
-        <TickWarning show={!!form.hideOutOfStock} style={{ margin: '8px 0 0 25px' }}>Sold-out pieces disappear from your shop until you add stock again.</TickWarning>
-
-        {/*
-          Saying how few are left is the shop's call, not ours -- which is why it is a switch
-          rather than something we simply started printing on everybody's pages. The wording says
-          what a customer will actually see and where the line is, so nobody has to turn it on and
-          go and look to find out how much of their stock it gives away.
-        */}
-        <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', marginTop: '16px', cursor: 'pointer' }}>
-          <input type="checkbox" checked={form.showFewLeft} onChange={(e) => set('showFewLeft', e.target.checked)}
-            style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-          <span style={{ fontSize: '13px' }}>
-            Say when a piece is nearly gone
-            <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Customers see &ldquo;Only 3 left&rdquo; once five or fewer remain, and nothing at all above
-              that &mdash; so your stock numbers stay yours.
-            </span>
-          </span>
-        </label>
-      </div>
-
-      {/* ── Taking orders ───────────────────────────────────────────────────────────
-          Off until the shop says otherwise. Turning it on holds real stock and promises a real
-          delivery, so it is a decision rather than a default. */}
-      <div id="os-orders" className="card" style={{ ...card, scrollMarginTop: 12 }}>
-        <h3 style={h3}><ShoppingBag size={16} /> Taking orders</h3>
-        <p style={hint}>
-          With this off, customers can look at your shop and ask you on WhatsApp — which is how
-          many shops prefer to sell. With it on, they can put pieces in a bag and order them
-          outright, and the order lands in Orders with the stock already held for it.
-        </p>
-
-        <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', cursor: 'pointer' }}>
-          <input type="checkbox" checked={form.acceptsOrders} onChange={(e) => set('acceptsOrders', e.target.checked)}
-            style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-          <span style={{ fontSize: '13px' }}>
-            Let customers order from my shop
-            <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Your prices and your offers apply automatically — the same ones your till uses.
-            </span>
-          </span>
-        </label>
-        <TickWarning show={!form.acceptsOrders} style={{ margin: '8px 0 0 25px' }}>Customers can only look and ask on WhatsApp; they can't order or pay in the shop.</TickWarning>
-
-        {form.acceptsOrders && (
-          <div style={{ marginTop: '18px', paddingTop: '16px', borderTop: '1px solid var(--border-light)' }}>
-            <span style={label}>How customers may pay</span>
-            {/*
-              The three ways, each the shop's choice, shown at the checkout in this order (26 Nov 2026). Pay by UPI and
-              Pay now can be switched ON only once their setup can take money (Settings → Payments: a UPI ID, or working
-              Razorpay keys); OFF is always allowed. At least one must stay on while orders are taken.
-            */}
-            <div role="group" aria-label="How customers may pay" style={{ display: 'grid', gap: '8px', marginTop: '6px' }}>
-              {[
-                { key: 'payByUpi', title: 'Pay by UPI', note: upiReady ? (upiWay === 'RAZORPAY' ? 'A QR or their UPI app, through your Razorpay. Confirms itself.' : 'A QR or their UPI app, straight to your UPI ID. No fee; you confirm each payment.') : 'Set up UPI in Settings → Payments first.', ready: upiReady },
-                { key: 'payOnDelivery', title: 'Cash on delivery', note: 'Cash or UPI when the order arrives.', ready: true },
-                { key: 'payOnline', title: 'Pay now', note: payReady ? (form.payByUpi ? 'Card or net banking, through your Razorpay.' : 'UPI, card or net banking, through your Razorpay.') : 'Connect your Razorpay account in Settings → Payments first.', ready: payReady }
-              ].map(w => {
-                const on = !!form[w.key];
-                const can = w.ready || on;
+        <div className="osx-rows">
+          <Row title="Stores that sell online" desc="Only the stock in these is offered. Nothing sells online until you choose one."
+            control={null}>
+            <div role="group" aria-label="Stores that sell online" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+              {sellable.map(l => {
+                const on = form.locationIds.includes(l.id);
                 return (
-                  <div key={w.key} role="checkbox" aria-checked={on} aria-disabled={!can || undefined} tabIndex={can ? 0 : -1}
-                    onClick={() => can && set(w.key, !on)}
-                    onKeyDown={(e) => { if (can && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); set(w.key, !on); } }}
-                    style={{
-                      display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '9px 12px', borderRadius: '8px',
-                      border: `1px solid ${on ? 'var(--accent-primary, #164B1E)' : 'var(--border-light)'}`,
-                      background: on ? 'var(--bg-hover)' : 'transparent', cursor: can ? 'pointer' : 'not-allowed', opacity: can ? 1 : 0.55
-                    }}>
-                    <span aria-hidden="true" style={{ width: '16px', height: '16px', borderRadius: '4px', flex: 'none', marginTop: '1px', border: '1.5px solid var(--accent-primary, #164B1E)', background: on ? 'var(--accent-primary, #164B1E)' : 'transparent', display: 'grid', placeItems: 'center', color: '#fff' }}>
-                      {on && <Check size={11} />}
-                    </span>
-                    <span style={{ fontSize: '13px' }}>
-                      <b style={{ fontWeight: 600 }}>{w.title}</b>
-                      <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>{w.note}</span>
-                    </span>
-                  </div>
+                  <button key={l.id} type="button" role="checkbox" aria-checked={on} className={`osx-chip${on ? ' on' : ''}`} onClick={() => toggleLocation(l.id)}>
+                    {on ? <Check size={13} /> : null}{l.name} <span style={{ opacity: 0.6 }}>({l.code})</span>
+                  </button>
                 );
               })}
+              {sellable.length === 0 && <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Add a store in Settings → Stock locations first.</span>}
             </div>
-            {!form.payByUpi && !form.payOnDelivery && !form.payOnline && (
-              <span role="alert" style={{ ...hint, marginBottom: 0, marginTop: '6px', display: 'block', color: 'var(--accent-danger, #b42318)' }}>
-                Tick at least one way to pay, or customers cannot order.
-              </span>
-            )}
-            {!payReady && (
-              <span style={{ ...hint, marginBottom: 0, marginTop: '6px', display: 'block' }}>
-                {payments?.connected && payments?.status === 'CONNECTED' && payments?.mode === 'TEST'
-                  ? <>Your Razorpay keys are TEST keys, which take no real money. Connect your Live keys in {toPayments} to offer paying online.</>
-                  : payments?.connected
-                    ? <>Your Razorpay keys are not working. Check them in {toPayments} to offer paying online.</>
-                    : <>To take payment online, connect your Razorpay account in {toPayments}.</>}
-              </span>
-            )}
-            {form.payOnline && !payReady && (
-              <span style={{ ...hint, marginBottom: 0, marginTop: '4px', display: 'block', color: 'var(--accent-danger, #b42318)' }}>
-                Customers are not being offered it until the keys work again — they can still pay when it arrives.
-              </span>
-            )}
-            {/*
-              Test keys that ARE being offered. The warning above cannot say this, because it only
-              shows when the option is refused — so a shop testing its checkout would see nothing at
-              all, and an order would look paid with no money behind it.
-            */}
-            {form.payOnline && payReady && payments?.mode === 'TEST' && (
-              <span role="alert" style={{ ...hint, marginBottom: 0, marginTop: '4px', display: 'block', color: 'var(--accent-danger, #b42318)' }}>
-                Testing: these are TEST keys, so a customer can go right through the checkout and the
-                order will say paid — but no money reaches your Razorpay account. Connect your Live
-                keys in {toPayments} before you sell for real.
-              </span>
-            )}
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={label} htmlFor="os-pins">Where you deliver</label>
-              <input id="os-pins" className="input-field" value={form.deliverPincodes}
-                onChange={(e) => set('deliverPincodes', e.target.value)}
-                placeholder="Leave empty to deliver everywhere" style={{ width: '100%' }} />
-              <span style={{ ...hint, marginBottom: 0 }}>
-                PIN codes, separated by commas — for example 500029, 500034. Leave it empty and you
-                deliver everywhere. A customer outside your list is told at the checkout, before
-                they have typed out an address, and pointed at your WhatsApp.
-              </span>
-            </div>
-
-            <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', marginTop: '16px' }}>
-              <div>
-                <label style={label} htmlFor="os-fee">Delivery charge</label>
-                <input id="os-fee" className="input-field" type="number" min="0" step="1" value={form.deliveryFee}
-                  onChange={(e) => set('deliveryFee', e.target.value)} placeholder="0" style={{ width: '100%' }} />
-                <span style={{ ...hint, marginBottom: 0 }}>0 means delivery is always free.</span>
-              </div>
-              <div>
-                <label style={label} htmlFor="os-free">Free delivery above</label>
-                <input id="os-free" className="input-field" type="number" min="0" step="1" value={form.freeDeliveryAbove}
-                  onChange={(e) => set('freeDeliveryAbove', e.target.value)} placeholder="Leave empty for none" style={{ width: '100%' }} />
-                <span style={{ ...hint, marginBottom: 0 }}>Customers are told how much more to add.</span>
-              </div>
-              <div>
-                <label style={label} htmlFor="os-min">Smallest order you will send</label>
-                <input id="os-min" className="input-field" type="number" min="0" step="1" value={form.minOrderValue}
-                  onChange={(e) => set('minOrderValue', e.target.value)} placeholder="Leave empty for none" style={{ width: '100%' }} />
-                <span style={{ ...hint, marginBottom: 0 }}>Counted on the pieces, not the delivery.</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-
-      {/* ── Customer accounts ─────────────────────────────────────────────────────────
-          "Sign in with WhatsApp" on the shop (29 Oct): no password, a code from the shop's own number.
-          Each switch is the server's rule too (routes/shop-public, online-shop/account), not just a
-          screen hiding a button. */}
-      <div id="os-accounts" className="card" style={{ ...card, scrollMarginTop: 12 }}>
-        <h3 style={h3}><UserRound size={16} /> Customer accounts</h3>
-        <p style={hint}>
-          Customers sign in with their WhatsApp number and a code, with no password, and stay signed in on
-          their phone for 90 days. Signed in, they see every order they placed with that number, from any
-          phone, and their saved addresses, and they skip the code at the checkout. A customer who
-          confirms their number while ordering is signed in automatically.
-        </p>
-
-        <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', cursor: 'pointer' }}>
-          <input type="checkbox" checked={form.accounts} onChange={(e) => set('accounts', e.target.checked)}
-            aria-label="Let customers sign in with their WhatsApp number" style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-          <span style={{ fontSize: '13px' }}>
-            Let customers sign in with their WhatsApp number
-            <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-              Each sign-in code is one message from your WhatsApp number's daily allowance. Off: no Sign in
-              on your shop; customers order and follow their order from its link, as before.
-            </span>
-          </span>
-        </label>
-        {form.accounts && whatsappReady && !whatsappLinked && (
-          <p role="alert" style={{ fontSize: '12px', color: 'var(--accent-danger, #b42318)', margin: '6px 0 0 25px' }}>
-            Signing in needs your WhatsApp to send the code. <Link to="/settings?section=WHATSAPP">Connect WhatsApp</Link> —
-            until then customers see "this shop cannot send codes just now".
-          </p>
-        )}
-
-        <div style={{ marginLeft: '25px', opacity: form.accounts ? 1 : 0.5 }}>
-          <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', marginTop: '14px', cursor: form.accounts ? 'pointer' : 'not-allowed' }}>
-            <input type="checkbox" checked={form.accounts && form.wishlist} disabled={!form.accounts}
-              onChange={(e) => set('wishlist', e.target.checked)}
-              aria-label="Let customers save pieces to a wishlist" style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-            <span style={{ fontSize: '13px' }}>
-              Let customers save pieces to a wishlist
-              <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                A heart on every piece, kept until they take it off. Pieces they heart lately also show on
-                their card in ScaleEzy CRM.
-              </span>
-            </span>
-          </label>
-          <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', marginTop: '14px', cursor: form.accounts ? 'pointer' : 'not-allowed' }}>
-            <input type="checkbox" checked={form.accounts && form.reviews} disabled={!form.accounts}
-              onChange={(e) => set('reviews', e.target.checked)}
-              aria-label="Let customers review what they bought" style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-            <span style={{ fontSize: '13px' }}>
-              Let customers review what they bought
-              <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                Ratings, words and photos on each product page, only from customers whose order was delivered.
-                You reply to them, and hide any that break the rules, in ScaleEzy CRM.
-              </span>
-            </span>
-          </label>
-          <TickWarning show={!!form.accounts && !!form.reviews} style={{ margin: '8px 0 0 25px' }}>Reviews from customers who received their order show on the product page straight away.</TickWarning>
-          <label style={{ display: 'flex', gap: '9px', alignItems: 'flex-start', marginTop: '14px', cursor: form.accounts ? 'pointer' : 'not-allowed' }}>
-            <input type="checkbox" checked={form.accounts && form.showBalances} disabled={!form.accounts}
-              onChange={(e) => set('showBalances', e.target.checked)}
-              aria-label="Show customers their points and store credit" style={{ width: '16px', height: '16px', marginTop: '2px' }} />
-            <span style={{ fontSize: '13px' }}>
-              Show customers their points and store credit
-              <span style={{ display: 'block', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                {loyaltyOn
-                  ? 'On their account page, to use at your counter. Store credit shows only when they have some.'
-                  : <>Points show only while loyalty is on (<Link to="/settings?section=LOYALTY">Settings → Loyalty</Link>, now off). Store credit shows only when they have some.</>}
-              </span>
-            </span>
-          </label>
-          <TickWarning show={!!form.accounts && !!form.showBalances} style={{ margin: '8px 0 0 25px' }}>Signed-in customers will see their points and store credit balance in the shop.</TickWarning>
+          </Row>
+          {/* Try-on, the one a customer gets by scanning a tag in the shop. Each spends from the shop's allowance. */}
+          <Row title="Try it on" off={!shop.tryOnAvailable}
+            desc={shop.tryOnAvailable
+              ? 'A "See it on you" button on every piece with a photo. The customer’s photo is deleted straight after.'
+              : 'Try-on is not switched on for this deployment yet.'}
+            control={<Switch on={form.tryOn} disabled={!shop.tryOnAvailable} onChange={(v) => set('tryOn', v)} label="Let customers see it on themselves" />}>
+            {(form.tryOn && shop.tryOnAvailable) || (form.tryOn && whatsappReady && !whatsappLinked) ? (
+              <>
+                <TickWarning show={!!form.tryOn && !!shop.tryOnAvailable} style={{ margin: 0 }}>Every try-on a customer makes is taken from your shop's try-on allowance.</TickWarning>
+                {form.tryOn && whatsappReady && !whatsappLinked && (
+                  <p style={hint}><Link to="/settings?section=WHATSAPP">Connect WhatsApp</Link> to know who tried what. Until then, try-ons work without a number.</p>
+                )}
+              </>
+            ) : null}
+          </Row>
+          <Row title="Hide sold-out pieces" desc="Off: they still show, greyed, so customers see the range and can ask."
+            control={<Switch on={form.hideOutOfStock} onChange={(v) => set('hideOutOfStock', v)} label="Hide pieces that are sold out" />}>
+            {form.hideOutOfStock ? <TickWarning show style={{ margin: 0 }}>Sold-out pieces disappear from your shop until you add stock again.</TickWarning> : null}
+          </Row>
+          {/* How few are left is the shop's call; the words say exactly what a customer sees. */}
+          <Row title="Say when a piece is nearly gone" desc="“Only 3 left” once five or fewer remain, nothing above that, so your stock numbers stay yours."
+            control={<Switch on={form.showFewLeft} onChange={(v) => set('showFewLeft', v)} label="Say when a piece is nearly gone" />} />
         </div>
+        <div style={{ marginTop: '18px' }}><ShopIcon shop={shop} /></div>
+      </>
+    ),
+
+    orders: (
+      <div className="osx-rows">
+        <Row title="Take orders in the shop"
+          desc="Customers put pieces in a bag and order; the order lands in Orders with the stock held. Your prices and offers apply, the same as the till."
+          control={<Switch on={form.acceptsOrders} onChange={(v) => set('acceptsOrders', v)} label="Let customers order from my shop" />}>
+          {!form.acceptsOrders ? <TickWarning show style={{ margin: 0 }}>Customers can only look and ask on WhatsApp; they can't order or pay in the shop.</TickWarning> : null}
+        </Row>
+        {form.acceptsOrders && (
+          <>
+            {/* The three ways, shown at the checkout in this order. UPI and Pay now switch ON only once their setup can
+                take money (Settings → Payments); OFF is always allowed. At least one must stay on. */}
+            {[
+              { key: 'payByUpi', title: 'Pay by UPI', note: upiReady ? (upiWay === 'RAZORPAY' ? 'A QR or their UPI app, through your Razorpay. Confirms itself.' : 'A QR or their UPI app, straight to your UPI ID. No fee; you confirm each payment.') : <>Set up UPI in {toPayments} first.</>, ready: upiReady },
+              { key: 'payOnDelivery', title: 'Cash on delivery', note: 'Cash or UPI when the order arrives.', ready: true },
+              { key: 'payOnline', title: 'Pay now', note: payReady ? (form.payByUpi ? 'Card or net banking, through your Razorpay.' : 'UPI, card or net banking, through your Razorpay.') : <>Connect your Razorpay account in {toPayments} first.</>, ready: payReady }
+            ].map(w => {
+              const on = !!form[w.key];
+              const can = w.ready || on;
+              return <Row key={w.key} sub off={!can} title={w.title} desc={w.note}
+                control={<Switch on={on} disabled={!can} onChange={(v) => set(w.key, v)} label={w.title} />} />;
+            })}
+            {(!form.payByUpi && !form.payOnDelivery && !form.payOnline) || (form.payOnline && !payReady) || (form.payOnline && payReady && payments?.mode === 'TEST') ? (
+              <div className="osx-row sub" style={{ display: 'block' }}>
+                {!form.payByUpi && !form.payOnDelivery && !form.payOnline && (
+                  <p role="alert" style={{ ...hint, margin: 0, color: 'var(--accent-danger, #b42318)' }}>Switch on at least one way to pay, or customers cannot order.</p>
+                )}
+                {form.payOnline && !payReady && (
+                  <p style={{ ...hint, color: 'var(--accent-danger, #b42318)' }}>
+                    {payments?.connected && payments?.status === 'CONNECTED' && payments?.mode === 'TEST'
+                      ? <>Your Razorpay keys are TEST keys, which take no real money. Connect your Live keys in {toPayments}.</>
+                      : <>Your Razorpay keys are not working. Customers are not offered Pay now until they do; they can still pay when it arrives. Check them in {toPayments}.</>}
+                  </p>
+                )}
+                {/* Test keys that ARE being offered: an order would look paid with no money behind it. */}
+                {form.payOnline && payReady && payments?.mode === 'TEST' && (
+                  <p role="alert" style={{ ...hint, color: 'var(--accent-danger, #b42318)' }}>
+                    Testing: these are TEST keys, so a customer can go right through the checkout and the order will say paid, but no money reaches your Razorpay account. Connect your Live keys in {toPayments} before you sell for real.
+                  </p>
+                )}
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
+    ),
 
-      {/* ── Banners ─────────────────────────────────────────────────────────────────
-          Only once there is an address. Before that there is no shop for a banner to sit on,
-          and a picture uploaded to nothing is work the owner would have to do again. */}
-      {shop.slug ? <div id="os-banners" style={{ scrollMarginTop: 12 }}><ShopBanners /></div> : null}
+    delivery: !form.acceptsOrders ? (
+      <div className="osx-empty">
+        Delivery is for orders. Switch on <b>Take orders in the shop</b> first.
+        <div style={{ marginTop: '12px' }}><button className="btn-secondary" onClick={() => go('orders')}>Go to Orders &amp; payment</button></div>
+      </div>
+    ) : (
+      <>
+        <div>
+          <label style={label} htmlFor="os-pins">PIN codes you deliver to</label>
+          <input id="os-pins" className="input-field" value={form.deliverPincodes}
+            onChange={(e) => set('deliverPincodes', e.target.value)} placeholder="Empty: you deliver everywhere" style={{ width: '100%' }} />
+          <p style={hint}>Separated by commas, for example 500029, 500034. A customer outside your list is told at the checkout, before typing an address, and pointed at your WhatsApp.</p>
+        </div>
+        <div className="osx-fields three" style={{ marginTop: '18px' }}>
+          <div>
+            <label style={label} htmlFor="os-fee">Delivery charge ₹</label>
+            <input id="os-fee" className="input-field" inputMode="numeric" value={form.deliveryFee}
+              onChange={(e) => set('deliveryFee', e.target.value.replace(/[^\d]/g, ''))} placeholder="0" style={{ width: '100%' }} />
+            <p style={hint}>0 means delivery is always free.</p>
+          </div>
+          <div>
+            <label style={label} htmlFor="os-free">Free delivery above ₹</label>
+            <input id="os-free" className="input-field" inputMode="numeric" value={form.freeDeliveryAbove}
+              onChange={(e) => set('freeDeliveryAbove', e.target.value.replace(/[^\d]/g, ''))} placeholder="None" style={{ width: '100%' }} />
+            <p style={hint}>Customers are told how much more to add.</p>
+          </div>
+          <div>
+            <label style={label} htmlFor="os-min">Smallest order ₹</label>
+            <input id="os-min" className="input-field" inputMode="numeric" value={form.minOrderValue}
+              onChange={(e) => set('minOrderValue', e.target.value.replace(/[^\d]/g, ''))} placeholder="None" style={{ width: '100%' }} />
+            <p style={hint}>Counted on the pieces, not the delivery.</p>
+          </div>
+        </div>
+      </>
+    ),
 
-      {/* ── The shop is the seller ──────────────────────────────────────────────────── */}
-      <div className="card" style={card}>
-        <h3 style={h3}>Your details on the shop</h3>
-        <p style={hint}>
-          You are the seller, so the law asks for your details and someone to contact on every page
-          (Consumer Protection (E-Commerce) Rules 2020). Your name, address and GSTIN come from
-          General Info.
+    /* "Sign in with WhatsApp" (29 Oct): no password, a code from the shop's own number. Each switch is the server's
+       rule too, not just a screen hiding a button. */
+    accounts: (
+      <div className="osx-rows">
+        <Row title="Sign in with WhatsApp"
+          desc="No password: a code on WhatsApp. Signed in for 90 days, customers see all their orders and saved addresses and skip the code at the checkout. Each code is one message from your daily allowance."
+          control={<Switch on={form.accounts} onChange={(v) => set('accounts', v)} label="Let customers sign in with their WhatsApp number" />}>
+          {form.accounts && whatsappReady && !whatsappLinked ? (
+            <p role="alert" style={{ ...hint, margin: 0, color: 'var(--accent-danger, #b42318)' }}>
+              Signing in needs your WhatsApp to send the code. <Link to="/settings?section=WHATSAPP">Connect WhatsApp</Link>; until then customers see "this shop cannot send codes just now".
+            </p>
+          ) : null}
+        </Row>
+        <Row sub off={!form.accounts} title="Wishlist" desc="A heart on every piece. Pieces they heart lately also show on their card in ScaleEzy CRM."
+          control={<Switch on={form.accounts && form.wishlist} disabled={!form.accounts} onChange={(v) => set('wishlist', v)} label="Let customers save pieces to a wishlist" />} />
+        <Row sub off={!form.accounts} title="Reviews" desc="Ratings, words and photos, only from customers whose order was delivered. You reply and hide them in ScaleEzy CRM."
+          control={<Switch on={form.accounts && form.reviews} disabled={!form.accounts} onChange={(v) => set('reviews', v)} label="Let customers review what they bought" />}>
+          {form.accounts && form.reviews ? <TickWarning show style={{ margin: 0 }}>Reviews from customers who received their order show on the product page straight away.</TickWarning> : null}
+        </Row>
+        <Row sub off={!form.accounts} title="Show points and store credit"
+          desc={loyaltyOn
+            ? 'On their account page, to use at your counter. Store credit shows only when they have some.'
+            : <>Points show only while loyalty is on (<Link to="/settings?section=LOYALTY">Settings → Loyalty</Link>, now off). Store credit shows only when they have some.</>}
+          control={<Switch on={form.accounts && form.showBalances} disabled={!form.accounts} onChange={(v) => set('showBalances', v)} label="Show customers their points and store credit" />}>
+          {form.accounts && form.showBalances ? <TickWarning show style={{ margin: 0 }}>Signed-in customers will see their points and store credit balance in the shop.</TickWarning> : null}
+        </Row>
+      </div>
+    ),
+
+    // Only once there is an address: before that there is no shop for a banner to sit on.
+    banners: shop.slug
+      ? <div className="osx-banners"><ShopBanners /></div>
+      : <div className="osx-empty">Choose your web address first; banners need a shop to sit on.<div style={{ marginTop: '12px' }}><button className="btn-secondary" onClick={() => go('address')}>Choose the address</button></div></div>,
+
+    details: (
+      <>
+        <p style={{ ...hint, margin: '0 0 14px' }}>
+          You are the seller, so the law asks for someone to contact on every page (Consumer Protection (E-Commerce) Rules 2020). Your name, address and GSTIN come from General Info.
         </p>
-        <div style={{ display: 'grid', gap: '14px', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+        <div className="osx-fields three">
           <div>
             <label style={label} htmlFor="os-gname">Who a customer contacts</label>
             <input id="os-gname" className="input-field" value={form.grievanceName} maxLength={80}
@@ -550,84 +465,127 @@ export default function OnlineShopSettings() {
               onChange={(e) => set('grievanceEmail', e.target.value)} placeholder="shop@example.com" style={{ width: '100%' }} />
           </div>
         </div>
-        <div style={{ marginTop: '14px' }}>
+        <div style={{ marginTop: '16px' }}>
           <label style={label} htmlFor="os-returns">Your return policy, in your own words</label>
-          <textarea id="os-returns" className="input-field" rows={3} value={form.returnPolicy} maxLength={4000}
+          <textarea id="os-returns" className="input-field" rows={4} value={form.returnPolicy} maxLength={4000}
             onChange={(e) => set('returnPolicy', e.target.value)}
             placeholder="Unworn pieces with the tag on can be returned within 7 days, with the bill."
             style={{ width: '100%', resize: 'vertical', fontFamily: 'inherit' }} />
         </div>
-      </div>
+      </>
+    )
+  };
+  const partInfo = PARTS.find(p => p.key === current);
 
-      <div style={{
-        display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '20px',
-        // On a phone the page's layout clips overflow, so a sticky row never stuck: it is fixed to the screen instead.
-        ...(dirty ? { zIndex: 50, padding: '12px 16px', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '12px', boxShadow: 'var(--shadow-dropdown)',
-          ...(phone ? { position: 'fixed', left: 12, right: 12, bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', marginBottom: 0 } : { position: 'sticky', bottom: 0 }) } : {})
-      }}>
-        <button id="os-save" className="btn-primary" disabled={!shop.slug || save.isPending} onClick={() => {
-          const snap = JSON.stringify(form);
-          save.mutate({
-            ...form,
-            // Typed as "500029, 500034" and saved as a list; the server keeps only real PIN codes.
-            deliverPincodes: String(form.deliverPincodes ?? '').split(/[^0-9]+/).filter(Boolean)
-          }, { onSuccess: () => { setSavedSnap(snap); toast.success('Saved.'); } });
-        }}>
-          {save.isPending ? 'Saving…' : 'Save'}
+  /* ── The status header: the one thing that matters most, first ── */
+  const missing = shop.missingBeforeLive ?? [];
+  const header = (
+    <div className="osx-status">
+      <div style={{ minWidth: 0 }}>
+        <div className="osx-status-addr">
+          {shop.slug ? <>{addressPrefix}<b>{shop.slug}</b></> : 'No web address yet'}
+          {!shop.isLive && <button type="button" onClick={() => go('address')}>{shop.slug ? 'change' : 'choose one'}</button>}
+        </div>
+        <h2>{shop.isLive ? 'Your shop is open' : 'Your shop is not open yet'}</h2>
+        <div className="osx-status-todo">
+          {shop.isLive
+            ? <span>Customers can see it{form.acceptsOrders ? ' and order' : ' and ask on WhatsApp'}.</span>
+            : missing.length
+              ? missing.map(m => <span key={m} className="miss">Needs {m}</span>)
+              : <span>Ready. Nothing is shown to anybody until you open it.</span>}
+        </div>
+      </div>
+      <div className="osx-status-acts">
+        {shop.url && <a className="osx-ghost" href={shop.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Preview</a>}
+        {shop.isLive && shop.url && <button type="button" className="osx-ghost" onClick={() => setSharing(true)}><Share2 size={14} /> Share</button>}
+        {shop.isLive
+          ? <button type="button" className="osx-ghost" disabled={setOpen.isPending} onClick={() => setOpen.mutate(false)}>Close the shop</button>
+          : <button type="button" className="osx-open" disabled={setOpen.isPending || missing.length > 0 || dirty}
+              title={dirty ? 'Save your changes first' : undefined} onClick={() => setOpen.mutate(true)}>Open my shop</button>}
+      </div>
+    </div>
+  );
+
+  const nav = (
+    <nav className="osx-nav" aria-label="Online shop settings">
+      {PARTS.map(p => (
+        <button key={p.key} type="button" className={`osx-nav-i${current === p.key ? ' on' : ''}`} aria-current={current === p.key ? 'page' : undefined} onClick={() => go(p.key)}>
+          <p.icon size={16} aria-hidden="true" />
+          <span className="osx-nav-txt">
+            <span className="osx-nav-t">{p.title}</span>
+            {phone && <span className={`osx-nav-s${needs[p.key] ? ' warn' : ''}`}>{summary[p.key]}</span>}
+          </span>
+          {needs[p.key] && !phone ? <span className="osx-dot" title="Needs something" /> : null}
+          {phone ? <ChevronRight size={18} className="osx-chev" aria-hidden="true" /> : null}
         </button>
-        {dirty && <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Changes not saved yet.</span>}
-      </div>
+      ))}
+    </nav>
+  );
 
-      {/* ── Sharing it ──────────────────────────────────────────────────────────────── */}
-      {shop.isLive && shop.url && (
-        <div id="os-share" className="card no-print" style={{ ...card, scrollMarginTop: 12 }}>
-          <h3 style={h3}><Share2 size={16} /> Share your shop</h3>
-          <p style={hint}>
-            Send the link on WhatsApp, or print the code and put it by the till. A customer points
-            their phone at it and your shop opens.
-          </p>
-          <div style={{ display: 'flex', gap: '22px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <div id="shop-qr" style={{ padding: '12px', background: '#fff', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
-              <QRCodeSVG value={shop.url} size={132} level="M" marginSize={0} />
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-start' }}>
-              <a className="btn-primary" href={shareHref} target="_blank" rel="noopener noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', textDecoration: 'none' }}>
-                <Share2 size={15} /> Share on WhatsApp
-              </a>
-              <button className="btn-secondary" onClick={copy} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
-                <Copy size={15} /> Copy the link
-              </button>
-              <button className="btn-secondary" onClick={printQr} style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
-                <Printer size={15} /> Print the code
-              </button>
-            </div>
-          </div>
+  return (
+    <div ref={rootRef} className={`osx${phone ? ' phone' : ''}`} style={dirty ? { paddingBottom: phone ? 76 : 68 } : undefined}>
+      <div className="osx-top">
+        <h2>Online shop</h2>
+        <PageHelp id="settings-online-shop" />
+      </div>
+      {/* On a phone a part, once opened, has the screen to itself. */}
+      {!(phone && current) && header}
+
+      {phone && !current ? nav : (
+        <div className="osx-body">
+          {!phone && nav}
+          <section className="osx-pane" aria-labelledby="osx-pane-title">
+            {phone && (
+              <button type="button" className="osx-back" onClick={() => setPart(null)}><ChevronLeft size={18} /> Online shop</button>
+            )}
+            <h2 id="osx-pane-title">{partInfo?.title}</h2>
+            {parts[current]}
+          </section>
         </div>
       )}
 
-      {/* ── Opening it ──────────────────────────────────────────────────────────────── */}
-      <div className="card" style={card}>
-        <h3 style={h3}>
-          {shop.isLive ? <><Check size={16} color="var(--accent-success, #22c55e)" /> Your shop is open</> : 'Open your shop'}
-        </h3>
-        {shop.isLive ? (
-          <>
-            <p style={hint}>Customers can see it and order from you. Closing it tells anyone who opens the link that it is shut; it does not delete anything.</p>
-            <button className="btn-secondary" disabled={setOpen.isPending} onClick={() => setOpen.mutate(false)}>Close the shop</button>
-          </>
-        ) : shop.missingBeforeLive?.length ? (
-          <p style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
-            <AlertTriangle size={15} color="var(--accent-gold)" style={{ flexShrink: 0, marginTop: '1px' }} />
-            <span>Before it can open, it needs {shop.missingBeforeLive.join(', and ')}.</span>
-          </p>
-        ) : (
-          <>
-            <p style={hint}>Nothing is shown to anybody until you press this.</p>
-            <button className="btn-primary" disabled={setOpen.isPending} onClick={() => setOpen.mutate(true)}>Open my shop</button>
-          </>
+      {/* Save when nothing is waiting is pointless; while something is, the bar carries Discard and Save. */}
+      {dirty && createPortal(
+        <div className="os-savebar" role="region" aria-label="Unsaved changes" style={{
+          position: 'fixed', bottom: 0, zIndex: 60, boxSizing: 'border-box',
+          ...(phone || !span ? { left: 0, right: 0 } : { left: span.left, width: span.width }),
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
+          padding: phone ? '12px 16px calc(12px + env(safe-area-inset-bottom, 0px))' : '12px 0',
+          background: 'var(--bg-card)', borderTop: '1px solid var(--border-light)'
+        }}>
+          <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)', paddingLeft: phone ? 0 : 4, minWidth: 0 }}>
+            Unsaved changes
+            {!shop.slug && <span style={{ display: 'block', fontSize: '12px', fontWeight: 400, color: 'var(--text-secondary)' }}>Choose your web address first, then save.</span>}
+          </span>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button type="button" className="btn-secondary" onClick={discard} disabled={save.isPending}>Discard</button>
+            <button type="button" id="os-save" className="btn-primary" disabled={!shop.slug || save.isPending} onClick={doSave}
+              title={!shop.slug ? 'Choose your web address first' : undefined}>
+              {save.isPending ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      <CreditDialog open={sharing} onClose={() => setSharing(false)} title="Share your shop" width={460}
+        sub="Send the link on WhatsApp, or print the code and put it by the till. A customer points their phone at it and your shop opens.">
+        {shop.url && (
+          <div style={{ display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <div id="shop-qr" style={{ padding: '12px', background: '#fff', borderRadius: '10px', border: '1px solid var(--border-light)' }}>
+              <QRCodeSVG value={shop.url} size={140} level="M" marginSize={0} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch', flex: '1 1 160px' }}>
+              <a className="btn-primary" href={shareHref} target="_blank" rel="noopener noreferrer"
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px', textDecoration: 'none' }}>
+                <Share2 size={15} /> Share on WhatsApp
+              </a>
+              <button className="btn-secondary" onClick={copy} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}><Copy size={15} /> Copy the link</button>
+              <button className="btn-secondary" onClick={printQr} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}><Printer size={15} /> Print the code</button>
+            </div>
+          </div>
         )}
-      </div>
+      </CreditDialog>
     </div>
   );
 }

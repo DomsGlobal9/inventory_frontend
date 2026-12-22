@@ -98,8 +98,8 @@ export default {
     summary: 'Order stock from a supplier, send the order, then receive the goods when they arrive.',
     steps: [
       { b: 'Press Create PO.', t: 'Choose the supplier and the store the goods should go to.' },
-      { b: 'Add the items', t: 'with the price you pay for one piece and how many you want.' },
-      { b: 'Save the order.', t: 'It is kept as a DRAFT. Check it first: a saved order cannot be edited.' },
+      { b: 'Add the items', t: 'with the price you pay for one piece and how many you want. A piece you have never stocked? Press New item: it becomes a product when you save.' },
+      { b: 'Save the order.', t: 'It is kept as a DRAFT. Until you send it, Change items lets you fix it.' },
       { b: 'Send it.', t: 'Open the order and use Email to supplier, Send on WhatsApp or Mark as Sent.' },
       { b: 'Receive the goods.', t: 'When they arrive, open the order and type what came under Receive Now.' }
     ],

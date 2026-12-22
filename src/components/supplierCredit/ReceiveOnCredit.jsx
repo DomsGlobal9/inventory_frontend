@@ -5,6 +5,7 @@ import { Plus, Trash2, Sparkles } from 'lucide-react';
 import Dropdown from '../Dropdown';
 import DateField from '../common/DateField';
 import VariantSearchModal from '../VariantSearchModal';
+import NewItemDialog, { sameNewItem } from '../NewItemDialog';
 import { useSuppliers } from '../../hooks/useSuppliers';
 import { useReceiveOnCredit, useSetBuyingTerms } from '../../hooks/useSupplierCredit';
 import ConfirmModal from '../ConfirmModal';
@@ -48,7 +49,6 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
   const [picking, setPicking] = useState(false);
   // A brand-new piece from the supplier (22 Dec 2026): made as a product with the delivery, no leaving this screen.
   const [making, setMaking] = useState(false);
-  const [draft, setDraft] = useState(null);
   const [cheapAsk, setCheapAsk] = useState(null);
   const requestId = useRef(newRequestId());
 
@@ -81,22 +81,8 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
       detail: [v.color, v.size].filter(Boolean).join(' · '), quantity: '', agreedPrice: ''
     }]);
   };
-  const blankDraft = () => ({ title: '', color: '', size: '', sellingPrice: '', category: 'WOMEN' });
-  const openNew = () => { setDraft(blankDraft()); setMaking(true); };
-  const draftProblem = (d) => {
-    if (String(d.title).trim().length < 2) return 'Give the new item a name, for example "Kanchi silk saree".';
-    const p = Number(d.sellingPrice);
-    if (String(d.sellingPrice).trim() === '' || !Number.isFinite(p) || p <= 0) return 'Enter the selling price: what a customer pays.';
-    if (hasPartPaise(d.sellingPrice)) return PAISA_MESSAGE;
-    const same = lines.some(l => l.newItem && l.newItem.title.trim().toLowerCase() === d.title.trim().toLowerCase()
-      && l.newItem.color.trim().toLowerCase() === d.color.trim().toLowerCase() && l.newItem.size.trim().toLowerCase() === d.size.trim().toLowerCase());
-    if (same) return `${d.title.trim()} is already on the list. Change its quantity there.`;
-    return null;
-  };
-  const addNew = () => {
-    const p = draftProblem(draft);
-    if (p) { toast.error(p); return; }
-    const d = { ...draft, title: draft.title.trim(), color: draft.color.trim(), size: draft.size.trim() };
+  const openNew = () => setMaking(true);
+  const addNew = (d) => {
     setLines(prev => [...prev, {
       key: `new-${Date.now()}-${prev.length}`, newItem: d, name: d.title,
       detail: ['New item', d.color, d.size || 'Free Size', `sells for ${inr(Number(d.sellingPrice))}`].filter(Boolean).join(' · '),
@@ -251,55 +237,9 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
           </>
         )}
       </CreditDialog>
-      <CreditDialog
-        open={open && making}
-        onClose={() => setMaking(false)}
-        width={520}
-        title="New item"
-        sub="A piece you have never stocked. It is added to your products when you save this delivery, as a draft until it has a photo. The till can sell it straight away."
-        footer={<>
-          <button type="button" className="btn-secondary" onClick={() => setMaking(false)}>Back</button>
-          <button type="button" className="btn-primary cr-new-item-add" onClick={addNew}>Add to delivery</button>
-        </>}
-      >
-        {draft && (
-          <>
-            <div>
-              <label className="input-label" htmlFor="cr-new-title">Name</label>
-              <input id="cr-new-title" className="input-field" value={draft.title} maxLength={120} autoFocus
-                onChange={(e) => setDraft(d => ({ ...d, title: e.target.value }))} placeholder="e.g. Kanchi silk saree" />
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '12px' }}>
-              <div>
-                <label className="input-label" htmlFor="cr-new-colour">Colour (optional)</label>
-                <input id="cr-new-colour" className="input-field" value={draft.color} maxLength={40}
-                  onChange={(e) => setDraft(d => ({ ...d, color: e.target.value }))} placeholder="e.g. Maroon" />
-              </div>
-              <div>
-                <label className="input-label" htmlFor="cr-new-size">Size (optional)</label>
-                <input id="cr-new-size" className="input-field" value={draft.size} maxLength={20}
-                  onChange={(e) => setDraft(d => ({ ...d, size: e.target.value }))} placeholder="Free Size" />
-              </div>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap: '12px' }}>
-              <div>
-                <label className="input-label" htmlFor="cr-new-price">Selling price ₹</label>
-                <input id="cr-new-price" className="input-field" inputMode="decimal" value={draft.sellingPrice}
-                  onChange={(e) => setDraft(d => ({ ...d, sellingPrice: e.target.value.replace(/[^\d.]/g, '') }))} placeholder="What a customer pays" />
-              </div>
-              <div>
-                <label className="input-label">For</label>
-                <Dropdown className="cr-new-category" value={draft.category} onChange={(v) => setDraft(d => ({ ...d, category: v }))}
-                  options={[{ value: 'WOMEN', label: 'Women' }, { value: 'MEN', label: 'Men' }, { value: 'KIDS', label: 'Kids' }, { value: 'UNISEX', label: 'Everyone' }]} />
-              </div>
-            </div>
-            <div className="cr-sub">
-              By the piece. Cloth sold by the metre needs its width and cut: add it on Add product first, then use Add item.
-              Photos, GST and more details can be added later on the product's page.
-            </div>
-          </>
-        )}
-      </CreditDialog>
+      <NewItemDialog open={open && making} onClose={() => setMaking(false)} onAdd={addNew} addText="Add to delivery"
+        isOnList={(d) => lines.some(l => l.newItem && sameNewItem(l.newItem, d))}
+        sub="A piece you have never stocked. It is added to your products when you save this delivery, as a draft until it has a photo. The till can sell it straight away." />
       <ConfirmModal
         isOpen={open && !!cheapAsk}
         onClose={() => setCheapAsk(null)}

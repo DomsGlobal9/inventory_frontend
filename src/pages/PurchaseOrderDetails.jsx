@@ -3,7 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { usePurchaseOrder, useCreatePurchaseOrder, useUpdatePurchaseOrderStatus, useReceiveGoods, useEmailPurchaseOrder, useSetPurchaseOrderDeliverTo, useSetDraftLines } from '../hooks/usePurchaseOrders';
 import { useSuppliers } from '../hooks/useSuppliers';
-import { ArrowLeft, CheckCircle2, Box, Truck, Plus, Save, Download, Loader2, MessageCircle, Mail, FileText, MapPin, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Box, Truck, Plus, Sparkles, Save, Download, Loader2, MessageCircle, Mail, FileText, MapPin, AlertTriangle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PurchaseOrderPDF from '../components/PurchaseOrderPDF';
 import GoodsReceiptPDF from '../components/GoodsReceiptPDF';
@@ -13,6 +13,7 @@ import { logoAsPng } from '../components/pdf/pdfLogo';
 import { useBranding } from '../hooks/useBranding';
 import { useLocationContext } from '../contexts/LocationContext';
 import VariantSearchModal from '../components/VariantSearchModal';
+import NewItemDialog, { sameNewItem } from '../components/NewItemDialog';
 import ConfirmModal from '../components/ConfirmModal';
 import { api } from '../lib/api';
 import PageLoader from '../components/PageLoader';
@@ -111,6 +112,8 @@ export default function PurchaseOrderDetails() {
   // Changing the store on a saved order: null while not editing.
   const [deliverToDraft, setDeliverToDraft] = useState(null);
   const [showVariantModal, setShowVariantModal] = useState(false);
+  // A piece never stocked, made as a product when the order is saved (22 Dec 2026).
+  const [showNewItem, setShowNewItem] = useState(false);
   const [confirmState, setConfirmState] = useState({ isOpen: false });
   const [receivingQuantities, setReceivingQuantities] = useState({});
   const location = useLocation();
@@ -275,9 +278,10 @@ export default function PurchaseOrderDetails() {
 
     // Strict validation
     for (const item of formData.items) {
-      if (!(Number(item.orderedQty) > 0)) return toast.error(`Enter how many of ${item.sku} to order.`);
+      const what = item.newItem ? item.productTitle : item.sku;
+      if (!(Number(item.orderedQty) > 0)) return toast.error(`Enter how many of ${what} to order.`);
       if (String(item.unitPrice ?? '').trim() === '' || !(Number(item.unitPrice) >= 0)) {
-        return toast.error(`Enter what you pay for one ${item.sku}.`);
+        return toast.error(`Enter what you pay for one ${what}.`);
       }
     }
 
@@ -285,7 +289,9 @@ export default function PurchaseOrderDetails() {
     const payload = {
       ...formData,
       // The boxes hold what was typed; the order carries numbers.
-      items: formData.items.map(i => ({ ...i, orderedQty: Number(i.orderedQty), unitPrice: Number(i.unitPrice) })),
+      items: formData.items.map(i => (i.newItem
+        ? { newItem: i.newItem, orderedQty: Number(i.orderedQty), unitPrice: Number(i.unitPrice) }
+        : { ...i, orderedQty: Number(i.orderedQty), unitPrice: Number(i.unitPrice) })),
       // A shop with no store yet has nothing to choose; the order is raised without one.
       locationId: formData.locationId || null,
       totalAmount: grandTotal
@@ -317,9 +323,14 @@ This actually sends it. Once it goes, the order is marked as Sent and you can st
 
   const saveDraftLines = async () => {
     const items = formData.items.filter(i => Number(i.orderedQty) > 0)
-      .map(i => ({ variantId: i.variantId, orderedQty: Number(i.orderedQty), unitPrice: Number(i.unitPrice) || 0 }));
+      .map(i => ({ ...(i.newItem ? { newItem: i.newItem } : { variantId: i.variantId }), orderedQty: Number(i.orderedQty), unitPrice: Number(i.unitPrice) || 0 }));
     if (!items.length) { toast.error('Keep at least one item with 1 or more to order, or cancel the order instead.'); return; }
-    try { await setDraftLines.mutateAsync({ id, items }); setEditingDraft(false); }
+    try {
+      const r = await setDraftLines.mutateAsync({ id, items });
+      setEditingDraft(false);
+      const binned = r?.data?.binnedNewProducts ?? r?.binnedNewProducts ?? [];
+      if (binned.length) toast(`${binned.join(', ')} ${binned.length === 1 ? 'was' : 'were'} made for this order and never stocked, so ${binned.length === 1 ? 'it is' : 'they are'} now in the bin in Products. You can restore ${binned.length === 1 ? 'it' : 'them'} there.`, { duration: 8000 });
+    }
     catch (e) { toast.error(e?.response?.data?.message || 'The order could not be changed. Try again.'); }
   };
 
@@ -330,10 +341,16 @@ This actually sends it. Once it goes, the order is marked as Sent and you can st
       message: po.status === 'DRAFT'
         ? 'The order is kept in your list as Cancelled, so its number is not used again. Nothing has been sent to the supplier.'
         : 'The order is kept in your list as Cancelled. If you already sent it, tell the supplier yourself -- cancelling here does not message them.',
+      // New items made with this order and never stocked go to the bin with it (restorable there).
       confirmText: 'Cancel order',
       cancelText: 'Keep the order',
       confirmStyle: 'danger',
-      onConfirm: async () => { await updateStatus.mutateAsync({ id, status: 'CANCELLED' }); setEditingDraft(false); }
+      onConfirm: async () => {
+        const r = await updateStatus.mutateAsync({ id, status: 'CANCELLED' });
+        setEditingDraft(false);
+        const binned = r?.data?.binnedNewProducts ?? r?.binnedNewProducts ?? [];
+        if (binned.length) toast(`${binned.join(', ')} ${binned.length === 1 ? 'was' : 'were'} made for this order and never stocked, so ${binned.length === 1 ? 'it is' : 'they are'} now in the bin in Products. You can restore ${binned.length === 1 ? 'it' : 'them'} there.`, { duration: 8000 });
+      }
     });
   };
 
@@ -432,6 +449,14 @@ The stock will go into ${chosen?.name || 'that store'}. ${orderedFor.name} stays
     } finally {
       receiving.current = false;
     }
+  };
+
+  const handleAddNew = (d) => {
+    setFormData(prev => ({ ...prev, items: [...prev.items, {
+      key: `new-${Date.now()}-${prev.items.length}`, newItem: d, productTitle: d.title, color: d.color, size: d.size || 'Free Size',
+      sku: 'New item', orderedQty: 1, unitPrice: '', sellingPrice: d.sellingPrice, variant: { product: { title: d.title } }
+    }] }));
+    setShowNewItem(false);
   };
 
   const handleAddVariant = (variant) => {
@@ -856,13 +881,22 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                 <Box size={18} style={{ color: 'var(--text-secondary)' }} />
                 Line Items
               </h2>
-              {isNew && canCreate && (
-                <button
-                  onClick={() => setShowVariantModal(true)}
-                  style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', background: 'var(--bg-input)', padding: '6px 12px', borderRadius: '6px' }}
-                >
-                  <Plus size={14} /> Add Item
-                </button>
+              {((isNew && canCreate) || editingDraft) && (
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    className="po-new-item"
+                    onClick={() => setShowNewItem(true)}
+                    style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', background: 'var(--bg-input)', padding: '6px 12px', borderRadius: '6px' }}
+                  >
+                    <Sparkles size={14} /> New item
+                  </button>
+                  <button
+                    onClick={() => setShowVariantModal(true)}
+                    style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', background: 'var(--bg-input)', padding: '6px 12px', borderRadius: '6px' }}
+                  >
+                    <Plus size={14} /> Add Item
+                  </button>
+                </div>
               )}
             </div>
 
@@ -882,13 +916,15 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                 </thead>
                 <tbody>
                   {formData.items.map((item, idx) => (
-                    <tr key={idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                    <tr key={item.key || item.id || item.variantId || idx} style={{ borderBottom: '1px solid var(--border-light)' }}>
                       <td style={{ padding: '16px 0' }}>
                         <div style={{ fontWeight: '500', color: 'var(--text-primary)' }}>{item.productTitle || item.variant?.product?.title}</div>
                         {/* Colour and size first (20 Dec 2026): two colours can share SKU letters, so the SKU alone does not say which one is ordered. */}
                         {(() => { const c = item.color || item.variant?.colorName; const z = item.size || item.variant?.size; const words = [c, z && !/^free\s*size$/i.test(z) ? z : null].filter(Boolean).join(' · ');
                           return words ? <div style={{ fontSize: '13px', color: 'var(--text-primary)', marginTop: '4px' }}>{words}</div> : null; })()}
-                        <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{item.sku}</div>
+                        {item.newItem
+                          ? <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>New item · sells for ₹{Number(item.newItem.sellingPrice).toLocaleString('en-IN')} · made a product when you save</div>
+                          : <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{item.sku}</div>}
                       </td>
                       <td style={{ padding: '16px 0', textAlign: 'right' }}>
                         {(isNew || editingDraft) ? (
@@ -898,7 +934,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                               <input
                                 type="text"
                                 inputMode="decimal"
-                                aria-label={`You pay for one ${item.sku}`}
+                                aria-label={`You pay for one ${item.newItem ? item.productTitle : item.sku}`}
                                 className="input-field"
                                 style={{ width: '90px', textAlign: 'right', padding: '6px 8px' }}
                                 value={item.unitPrice}
@@ -936,7 +972,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                           <input
                             type="text"
                             inputMode="numeric"
-                            aria-label={`How many ${item.sku} to order`}
+                            aria-label={`How many ${item.newItem ? item.productTitle : item.sku} to order`}
                             title={editingDraft ? 'Set 0 to take this line off the order' : undefined}
                             className="input-field"
                             style={{ width: '80px', textAlign: 'right', padding: '6px 8px' }}
@@ -1194,6 +1230,9 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
           vendor's own items instead of an empty search box, and flags anything searched for
           that they have never supplied. Read from formData rather than the saved PO so a
           supplier just chosen on an unsaved draft takes effect immediately. */}
+      <NewItemDialog open={showNewItem} onClose={() => setShowNewItem(false)} onAdd={handleAddNew} addText="Add to order"
+        isOnList={(d) => formData.items.some(i => i.newItem && sameNewItem(i.newItem, d))}
+        sub="A piece you have never stocked. It becomes a product when you save the order, as a draft with no stock until the goods come in. Cancel the order and it goes to the bin." />
       <VariantSearchModal
         isOpen={showVariantModal}
         onClose={() => setShowVariantModal(false)}

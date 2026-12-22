@@ -150,11 +150,23 @@ export default function SalesPage() {
                   <Chart series={data.series} by={data.period.by} />
                 </section>
 
+                {/* The short cards stacked beside Top products (22 Dec 2026): side by side, "Sales by store" stood as a tall
+                    empty box (or a gap) next to the ten best sellers. */}
                 <div className="an-grid2">
-                  <section className="ov-card">
-                    <div className="an-card-h"><h2>Sales by store</h2></div>
-                    <Shares rows={data.stores.map(s => ({ key: s.id, name: s.name, meta: `${s.bills} invoice${s.bills === 1 ? '' : 's'}`, value: s.sales }))} total={t.sales} empty="No sales recorded in this period." />
-                  </section>
+                  <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+                    <section className="ov-card">
+                      <div className="an-card-h"><h2>Sales by store</h2></div>
+                      <Shares rows={data.stores.map(s => ({ key: s.id, name: s.name, meta: `${s.bills} invoice${s.bills === 1 ? '' : 's'}`, value: s.sales }))} total={t.sales} empty="No sales recorded in this period." />
+                    </section>
+                    <section className="ov-card">
+                      <div className="an-card-h"><h2>Payment methods</h2></div>
+                      <Shares rows={data.payments.map(p => ({ key: p.method, name: PAY[p.method] ?? p.method, value: p.amount }))} total={data.payments.reduce((x, q) => x + q.amount, 0)} tone="online" empty="No payments recorded in this period." />
+                    </section>
+                    <section className="ov-card">
+                      <div className="an-card-h"><h2>Sales by category</h2></div>
+                      <Shares rows={data.categories.map(c => ({ key: c.name, name: c.name, value: c.sales }))} total={data.categories.reduce((x, q) => x + q.sales, 0)} empty="No sales recorded in this period." />
+                    </section>
+                  </div>
                   <section className="ov-card">
                     <div className="an-card-h"><h2>Top products</h2></div>
                     {data.bestSellers.length === 0 ? <p className="an-empty">No sales recorded in this period.</p> : (
@@ -170,17 +182,6 @@ export default function SalesPage() {
                         ))}
                       </div>
                     )}
-                  </section>
-                </div>
-
-                <div className="an-grid2">
-                  <section className="ov-card">
-                    <div className="an-card-h"><h2>Payment methods</h2></div>
-                    <Shares rows={data.payments.map(p => ({ key: p.method, name: PAY[p.method] ?? p.method, value: p.amount }))} total={data.payments.reduce((x, q) => x + q.amount, 0)} tone="online" empty="No payments recorded in this period." />
-                  </section>
-                  <section className="ov-card">
-                    <div className="an-card-h"><h2>Sales by category</h2></div>
-                    <Shares rows={data.categories.map(c => ({ key: c.name, name: c.name, value: c.sales }))} total={data.categories.reduce((x, q) => x + q.sales, 0)} empty="No sales recorded in this period." />
                   </section>
                 </div>
                 <p className="an-note">Sales include confirmed invoices and online orders before returns. Cancelled and draft orders are excluded. Dates follow Indian Standard Time.</p>

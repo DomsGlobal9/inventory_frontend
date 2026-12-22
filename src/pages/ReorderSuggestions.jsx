@@ -416,16 +416,18 @@ export default function ReorderSuggestions() {
         <div className="glass-panel" style={{ padding: 0, border: '1px solid rgba(245, 158, 11, 0.2)', overflow: 'hidden' }}>
           <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(245, 158, 11, 0.1)', background: 'rgba(245, 158, 11, 0.05)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div className="table-container" style={{ padding: '8px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '8px' }}>
+              {/* A plain icon (22 Dec 2026): it sat in a .table-container box, which stretched it into an empty yellow
+                  bar across the page and pushed the heading to the right. */}
+              <span style={{ display: 'inline-flex', padding: '8px', background: 'rgba(245, 158, 11, 0.1)', borderRadius: '8px', flexShrink: 0 }}>
                  <AlertTriangle size={18} color="var(--accent-warning)" />
-              </div>
+              </span>
               <strong style={{ fontSize: '16px', fontWeight: '600', color: 'var(--text-primary)' }}>
-                Action Required: Unassigned Items ({unassigned.length})
+                No supplier yet ({unassigned.length})
               </strong>
             </div>
             <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '12px 0 0 46px', lineHeight: '1.5' }}>
-              These items are critically low but have no associated supplier. We cannot auto-generate a draft order for them. <br/>
-              Please raise a manual purchase order; the supplier will be linked for future restocks.
+              These are running low, but no supplier is linked to them, so no draft order can be made for them.
+              Make a purchase order by hand; the supplier is then remembered for next time.
             </p>
           </div>
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>

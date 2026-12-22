@@ -41,9 +41,11 @@ export default function RackMap() {
       {tree.isLoading ? <div className="sh-card sh-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div>
         : !tree.data?.spots?.length ? <div className="sh-card"><EmptyState icon={MapIcon} title="No racks or shelves here yet" text="Set them up under Set up racks." /></div>
         : (
-          <div style={{ display: 'grid', gap: 16 }}>
+          /* Racks side by side (22 Dec 2026): each was a full-width box holding two small shelves on its left, and the
+             map ran on for metres. A rack with more than four shelves keeps the whole width. */
+          <div className="rm-grid">
             {tree.data.spots.map(area => (
-              <section key={area.id} className="sh-card" style={{ display: 'grid', gap: 12, opacity: area.active ? 1 : 0.5 }}>
+              <section key={area.id} className="sh-card" style={{ display: 'grid', gap: 12, alignContent: 'start', opacity: area.active ? 1 : 0.5, ...((area.children?.length ?? 0) > 4 ? { gridColumn: '1 / -1' } : {}) }}>
                 <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
                   <span className="sh-row" style={{ gap: 8 }}>
                     <span className="sh-addr" style={{ fontSize: 18 }}>{area.address}</span>

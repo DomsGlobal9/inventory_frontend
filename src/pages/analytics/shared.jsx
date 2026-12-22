@@ -207,7 +207,7 @@ export const AN_CSS = `
 .an-seg { white-space: nowrap; }
 .an-seg button { padding: 7px 12px; min-height: 32px; }
 .an-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.an-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.an-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .an-stat { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
 .an-stat-l { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
 .an-stat-v { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

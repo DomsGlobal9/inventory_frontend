@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import Select from '../components/common/Select';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Play, Pause, Archive, Tag, Search, CalendarClock, Store, CopyPlus, SlidersHorizontal , AlertTriangle } from 'lucide-react';
-import { useOffers, useCreateOffer, useUpdateOffer, useSetOfferStatus, useDuplicateOffer } from '../hooks/useOffers';
+import { Plus, Play, Pause, Archive, Tag, Search, CalendarClock, Store, CopyPlus, SlidersHorizontal , AlertTriangle, Trash2 } from 'lucide-react';
+import { useOffers, useCreateOffer, useUpdateOffer, useSetOfferStatus, useDuplicateOffer, useDeleteOffer, useDeleteUnusedRetired } from '../hooks/useOffers';
 import TillRulesDialog from '../components/TillRulesDialog';
 import { usePermission } from '../hooks/usePermission';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -115,6 +115,11 @@ export default function Offers() {
   const updateMutation = useUpdateOffer();
   const statusMutation = useSetOfferStatus();
   const duplicateMutation = useDuplicateOffer();
+  // Retired offers never used can be deleted (22 Dec 2026, owner); used ones stay for their bills.
+  const deleteMutation = useDeleteOffer();
+  const deleteAllMutation = useDeleteUnusedRetired();
+  const [deleting, setDeleting] = useState(null);     // one offer, or 'ALL'
+  const unusedRetired = (o) => o.status === 'ARCHIVED' && !(o.redemptionCount > 0) && !(o.usageCount > 0);
   const navigate = useNavigate();
   const [tillRules, setTillRules] = useState(false);
   const phone = useMediaQuery('(max-width: 640px)');
@@ -173,6 +178,12 @@ export default function Offers() {
           <Store size={15} />
         </button>
       )}
+      {can('offer:archive') && unusedRetired(offer) && (
+        <button type="button" className="btn-secondary" title="Delete this retired offer" aria-label={`Delete ${offer.name}`}
+          style={{ padding: '6px 10px', color: 'var(--accent-danger)' }} onClick={() => setDeleting(offer)}>
+          <Trash2 size={15} />
+        </button>
+      )}
       {can('offer:archive') && can('offer:update') && offer.status !== 'ARCHIVED' && (
         <button type="button" className="btn-secondary" title="Retire this offer" aria-label={`Retire ${offer.name}`}
           style={{ padding: '6px 10px' }} onClick={() => setRetiring(offer)}>
@@ -187,6 +198,7 @@ export default function Offers() {
   const all = offers ?? [];
   const rows = status === 'CURRENT' ? all.filter(o => !OLD.has(o.status)) : all;
   const hiddenOld = status === 'CURRENT' ? all.length - rows.length : 0;
+  const deletable = all.filter(unusedRetired).length;
 
   return (
     <div style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%' }}>
@@ -357,6 +369,13 @@ export default function Offers() {
         </div>
       )}
 
+      {can('offer:archive') && (status === 'ARCHIVED' || status === 'ALL') && deletable > 0 && (
+        <p className="offers-hidden-note" style={{ margin: '12px 4px 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+          {deletable} retired {deletable === 1 ? 'offer was' : 'offers were'} never used on a bill.{' '}
+          <button type="button" onClick={() => setDeleting('ALL')} style={{ ...linkBtn, color: 'var(--accent-danger)' }}>Delete {deletable === 1 ? 'it' : 'them'}</button>
+        </p>
+      )}
+
       {rows.length > 0 && hiddenOld > 0 && (
         <p className="offers-hidden-note" style={{ margin: '12px 4px 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
           {hiddenOld} ended or retired {hiddenOld === 1 ? 'offer is' : 'offers are'} hidden.{' '}
@@ -381,6 +400,21 @@ export default function Offers() {
       {onShopify && <OfferShopifyPanel offer={onShopify} onClose={() => setOnShopify(null)} />}
       {tillRules && <TillRulesDialog canEdit={can('offer:settings')} onClose={() => setTillRules(false)} />}
 
+      <ConfirmModal
+        isOpen={!!deleting}
+        onClose={() => setDeleting(null)}
+        title={deleting === 'ALL' ? `Delete ${deletable} retired ${deletable === 1 ? 'offer' : 'offers'}?` : `Delete "${deleting?.name}"?`}
+        message={deleting === 'ALL'
+          ? 'Every retired offer never used on a bill is deleted for good. This cannot be undone. Offers used on bills are kept, so those bills still show their discount.'
+          : 'This retired offer was never used on a bill. It is deleted for good; this cannot be undone.'}
+        confirmText="Delete for good"
+        confirmStyle="danger"
+        onConfirm={async () => {
+          if (deleting === 'ALL') await deleteAllMutation.mutateAsync();
+          else await deleteMutation.mutateAsync(deleting.id);
+          setDeleting(null);
+        }}
+      />
       <ConfirmModal
         isOpen={!!retiring}
         onClose={() => setRetiring(null)}

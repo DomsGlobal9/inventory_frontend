@@ -113,6 +113,29 @@ export const useDuplicateOffer = () => {
   });
 };
 
+/** A retired offer never used, deleted for good (22 Dec 2026). The server says why not, in words, when it must stay. */
+export const useDeleteOffer = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => api.delete(`/offers/${id}`).then(payload),
+    onSuccess: (r) => { refresh(queryClient); toast.success(`${r?.name ?? 'The offer'} is deleted.`); },
+    onError: showError('Could not delete that offer.')
+  });
+};
+
+/** Every retired offer never used, deleted at once. */
+export const useDeleteUnusedRetired = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post('/offers/retired/delete-unused').then(payload),
+    onSuccess: (r) => {
+      refresh(queryClient);
+      toast.success(`${r.deleted} retired ${r.deleted === 1 ? 'offer' : 'offers'} deleted.${r.kept ? ` ${r.kept} used on bills ${r.kept === 1 ? 'is' : 'are'} kept.` : ''}`);
+    },
+    onError: showError('Could not delete those offers.')
+  });
+};
+
 // ── Single-use codes ───────────────────────────────────────────────────────────────────────────
 
 export const useOfferCodes = (id, { status, q, skip = 0, take = 50 } = {}, enabled = true) =>

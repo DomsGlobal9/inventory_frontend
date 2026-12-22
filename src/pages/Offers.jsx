@@ -28,7 +28,12 @@ import { useShopifyStatus } from '../hooks/useShopify';
 // SCHEDULED and EXPIRED are filters even though no column holds them -- they are what the dates
 // say, and a merchant asking "what starts next week" is asking a real question the status column
 // cannot answer.
-const FILTERS = ['ALL', 'ACTIVE', 'SCHEDULED', 'DRAFT', 'PAUSED', 'EXPIRED', 'ARCHIVED'];
+// CURRENT (22 Dec 2026, owner's mockup): the offers still worked with -- not ended, not retired -- and where the page
+// opens, so old retired offers stop filling the list. ALL stays, last.
+const FILTERS = ['CURRENT', 'ACTIVE', 'SCHEDULED', 'DRAFT', 'PAUSED', 'EXPIRED', 'ARCHIVED', 'ALL'];
+const OLD = new Set(['EXPIRED', 'ARCHIVED']);
+const linkBtn = { background: 'none', border: 0, padding: 0, font: 'inherit', fontWeight: 600, color: 'var(--brand-ink, #164B1E)', cursor: 'pointer', textDecoration: 'underline' };
+const filterLabel = (f) => (f === 'ALL' ? 'All' : f === 'CURRENT' ? 'Current' : (OFFER_TONE[f]?.label ?? f));
 
 /** "20% off every Saree", "₹500 off the whole bill" -- the same words the offer page and editor use. */
 const describe = (offer) => describeOffer(offerSummaryInput(offer));
@@ -99,13 +104,13 @@ function ReachesNothing({ offer }) {
 
 export default function Offers() {
   const { can } = usePermission();
-  const [status, setStatus] = useState('ALL');
+  const [status, setStatus] = useState('CURRENT');
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState(null);   // an offer, {} for new, or null
   const [retiring, setRetiring] = useState(null);
   const [onShopify, setOnShopify] = useState(null);   // the offer whose Shopify panel is open
 
-  const { data: offers, isLoading } = useOffers({ status, search });
+  const { data: offers, isLoading } = useOffers({ status: status === 'CURRENT' ? 'ALL' : status, search });
   const createMutation = useCreateOffer();
   const updateMutation = useUpdateOffer();
   const statusMutation = useSetOfferStatus();
@@ -179,7 +184,9 @@ export default function Offers() {
 
   if (isLoading) return <PageLoader text="LOADING OFFERS..." />;
 
-  const rows = offers ?? [];
+  const all = offers ?? [];
+  const rows = status === 'CURRENT' ? all.filter(o => !OLD.has(o.status)) : all;
+  const hiddenOld = status === 'CURRENT' ? all.length - rows.length : 0;
 
   return (
     <div style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%' }}>
@@ -213,7 +220,7 @@ export default function Offers() {
         {/* On a phone the seven status buttons filled two rows before a single offer showed (9 Dec): one box there. */}
         {phone ? (
           <Select className="input-field" aria-label="Show offers" value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: '100%' }}>
-            {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All offers' : (OFFER_TONE[f]?.label ?? f)}</option>)}
+            {FILTERS.map(f => <option key={f} value={f}>{f === 'ALL' ? 'All offers' : filterLabel(f)}</option>)}
           </Select>
         ) : (
           <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -221,7 +228,7 @@ export default function Offers() {
               <button key={f} onClick={() => setStatus(f)}
                 className={status === f ? 'btn-primary' : 'btn-secondary'}
                 style={{ padding: '6px 14px', fontSize: '13px' }}>
-                {f === 'ALL' ? 'All' : (OFFER_TONE[f]?.label ?? f)}
+                {filterLabel(f)}
               </button>
             ))}
           </div>
@@ -238,10 +245,12 @@ export default function Offers() {
         <div className="card" style={{ padding: '64px 24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
           <Tag size={32} style={{ opacity: 0.4, marginBottom: '12px' }} />
           <p style={{ margin: 0, fontWeight: 500, color: 'var(--text-primary)' }}>
-            {search || status !== 'ALL' ? 'Nothing matches that.' : 'No offers yet.'}
+            {hiddenOld ? 'No current offers.' : search || status !== 'CURRENT' ? 'Nothing matches that.' : 'No offers yet.'}
           </p>
           <p style={{ margin: '8px 0 0', fontSize: '14px' }}>
-            {search || status !== 'ALL'
+            {hiddenOld
+              ? <>{hiddenOld} ended or retired {hiddenOld === 1 ? 'offer is' : 'offers are'} hidden. <button type="button" onClick={() => setStatus('ALL')} style={linkBtn}>Show them</button></>
+              : search || status !== 'CURRENT'
               ? 'Try a different filter.'
               : 'An offer written here applies at the till and on your website.'}
           </p>
@@ -346,6 +355,13 @@ export default function Offers() {
             </table>
           </div>
         </div>
+      )}
+
+      {rows.length > 0 && hiddenOld > 0 && (
+        <p className="offers-hidden-note" style={{ margin: '12px 4px 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
+          {hiddenOld} ended or retired {hiddenOld === 1 ? 'offer is' : 'offers are'} hidden.{' '}
+          <button type="button" onClick={() => setStatus('ALL')} style={linkBtn}>Show them</button>
+        </p>
       )}
 
       {editing && (

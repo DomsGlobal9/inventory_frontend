@@ -222,7 +222,11 @@ export const RL_CSS = `
 .rl-switch:disabled { opacity: .5; cursor: default; }
 
 /* the studio: pick | order | preview and share. The preview stays beside the work at every width but a phone's. */
-.rl-studio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 340px; grid-template-areas: "pick order side"; gap: 16px; align-items: start; }
+/* 22 Dec 2026 (owner's mockup): the pieces take the whole left side and scroll inside their own box; the order and the
+   preview stack on the right. Before, picking was a thin column whose page ran on for metres. */
+.rl-studio { display: grid; grid-template-columns: minmax(0, 1fr) 350px; grid-template-rows: auto 1fr; grid-template-areas: "pick order" "pick side"; gap: 16px; align-items: start; }
+.rl-studio:not(.view) .rl-a-pick { position: sticky; top: 12px; max-height: calc(100vh - 140px); display: flex; flex-direction: column; min-height: 0; }
+.rl-studio:not(.view) .rl-a-pick .rl-pick { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 4px 6px; margin-left: -4px; margin-right: -4px; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); align-content: start; }
 .rl-studio.view { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "order side"; }
 .rl-a-pick { grid-area: pick; } .rl-a-order { grid-area: order; } .rl-a-side { grid-area: side; }
 .rl-colh { font-size: 12.5px; font-weight: 700; color: var(--text-secondary); margin: 0 0 10px; }
@@ -253,6 +257,7 @@ export const RL_CSS = `
 .rl-kindsum span { font-size: 13px; color: var(--text-secondary); }
 .rl-link { border: 0; background: transparent; padding: 0; color: var(--brand-solid); font-weight: 600; cursor: pointer; font-size: inherit; }
 .rl-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 12px; margin-top: 14px; }
+.rl-morefilters { border-style: dashed; color: var(--text-secondary); }
 .rl-tile { all: unset; display: block; cursor: pointer; min-width: 0; }
 .rl-tile .ph { position: relative; border-radius: 10px; overflow: hidden; outline: 3px solid transparent; outline-offset: 2px; transition: outline-color .12s; }
 .rl-tile.in .ph { outline-color: var(--brand); }
@@ -314,14 +319,16 @@ export const RL_CSS = `
 .rl-qr-big { display: flex; justify-content: center; background: #fff; border-radius: 12px; padding: 10px; }
 
 @media (max-width: 1280px) {
-  .rl-studio { grid-template-columns: minmax(0, 1fr) 330px; grid-template-areas: "pick side" "order side"; }
+  .rl-studio { grid-template-columns: minmax(0, 1fr) 330px; }
   .rl-studio.view { grid-template-areas: "order side"; }
   .rl-a-side { align-self: start; }
   .rl-phone { width: 270px; }
 }
 @media (max-width: 900px) {
   .rl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rl-studio, .rl-studio.view { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pick" "order" "side"; }
+  .rl-studio, .rl-studio.view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "pick" "order" "side"; }
+  .rl-studio:not(.view) .rl-a-pick { position: static; max-height: none; }
+  .rl-studio:not(.view) .rl-a-pick .rl-pick { max-height: 70vh; }
   .rl-studio.view { grid-template-areas: "order" "side"; }
   .rl-sticky { position: static; }
 }

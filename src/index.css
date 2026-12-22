@@ -3245,3 +3245,45 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
    shape, and a clear area around it is still easy to tap. */
 .osx-switch, .osx.phone .osx-switch { min-height: 26px !important; height: 26px !important; min-width: 44px !important; width: 44px !important; box-sizing: border-box; }
 .osx-row-c { display: flex; align-items: center; min-height: 32px; }
+
+/* Shelf problems, grouped by shelf (22 Dec 2026 redesign) */
+.spb-sum { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 2px; }
+.spb-sum > div { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 10px 14px; min-width: 150px; }
+.spb-sum b { display: block; font-size: 20px; color: var(--text-primary); }
+.spb-sum b.miss { color: var(--accent-danger, #b42318); }
+.spb-sum b.more { color: #b7791f; }
+.spb-sum span { font-size: 12.5px; color: var(--text-secondary); }
+.spb-grp { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; overflow: hidden; }
+.spb-grp-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: var(--bg-hover); border-bottom: 1px solid var(--border-light); }
+.spb-code { font-family: var(--font-mono); font-weight: 700; font-size: 14px; color: var(--text-primary); }
+.spb-meta { font-size: 12.5px; }
+.spb-acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.spb-btn { padding: 6px 12px !important; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
+.spb-line + .spb-line { border-top: 1px solid var(--border-light); }
+.spb-line-main { width: 100%; display: grid; grid-template-columns: 170px minmax(0, 1fr) auto 18px; gap: 14px; align-items: center; padding: 11px 16px; background: none; border: 0; text-align: left; font: inherit; color: var(--text-primary); cursor: pointer; }
+.spb-line-main:hover { background: var(--bg-hover); }
+.spb-line-main:focus-visible { outline: 2px solid var(--brand-solid); outline-offset: -2px; }
+.spb-kind { justify-self: start; font-size: 11.5px; font-weight: 700; border-radius: 6px; padding: 3px 8px; }
+.spb-kind.miss { background: rgba(180, 35, 24, 0.1); color: var(--accent-danger, #b42318); }
+.spb-kind.more { background: rgba(245, 158, 11, 0.14); color: #b7791f; }
+.spb-kind.info { background: var(--bg-hover); color: var(--text-secondary); }
+.spb-kind.done { background: rgba(34, 197, 94, 0.12); color: #1f7a3a; }
+.spb-item { min-width: 0; }
+.spb-item b { font-weight: 600; font-size: 13.5px; }
+.spb-item span { display: block; font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spb-qty { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.spb-qty.miss { color: var(--accent-danger, #b42318); }
+.spb-qty.more { color: #b7791f; }
+.spb-detail { display: grid; gap: 8px; padding: 0 16px 14px 200px; }
+.spb-detail p { margin: 0; line-height: 1.5; font-size: 13.5px; }
+.spb-more { width: 100%; text-align: left; padding: 10px 16px; border: 0; border-top: 1px solid var(--border-light); background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--brand-ink, #164B1E); cursor: pointer; }
+@media (max-width: 640px) {
+  .spb-line-main { grid-template-columns: minmax(0, 1fr) auto 18px; row-gap: 4px; }
+  .spb-line-main .spb-kind { grid-column: 1 / -1; }
+  .spb-detail { padding: 0 16px 14px; }
+  .spb-acts { margin-left: 0; width: 100%; }
+  .spb-sum { flex-wrap: nowrap; gap: 6px; }
+  .spb-sum > div { min-width: 0; flex: 1 1 0; padding: 8px 10px; }
+  .spb-sum b { font-size: 17px; }
+  .spb-sum span { font-size: 11.5px; line-height: 1.3; display: block; }
+}

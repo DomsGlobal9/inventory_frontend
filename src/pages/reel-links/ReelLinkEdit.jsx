@@ -63,6 +63,7 @@ function KindGroup({ group, onPick }) {
 
 /** The chosen kind as one chip ("Occasion: Wedding"), or a chip per list to choose one. */
 function KindChips({ kinds, value, onChange, clearable = true }) {
+  const [moreOpen, setMoreOpen] = useState(false);
   const groups = (kinds ?? []).filter(g => g.values?.length);
   if (value) {
     return (
@@ -75,7 +76,20 @@ function KindChips({ kinds, value, onChange, clearable = true }) {
   if (!groups.length) return <span className="rl-note">Add crafts, occasions and saree types in Settings, Catalogue to pick by them.</span>;
   // Lists with pieces first; the order inside each part stays the shop's own.
   const used = (g) => g.values.some(v => v.count > 0);
-  return [...groups.filter(used), ...groups.filter(g => !used(g))].map(g => <KindGroup key={g.type} group={g} onPick={onChange} />);
+  const ordered = [...groups.filter(used), ...groups.filter(g => !used(g))];
+  // The first four, the rest behind "More filters" (22 Dec 2026): ten list buttons filled three rows before a piece showed.
+  const FIRST = 4;
+  const shown = moreOpen || ordered.length <= FIRST + 1 ? ordered : ordered.slice(0, FIRST);
+  return (
+    <>
+      {shown.map(g => <KindGroup key={g.type} group={g} onPick={onChange} />)}
+      {ordered.length > FIRST + 1 && (
+        <button type="button" className="rl-chip rl-morefilters" aria-expanded={moreOpen} onClick={() => setMoreOpen(v => !v)}>
+          {moreOpen ? 'Fewer filters' : `More filters (${ordered.length - FIRST})`}
+        </button>
+      )}
+    </>
+  );
 }
 
 /**

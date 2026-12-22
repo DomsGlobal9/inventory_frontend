@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { TriangleAlert, CheckCircle2, Loader2, ClipboardCheck } from 'lucide-react';
+import { TriangleAlert, CheckCircle2, Loader2, ClipboardCheck, ChevronDown, ChevronRight } from 'lucide-react';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { usePermission } from '../../hooks/usePermission';
 import { useShelfIssues, useResolveIssue, ISSUE_KINDS } from '../../hooks/useShelves';
-import { ShelvesLayout, SpotChip, EmptyState, pieces } from '../../components/shelves/ShelfBits';
+import { ShelvesLayout, EmptyState, pieces } from '../../components/shelves/ShelfBits';
+import { Switch } from '../../components/settings/SettingsKit';
 
 const FILTERS = [
   { value: 'OPEN', label: 'To fix' },
@@ -12,11 +13,23 @@ const FILTERS = [
   { value: 'ALL', label: 'All' }
 ];
 
+/** Short words for the line; the full sentence (issue.message) opens under it. Missing is less, a count over is more. */
+const SHORT = {
+  NOT_FOUND_ON_SHELF: { word: 'Missing', tone: 'miss', sign: '−' },
+  COUNT_BELOW_SHELVES: { word: 'More than recorded', tone: 'more', sign: '+' },
+  SOLD_FROM_BACK_ROOM: { word: 'Sold from back room', tone: 'info', sign: '' },
+  AUTO_TAKEN_FROM_SHELF: { word: 'Shelf chosen by the app', tone: 'info', sign: '' }
+};
+
 const when = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /**
- * Shelf issues: what the shelf rule could not do cleanly. Never corrected quietly -- someone looks,
- * checks the shelf, moves or recounts, and marks it resolved with a note.
+ * Shelf problems: what the shelf rule could not do cleanly. Never corrected quietly -- someone looks, checks the shelf,
+ * moves or recounts, and marks it fixed with a note.
+ *
+ * Redesigned 22 Dec 2026 (owner's mockup): one big card per problem made a page of 60 problems metres long. Now they
+ * are grouped by shelf -- you walk to a shelf -- with "Count this shelf" and "Open the shelf" on its header, one line per
+ * problem (what, which piece, how many off), and the full sentence and Mark fixed open when the line is tapped.
  */
 export default function ShelfIssues() {
   const { currentLocation } = useLocationContext();
@@ -26,10 +39,24 @@ export default function ShelfIssues() {
   const [page, setPage] = useState(1);
   const issues = useShelfIssues(status, everywhere ? null : currentLocation?.id, page);
   const rows = issues.data?.issues ?? [];
+  const pages = issues.data?.pages ?? 1;
+
+  // Grouped by shelf, in the order the server gave (newest first), so the newest shelf is on top.
+  const groups = [];
+  const byKey = new Map();
+  for (const issue of rows) {
+    const key = issue.spot?.id ?? issue.address ?? 'none';
+    if (!byKey.has(key)) { const g = { key, spot: issue.spot, address: issue.spot?.address ?? issue.address, location: issue.location, latest: issue.createdAt, items: [] }; byKey.set(key, g); groups.push(g); }
+    byKey.get(key).items.push(issue);
+  }
+  const open = rows.filter(i => i.status !== 'RESOLVED');
+  const missing = open.filter(i => i.kind === 'NOT_FOUND_ON_SHELF').reduce((n, i) => n + (Number(i.quantity) || 0), 0);
+  const extra = open.filter(i => i.kind === 'COUNT_BELOW_SHELVES').reduce((n, i) => n + (Number(i.quantity) || 0), 0);
+  const onThisPage = pages > 1 ? ' on this page' : '';
 
   return (
     <ShelvesLayout title="Shelf problems" icon={TriangleAlert} needsLocation={false}
-      subtitle="When a count or a sale did not match what a shelf should hold, it shows here. Check the shelf, fix it (usually with Move), then mark it fixed.">
+      subtitle="When a count or a sale did not match what a shelf should hold, it shows here. Check the shelf, fix it, then mark it fixed.">
       <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <div role="tablist" className="sh-row" style={{ gap: 6 }}>
           {FILTERS.map(f => (
@@ -40,11 +67,19 @@ export default function ShelfIssues() {
             </button>
           ))}
         </div>
-        <label className="sh-row sh-muted" style={{ gap: 8, cursor: 'pointer' }}>
-          <input type="checkbox" aria-label="Every location" checked={everywhere} onChange={(e) => { setEverywhere(e.target.checked); setPage(1); }} />
+        <span className="sh-row sh-muted" style={{ gap: 10 }}>
           Every location
-        </label>
+          <Switch on={everywhere} onChange={(v) => { setEverywhere(v); setPage(1); }} label="Every location" />
+        </span>
       </div>
+
+      {status === 'OPEN' && rows.length > 0 && (
+        <div className="spb-sum" aria-label="Summary">
+          <div><b>{groups.length}</b><span>{groups.length === 1 ? 'shelf' : 'shelves'} to check{onThisPage}</span></div>
+          {missing > 0 && <div><b className="miss">{missing}</b><span>{missing === 1 ? 'piece' : 'pieces'} missing{onThisPage}</span></div>}
+          {extra > 0 && <div><b className="more">{extra}</b><span>{extra === 1 ? 'piece' : 'pieces'} more than recorded{onThisPage}</span></div>}
+        </div>
+      )}
 
       {issues.isLoading ? (
         <div className="sh-card sh-muted"><Loader2 size={16} className="animate-spin" /> Loading…</div>
@@ -55,13 +90,13 @@ export default function ShelfIssues() {
             text={status === 'OPEN' ? 'The shelves and the stock agree.' : 'Resolved issues will be listed here.'} />
         </div>
       ) : (
-        <div style={{ display: 'grid', gap: 10 }}>
-          {rows.map(issue => <IssueCard key={issue.id} issue={issue} canResolve={can('shelf:manage')} canMove={can('shelf:putaway')} />)}
-          {(issues.data?.pages ?? 1) > 1 && (
+        <div style={{ display: 'grid', gap: 12 }}>
+          {groups.map(g => <ShelfGroup key={g.key} group={g} everywhere={everywhere} canResolve={can('shelf:manage')} canMove={can('shelf:putaway')} />)}
+          {pages > 1 && (
             <div className="sh-row" style={{ justifyContent: 'space-between' }}>
               <button className="btn-secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</button>
-              <span className="sh-muted">Page {page} of {issues.data.pages}</span>
-              <button className="btn-secondary" disabled={page >= issues.data.pages} onClick={() => setPage(p => p + 1)}>Next</button>
+              <span className="sh-muted">Page {page} of {pages}</span>
+              <button className="btn-secondary" disabled={page >= pages} onClick={() => setPage(p => p + 1)}>Next</button>
             </div>
           )}
         </div>
@@ -70,46 +105,77 @@ export default function ShelfIssues() {
   );
 }
 
-function IssueCard({ issue, canResolve, canMove }) {
+const SHOW_FIRST = 4;
+
+function ShelfGroup({ group, everywhere, canResolve, canMove }) {
+  const [all, setAll] = useState(false);
+  const openOnes = group.items.filter(i => i.status !== 'RESOLVED');
+  const shown = all ? group.items : group.items.slice(0, SHOW_FIRST);
+  const firstVariant = openOnes[0]?.item?.variantId;
+  return (
+    <section className="spb-grp" aria-label={group.address ? `Shelf ${group.address}` : 'Not on a shelf'}>
+      <header className="spb-grp-h">
+        <span className="spb-code">{group.address ?? 'Not on a shelf'}</span>
+        <span className="sh-muted spb-meta">
+          {group.items.length} {group.items.length === 1 ? 'problem' : 'problems'} · {everywhere && group.location?.name ? `${group.location.name} · ` : ''}latest {when(group.latest)}
+        </span>
+        {group.spot && openOnes.length > 0 && (
+          <span className="spb-acts">
+            {canMove && <Link className="btn-secondary spb-btn" to={`/shelves/count?spot=${group.spot.id}`}>Count this shelf</Link>}
+            {canMove && <Link className="btn-secondary spb-btn" to={`/shelves/move?spot=${group.spot.id}${firstVariant ? `&variant=${firstVariant}` : ''}`}>Open the shelf</Link>}
+          </span>
+        )}
+      </header>
+      {shown.map(issue => <IssueLine key={issue.id} issue={issue} canResolve={canResolve} canMove={canMove} />)}
+      {group.items.length > SHOW_FIRST && (
+        <button type="button" className="spb-more" onClick={() => setAll(v => !v)}>
+          {all ? 'Show fewer' : `Show ${group.items.length - SHOW_FIRST} more on this shelf`}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function IssueLine({ issue, canResolve, canMove }) {
   const resolve = useResolveIssue();
   const [open, setOpen] = useState(false);
+  const [marking, setMarking] = useState(false);
   const [note, setNote] = useState('');
   const resolved = issue.status === 'RESOLVED';
+  const k = SHORT[issue.kind] ?? { word: ISSUE_KINDS[issue.kind] ?? issue.kind, tone: 'info', sign: '' };
+  const detail = [issue.item.colorName, issue.item.size, issue.item.sku].filter(Boolean).join(' · ');
   return (
-    <article className="sh-card" style={{ display: 'grid', gap: 10, borderLeft: `4px solid ${resolved ? 'var(--accent-success)' : 'var(--accent-warning)'}` }}>
-      <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        <div style={{ display: 'grid', gap: 4, minWidth: 0 }}>
-          <span className="sh-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            <span className={`sh-tag ${resolved ? 'floor' : 'back'}`}>{resolved ? 'Fixed' : ISSUE_KINDS[issue.kind] ?? issue.kind}</span>
-            <span className="sh-muted">{issue.location?.name} · {when(issue.createdAt)}</span>
-          </span>
-          <strong>{issue.item.title} <span className="sh-muted" style={{ fontWeight: 400 }}>{[issue.item.colorName, issue.item.size, issue.item.sku].filter(Boolean).join(' · ')}</span></strong>
-        </div>
-        <span className="sh-row" style={{ gap: 8 }}>
-          {issue.address && <SpotChip address={issue.address} showTag={false} />}
-          <span className="sh-big-qty" style={{ fontSize: 18 }}>{pieces(issue.quantity, issue.item?.soldBy)}</span>
-        </span>
-      </div>
-      <p style={{ margin: 0, lineHeight: 1.5 }}>{issue.message}</p>
-      {issue.spot && issue.spot.address !== issue.address && <span className="sh-muted">That shelf is now {issue.spot.address}.</span>}
-
-      {resolved ? (
-        <div className="sh-muted">Fixed {issue.resolvedAt ? when(issue.resolvedAt) : ''}{issue.resolutionNote ? ` — “${issue.resolutionNote}”` : ''}</div>
-      ) : (
-        <div className="sh-row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          {issue.spot && canMove && <Link to={`/shelves/move?spot=${issue.spot.id}&variant=${issue.item.variantId}`} className="btn-secondary" style={{ textDecoration: 'none', padding: '6px 12px' }}>Open the shelf to move them</Link>}
-          {canResolve && !open && <button type="button" className="btn-secondary" style={{ padding: '6px 12px' }} onClick={() => setOpen(true)}>Mark fixed</button>}
-          {canResolve && open && (
-            <form style={{ display: 'flex', gap: 8, flex: 1, minWidth: 260, flexWrap: 'wrap' }}
-              onSubmit={(e) => { e.preventDefault(); resolve.mutate({ issueId: issue.id, note }); }}>
-              <input className="input-field" autoFocus value={note} maxLength={500} onChange={(e) => setNote(e.target.value)}
-                placeholder="What you found or did (optional)" style={{ flex: 1, minWidth: 180 }} aria-label="What you found or did" />
-              <button type="submit" className="btn-primary" disabled={resolve.isPending}>{resolve.isPending ? 'Saving…' : 'Save as fixed'}</button>
-              <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>Cancel</button>
-            </form>
+    <div className={`spb-line${open ? ' open' : ''}`}>
+      <button type="button" className="spb-line-main" aria-expanded={open} onClick={() => setOpen(v => !v)}>
+        <span className={`spb-kind ${resolved ? 'done' : k.tone}`}>{resolved ? 'Fixed' : k.word}</span>
+        <span className="spb-item"><b>{issue.item.title}</b><span>{detail}</span></span>
+        <span className={`spb-qty ${resolved ? '' : k.tone}`}>{k.sign}{pieces(issue.quantity, issue.item?.soldBy)}</span>
+        {open ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+      </button>
+      {open && (
+        <div className="spb-detail">
+          <p>{issue.message}</p>
+          <span className="sh-muted">{issue.location?.name} · {when(issue.createdAt)}</span>
+          {issue.spot && issue.spot.address !== issue.address && <span className="sh-muted">That shelf is now {issue.spot.address}.</span>}
+          {resolved ? (
+            <span className="sh-muted">Fixed {issue.resolvedAt ? when(issue.resolvedAt) : ''}{issue.resolutionNote ? ` — “${issue.resolutionNote}”` : ''}</span>
+          ) : (
+            <div className="sh-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              {issue.spot && canMove && <Link to={`/shelves/move?spot=${issue.spot.id}&variant=${issue.item.variantId}`} className="btn-secondary spb-btn">Move them</Link>}
+              {canResolve && !marking && <button type="button" className="btn-secondary spb-btn" onClick={() => setMarking(true)}>Mark fixed</button>}
+              {canResolve && marking && (
+                <form style={{ display: 'flex', gap: 8, flex: 1, minWidth: 260, flexWrap: 'wrap' }}
+                  onSubmit={(e) => { e.preventDefault(); resolve.mutate({ issueId: issue.id, note }); }}>
+                  <input className="input-field" autoFocus value={note} maxLength={500} onChange={(e) => setNote(e.target.value)}
+                    placeholder="What you found or did (optional)" style={{ flex: 1, minWidth: 180 }} aria-label="What you found or did" />
+                  <button type="submit" className="btn-primary" disabled={resolve.isPending}>{resolve.isPending ? 'Saving…' : 'Save as fixed'}</button>
+                  <button type="button" className="btn-secondary" onClick={() => setMarking(false)}>Cancel</button>
+                </form>
+              )}
+            </div>
           )}
         </div>
       )}
-    </article>
+    </div>
   );
 }

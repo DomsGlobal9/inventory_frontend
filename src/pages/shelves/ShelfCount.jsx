@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { qtyShown, isMeasured, fromBase, toBase } from '../../lib/units';
 import { useUnsavedWork } from '../../contexts/UnsavedWorkContext';
@@ -22,6 +23,16 @@ export default function ShelfCount() {
   const [shelf, setShelf] = useState(null); // resolveSpot result
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  // Opened from Shelf problems' "Count this shelf" (?spot=<id>, 22 Dec 2026): straight to that shelf's count.
+  const [params, setParams] = useSearchParams();
+  const askedSpot = params.get('spot');
+  useEffect(() => {
+    if (!askedSpot || shelf) return;
+    let gone = false;
+    api.get(`/shelves/spots/${askedSpot}`).then(r => { if (!gone && r.data?.spot?.holdsStock) setShelf(r.data); }).catch(() => undefined)
+      .finally(() => { const next = new URLSearchParams(params); next.delete('spot'); setParams(next, { replace: true }); });
+    return () => { gone = true; };
+  }, [askedSpot]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!can('shelf:putaway')) {
     return <ShelvesLayout title="Count a shelf" icon={ClipboardCheck}><div className="sh-card"><EmptyState icon={ClipboardCheck} title="You cannot count shelves" text="Ask whoever manages your team for the shelf work permission (put away, pick, move and count)." /></div></ShelvesLayout>;

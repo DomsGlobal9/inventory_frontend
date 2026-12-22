@@ -46,6 +46,9 @@ export default function CustomerDetail() {
   // saree; sending back every piece of the dispatch was the only choice there used to be.
   const [returnQty, setReturnQty] = useState({});
   const [editing, setEditing] = useState(false);
+  // The latest bills first, 20 at a time (22 Dec 2026): a regular customer's 200 bills made this page metres long.
+  const [ordersShown, setOrdersShown] = useState(20);
+  const [dispatchesShown, setDispatchesShown] = useState(20);
   const phoneScreen = useMediaQuery(COUNTER_PHONE_QUERY);
   // A store that bills at the POS does not start a sale from here either.
 
@@ -268,7 +271,7 @@ export default function CustomerDetail() {
                     </tr>
                   </thead>
                   <tbody>
-                    {customer.salesOrders.map(order => (
+                    {customer.salesOrders.slice(0, ordersShown).map(order => (
                       <tr
                         key={order.id}
                         style={{ borderBottom: '1px solid var(--border-light)' }}
@@ -292,7 +295,13 @@ export default function CustomerDetail() {
                       </tr>
                     ))}
                   </tbody>
-                 </table></div>
+                 </table>
+                 {customer.salesOrders.length > ordersShown && (
+                   <button type="button" className="btn-secondary" style={{ margin: '12px 24px 16px' }} onClick={() => setOrdersShown(n => n + 20)}>
+                     Show {Math.min(20, customer.salesOrders.length - ordersShown)} more ({customer.salesOrders.length - ordersShown} not shown)
+                   </button>
+                 )}
+                 </div>
               ) : (
                 <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-secondary)' }}>
                   No sales orders found for this customer.
@@ -326,7 +335,7 @@ export default function CustomerDetail() {
                       </tr>
                     </thead>
                     <tbody>
-                      {allDispatches.map(dispatch => (
+                      {allDispatches.slice(0, dispatchesShown).map(dispatch => (
                         <tr key={dispatch.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                           <td style={{ padding: '16px 24px', fontWeight: '500' }}>{dispatch.dispatchNumber}</td>
                           <td data-label="ORDER #" style={{ padding: '16px 24px' }}>{dispatch.orderNumber}</td>
@@ -366,7 +375,13 @@ export default function CustomerDetail() {
                         </tr>
                       ))}
                     </tbody>
-                  </table></div>
+                  </table>
+                  {allDispatches.length > dispatchesShown && (
+                    <button type="button" className="btn-secondary" style={{ margin: '12px 24px 16px' }} onClick={() => setDispatchesShown(n => n + 20)}>
+                      Show {Math.min(20, allDispatches.length - dispatchesShown)} more ({allDispatches.length - dispatchesShown} not shown)
+                    </button>
+                  )}
+                  </div>
                 );
               })()
             )}

@@ -35,6 +35,8 @@ export default function PickList() {
   const locationId = (oneOrder && params.get('loc')) || currentLocation?.id;
   const orders = usePickOrders(locationId);
   const [selected, setSelected] = useState([]);
+  // 30 at a time (22 Dec 2026): every waiting order at once made a list metres long. Ticked ones always stay in view.
+  const [shown, setShown] = useState(30);
   const [started, setStarted] = useState(oneOrder ? [oneOrder] : null);
   const backToOrder = () => navigate(`/orders/${oneOrder}`);
 
@@ -67,7 +69,7 @@ export default function PickList() {
             : list.length === 0 ? <EmptyState icon={CheckCircle2} title="Nothing waiting to go out" text="Confirmed orders from this store that still have pieces to send show up here." />
             : (
               <div style={{ display: 'grid', gap: 4 }}>
-                {list.map(o => (
+                {list.filter((o, i) => i < shown || selected.includes(o.id)).map(o => (
                   <button key={o.id} type="button" className={`sh-list-btn${selected.includes(o.id) ? ' selected' : ''}`} onClick={() => toggle(o.id)} aria-pressed={selected.includes(o.id)}>
                     {selected.includes(o.id) ? <CheckCircle2 size={20} color="var(--accent-success)" /> : <Circle size={20} />}
                     <span style={{ flex: 1, minWidth: 0 }}>
@@ -80,6 +82,11 @@ export default function PickList() {
                     </span>
                   </button>
                 ))}
+                {list.length > shown && (
+                  <button type="button" className="btn-secondary" style={{ justifySelf: 'start', marginTop: 8 }} onClick={() => setShown(n => n + 30)}>
+                    Show {Math.min(30, list.length - shown)} more ({list.length - shown} not shown)
+                  </button>
+                )}
               </div>
             )}
         </section>

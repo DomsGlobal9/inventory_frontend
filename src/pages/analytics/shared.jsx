@@ -225,6 +225,7 @@ export const AN_CSS = `
 .an-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
 .an-table td { padding: 11px 10px; border-bottom: 1px solid var(--border-light); color: var(--text-primary); vertical-align: middle; }
 .an-table tr:last-child td { border-bottom: 0; }
+.an-table td:first-child { min-width: 170px; }
 .an-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .an-table tr.mine td:first-child { box-shadow: inset 3px 0 0 var(--ov-till); }
 .an-table tr.go { cursor: pointer; } .an-table tr.go:hover td { background: var(--bg-hover, rgba(0,0,0,.03)); }
@@ -242,14 +243,15 @@ export const AN_CSS = `
 .an-dates .df-field { width: auto; min-width: 150px; }
 .an-err { color: var(--accent-danger); font-size: 12.5px; }
 .an-note { margin: 0; font-size: 12px; color: var(--text-muted); }
-.an-rows { display: grid; }
-.an-row { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
+.an-rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+.an-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
 .an-row:first-child { padding-top: 2px; } .an-row:last-child { border-bottom: 0; padding-bottom: 2px; }
 .an-row.mine { box-shadow: inset 3px 0 0 var(--ov-till); padding-left: 12px; }
 .an-row-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.an-row-top > .an-row-name { flex: 1 1 0; min-width: 0; }
 .an-row-name { font-weight: 700; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; text-decoration: none; display: inline-block; padding: 4px 0; }
 a.an-row-name:hover { color: var(--brand-ink); }
-.an-row-fig { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-primary); }
+.an-row-fig { flex: 0 1 auto; overflow-wrap: break-word; max-width: 48%; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .an-row-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--text-muted); }
 .an-row-meta > span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .an-row .btn-secondary { width: 100%; min-height: 42px; margin-top: 4px; justify-content: center; }

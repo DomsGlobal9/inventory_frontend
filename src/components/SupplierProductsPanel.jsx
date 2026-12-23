@@ -286,7 +286,7 @@ export default function SupplierProductsPanel({ supplierId, supplierName, suppli
                           <div style={{ fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px' }}>
                             {variant.product?.title || 'Unknown product'}
                             {link.isPreferred && (
-                              <span style={{
+                              <span className="state-word" style={{
                                 fontSize: '10px',
                                 fontWeight: 700,
                                 letterSpacing: '0.04em',

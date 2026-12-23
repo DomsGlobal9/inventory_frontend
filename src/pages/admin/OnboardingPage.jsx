@@ -7,23 +7,11 @@ import { firstMissingField, missingFieldMessage } from '../../lib/formGuard';
 import Select from '../../components/common/Select';
 import { useOnboardClient } from '../../hooks/admin/useAdminConsole';
 import { ConsolePage, CopyButton, Tag } from '../../components/admin/ConsoleKit';
+import { APPS, SELLS, labels } from '../../lib/apps';
 
 const EMPTY = { companyName: '', adminName: '', adminEmail: '', ownerPhone: '', shopPhone: '', address: '', city: '', stateCode: '', pin: '', storeName: '', gstin: '', sells: '', modules: ['inventory'] };
 const STEPS = ['Shop', 'Owner', 'Apps', 'Check'];
 // One-switch onboarding (26 Nov 2026): the apps the client bought. Each connects to the others by itself.
-const APPS = [
-  { value: 'inventory', label: 'Inventory', hint: 'Products, stock, orders, online shop' },
-  { value: 'pos', label: 'POS', hint: 'Billing at the counter' },
-  { value: 'crm', label: 'CRM', hint: 'Customers, follow-ups, offers' },
-  { value: 'logistics', label: 'Logistics', hint: 'Couriers for online orders. Needs Inventory.' }
-];
-// What the shop sells: ScaleEzy's choice, required here for a client with Inventory (27 Nov 2026); the owner cannot change it.
-const SELLS = [
-  { value: 'READY_MADE', label: 'Ready-made only', hint: 'Sarees, blouses, kurtis by the piece' },
-  { value: 'FABRICS', label: 'Fabrics only', hint: 'Cloth by the metre, buttons by the packet' },
-  { value: 'BOTH', label: 'Both', hint: 'Garments and fabric side by side' }
-];
-const labels = (list, values) => list.filter(o => values.includes(o.value)).map(o => o.label).join(', ');
 const GUIDE = <><p>Makes a new shop and its owner's login in one go. Every app you choose is connected to the others by itself, and the owner gets an email with the login.</p><p>Shops still adding their first products are under <b>Clients, Setting up</b>.</p></>;
 
 function Field({ label, hint, wide, children }) {

@@ -102,11 +102,11 @@ function TodayCounts({ locationId, onOpen }) {
   const pct = Math.round((inCycle / total) * 100);
   const left = Math.max(0, perDay - countedToday.length);
   return (
-    <section className="sh-card" style={{ display: 'grid', gap: 12 }} aria-label="Today's counts">
+    <section className="sh-card" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 12 }} aria-label="Today's counts">
       <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div style={{ minWidth: 0 }}>
           <h2 className="sh-section-title" style={{ margin: 0 }}>Today's counts</h2>
-          <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>
+          <div style={{ fontSize: 18, fontWeight: 700, minWidth: 0, marginTop: 4 }}>
             {countedToday.length} {countedToday.length === 1 ? 'shelf' : 'shelves'} counted today
             {left > 0 ? <span className="sh-muted" style={{ fontWeight: 500, fontSize: 14 }}> · {left} more to stay on track</span> : <span style={{ color: 'var(--accent-success)', fontWeight: 600, fontSize: 14 }}> · on track</span>}
           </div>
@@ -129,8 +129,8 @@ function TodayCounts({ locationId, onOpen }) {
           <span className="sh-muted">Count next:</span>
           {due.slice(0, Math.max(3, left)).map(s => (
             <button key={s.id} type="button" className="btn-secondary" onClick={() => onOpen(s.id)} title={s.lastCountedAt ? `Last counted ${new Date(s.lastCountedAt).toLocaleDateString()}` : 'Never counted'}
-              style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <span className="sh-addr">{s.address}</span>{!s.lastCountedAt && <span className="sh-tag muted">new</span>}
+              style={{ display: 'flex', gap: 6, alignItems: 'center', maxWidth: '100%', minWidth: 0 }}>
+              <span className="sh-addr" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.address}</span>{!s.lastCountedAt && <span className="sh-tag muted">new</span>}
             </button>
           ))}
         </div>

@@ -32,7 +32,7 @@ const shadesFor = (c) => shadesOf(c).filter(s => s.hex !== String(c.value || '')
 function Swatch({ name, value, on, onTap }) {
   return (
     <button type="button" className={`ms-sw${on ? ' on' : ''}${isPale(value) ? ' pale' : ''}`} aria-pressed={on} onClick={onTap}>
-      <i style={{ background: value }} aria-hidden="true">{on && <Check size={20} strokeWidth={3} />}</i>{name}
+      <i style={{ background: value }} aria-hidden="true">{on && <Check size={20} strokeWidth={3} />}</i><span title={name}>{name}</span>
     </button>
   );
 }

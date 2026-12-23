@@ -43,7 +43,7 @@ export default function ShopifyOrderInbox() {
 
   return (
     <section style={sectionStyle}>
-      <button type="button" onClick={() => setExpanded(!open)} aria-expanded={open} style={headerButton}>
+      <button type="button" onClick={() => setExpanded(!open)} aria-expanded={open} className="fold-head" style={headerButton}>
         <Inbox size={16} />
         <span style={{ fontWeight: 600 }}>Waiting orders</span>
         {waiting > 0 ? (

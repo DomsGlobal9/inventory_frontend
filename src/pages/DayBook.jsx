@@ -232,7 +232,7 @@ export default function DayBook() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
           <div role="group" aria-label="One day or several" style={{ display: 'inline-flex', border: '1px solid var(--border-light)', borderRadius: '8px', overflow: 'hidden' }}>
             {[['day', 'One day'], ['range', 'From - to']].map(([key, text]) => (
               <button key={key} type="button" aria-pressed={mode === key}
@@ -274,11 +274,11 @@ export default function DayBook() {
               <button className="btn-secondary" style={{ fontSize: '13px' }} onClick={() => showRange(`${todayKey.slice(0, 8)}01`, todayKey)}>This month</button>
             </>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <MapPin size={15} color="var(--text-muted)" />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, maxWidth: '100%' }}>
+            <MapPin size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
             <Select className="input-field" aria-label="Store" value={locationId}
               onChange={(e) => setLocationId(e.target.value)}
-              style={{ padding: '8px 10px', fontSize: '13px' }}>
+              style={{ padding: '8px 10px', fontSize: '13px', minWidth: 0, maxWidth: 320 }}>
               <option value="">All locations</option>
               {/* Name and code, as every other location box in the app shows it (TopNav,
                   Transfers, bulk update). Name alone made two branches a shop had called the

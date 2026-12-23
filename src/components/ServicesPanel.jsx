@@ -199,7 +199,7 @@ export default function ServicesPanel() {
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '2px' }}>
                       <strong style={{ fontSize: '15px' }}>{svc.name}</strong>
-                      <span style={{
+                      <span className="state-word" style={{
                         fontSize: '11px', fontWeight: 700, letterSpacing: '.04em',
                         color: svc.active ? 'var(--accent-success,#22c55e)' : 'var(--text-muted)'
                       }}>

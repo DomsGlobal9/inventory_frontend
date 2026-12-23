@@ -46,7 +46,7 @@ export default function Transfers() {
         </div>
       ) : (
         <div className="table-container">
-          <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <table className="phone-cards" style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>{['When', 'From', 'To', 'Pieces', 'By', 'Note'].map(h => <th key={h} style={{ padding: '12px 16px', fontWeight: 500, color: 'var(--text-secondary)', textAlign: h === 'Pieces' ? 'right' : 'left' }}>{h}</th>)}</tr>
             </thead>
@@ -56,12 +56,12 @@ export default function Transfers() {
                   <tr className="table-row-hover" style={{ cursor: 'pointer', borderTop: '1px solid var(--border-light)' }} tabIndex={0}
                     aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(open === m.id ? null : m.id); } }}>
-                    <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>{when(m.at)}</td>
-                    <td style={{ padding: '12px 16px' }}>{m.from ?? '—'}</td>
-                    <td style={{ padding: '12px 16px' }}>{m.to ?? '—'}</td>
-                    <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 500 }}>{m.pieces} in {m.items.length} {m.items.length === 1 ? 'item' : 'items'}</td>
-                    <td style={{ padding: '12px 16px' }}>{m.by ?? '—'}</td>
-                    <td style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>{m.note ?? ''}</td>
+                    <td style={{ padding: '12px 16px', whiteSpace: 'nowrap', fontWeight: 600 }}>{when(m.at)}</td>
+                    <td data-label="From" style={{ padding: '12px 16px' }}>{m.from ?? '—'}</td>
+                    <td data-label="To" style={{ padding: '12px 16px' }}>{m.to ?? '—'}</td>
+                    <td data-label="Pieces" style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 500 }}>{m.pieces} in {m.items.length} {m.items.length === 1 ? 'item' : 'items'}</td>
+                    <td data-label="By" style={{ padding: '12px 16px' }}>{m.by ?? '—'}</td>
+                    <td data-label={m.note ? 'Note' : undefined} style={{ padding: '12px 16px', color: 'var(--text-secondary)' }}>{m.note ?? ''}</td>
                   </tr>
                   {open === m.id && (
                     <tr><td colSpan={6} style={{ padding: '0 16px 14px 32px' }}>

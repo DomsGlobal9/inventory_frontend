@@ -903,7 +903,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
             {/* The app's table box (pinned first column and phone padding) and a floor on the width: on a phone
                 this table squeezed itself to the screen and the item name went down it a word at a time. */}
             <div className="table-container" style={{ overflowX: 'auto', border: 'none', borderRadius: 0, background: 'transparent' }}>
-              <table style={{ width: '100%', minWidth: '560px', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <table className="phone-cards cards-left" style={{ width: '100%', minWidth: '560px', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr>
                     <th style={{ paddingBottom: '12px', fontWeight: '500', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-light)' }}>Item</th>
@@ -926,7 +926,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                           ? <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>New item · sells for ₹{Number(item.newItem.sellingPrice).toLocaleString('en-IN')} · made a product when you save</div>
                           : <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>{item.sku}</div>}
                       </td>
-                      <td style={{ padding: '16px 0', textAlign: 'right' }}>
+                      <td data-label="You pay" style={{ padding: '16px 0', textAlign: 'right' }}>
                         {(isNew || editingDraft) ? (
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px' }}>
@@ -967,7 +967,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                           </div>
                         )}
                       </td>
-                      <td style={{ padding: '16px 0', textAlign: 'right' }}>
+                      <td data-label="Ordered" style={{ padding: '16px 0', textAlign: 'right' }}>
                         {(isNew || editingDraft) ? (
                           <input
                             type="text"
@@ -987,16 +987,16 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                           <span style={{ fontWeight: '500', color: 'var(--text-primary)' }}>{item.orderedQty}</span>
                         )}
                       </td>
-                      <td style={{ padding: '16px 0', textAlign: 'right', fontWeight: '500', color: 'var(--text-primary)' }}>
+                      <td data-label="Total" style={{ padding: '16px 0', textAlign: 'right', fontWeight: '500', color: 'var(--text-primary)' }}>
                         {rupees((Number(item.orderedQty) || 0) * (Number(item.unitPrice) || 0))}
                       </td>
                       {!isNew && (
-                        <td style={{ padding: '16px 0', textAlign: 'right', color: 'var(--text-secondary)' }}>
+                        <td data-label="Received" style={{ padding: '16px 0', textAlign: 'right', color: 'var(--text-secondary)' }}>
                           {item.receivedQty}
                         </td>
                       )}
                       {isReceivable && (
-                        <td style={{ padding: '16px 0', textAlign: 'right' }}>
+                        <td data-label="Receive now" style={{ padding: '16px 0', textAlign: 'right' }}>
                           {item.receivedQty < item.orderedQty ? (
                             <input
                               aria-label={`How many ${item.sku ?? item.variant?.sku ?? 'of this item'} arrived now`}

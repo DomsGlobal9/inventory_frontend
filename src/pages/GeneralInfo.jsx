@@ -215,7 +215,7 @@ export default function GeneralInfo() {
                   key={type}
                   onClick={() => updateProductData('productType', type)}
                   style={{ 
-                    flex: 1, 
+                    flex: 1, minWidth: 0, 
                     padding: '8px', 
                     background: productData.productType === type ? 'var(--text-primary)' : 'transparent', 
                     color: productData.productType === type ? 'var(--bg-dark)' : 'var(--text-secondary)', 

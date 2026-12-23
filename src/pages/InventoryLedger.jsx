@@ -132,7 +132,7 @@ export default function InventoryLedger() {
                   <span style={{ fontWeight: 700, whiteSpace: 'nowrap', color: tx.quantity > 0 ? 'var(--accent-success)' : tx.quantity < 0 ? 'var(--accent-danger)' : 'inherit' }}>{qtyShown(tx.quantity, tx.variant?.product?.soldBy, { signed: true })}</span>
                 </div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', overflowWrap: 'anywhere' }}>{tx.variant?.sku} · {tx.location?.name ?? '-'}</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '4px 12px', alignItems: 'center', flexWrap: 'wrap' }}>
                   <span>{getTypeBadge(tx.type)} {getReasonBadge(tx.reason)}</span>
                   {tx.ref && <RefCell tx={tx} />}
                 </div>
@@ -148,10 +148,10 @@ export default function InventoryLedger() {
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Store</th>
-                <th>Product & SKU</th>
+                <th style={{ minWidth: 120 }}>Store</th>
+                <th style={{ minWidth: 190 }}>Product & SKU</th>
                 <th>Type</th>
-                <th>Reason</th>
+                <th style={{ minWidth: 210 }}>Reason</th>
                 <th style={{ textAlign: 'right' }}>Qty Change</th>
                 <th style={{ textAlign: 'right' }}>Balance After</th>
                 <th>Reference</th>

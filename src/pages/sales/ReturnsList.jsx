@@ -88,7 +88,7 @@ export default function ReturnsList() {
                 <th style={th}>CUSTOMER</th>
                 <th style={th}>DATE</th>
                 <th style={th}>STATUS</th>
-                <th style={th}>REASON</th>
+                <th style={{ ...th, minWidth: 180 }}>REASON</th>
               </tr>
             </thead>
             <tbody>

@@ -18,7 +18,7 @@ export default function BoutiquePanel() {
   if (!data.linked) return <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>This shop does not use the ScaleEzy Boutique.</div>;
   const row = { display: 'grid', gridTemplateColumns: '180px minmax(0, 1fr)', gap: 12, padding: '12px 0', borderTop: '1px solid var(--border-light)', fontSize: 13.5 };
   return (
-    <div style={{ display: 'grid', maxWidth: 760 }}>
+    <div style={{ display: 'grid' }}>
       <h2 style={{ margin: '0 0 6px', fontSize: 18 }}>Boutique</h2>
       <p style={{ margin: '0 0 12px', color: 'var(--text-muted)', fontSize: 13 }}>
         Your ScaleEzy Boutique shares one stock with this shop and your online store.

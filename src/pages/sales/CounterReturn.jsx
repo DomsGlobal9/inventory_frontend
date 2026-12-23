@@ -170,7 +170,7 @@ export default function CounterReturn() {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 16, paddingTop: 16, paddingBottom: 32, maxWidth: 900, margin: '0 auto', width: '100%' }}>
+    <div style={{ display: 'grid', gap: 16, paddingTop: 16, paddingBottom: 32, width: '100%', gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <button className="btn-icon" aria-label="Back" onClick={goBack}><ArrowLeft size={18} /></button>
         <div>

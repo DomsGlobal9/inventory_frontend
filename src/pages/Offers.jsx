@@ -308,7 +308,7 @@ export default function Offers() {
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-hover)' }}>
                   {['OFFER', 'WHAT IT DOES', 'WHEN', 'USED', 'STATUS', ''].map((h, i) => (
-                    <th key={h || i} style={{ padding: '14px 20px', fontWeight: 500, color: 'var(--text-secondary)', fontSize: '13px', textAlign: i === 3 ? 'right' : 'left' }}>{h}</th>
+                    <th key={h || i} style={{ padding: '14px 20px', fontWeight: 500, color: 'var(--text-secondary)', fontSize: '13px', textAlign: i === 3 ? 'right' : 'left', minWidth: i === 0 ? 180 : undefined }}>{h}</th>
                   ))}
                 </tr>
               </thead>

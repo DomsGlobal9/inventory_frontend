@@ -75,19 +75,19 @@ export default function CouriersPanel() {
           <p style={{ color: 'var(--text-muted)', fontSize: 14 }}>No couriers yet. Tap one above, or add one while dispatching an order.</p>
         ) : (
           <div className="table-container" style={{ border: '1px solid var(--border-light)', borderRadius: 12, overflow: 'auto hidden' }}>
-            <table style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse', fontSize: 14 }}>
+            <table className="phone-cards" style={{ width: '100%', minWidth: 560, borderCollapse: 'collapse', fontSize: 14 }}>
               <thead><tr style={{ background: 'var(--bg-input)' }}>{['Courier', 'Tracking page', ''].map(h => <th key={h} style={th}>{h}</th>)}</tr></thead>
               <tbody>
                 {couriers.map(c => editing?.id === c.id ? (
                   <tr key={c.id} style={{ borderTop: '1px solid var(--border-light)' }} data-courier={c.name}>
                     <td style={td}><input aria-label="Courier name" className="input-field" value={editing.name} maxLength={40} onChange={e => setEditing(x => ({ ...x, name: e.target.value }))} /></td>
-                    <td style={td}>
+                    <td className="span-all" style={td}>
                       <input aria-label="Tracking page" className="input-field" style={{ width: '100%' }} value={editing.trackingLink} maxLength={300} placeholder="https://" onChange={e => setEditing(x => ({ ...x, trackingLink: e.target.value }))} />
                       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, marginTop: 6 }}>
                         <input type="checkbox" checked={!editing.needsNumber} onChange={e => setEditing(x => ({ ...x, needsNumber: !e.target.checked }))} /> No tracking number
                       </label>
                     </td>
-                    <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
+                    <td className="span-all" style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
                       <button type="button" className="btn-secondary" onClick={() => setEditing(null)} style={{ marginRight: 6 }}>Cancel</button>
                       <button type="button" className="btn-primary" disabled={edit.isPending || !editing.name.trim()}
                         onClick={() => edit.mutate(editing, { onSuccess: () => setEditing(null) })}>Save</button>
@@ -102,11 +102,11 @@ export default function CouriersPanel() {
                         : <button type="button" onClick={() => edit.mutate({ id: c.id, isDefault: true })} className="ms-link" style={{ marginLeft: 0, fontSize: 12 }}>Make default</button>}
                       {!c.needsNumber && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>No tracking number</div>}
                     </td>
-                    <td style={{ ...td, color: 'var(--text-secondary)', wordBreak: 'break-all', fontSize: 13 }}>
+                    <td className="span-all" data-label="Tracking page" style={{ ...td, color: 'var(--text-secondary)', overflowWrap: 'anywhere', fontSize: 13 }}>
                       {c.trackingLink || <span style={{ color: 'var(--text-muted)' }}>None</span>}
                       {c.trackingLink && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{c.trackingLink.includes('{number}') ? 'Opens straight on the parcel' : 'Opens the page; the number is copied for pasting'}</div>}
                     </td>
-                    <td style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
+                    <td className="span-all" style={{ ...td, whiteSpace: 'nowrap', textAlign: 'right' }}>
                       <button type="button" aria-label={`Change ${c.name}`} className="btn-secondary" onClick={() => startEdit(c)} style={{ padding: '6px 8px', marginRight: 6 }}><Pencil size={14} /></button>
                       <button type="button" aria-label={`Remove ${c.name}`} className="btn-secondary" onClick={() => setRemoving(c)} style={{ padding: '6px 8px', color: 'var(--accent-danger)' }}><Trash2 size={14} /></button>
                     </td>

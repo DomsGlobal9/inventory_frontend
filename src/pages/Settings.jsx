@@ -257,7 +257,7 @@ export default function Settings() {
                 </div>
                 <div style={{ minWidth: 0 }}>
                 {/* Catalog Manager Instance */}
-                <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+                <div className="set-card">
                   <div style={{ marginBottom: '24px' }}>
                     <div className="page-title-row" style={{ marginBottom: '8px' }}>
                       <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>{activeCatalogInfo?.label}</h2>
@@ -277,7 +277,7 @@ export default function Settings() {
           {activeDomain === 'GENERAL' && <GeneralInfoPanel />}
 
           {activeDomain === 'LOCATIONS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
                <StockLocationsPage />
             </div>
           )}
@@ -287,13 +287,13 @@ export default function Settings() {
           {activeDomain === 'DAYBOOK' && <DayBook />}
 
           {activeDomain === 'STOREFRONT' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <StorefrontManager />
             </div>
           )}
 
           {activeDomain === 'WHATSAPP' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <div style={{ marginBottom: '20px' }}>
                 <div className="page-title-row" style={{ marginBottom: '8px' }}>
                   <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>WhatsApp</h2>
@@ -310,19 +310,19 @@ export default function Settings() {
           {activeDomain === 'ONLINE_SHOP' && <OnlineShopSettings />}
 
           {activeDomain === 'PAYMENTS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <ShopPayments />
             </div>
           )}
 
           {activeDomain === 'POS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <PosTills />
             </div>
           )}
 
           {activeDomain === 'COURIERS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <LogisticsSwitch />
               {/* On Logistics: box sizes for packing. Off (9 Dec): the shop's own couriers, used when it ships an order itself. */}
               {logistics.data?.on === true ? <BoxSizesPanel /> : logistics.isSuccess ? <CouriersPanel /> : null}
@@ -330,7 +330,7 @@ export default function Settings() {
           )}
 
           {activeDomain === 'FABRICS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <FabricsPanel />
             </div>
           )}
@@ -340,7 +340,7 @@ export default function Settings() {
           )}
 
           {activeDomain === 'BOUTIQUE' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <BoutiquePanel />
             </div>
           )}
@@ -350,13 +350,13 @@ export default function Settings() {
           {activeDomain === 'LOYALTY' && <LoyaltySettings />}
 
           {activeDomain === 'SERVICES' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <ServicesPanel />
             </div>
           )}
 
           {activeDomain === 'USERS' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <div style={{ marginBottom: '24px' }}>
                 <div className="page-title-row" style={{ marginBottom: '8px' }}>
                   <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>Team members</h2>
@@ -375,7 +375,7 @@ export default function Settings() {
           )}
 
           {activeDomain === 'ROLES' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               {canManageTeam ? (
                 <RoleManager />
               ) : (
@@ -388,7 +388,7 @@ export default function Settings() {
           )}
 
           {activeDomain === 'SUPPORT' && (
-            <div style={{ background: 'var(--bg-card)', borderRadius: '16px', border: '1px solid var(--border-light)', padding: '32px' }}>
+            <div className="set-card">
               <div style={{ marginBottom: '24px' }}>
                 <div className="page-title-row" style={{ marginBottom: '8px' }}>
                   <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>Help and support</h2>

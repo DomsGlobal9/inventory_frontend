@@ -54,7 +54,7 @@ function NewTicketForm({ onDone }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '560px' }} noValidate>
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }} noValidate>
       <div>
         <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Subject</label>
         <input type="text" className="input-field" value={subject} onChange={e => setSubject(e.target.value)} placeholder="Short summary of the issue" required />
@@ -142,7 +142,7 @@ function TicketDetail({ ticketId, onBack }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 280px)', minHeight: '400px', maxWidth: '720px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 280px)', minHeight: '400px' }}>
       {/* Header */}
       <div style={{ flexShrink: 0 }}>
         <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '13px', marginBottom: '16px', padding: 0 }}>
@@ -254,8 +254,8 @@ export default function SupportPanel() {
         </button>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <p style={{ color: 'var(--text-secondary)', margin: 0, maxWidth: '480px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px 24px', marginBottom: '20px' }}>
+        <p style={{ color: 'var(--text-secondary)', margin: 0, flex: '1 1 300px' }}>
           Raise an issue or question and hear back from Scaleezy support here.
           {seesAll ? ' Every ticket raised by your team is listed.' : ' Tickets you raised are listed.'}
         </p>

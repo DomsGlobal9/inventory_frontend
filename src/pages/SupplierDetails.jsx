@@ -177,7 +177,7 @@ export default function SupplierDetails() {
           flexWrap: 'wrap'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: '260px' }}>
+        <div className="sup-id" style={{ display: 'flex', alignItems: 'center', gap: '16px', minWidth: 'min(260px, 100%)', flex: '1 1 440px' }}>
           <button
             className="btn-icon"
             onClick={goBack}
@@ -213,14 +213,15 @@ export default function SupplierDetails() {
             {initials}
           </div>
 
-          <div>
+          <div className="sup-name" style={{ minWidth: 0 }}>
             <div className="page-title-row">
-              <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
+              <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0, minWidth: 0, overflowWrap: 'anywhere', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
                 {supplier.name}
               </h1>
 
               {/* Status Pill with subtle glow */}
               <span
+                className="state-word"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',

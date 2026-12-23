@@ -233,7 +233,7 @@ export const RL_CSS = `
 .rl-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .rl-chip { border: 1px solid var(--border-light); background: var(--bg-card); color: var(--text-primary); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
 .rl-chip.on { background: var(--brand-solid); color: var(--brand-on-solid); border-color: var(--brand-solid); }
-.rl-chip { display: inline-flex; align-items: center; gap: 4px; }
+.rl-chips .rl-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow-wrap: anywhere; white-space: normal; text-align: left; }
 /* Kinds from the shop's own Settings lists (7 Dec 2026). */
 .rl-seg { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 16px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-light); }
 .rl-seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: 9px; cursor: pointer; }

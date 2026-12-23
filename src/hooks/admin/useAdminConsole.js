@@ -230,7 +230,8 @@ export const useUpdateLead = () => {
   return useMutation({
     mutationFn: async ({ id, ...data }) => (await api.patch(`/admin/leads/${id}`, data)).data,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'leads'] });
+      // Waited for, so a saved note never flashes back to its old words while the list refreshes.
+      return queryClient.invalidateQueries({ queryKey: ['admin', 'leads'] });
     },
     onError: (error) => {
       toast.error(error?.message || 'Failed to update lead');

@@ -35,7 +35,7 @@ export default function ShopifyProductMatching({ open, onToggle }) {
 
   return (
     <section style={sectionStyle}>
-      <button type="button" onClick={onToggle} aria-expanded={open} style={headerButton}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="fold-head" style={headerButton}>
         <Package size={16} />
         <span style={{ fontWeight: 600 }}>Products</span>
         <span style={{ color: 'var(--text-secondary)', fontSize: '12.5px' }}>

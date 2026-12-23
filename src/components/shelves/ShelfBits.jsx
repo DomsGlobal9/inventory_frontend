@@ -15,12 +15,13 @@ import PageHelp from '../common/PageHelp';
  */
 
 export const SHELF_CSS = `
-  .sh-page { width: 100%; box-sizing: border-box; padding: clamp(12px, 3.5vw, 28px) 0; max-width: none; margin: 0 auto; display: grid; gap: 18px; align-content: start; }
+  .sh-page { width: 100%; box-sizing: border-box; padding: clamp(12px, 3.5vw, 28px) 0; max-width: none; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
   .sh-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
   .sh-head h1 { font-size: clamp(22px, 3vw, 28px); margin: 0; display: flex; align-items: center; gap: 10px; }
   .sh-head p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14px; }
   .sh-loc { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border-light); font-size: 13px; color: var(--text-secondary); }
-  .sh-loc strong { color: var(--text-primary); font-weight: 600; }
+  .sh-loc { max-width: 100%; min-width: 0; } .sh-loc svg { flex-shrink: 0; }
+  .sh-loc strong { color: var(--text-primary); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Every task is always in view: the tabs wrap onto a second row instead of scrolling sideways, where nobody
      found Put away, Pick or Count (owner 9 Dec). On a phone they become one "All shelf tasks" button + sheet. */
   .sh-tabs { display: flex; flex-wrap: wrap; gap: 2px 6px; border-bottom: 1px solid var(--border-light); }
@@ -172,9 +173,9 @@ export function ShelvesLayout({ title, subtitle, icon: Icon, actions, children, 
           </div>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <div className="sh-row" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <div className="sh-row" style={{ flexWrap: 'wrap', justifyContent: 'flex-end', minWidth: 0, maxWidth: '100%' }}>
           {currentLocation && (
-            <span className="sh-loc" title="Change the location in the top bar">
+            <span className="sh-loc" title={`${currentLocation.name}: change the location in the top bar`}>
               <MapPin size={14} /> <strong>{currentLocation.name}</strong>
             </span>
           )}

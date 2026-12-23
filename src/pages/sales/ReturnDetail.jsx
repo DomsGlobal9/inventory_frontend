@@ -209,8 +209,8 @@ export default function ReturnDetail() {
         <ArrowLeft size={16} /> Back
       </button>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-        <div>
+      <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '24px' }}>
+        <div style={{ minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '28px', margin: 0 }}>{ret.returnNumber}</h1>
             <StatusPill map={RETURN_STATUS} value={ret.status} size="large" />
@@ -251,7 +251,7 @@ export default function ReturnDetail() {
           confirmText="Turn down"
           confirmStyle="danger"
         />
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        <div className="act-row" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start', flexShrink: 0 }}>
           {/* The finished return, for the customer: straight to them from the shop's WhatsApp. */}
           {ret.status === 'COMPLETED' && (
             <WhatsAppSendButton
@@ -332,7 +332,7 @@ export default function ReturnDetail() {
             <h3 style={{ margin: 0, fontSize: '16px' }}>Returned Items</h3>
           </div>
           <div className="table-container" style={{ border: 'none', borderRadius: 0 }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table className="phone-cards" style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-light)', textAlign: 'left', backgroundColor: 'var(--bg-card)' }}>
                 <th style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontWeight: 500 }}>Product</th>
@@ -346,10 +346,10 @@ export default function ReturnDetail() {
                 <tr key={item.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                   <td style={{ padding: '16px 20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ width: '40px', height: '40px', backgroundColor: 'var(--border-light)', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <div style={{ width: '40px', height: '40px', flexShrink: 0, backgroundColor: 'var(--border-light)', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Box size={20} color="var(--text-secondary)" />
                       </div>
-                      <div>
+                      <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                         <div style={{ fontWeight: 500 }}>{item.dispatchItem?.salesOrderItem?.variant?.product?.title}</div>
                         <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                           SKU: {item.dispatchItem?.salesOrderItem?.variant?.sku}
@@ -357,9 +357,9 @@ export default function ReturnDetail() {
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding: '16px 20px', fontWeight: 500 }}>{item.quantity}</td>
-                  <td style={{ padding: '16px 20px' }}>{getDispositionBadge(item.disposition)}</td>
-                  <td style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 500 }}>
+                  <td data-label="Qty" style={{ padding: '16px 20px', fontWeight: 500 }}>{item.quantity}</td>
+                  <td data-label="Disposition" style={{ padding: '16px 20px' }}>{getDispositionBadge(item.disposition)}</td>
+                  <td data-label="Refund" style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 500 }}>
                     {formatINRExact(Number(item.refundAmount || 0))}
                   </td>
                 </tr>

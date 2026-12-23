@@ -292,7 +292,7 @@ export default function SalesOrders() {
                   </th>
                 )}
                 <th style={th}>ORDER NO</th>
-                <th style={th}>CUSTOMER</th>
+                <th style={{ ...th, minWidth: 170 }}>CUSTOMER</th>
                 <th style={th}>WHERE FROM</th>
                 <th style={{ ...th, textAlign: 'right' }}>TOTAL</th>
                 <th style={th}>STATUS</th>

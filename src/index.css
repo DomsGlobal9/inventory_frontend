@@ -2865,7 +2865,7 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 .lows-product { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 20px; border-radius: 12px; background: var(--bg-hover); flex-shrink: 0; }
 .lows-product b { font-size: 15px; font-weight: 600; color: var(--text-primary); } .lows-product small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-secondary); }
 .lows-product > button { min-height: 40px; }
-@media (max-width: 600px) { .lows-card { padding: 18px 16px; } .lows-picks button { flex: 1 1 64px; } .lows-picks form { flex: 1 1 100%; } .lows-picks form .input-field { flex: 1 1 0; min-width: 0; width: 0; } .lows-picks form button { flex: 0 0 auto; } }
+@media (max-width: 600px) { .lows-card { padding: 18px 16px; } .lows-picks button { flex: 1 1 64px; padding: 0 8px; } .lows-picks form { flex: 1 1 100%; } .lows-picks form .input-field { flex: 1 1 0; min-width: 0; width: 0; } .lows-picks form button { flex: 0 0 auto; } }
 
 /* ---------- Shipping (pages/shipping, components/logistics, 11 Dec 2026). A phone: cards, the next thing to do across the
    whole width. A computer: one line for each parcel, the wallet beside its book. ---------- */
@@ -3221,8 +3221,9 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .osx-switch, .osx-switch::after { transition: none; } }
 .osx-open:disabled { opacity: 1; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.55); }
 /* Settings kit (22 Dec 2026): Loyalty, Gift vouchers, Returns and Online shop share these. */
-.osx-intro { margin: -6px 0 16px; color: var(--text-secondary); font-size: 14px; max-width: 760px; }
-.osx-stack { display: flex; flex-direction: column; gap: 16px; max-width: 860px; }
+.osx-intro { margin: -6px 0 16px; color: var(--text-secondary); font-size: 14px; }
+/* Full width (owner, 23 Dec 2026: no half pages): the parts sit side by side where there is room. */
+.osx-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 16px; align-items: start; }
 .osx-sec { padding: 6px 24px 6px; }
 .osx-sec .osx-sec-h { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; margin: 16px 0 2px; color: var(--text-primary); }
 .osx-sec .osx-sec-d { font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 4px; line-height: 1.45; }
@@ -3284,3 +3285,61 @@ button.cf-dot:empty { min-width: 0; min-height: 0; }
 
 /* Rack map: racks side by side (22 Dec 2026). */
 .rm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: start; }
+
+/* ─── Long names and notes (23 Dec 2026, owner: "long text has no alignment") ───────────────────────────────────
+   A long shop, product or supplier name wraps in line or ends in "…"; it never pushes a page wider than the screen
+   or squeezes itself into a column two words wide. Checked by PLAN-help/robot/survey-app.mjs with LONG=1. */
+.ms-sw > span, .ms-sw-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+/* One long word with no spaces (an email, a web address, a code) breaks inside its own box. */
+main, [role='dialog'] { overflow-wrap: anywhere; }
+/* Table columns keep room for whole words; a button never splits its label. */
+main :is(th, td), [role='dialog'] :is(th, td), main :is(button, .btn-primary, .btn-secondary) { overflow-wrap: break-word; }
+table.phone-cards.cards-left tfoot { display: table-footer-group; }
+/* A tablet's tables: less empty space at the sides of a cell, more room for the words in it. */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .table-container :is(th, td) { padding-left: 10px !important; padding-right: 10px !important; }
+}
+@media (max-width: 768px) {
+  table.phone-cards.cards-left td[data-label] > div { align-items: flex-start !important; justify-content: flex-start !important; }
+  table.phone-cards.cards-left tfoot { display: block; }
+  table.phone-cards.cards-left tfoot tr { display: flex; justify-content: space-between; align-items: baseline; padding: 14px; }
+  table.phone-cards.cards-left tfoot td { padding: 0 !important; border: 0 !important; position: static !important; }
+  table.phone-cards.cards-left tfoot td:empty { display: none; }
+}
+@media (max-width: 640px) {
+  .act-row > * { flex: 1 1 140px; justify-content: center; }
+  .act-head { flex-wrap: wrap; }
+  .act-head > .btn-secondary { width: 100%; justify-content: center; }
+  /* The supplier's name gets the full width under its back arrow and monogram. */
+  .sup-id { flex-wrap: wrap; }
+  .sup-id > .sup-name { flex: 1 1 100%; }
+}
+/* Settings: one box on a computer. On a phone that outer box goes away, so a card inside it gets the full width
+   instead of a thin strip (owner, 23 Dec 2026). Lines of a paragraph also break evenly, with no lone last word. */
+.set-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 32px; min-width: 0; }
+@media (max-width: 768px) {
+  .set-card { background: none; border: 0; border-radius: 0; padding: 0; }
+  .set-inner { padding: 16px !important; }
+}
+main p, [role='dialog'] p { text-wrap: pretty; }
+@media (max-width: 768px) { table.phone-cards tbody > tr > td.span-all { grid-column: 1 / -1; } }
+/* Sign-up: what the shop needs. Two boxes a row; a last box on its own takes the whole row, so no gap is left beside it. */
+.su-pick { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.su-pick > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.su-pick-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.su-pick-3 > :last-child:nth-child(odd) { grid-column: auto; }
+@media (max-width: 480px) {
+  .su-pick { grid-template-columns: minmax(0, 1fr); }
+  .su-pick-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .su-pick-3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* The words beside the sign-in and sign-up card are centred only where the two stack; beside the card they start at the heading's edge. */
+@media (min-width: 900px) { .auth-say.auth-say p[class] { text-align: left; } }
+/* A supplier's name gets its own line until the screen is wide enough to share it, and a state word is never cut in two. */
+@media (max-width: 1100px) { .sup-id > .sup-name { flex: 1 1 260px; } }
+.state-word { white-space: nowrap; flex: none; }
+/* A fold's heading on a phone: its name and Show on one line, the short note under the name. */
+@media (max-width: 600px) {
+  .fold-head > span:not(:last-child):not(:nth-child(2)):not([style*='background']) { order: 3; flex: 1 1 100%; padding-left: 26px; }
+}
+.ov-hello.ov-hello p { text-align: left; }

@@ -304,7 +304,7 @@ export default function WhatsAppSettings() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: 760 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <section style={card} aria-labelledby="wa-link-title">
         <h3 id="wa-link-title" style={{ margin: '0 0 4px', fontSize: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <MessageCircle size={18} /> Your shop's WhatsApp

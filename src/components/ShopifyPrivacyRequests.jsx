@@ -62,7 +62,7 @@ export default function ShopifyPrivacyRequests() {
   return (
     <section style={sectionStyle}>
       {exportWarning}
-      <button type="button" onClick={() => setExpanded(!open)} aria-expanded={open} style={headerButton}>
+      <button type="button" onClick={() => setExpanded(!open)} aria-expanded={open} className="fold-head" style={headerButton}>
         <ShieldCheck size={16} />
         <span style={{ fontWeight: 600 }}>Privacy requests</span>
         {waiting > 0 ? (

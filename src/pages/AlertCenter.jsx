@@ -70,7 +70,7 @@ export default function AlertCenter() {
   return (
     <motion.div variants={container} initial="hidden" animate="show" style={{ display: 'flex', flexDirection: 'column', gap: '24px', height: '100%', minHeight: 0 }}>
       {/* Header */}
-      <motion.div variants={item} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+      <motion.div variants={item} className="act-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px 16px', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <button className="btn-secondary" onClick={goBack} style={{ padding: '8px' }}>
             <ArrowLeft size={16} />

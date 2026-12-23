@@ -71,7 +71,7 @@ export default function FabricsPanel() {
         options remain hidden; fabrics are sold by the metre and accessories by the packet.
       </p>
 
-      <div data-sells-shown style={{ border: '1px solid var(--border-light, #e5e7eb)', borderRadius: 10, maxWidth: 720, padding: '14px 16px', display: 'flex', gap: 14, alignItems: 'flex-start', background: shown ? 'rgba(166, 217, 43, 0.1)' : 'transparent', boxShadow: shown ? 'inset 3px 0 0 #164B1E' : 'none' }}>
+      <div data-sells-shown style={{ border: '1px solid var(--border-light, #e5e7eb)', borderRadius: 10, padding: '14px 16px', display: 'flex', gap: 14, alignItems: 'flex-start', background: shown ? 'rgba(166, 217, 43, 0.1)' : 'transparent', boxShadow: shown ? 'inset 3px 0 0 #164B1E' : 'none' }}>
         <span style={{ display: 'grid', gap: 2 }}>
           <strong style={{ fontSize: 14 }}>{shown ? shown.title : 'Not set yet'}</strong>
           <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{shown ? shown.line : 'ScaleEzy sets this for your shop. Until then, the app goes by the products you already have.'}</span>

@@ -30,7 +30,7 @@ export default function ShopifyLocationPairing({ open, onToggle }) {
 
   return (
     <section style={sectionStyle}>
-      <button type="button" onClick={onToggle} aria-expanded={open} style={headerButton}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="fold-head" style={headerButton}>
         <MapPin size={16} />
         <span style={{ fontWeight: 600 }}>Locations</span>
         <span style={{ color: 'var(--text-secondary)', fontSize: '12.5px' }}>

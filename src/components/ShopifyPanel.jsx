@@ -78,7 +78,7 @@ export default function ShopifyPanel() {
 
   if (isLoading) {
     return (
-      <div style={card}>
+      <div className="set-inner" style={card}>
         <Loader2 size={16} className="animate-spin" /> <span style={{ marginLeft: 8 }}>Checking Shopify…</span>
       </div>
     );
@@ -86,7 +86,7 @@ export default function ShopifyPanel() {
 
   if (status) {
     return (
-      <div style={card}>
+      <div className="set-inner" style={card}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '8px' }}>
           <Store size={18} />
           <strong style={{ fontSize: '15px' }}>{status.shopDomain}</strong>
@@ -113,9 +113,9 @@ export default function ShopifyPanel() {
             background: 'rgba(245, 158, 11, 0.1)', fontSize: '12.5px'
           }}>
             <AlertTriangle size={16} style={{ flexShrink: 0 }} />
-            <span>
-              Shopify did not grant <strong>{status.missingScopes.join(', ')}</strong>. Reconnect
-              and approve them, or those updates will not reach your store.
+            <span style={{ minWidth: 0, overflowWrap: 'anywhere' }} title={status.missingScopes.join(', ')}>
+              Shopify did not allow {status.missingScopes.length === 1 ? 'one permission' : `${status.missingScopes.length} permissions`} ScaleEzy needs. Reconnect
+              and approve every permission Shopify lists, or some updates will not reach your store.
             </span>
           </div>
         )}
@@ -129,7 +129,7 @@ export default function ShopifyPanel() {
   }
 
   return (
-    <div style={card}>
+    <div className="set-inner" style={card}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
         <Store size={18} />
         <strong style={{ fontSize: '15px' }}>Shopify</strong>

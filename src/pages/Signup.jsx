@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Loader2, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Loader2, ArrowRight, Check, CheckCircle2, AlertCircle } from 'lucide-react';
 import { API_BASE_URL } from '../lib/config';
+import { APPS, SELLS, toggleApp } from '../lib/apps';
 import AuthShell, { authField, authLabel, authPrimary } from '../components/AuthShell';
 
 /*
@@ -112,6 +113,28 @@ const confirmedLine = {
   gap: '8px'
 };
 
+/** One thing to choose: the whole box is the button, and a chosen one is outlined in the brand green with a tick. */
+const choice = (on) => ({
+  display: 'flex', alignItems: 'flex-start', gap: '11px', minWidth: 0, minHeight: '48px', padding: '13px 14px', textAlign: 'left',
+  borderRadius: '14px', border: `1px solid ${on ? 'var(--brand-ink)' : 'var(--border-light)'}`,
+  boxShadow: on ? 'inset 0 0 0 1px var(--brand-ink)' : 'none',
+  background: on ? 'color-mix(in srgb, var(--brand) 12%, var(--bg-card))' : 'var(--bg-input)',
+  color: 'var(--text-primary)', fontFamily: 'inherit', cursor: 'pointer', transition: 'background .15s ease, border-color .15s ease'
+});
+const choiceMark = (on, round) => ({
+  flex: '0 0 auto', width: '20px', height: '20px', marginTop: '1px', borderRadius: round ? '50%' : '6px', display: 'grid', placeItems: 'center',
+  border: `1.5px solid ${on ? 'var(--brand-solid)' : 'var(--text-muted)'}`, background: on ? 'var(--brand-solid)' : 'transparent', color: 'var(--brand-on-solid)'
+});
+const Choice = ({ on, role, label, hint, onClick }) => (
+  <button type="button" role={role} aria-checked={on} onClick={onClick} className="auth-field" style={choice(on)}>
+    <span style={choiceMark(on, role === 'radio')} aria-hidden="true">{on && <Check size={13} strokeWidth={3.2} />}</span>
+    <span style={{ minWidth: 0 }}>
+      <span style={{ display: 'block', fontSize: '15px', fontWeight: 600, lineHeight: 1.35 }}>{label}</span>
+      {hint && <span style={{ display: 'block', marginTop: '2px', fontSize: '13px', lineHeight: 1.4, color: 'var(--text-secondary)' }}>{hint}</span>}
+    </span>
+  </button>
+);
+
 /** WhatsApp, drawn rather than named, so the panel says where the code is going at a glance. */
 const WhatsAppMark = () => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
@@ -131,6 +154,16 @@ export default function Signup() {
   const [form, setForm] = useState({
     companyName: '', contactName: '', email: '', phone: '', message: ''
   });
+  // A link can arrive with apps already ticked: /signup?apps=pos,crm. Anything it does not know is left out.
+  const [params] = useSearchParams();
+  const [modules, setModules] = useState(() => (params.get('apps') ?? '').toLowerCase().split(',')
+    .filter(a => APPS.some(o => o.value === a)).reduce((all, a) => (all.includes(a) ? all : toggleApp(all, a)), []));
+  const [sells, setSells] = useState('');
+  const pickApp = (app) => {
+    const next = toggleApp(modules, app);
+    setModules(next);
+    if (!next.includes('inventory')) setSells('');
+  };
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -230,6 +263,8 @@ export default function Signup() {
           contactName: form.contactName.trim(),
           email: form.email.trim(),
           phone: form.phone.trim(),
+          modules,
+          ...(sells ? { sells } : {}),
           ...(form.message.trim() ? { message: form.message.trim() } : {})
         })
       });
@@ -310,6 +345,11 @@ export default function Signup() {
           }}>
             <CheckCircle2 size={28} strokeWidth={2} />
           </div>
+          {modules.length > 0 && (
+            <p style={{ margin: '0 0 14px', color: 'var(--text-primary)', fontSize: '15px', lineHeight: 1.6 }}>
+              You asked for: <strong>{APPS.filter(o => modules.includes(o.value)).map(o => o.ask).join(', ')}</strong>.
+            </p>
+          )}
           <p style={{ margin: '0 0 26px', color: 'var(--text-secondary)', fontSize: '15px', lineHeight: 1.6 }}>
             Nothing has been created yet — this was an enquiry, not an account. We will set the
             shop up with you so the opening stock goes in properly the first time.
@@ -407,6 +447,28 @@ export default function Signup() {
             )}
             {proof.said ? <p style={quietNote}>{proof.said}</p> : null}
           </div>
+
+          <div style={{ gridColumn: '1 / -1', minWidth: 0 }} role="group" aria-labelledby="need-label" data-testid="signup-apps">
+            <span id="need-label" style={{ ...authLabel, marginBottom: '4px' }}>What do you need?</span>
+            <p style={{ margin: '0 0 11px', fontSize: '13.5px', lineHeight: 1.45, color: 'var(--text-secondary)' }}>
+              Choose one or more. They all work together, and you can add more later. Not sure? Leave it blank and we will help you choose.
+            </p>
+            <div className="su-pick">
+              {APPS.map(o => <Choice key={o.value} role="checkbox" on={modules.includes(o.value)} label={o.ask} hint={o.askHint} onClick={() => pickApp(o.value)} />)}
+            </div>
+            {modules.includes('logistics') && (
+              <p style={quietNote}>Courier delivery works from your stock and orders, so Stock and products comes with it.</p>
+            )}
+          </div>
+
+          {modules.includes('inventory') && (
+            <div style={{ gridColumn: '1 / -1', minWidth: 0 }} role="radiogroup" aria-labelledby="sells-label" data-testid="signup-sells">
+              <span id="sells-label" style={authLabel}>What do you sell?</span>
+              <div className="su-pick su-pick-3">
+                {SELLS.map(o => <Choice key={o.value} role="radio" on={sells === o.value} label={o.ask} onClick={() => setSells(sells === o.value ? '' : o.value)} />)}
+              </div>
+            </div>
+          )}
 
           <div style={{ gridColumn: '1 / -1' }}>
             <label htmlFor="message" style={authLabel}>

@@ -53,7 +53,7 @@ export default function ProtectedRoute({ requiredRole, requiredPermission }) {
     // Outside the store picker, so a screen can say "I am holding work" before the picker asks.
     <UnsavedWorkProvider>
       <LocationProvider>
-        <Arrived />
+        <Arrived settle />
         <Outlet />
       </LocationProvider>
     </UnsavedWorkProvider>

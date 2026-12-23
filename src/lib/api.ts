@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import axios from 'axios';
 import { API_BASE_URL } from './config';
+import { callBegan, callEnded } from './splash';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -45,6 +46,7 @@ export function getStoredLocationId(): string | null {
 
 api.interceptors.request.use(
   (config) => {
+    callBegan();
     const locationId = getStoredLocationId();
     if (locationId) {
       config.headers['x-location-id'] = locationId;
@@ -57,12 +59,14 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => {
+    callEnded();
     // Our backend wraps responses in { success, data, meta }
     // We can unwrap it here for convenience if desired, but
     // to preserve meta, we'll return the whole response.data
     return response.data;
   },
   (error) => {
+    callEnded();
     if (error.response?.status === 401) {
       // The Platform Admin console is a completely separate auth realm (its own cookie,
       // its own login page) -- a 401 there (e.g. an unauthenticated session check on

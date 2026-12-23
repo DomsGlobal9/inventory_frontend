@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { hideSplash } from '../../lib/splash';
+import { hideSplash, hideSplashWhenReady } from '../../lib/splash';
 
-/** Put on a page the person can use: it takes away the still screen they came through, if there is one. */
-export default function Arrived() {
-  useEffect(() => { hideSplash(); }, []);
+/** Put on a page the person can use: it takes away the moving screen they came through. `settle`: once the page has filled in. */
+export default function Arrived({ settle = false }) {
+  useEffect(() => { if (settle) hideSplashWhenReady(); else hideSplash(); }, [settle]);
   return null;
 }

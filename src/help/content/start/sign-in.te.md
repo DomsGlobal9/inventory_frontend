@@ -42,7 +42,7 @@ ScaleEzy పాస్‌వర్డ్ రీసెట్ ఈమెయిల్
 
 ## కొత్త షాపా? Request access
 
-Sign in బటన్ కింద ఉన్న **Request access** ఇంకా ScaleEzy వాడని షాప్ కోసం. మీరు **Shop name**, **Your name**, **Phone**, **Email**, కావాలంటే ఒక మెసేజ్ నింపి, **Send request** నొక్కుతారు.
+Sign in బటన్ కింద ఉన్న **Request access** ఇంకా ScaleEzy వాడని షాప్ కోసం. మీరు **Shop name**, **Your name**, **Phone**, **Email**, కావాలంటే ఒక మెసేజ్ నింపి, **Send request** నొక్కుతారు. **What do you need?** కింద మీకు కావాల్సిన యాప్‌లను ఎంచుకోవచ్చు: **Stock and products**, **Billing counter**, **Customers** లేదా **Courier delivery**. **Stock and products** ఎంచుకుంటే **What do you sell?** అని కూడా అడుగుతుంది. ఖచ్చితంగా తెలియదా? ఖాళీగా వదిలేయండి, ఎంచుకోవడానికి మేము సహాయం చేస్తాము.
 
 ఇది ScaleEzy టీమ్‌కు ఒక ఎంక్వైరీ మాత్రమే పంపుతుంది. ఇది అకౌంట్ తయారు **చేయదు**, దీనితో మీరు సైన్ ఇన్ చేయలేరు. మేము మిమ్మల్ని సంప్రదించి, మీతో కలిసి మీ షాప్ సెటప్ చేస్తాము. మీ షాప్ ఇప్పటికే ScaleEzy వాడుతుంటే, బదులుగా లాగిన్ కోసం మీ షాప్ యజమానిని అడగండి.
 

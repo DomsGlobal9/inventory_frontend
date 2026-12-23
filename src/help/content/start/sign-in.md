@@ -43,7 +43,7 @@ To reset someone's password, see [Change a role, reset a password, switch someon
 
 ## New shop? Request access
 
-**Request access**, under the Sign in button, is for a shop that does not use ScaleEzy yet. You fill in **Shop name**, **Your name**, **Phone**, **Email** and, if you like, a message, then press **Send request**.
+**Request access**, under the Sign in button, is for a shop that does not use ScaleEzy yet. You fill in **Shop name**, **Your name**, **Phone**, **Email** and, if you like, a message, then press **Send request**. Under **What do you need?** you can tick the apps you want: stock and products, billing counter, customers or courier delivery. If you tick stock, it also asks **What do you sell?** Not sure? Leave it blank and we help you choose.
 
 This only sends an enquiry to the ScaleEzy team. It does **not** make an account, and you cannot sign in with it. We get in touch and set your shop up with you. If your shop already uses ScaleEzy, ask your shop owner for a login instead.
 

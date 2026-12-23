@@ -42,7 +42,7 @@ ScaleEzy पासवर्ड रीसेट का ईमेल नहीं 
 
 ## नई दुकान? Request access करें
 
-Sign in बटन के नीचे **Request access** उस दुकान के लिए है जो अभी ScaleEzy इस्तेमाल नहीं करती। आप **Shop name**, **Your name**, **Phone**, **Email** और चाहें तो एक मैसेज भरते हैं, फिर **Send request** दबाते हैं।
+Sign in बटन के नीचे **Request access** उस दुकान के लिए है जो अभी ScaleEzy इस्तेमाल नहीं करती। आप **Shop name**, **Your name**, **Phone**, **Email** और चाहें तो एक मैसेज भरते हैं, फिर **Send request** दबाते हैं। **What do you need?** के नीचे आप अपनी ज़रूरत के ऐप चुन सकते हैं: **Stock and products**, **Billing counter**, **Customers** या **Courier delivery**। **Stock and products** चुनने पर **What do you sell?** भी पूछा जाता है। पक्का नहीं है? खाली छोड़ दें, हम चुनने में मदद करेंगे।
 
 इससे बस ScaleEzy टीम को एक पूछताछ जाती है। इससे अकाउंट **नहीं** बनता, और आप इससे साइन इन नहीं कर सकते। हम आपसे संपर्क करके आपके साथ आपकी दुकान सेट करते हैं। अगर आपकी दुकान पहले से ScaleEzy इस्तेमाल करती है, तो इसकी जगह अपनी दुकान के मालिक से लॉगिन माँगें।
 

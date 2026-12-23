@@ -9,7 +9,7 @@ export default function AdminProtectedRoute() {
   const location = useLocation();
 
   if (isLoading) {
-    return <PageLoader text="VERIFYING SESSION..." fullScreen />;
+    return <PageLoader fullScreen />;
   }
 
   if (!admin) {

@@ -73,8 +73,8 @@ const ReturnsList = lazy(() => import('./pages/sales/ReturnsList'));
 const ReturnDetail = lazy(() => import('./pages/sales/ReturnDetail'));
 const Login = lazy(() => import('./pages/Login'));
 const ChooseApp = lazy(() => import('./pages/ChooseApp'));
-const Connect = lazy(() => import('./pages/AppDoor').then(m => ({ default: m.Connect })));
-const OpenInventory = lazy(() => import('./pages/AppDoor').then(m => ({ default: m.Open })));
+// Not lazy: a page nobody stops at must not wait for a second download.
+import { Connect, Open as OpenInventory } from './pages/AppDoor';
 const Unauthorized = lazy(() => import('./pages/Unauthorized'));
 import ProtectedRoute from './components/ProtectedRoute';
 import Guard from './components/Guard';

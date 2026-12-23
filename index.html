@@ -5,6 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!--
+      The still screen between the ScaleEzy apps (src/lib/splash.js). First in the file, and only an attribute on <html>,
+      so it is there in the first thing the browser draws: no white flash, no loader, one picture until the app is ready.
+    -->
+    <style>
+      #app-splash { display: none; }
+      html[data-opening] [data-piixpal] { display: none !important; } /* the sign-in page's little character, which draws above everything */
+      html[data-opening] #app-splash { position: fixed; inset: 0; z-index: 990; display: grid; place-content: center; justify-items: center; gap: 14px; color: #fff; font: 600 28px/1.2 Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; transition: opacity 200ms ease-out, transform 200ms ease-out; }
+      html[data-opening="inventory"], html[data-opening="inventory"] #app-splash { background: linear-gradient(#2f7a3b, #0d3315) fixed; }
+      html[data-opening="crm"], html[data-opening="crm"] #app-splash { background: linear-gradient(#cdec62, #86b714) fixed; }
+      html[data-opening="crm"] #app-splash { color: #0f2f14; }
+      #app-splash i { position: relative; width: clamp(168px, 44vw, 240px); aspect-ratio: 1; background: center / contain no-repeat; animation: app-float 2.8s ease-in-out infinite; animation-delay: var(--since, 0s); }
+      #app-splash u { position: absolute; left: 50%; top: 50%; width: clamp(168px, 44vw, 240px); aspect-ratio: 1; margin: calc(clamp(168px, 44vw, 240px) / -2 - 24px) 0 0 calc(clamp(168px, 44vw, 240px) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .30), rgba(255, 255, 255, 0)); animation: app-ring 2.8s ease-out infinite; animation-delay: var(--since, 0s); }
+      #app-splash u + u { animation-delay: calc(var(--since, 0s) - 1.4s); }
+      @keyframes app-float { 0%, 100% { transform: perspective(700px) translateY(5px) rotateY(-9deg); } 50% { transform: perspective(700px) translateY(-9px) rotateY(9deg); } }
+      @keyframes app-ring { from { transform: scale(.7); opacity: 0; } 25% { opacity: 1; } to { transform: scale(2.3); opacity: 0; } }
+      html.opening-new #app-splash { animation: app-in 260ms ease-out; }
+      @keyframes app-in { from { opacity: 0; } }
+      #app-splash b { font-weight: 600; }
+      html[data-opening="inventory"] #app-splash i { background-image: url(/apps/inventory.webp); }
+      html[data-opening="crm"] #app-splash i { background-image: url(/apps/crm.webp); }
+      html[data-opening="inventory"] #app-splash b::after { content: "Inventory"; }
+      html[data-opening="crm"] #app-splash b::after { content: "CRM"; }
+      html[data-opening].opening-done #app-splash { opacity: 0; transform: scale(1.04); pointer-events: none; }
+      @media (prefers-reduced-motion: reduce) { html[data-opening] #app-splash, #app-splash * { transition: none !important; animation: none !important; } #app-splash u { display: none; } }
+    </style>
+    <script>
+      (function () {
+        var html = document.documentElement, late, gone;
+        var show = function (app, pressed) {
+          if (app !== 'crm' && app !== 'inventory') return;
+          clearTimeout(gone); clearTimeout(late);
+          // The movement is set by the clock, so it carries on from page to page instead of starting again on each.
+          html.style.setProperty('--since', '-' + (Date.now() % 2800) + 'ms');
+          html.classList.remove('opening-done'); html.classList.toggle('opening-new', !!pressed); html.setAttribute('data-opening', app);
+        };
+        var hide = function () {
+          if (!html.hasAttribute('data-opening')) return;
+          clearTimeout(late); clearTimeout(gone); html.classList.add('opening-done');
+          gone = setTimeout(function () { html.removeAttribute('data-opening'); html.classList.remove('opening-done', 'opening-new'); }, 210);
+        };
+        window.scaleezySplash = { show: show, hide: hide };
+        var here = location.pathname, app = here === '/connect' ? 'crm' : here === '/open' ? 'inventory' : null;
+        try { app = app || sessionStorage.getItem('scaleezy:arriving'); sessionStorage.removeItem('scaleezy:arriving'); } catch (e) { /* private window */ }
+        // Never for ever: a page that could not finish loading must be seen as it is.
+        if (app) { show(app); late = setTimeout(hide, 15000); }
+      })();
+    </script>
+
+    <!--
       One SVG for the browsers that take one, and real files for the ones that do not.
 
       This was the SVG alone. A browser that ignores an SVG favicon falls back to requesting
@@ -161,6 +210,8 @@
     </script>
   </head>
   <body>
+    <!-- The still screen between the ScaleEzy apps: shown and named by the styles and script at the top of this file. -->
+    <div id="app-splash" role="status" data-testid="app-opening"><u></u><u></u><i></i><b></b></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

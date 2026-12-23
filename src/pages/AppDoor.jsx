@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { CRM_APP, appsOf, askForInventory, keptSecret, noteApp, ownPath } from '../lib/switchApp';
+import { CRM_APP, appsOf, askForInventory, joinedCrm, keptSecret, noteApp, ownPath, whoIs } from '../lib/switchApp';
+import { keepSplash } from '../lib/splash';
 import AppOpening from '../components/apps/AppOpening';
 import ConfirmModal from '../components/ConfirmModal';
 
@@ -26,6 +27,7 @@ export function Connect() {
     try {
       const r = await api.post('/auth/ticket', { app: 'crm', challenge });
       noteApp(user?.id, 'crm');
+      joinedCrm(user?.id);
       window.location.replace(`${CRM_APP}/open#t=${r.ticket}`);
     } catch (e) {
       if (e?.authenticated === false || e?.statusCode === 401) { await refreshUser(); asked.current = false; return; }
@@ -34,10 +36,11 @@ export function Connect() {
   }, [challenge, refreshUser, user?.id]);
 
   useEffect(() => {
-    if (isLoading || !isAuthenticated || asked.current) return;
+    // Not waiting for the sign-in check: the server answers both questions at once, and a 401 leads to the sign-in page.
+    if (!isAuthenticated || asked.current) return;
     asked.current = true;
     go();
-  }, [isLoading, isAuthenticated, go]);
+  }, [isAuthenticated, go]);
 
   if (!isLoading && !isAuthenticated) return <Navigate to="/login" state={{ from: `${location.pathname}${location.search}` }} replace />;
   const home = () => navigate(appsOf(user).length > 1 ? '/apps' : '/dashboard', { replace: true });
@@ -52,21 +55,26 @@ export function Connect() {
 
 /**
  * /open: Inventory is being opened from CRM. Without a ticket it asks for one; with one (#t=) it signs this browser in.
- * Always through the other app, also when somebody is signed in here: on a shared counter that may be the person before.
+ * Through the other app also when somebody is signed in here: on a shared counter that may be the person before. Only when
+ * CRM says who is asking (soft, who) and it is the very person signed in here does it open straight away.
  */
 export function Open() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isLoading, isAuthenticated, user } = useAuth();
   const [problem, setProblem] = useState('');
   const done = useRef(false);
 
   useEffect(() => {
-    if (done.current) return;
-    done.current = true;
     const q = new URLSearchParams(location.search);
     const ticket = new URLSearchParams(location.hash.slice(1)).get('t');
-    const enter = (next) => window.location.replace(ownPath(next) ?? '/dashboard');
+    const who = q.get('soft') === '1' && !ticket ? q.get('who') : null;
+    if (done.current || (who && isLoading)) return;
+    done.current = true;
+    const enter = (next) => { keepSplash('inventory'); window.location.replace(ownPath(next) ?? '/dashboard'); };
     (async () => {
       if (!ticket) {
+        if (who && isAuthenticated && who === await whoIs(user).catch(() => null)) { navigate(ownPath(q.get('next')) ?? '/dashboard', { replace: true }); return undefined; }
         return askForInventory(q.get('next')).catch(() => setProblem(COULD_NOT));
       }
       window.history.replaceState(null, '', '/open');
@@ -77,7 +85,7 @@ export function Open() {
         enter(kept?.next);
       } catch (e) { setProblem(e?.message || COULD_NOT); }
     })();
-  }, [location]);
+  }, [location, isLoading, isAuthenticated, user, navigate]);
 
   return (
     <>

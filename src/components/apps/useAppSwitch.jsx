@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { firstLandingPath } from '../../lib/access';
@@ -32,7 +31,7 @@ export function useAppSwitch() {
 
   const open = useCallback((app) => {
     if (app === 'pos') { setAsk('pos'); return; }
-    if (app === 'crm') { setOpening('crm'); openCrm(user?.id); return; }
+    if (app === 'crm') { setOpening('crm'); openCrm(user); return; }
     noteApp(user?.id, 'inventory');
     navigate(firstPage(user));
   }, [navigate, user]);
@@ -42,7 +41,7 @@ export function useAppSwitch() {
   const till = appsOf(user).includes('pos') ? ' A POS till that is open stays open.' : '';
   const dialogs = (
     <>
-      {opening && createPortal(<AppOpening app={opening} />, document.body)}
+      {opening && <AppOpening app={opening} />}
       <ConfirmModal isOpen={ask === 'pos'} onClose={() => setAsk(null)} single={phone}
         title={phone ? 'Open POS on the counter' : 'POS opens in a new tab'}
         message={phone ? 'POS works on the counter computer or tablet, not on a phone.' : 'Sign in there with your POS login. Staff at the counter still use their PIN.'}

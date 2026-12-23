@@ -1,17 +1,11 @@
 /* Choose your app and Switch app (23 Dec 2026). Each app has its own colour here, on the choose page, in the menu and on
-   the "Opening" screen: Inventory deep green, CRM lime, POS pale sage. --p2 to --p4 are the drawing's shades on it. */
-.pka-inventory { --p: #164B1E; --pt: #fff; --ps: #c9dcc6; --p2: #A6D92B; --p3: #5d9a4e; --p4: #356f3c; }
-.pka-crm { --p: #A6D92B; --pt: #0f2f14; --ps: #274a1c; --p2: #164B1E; --p3: #4f8a27; --p4: #7fb21f; }
-.pka-pos { --p: #dfe8d6; --pt: #14301a; --ps: #43583f; --p2: #fff; --p3: #164B1E; --p4: #9dbb8c; }
-[data-theme="dark"] .pka-inventory { --p: #143d1b; }
-[data-theme="dark"] .pka-crm { --p: #9bcb28; }
-[data-theme="dark"] .pka-pos { --p: #262c23; --pt: #fff; --ps: #b9c5b2; --p2: #eef3ea; --p3: #7fa86c; --p4: #46523f; }
+   the still screen in index.html: Inventory deep green, CRM lime, POS marigold. The drawings are files (AppScene.jsx). */
+.pka-inventory { --p: linear-gradient(#2f7a3b, #0d3315); --pt: #fff; --ps: #d3e6cf; }
+.pka-crm { --p: linear-gradient(#cdec62, #86b714); --pt: #0f2f14; --ps: #23431a; }
+.pka-pos { --p: linear-gradient(#ffd66b, #ee9a1c); --pt: #33200a; --ps: #4d3209; }
 
-.pka-scene { display: block; width: 100%; height: 100%; }
-.pka-scene .a { fill: var(--p2); } .pka-scene .b { fill: var(--p3); } .pka-scene .c { fill: var(--p4); } .pka-scene .cut { fill: var(--p); }
-.pka-scene .ink { fill: none; stroke: #164B1E; stroke-width: 7; stroke-linecap: round; opacity: .55; }
-.pka-scene .pka-thread { fill: none; stroke: var(--p); stroke-width: 2; stroke-linecap: round; opacity: .45; }
-.pka-scene .pka-move { transition: transform 300ms cubic-bezier(.16, 1, .3, 1); }
+.pka-scene { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.pka-panel .pka-scene { object-position: right center; filter: drop-shadow(0 14px 14px rgb(4 24 10 / .26)); }
 
 /* ── The page. Phone first: bands that fill the screen, the last app the biggest, everything near the thumb. ── */
 .pka-page { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg-main, var(--bg-dark)); color: var(--text-primary);
@@ -32,7 +26,7 @@
 .pka-panel { position: relative; flex: 1; min-width: 0; overflow: hidden; border: 0; border-radius: 26px; background: var(--p); color: var(--pt); font: inherit; text-align: left; cursor: pointer; display: flex; align-items: flex-end; padding: 20px 22px; transition: transform 200ms cubic-bezier(.16, 1, .3, 1); }
 .pka-panel:active { transform: scale(.985); }
 .pka-panel:focus-visible, .pka-item:focus-visible, .pka-side:focus-visible, .pka-quiet:focus-visible { outline: 3px solid var(--brand-solid, #164B1E); outline-offset: 3px; }
-.pka-panel .pka-scene { position: absolute; right: 14px; top: 50%; width: min(38%, 190px); height: auto; translate: 0 -50%; }
+.pka-panel .pka-scene { position: absolute; right: 14px; top: 50%; width: min(38%, 190px); height: calc(100% - 20px); translate: 0 -50%; transition: transform 300ms cubic-bezier(.16, 1, .3, 1); }
 .pka-words { position: relative; display: grid; gap: 3px; max-width: 58%; }
 .pka-words b { font-size: 26px; line-height: 1.12; letter-spacing: -.025em; font-weight: 600; }
 .pka-words span, .pka-words small { font-size: 14px; line-height: 1.35; color: var(--ps); }
@@ -51,11 +45,11 @@
   .pka-n1, .pka-n2 { grid-template-columns: 1fr; }
   .pka-n3 li:first-child { grid-column: 1 / -1; }
   .pka-panel { border-radius: 32px; padding: 30px 32px; }
-  .pka-panel .pka-scene { width: min(44%, 340px); right: 30px; }
+  .pka-panel .pka-scene { width: min(44%, 340px); height: calc(100% - 48px); right: 30px; }
   .pka-words { max-width: 50%; gap: 6px; }
   .pka-words b, .pka-has-last li:first-child .pka-words b { font-size: 42px; }
   .pka-words span, .pka-words small { font-size: 17px; }
-  .pka-n3 li:not(:first-child) .pka-panel .pka-scene { top: 28px; right: 28px; width: 62%; translate: none; }
+  .pka-n3 li:not(:first-child) .pka-panel .pka-scene { top: 24px; right: 24px; width: calc(100% - 48px); height: calc(100% - 144px); translate: none; }
   .pka-n3 li:not(:first-child) .pka-words { max-width: 100%; }
   .pka-n3 li:not(:first-child) .pka-words b { font-size: 32px; }
   .pka-n3 li:not(:first-child) .pka-words span { font-size: 15.5px; }
@@ -92,19 +86,12 @@
 }
 @media (hover: hover) {
   .pka-panel:hover { transform: translateY(-4px); }
-  .pka-panel:hover .pka-move, .pka-item:hover .pka-move { transform: translateY(-9px); }
+  .pka-panel:hover .pka-scene { transform: translateY(-6px); }
   .pka-panel:hover .pka-go { transform: translateX(6px); }
 }
 
-/* ── Going to the other app. ── */
-.pka-opening { position: fixed; inset: 0; z-index: 990; display: grid; place-content: center; justify-items: center; gap: 22px; background: var(--p); color: var(--pt); animation: pka-fade 200ms ease-out; }
-.pka-opening .pka-scene { width: min(260px, 56vw); height: auto; }
-.pka-opening .pka-move { animation: pka-breathe 1.3s ease-in-out infinite alternate; }
-.pka-opening p { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
-
 /* ── Switch app. ── */
-.pka-chip { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--p); display: grid; place-items: center; padding: 6px; overflow: hidden; }
-.pka-chip .pka-thread { display: none; }
+.pka-chip { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--p); overflow: hidden; }
 .pka-item-words { flex: 1; min-width: 0; display: grid; gap: 1px; text-align: left; }
 .pka-item-words b { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--text-primary); }
 .pka-item-words small { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
@@ -114,7 +101,6 @@
 .pka-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .pka-item { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 9px 12px 9px 9px; border: 0; border-radius: 14px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
 .pka-item:hover { background: var(--bg-hover); color: var(--text-primary); }
-.pka-item[aria-current] { cursor: default; color: var(--brand-ink, #164B1E); }
 .app-popover.pka-box { width: min(348px, calc(100vw - 16px)); border-radius: 20px; animation: pka-fade 150ms ease-out; }
 .cp-sheet-body .pka-item { min-height: 72px; } .cp-sheet-body .pka-chip { width: 52px; height: 52px; border-radius: 15px; } .cp-sheet-body .pka-item-words b { font-size: 17px; }
 /* Light or dark: in the menu on a small phone, in the top bar everywhere else. */
@@ -127,9 +113,8 @@
 
 @keyframes pka-in { from { transform: translateY(16px); } } /* never from invisible: a slow device would show an empty page */
 @keyframes pka-fade { from { opacity: 0; } }
-@keyframes pka-breathe { from { transform: translateY(3px); } to { transform: translateY(-9px); } }
 @media (prefers-reduced-motion: reduce) {
-  .pka-apps li, .pka-opening, .pka-opening .pka-move, .app-popover.pka-box { animation: none; }
-  .pka-panel, .pka-go, .pka-scene .pka-move { transition: none; }
-  .pka-panel:hover, .pka-panel:active, .pka-panel:hover .pka-move, .pka-item:hover .pka-move, .pka-panel:hover .pka-go { transform: none; }
+  .pka-apps li, .app-popover.pka-box { animation: none; }
+  .pka-panel, .pka-go, .pka-panel .pka-scene { transition: none; }
+  .pka-panel:hover, .pka-panel:active, .pka-panel:hover .pka-scene, .pka-panel:hover .pka-go { transform: none; }
 }

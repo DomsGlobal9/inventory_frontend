@@ -1,13 +1,8 @@
-import React from 'react';
-import AppScene from './AppScene';
-import { APP_INFO } from '../../lib/switchApp';
+import { useEffect } from 'react';
+import { showSplash, hideSplash } from '../../lib/splash';
 
-/** While another app opens: the whole screen in that app's colour, so going there feels like one movement. */
+/** While another app opens: its still screen (lib/splash) is up. Taken away again if the person stays on this page. */
 export default function AppOpening({ app }) {
-  return (
-    <div className={`pka-opening pka-${app}`} role="status" data-testid="app-opening">
-      <AppScene app={app} />
-      <p>Opening {APP_INFO[app]?.name ?? 'your app'}</p>
-    </div>
-  );
+  useEffect(() => { showSplash(app); return hideSplash; }, [app]);
+  return null;
 }

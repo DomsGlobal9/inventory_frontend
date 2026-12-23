@@ -7,6 +7,7 @@ import AuthShell, { authField, authLabel, authPrimary } from '../components/Auth
 import AuthScene from '../components/auth/AuthScene';
 import { firstPage } from '../components/apps/useAppSwitch';
 import AppOpening from '../components/apps/AppOpening';
+import Arrived from '../components/apps/Arrived';
 import { appsOf, openCrm } from '../lib/switchApp';
 
 export default function Login() {
@@ -50,7 +51,7 @@ export default function Login() {
       const apps = appsOf(result);
       if (redirectTo === '/dashboard' && apps.length === 1 && apps[0] === 'crm') {
         setOpening(true);
-        openCrm(result.id, { replace: true });
+        openCrm(result, { replace: true });
         return;
       }
       const landing = redirectTo !== '/dashboard' ? redirectTo : apps.length > 1 ? '/apps' : firstPage(result);
@@ -116,6 +117,7 @@ export default function Login() {
         </>
       }
     >
+      <Arrived />
       {workspaceChoices ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14.5px', lineHeight: 1.6, margin: '0 0 4px' }}>

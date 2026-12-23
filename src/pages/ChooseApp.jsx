@@ -5,6 +5,7 @@ import { ArrowRight, LogOut, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { APP_INFO, appsOf, isPhone, lastApp } from '../lib/switchApp';
 import AppScene from '../components/apps/AppScene';
+import Arrived from '../components/apps/Arrived';
 import { useAppSwitch } from '../components/apps/useAppSwitch';
 
 /**
@@ -36,6 +37,7 @@ export default function ChooseApp() {
 
   return (
     <div className="pka-page" data-testid={noInventory ? 'no-inventory-home' : 'choose-app'}>
+      <Arrived />
       <header className="pka-head">
         <span className="auth-logo pka-logo">
           <img src="/scaleezy-logo.png" alt="Scaleezy" className="logo-on-light" />
@@ -56,7 +58,7 @@ export default function ChooseApp() {
             {order.map((a, i) => (
               <li key={a} style={{ '--i': i }}>
                 <button type="button" className={`pka-panel pka-${a}`} onClick={() => open(a)} data-testid={`app-${a}`}>
-                  <AppScene app={a} />
+                  <AppScene app={a} large />
                   <span className="pka-words">
                     {a === last && <small>You used this last time</small>}
                     <b>{APP_INFO[a].name}</b>

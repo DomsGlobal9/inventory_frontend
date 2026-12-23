@@ -34,6 +34,23 @@ export function isPhone() {
   return window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen?.width ?? Infinity, window.screen?.height ?? Infinity) < 600;
 }
 
+/** Who is asking, as CRM works it out too (its lib/switchApp.js whoIs). Not a secret, and proves nothing by itself. */
+export async function whoIs(user) {
+  if (!user?.clientId || !user?.id) return null;
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${user.clientId}:${user.id}`)));
+  return [...hash].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/*
+ * The quick way: CRM was already opened in this browser BY THIS SIGN-IN, so CRM opens straight away without coming back
+ * here for a ticket. Forgotten at every sign-in and sign-out: a CRM left open from an earlier sign-in is not ended by
+ * this one's "Sign out", so it must be replaced, not reused.
+ */
+const JOINED = 'scaleezy:crm-joined';
+export const joinedCrm = (userId) => { try { if (userId) localStorage.setItem(JOINED, userId); } catch { /* private window: always the long way */ } };
+export const forgetCrm = () => { try { localStorage.removeItem(JOINED); } catch { /* the same */ } };
+const isJoined = (userId) => { try { return !!userId && localStorage.getItem(JOINED) === userId; } catch { return false; } };
+
 const KEEP = 'scaleezy:opening';
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -50,7 +67,8 @@ export function keptSecret() {
 }
 
 /** Open CRM. `replace`: straight after signing in, so Back does not land on a page that sends you forward again. */
-export function openCrm(userId, { replace = false } = {}) {
-  noteApp(userId, 'crm');
-  window.location[replace ? 'replace' : 'assign'](`${CRM_APP}/open`);
+export async function openCrm(user, { replace = false } = {}) {
+  noteApp(user?.id, 'crm');
+  const who = isJoined(user?.id) ? await whoIs(user).catch(() => null) : null;
+  window.location[replace ? 'replace' : 'assign'](`${CRM_APP}/open${who ? `?soft=1&who=${who}` : ''}`);
 }

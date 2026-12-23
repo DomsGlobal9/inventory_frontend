@@ -8,13 +8,14 @@ import { UnsavedWorkProvider } from '../contexts/UnsavedWorkContext';
 import PageLoader from '../components/PageLoader';
 import NoAccess from './NoAccess';
 import ChooseApp from '../pages/ChooseApp';
+import Arrived from './apps/Arrived';
 
 export default function ProtectedRoute({ requiredRole, requiredPermission }) {
   const { isAuthenticated, user, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
-    return <PageLoader text="VERIFYING SESSION..." fullScreen />;
+    return <PageLoader fullScreen />;
   }
 
   if (!isAuthenticated) {
@@ -40,10 +41,10 @@ export default function ProtectedRoute({ requiredRole, requiredPermission }) {
       // to the same refusal and the address bar no longer says where they were going. Staying
       // put means a role that gains the permission later can simply reload.
       if (requiredRole && !user.roles?.includes(requiredRole)) {
-        return <NoAccess variant="page" message="This part of the app isn't part of your role." />;
+        return <><Arrived /><NoAccess variant="page" message="This part of the app isn't part of your role." /></>;
       }
       if (requiredPermission && !user.permissions?.includes(requiredPermission)) {
-        return <NoAccess variant="page" message="This part of the app isn't part of your role. Ask whoever manages your team if you need it." />;
+        return <><Arrived /><NoAccess variant="page" message="This part of the app isn't part of your role. Ask whoever manages your team if you need it." /></>;
       }
     }
   }
@@ -52,6 +53,7 @@ export default function ProtectedRoute({ requiredRole, requiredPermission }) {
     // Outside the store picker, so a screen can say "I am holding work" before the picker asks.
     <UnsavedWorkProvider>
       <LocationProvider>
+        <Arrived />
         <Outlet />
       </LocationProvider>
     </UnsavedWorkProvider>

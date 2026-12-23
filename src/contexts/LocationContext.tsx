@@ -104,7 +104,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     <LocationContext.Provider value={{ locations, currentLocation, setCurrentLocationId, isLoading, refreshLocations: fetchLocations }}>
       {/* First visit: no store yet, so wait for one rather than let every screen ask for the whole
           shop's figures and swap them out a moment later. Later visits have one and never wait. */}
-      {currentLocationId || !isLoading ? children : <PageLoader text="VERIFYING SESSION..." fullScreen />}
+      {currentLocationId || !isLoading ? children : <PageLoader fullScreen />}
       <ConfirmModal
         isOpen={!!pending}
         onClose={() => setPending(null)}

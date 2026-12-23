@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { api } from '../lib/api';
 import { holdsEverything } from '../lib/authority';
+import { forgetCrm } from '../lib/switchApp';
 
 const STORAGE_KEY = 'scaleezy_auth_user';
 
@@ -130,6 +131,7 @@ export function AuthProvider({ children }) {
     }
 
     const userData = response.data.user;
+    forgetCrm();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
     setUser(userData);
     // The rest of the session (which customer fields CRM looks after). Quietly, after: a failure just leaves it to the next session refresh.
@@ -152,6 +154,7 @@ export function AuthProvider({ children }) {
       // Ignore network errors on logout
     }
     localStorage.removeItem(STORAGE_KEY);
+    forgetCrm();
     // A basket being rung up is saved in the browser so a reload keeps it. On a shared till the next
     // person to sign in must not find the last customer's name, number and items waiting for them.
     try {

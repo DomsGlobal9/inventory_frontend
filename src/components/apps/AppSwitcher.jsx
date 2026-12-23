@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronsUpDown, LayoutGrid } from 'lucide-react';
+import { ArrowRight, ChevronsUpDown, LayoutGrid } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { APP_INFO, appsOf, noteApp } from '../../lib/switchApp';
 import Popover from '../common/Popover';
@@ -8,7 +8,8 @@ import AppScene from './AppScene';
 import { useAppSwitch } from './useAppSwitch';
 
 /**
- * "Switch app", for a person with two or more ScaleEzy apps; nothing for everybody else.
+ * "Switch app", for a person with two or more ScaleEzy apps; nothing for everybody else. It lists only the other apps:
+ * the one you are in is no choice (the owner, 23 Dec).
  *   side  on a computer: under the logo, saying which app this is (an icon when the menu is closed to a strip)
  *   bar   on a phone or tablet: a button in the top bar. A phone opens it from the bottom, near the thumb.
  */
@@ -26,13 +27,12 @@ export default function AppSwitcher({ where, closed = false, onTag }) {
   const press = () => setShown(s => (s ? null : window.matchMedia('(max-width: 640px)').matches ? 'sheet' : 'box'));
   const list = (
     <ul className="pka-list">
-      {apps.map((a, i) => (
+      {apps.filter(a => a !== 'inventory').map((a, i) => (
         <li key={a}>
-          <button type="button" className={`pka-item pka-${a}`} aria-current={a === 'inventory' ? 'true' : undefined} autoFocus={i === 0 && shown === 'box'}
-            onClick={() => { close(); if (a !== 'inventory') open(a); }}>
+          <button type="button" className={`pka-item pka-${a}`} autoFocus={i === 0 && shown === 'box'} onClick={() => { close(); open(a); }}>
             <span className="pka-chip"><AppScene app={a} /></span>
-            <span className="pka-item-words"><b>{APP_INFO[a].name}</b><small>{a === 'inventory' ? 'You are here' : APP_INFO[a].line}</small></span>
-            {a === 'inventory' ? <Check size={19} aria-hidden="true" /> : <ArrowRight size={19} aria-hidden="true" />}
+            <span className="pka-item-words"><b>{APP_INFO[a].name}</b><small>{APP_INFO[a].line}</small></span>
+            <ArrowRight size={19} aria-hidden="true" />
           </button>
         </li>
       ))}

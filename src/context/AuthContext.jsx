@@ -6,6 +6,12 @@ const STORAGE_KEY = 'scaleezy_auth_user';
 
 const AuthContext = createContext(null);
 
+/** What the app keeps of a session: the person, their shop, and which ScaleEzy apps they may open. */
+const fromSession = (res) => ({
+  ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, shopName: res.client?.name ?? null,
+  modules: Array.isArray(res.modules) ? res.modules : ['inventory'], apps: Array.isArray(res.apps) ? res.apps : null, crmMoved: res.crmMoved ?? null
+});
+
 function readStoredUser() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -19,6 +25,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(readStoredUser);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Who this tab is showing, for the checks below that run outside a render.
+  const current = React.useRef(user);
+  current.current = user;
+
   // How many times in a row the session check could not be answered (not a refusal): asked again a few seconds later.
   const unanswered = React.useRef(0);
   const checkSession = useCallback(async () => {
@@ -28,7 +38,7 @@ export function AuthProvider({ children }) {
         // /auth/session returns the tenant separately as client.id; it used to be thrown
         // away, leaving the app with no idea which tenant it was acting for. Fold it into
         // the stored user so there is exactly one place to read it from.
-        const hydrated = { ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, modules: Array.isArray(res.modules) ? res.modules : ['inventory'], crmMoved: res.crmMoved ?? null };
+        const hydrated = fromSession(res);
         setUser(hydrated);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
       } else {
@@ -76,9 +86,11 @@ export function AuthProvider({ children }) {
       try {
         const res = await api.get('/auth/session');
         if (res?.authenticated && res.user) {
-          const hydrated = { ...res.user, clientId: res.user.clientId ?? res.client?.id ?? null, modules: Array.isArray(res.modules) ? res.modules : ['inventory'], crmMoved: res.crmMoved ?? null };
+          const hydrated = fromSession(res);
+          // Somebody else signed in, in another tab of this browser: start afresh, nothing of the person before stays.
+          if (current.current && current.current.id !== hydrated.id) { localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated)); window.location.reload(); return; }
           setUser(prev => {
-            const same = prev && JSON.stringify([prev.permissions, prev.roles, prev.modules, prev.crmMoved]) === JSON.stringify([hydrated.permissions, hydrated.roles, hydrated.modules, hydrated.crmMoved]);
+            const same = prev && JSON.stringify([prev.permissions, prev.roles, prev.modules, prev.apps ?? null, prev.shopName, prev.crmMoved]) === JSON.stringify([hydrated.permissions, hydrated.roles, hydrated.modules, hydrated.apps, hydrated.shopName, hydrated.crmMoved]);
             if (same) return prev;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
             return hydrated;
@@ -87,10 +99,19 @@ export function AuthProvider({ children }) {
       } catch { /* offline or slow: keep what we have */ } finally { busy = false; }
     };
     const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    // Another tab of this browser signed out, or signed somebody else in (Switch app, a shared counter): at once here too.
+    const onOtherTab = (e) => {
+      if (e.key !== STORAGE_KEY || !current.current) return;
+      const now = readStoredUser();
+      if (!now) setUser(null);
+      else if (now.id !== current.current.id) window.location.reload();
+    };
+    window.addEventListener('storage', onOtherTab);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('scaleezy:permissions-stale', refresh);
     const timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 5 * 60 * 1000);
     return () => {
+      window.removeEventListener('storage', onOtherTab);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('scaleezy:permissions-stale', refresh);
       clearInterval(timer);
@@ -111,13 +132,12 @@ export function AuthProvider({ children }) {
     const userData = response.data.user;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
     setUser(userData);
-    // Which ScaleEzy modules the shop has on (CRM shows "Open in CRM") comes with the session, not the
-    // login answer. Quietly, after: a failure just leaves it to the next session refresh.
+    // The rest of the session (which customer fields CRM looks after). Quietly, after: a failure just leaves it to the next session refresh.
     api.get('/auth/session').then(res => {
       if (!res?.authenticated || !Array.isArray(res.modules)) return;
       setUser(prev => {
         if (!prev || prev.id !== res.user?.id) return prev;
-        const next = { ...prev, modules: res.modules, crmMoved: res.crmMoved ?? null };
+        const next = { ...prev, ...fromSession(res) };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         return next;
       });

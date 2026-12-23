@@ -5,7 +5,7 @@ for: Everyone
 minutes: 1
 app: /login
 appLabel: Sign in
-keywords: login log in password forgot reset email account workspace shop access
+keywords: switch app choose app crm login log in password forgot reset email account workspace shop access
 ---
 
 ## 1. Open ScaleEzy
@@ -27,6 +27,21 @@ Add it to your bookmarks, or on a phone use **Add to Home screen**, so it opens 
 ## 3. If your email is used in more than one shop
 
 Some people work for two shops with the same email. ScaleEzy then asks **which shop** to sign into. Click the shop's name. To switch later, sign out and sign in again.
+
+## 4. If you have more than one app
+
+Some people use more than one ScaleEzy app, for example Inventory and CRM. After you sign in, **Choose your app** opens. Tap the one you want. The app you used last time is the big one.
+
+- **Inventory** and **CRM** use the same sign in. You type your password only once.
+- **POS** has its own login. It opens in a new tab on the counter computer or tablet, not on a phone.
+
+Have only one app? It opens straight away.
+
+**To change app later:** on a computer, press **Switch app** under the logo. On a phone or tablet, tap the four squares at the top.
+
+**Sign out** ends Inventory and CRM together on this device. Your other devices stay signed in, and a POS till that is open stays open.
+
+![Choose your app, with Inventory, CRM and POS.](3-choose-app.webp)
 
 ## Forgot your password?
 

@@ -50,11 +50,11 @@ Read more: [Low stock alerts](/help/inventory/low-stock-alerts).
 
 ## 5. Light or dark
 
-[[5]] Switch between a light and a dark screen. Your choice is remembered on this device.
+[[5]] Switch between a light and a dark screen. Your choice is remembered on this device. On a small phone, this button is at the bottom of the **☰** menu.
 
 ## 6. Your name and Sign out
 
-[[6]] At the bottom of the menu you see who is signed in. The arrow button **signs you out**. On a shared counter computer, always sign out at the end of your shift.
+[[6]] At the bottom of the menu you see who is signed in. The arrow button **signs you out**. On a shared counter computer, always sign out at the end of your shift. It asks you once before it signs you out. If you also use CRM, CRM is signed out on this device too.
 
 Your own details and password are in **Your profile**, at the top of **Settings**. See [Your profile, password and other devices](/help/settings/your-password).
 

@@ -34,7 +34,7 @@ const api = axios.create({
  * works with nobody logged in.
  */
 // /whats-new was removed (25 Nov 2026) and now forwards to the home page; kept here so an old link is not sent to Log in.
-const PUBLIC_PATHS = ['/', '/login', '/signup', '/whats-new'];
+const PUBLIC_PATHS = ['/', '/login', '/signup', '/whats-new', '/open', '/connect'];
 
 const STORAGE_KEY = 'scaleezy_auth_user';
 export const LOCATION_STORAGE_KEY = 'scaleezy_location_id';

@@ -132,7 +132,7 @@ export function CustomerOffersCard({ customer }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)' }}><Heart size={15} /> {dayWords(data.anniversary) ?? 'No anniversary'}</div>
             {edit && <button className="btn-secondary" style={{ alignSelf: 'flex-start', padding: '4px 12px', fontSize: '13px' }}
               onClick={() => setDays({ birthday: data.birthday, anniversary: data.anniversary })}>Change dates</button>}
-            {crm.profileMoved && (
+            {crm.profileMoved && crm.customerUrl(customer.id) && (
               <a href={crm.customerUrl(customer.id)} target="_blank" rel="noopener noreferrer"
                 style={{ alignSelf: 'flex-start', fontSize: '13px', fontWeight: 600, color: 'var(--brand-deep, #164B1E)' }}>
                 Change offers and dates in CRM

@@ -7,7 +7,7 @@ import { UnsavedWorkProvider } from '../contexts/UnsavedWorkContext';
 
 import PageLoader from '../components/PageLoader';
 import NoAccess from './NoAccess';
-import NoInventoryHome from './NoInventoryHome';
+import ChooseApp from '../pages/ChooseApp';
 
 export default function ProtectedRoute({ requiredRole, requiredPermission }) {
   const { isAuthenticated, user, isLoading } = useAuth();
@@ -25,8 +25,10 @@ export default function ProtectedRoute({ requiredRole, requiredPermission }) {
   if (user && Array.isArray(user.modules) && !user.modules.includes('inventory')) {
     const params = new URLSearchParams(location.search);
     const team = location.pathname === '/settings' && ['USERS', 'ROLES'].includes(params.get('section') ?? '');
-    if (!team) return <NoInventoryHome />;
+    if (!team) return <ChooseApp />;
   }
+  // The shop has Inventory, but nothing in it is this person's (only CRM's): their apps. Settings stays, for their own profile.
+  if (user?.apps?.length && !user.apps.includes('inventory') && location.pathname !== '/settings') return <ChooseApp />;
 
   if (user) {
     if (holdsEverything(user)) {

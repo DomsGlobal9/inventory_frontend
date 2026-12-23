@@ -39,7 +39,7 @@ export default function DeleteCustomer({ customer }) {
       <div style={{ border: '1px solid var(--border-color)', borderRadius: '14px', padding: '16px' }} aria-label="Delete customer">
         <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>Delete customer</div>
         <p style={{ margin: '0 0 8px', fontSize: '13px', color: 'var(--text-secondary)' }}>Your shop deletes customers in CRM.</p>
-        <a href={crm.customerUrl(customer.id)} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--brand-deep, #164B1E)' }}>Open them in CRM</a>
+        {crm.customerUrl(customer.id) && <a href={crm.customerUrl(customer.id)} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--brand-deep, #164B1E)' }}>Open them in CRM</a>}
       </div>
     );
   }

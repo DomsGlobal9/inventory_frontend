@@ -1,9 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, RotateCcw, FileText, LogOut, User, Tag, MapPinned, Clapperboard, PanelLeftClose } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Box, Users, Settings, Package, Truck, RotateCcw, FileText, LogOut, Moon, Sun, User, Tag, MapPinned, Clapperboard, PanelLeftClose } from 'lucide-react';
 import { usePermission } from '../hooks/usePermission';
 import { useShippingAccess } from '../hooks/useShippingDesk';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import AppSwitcher from './apps/AppSwitcher';
+import { useAppSwitch } from './apps/useAppSwitch';
 import BrandLockup from './BrandLockup';
 
 // permission: null/undefined means "visible to any authenticated user". Every entry
@@ -61,7 +64,9 @@ export default function Sidebar({ isOpen }) {
   };
 
   const { can } = usePermission();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const { signOut, dialogs } = useAppSwitch();
+  const { theme, toggleTheme } = useTheme();
 
   const ship = useShippingAccess();
   const navItems = NAV_ITEMS
@@ -120,6 +125,9 @@ export default function Sidebar({ isOpen }) {
           <PanelLeftClose size={18} className="sidebar-toggle-icon" aria-hidden="true" />
         </button>
       </div>
+
+      {/* Which ScaleEzy app this is, and the way to the others (only for people who have others). */}
+      <AppSwitcher where="side" closed={closed} onTag={(name) => (name ? showTag(name) : setTag(null))} />
 
       {/* Navigation */}
       {/* minHeight: 0 overrides the flex-item default of min-height: auto, which
@@ -194,8 +202,12 @@ export default function Sidebar({ isOpen }) {
              </div>
            </div>
 
+           {/* Small phones only: the top bar has no room for it there. */}
+           <button type="button" className="btn-icon sidebar-theme" onClick={toggleTheme} aria-label="Light or dark theme" title="Light or dark theme">
+             {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+           </button>
            <button
-             onClick={logout}
+             onClick={signOut}
              title="Sign out"
              aria-label="Sign out"
              style={{
@@ -217,6 +229,7 @@ export default function Sidebar({ isOpen }) {
            </button>
         </div>
       </div>
+      {dialogs}
     </aside>
   );
 }

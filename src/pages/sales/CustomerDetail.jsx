@@ -154,7 +154,7 @@ export default function CustomerDetail() {
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {/* CRM on: notes, timeline and what they looked at online are there. */}
-          {crm.on && (
+          {crm.customerUrl(customer.id) && (
             <a href={crm.customerUrl(customer.id)} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none', fontWeight: 600 }}>
               <ExternalLink size={15} /> Open in CRM
             </a>

@@ -5,7 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import { Loader2, ArrowRight, Building2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import AuthShell, { authField, authLabel, authPrimary } from '../components/AuthShell';
 import AuthScene from '../components/auth/AuthScene';
-import { firstLandingPath } from '../lib/access';
+import { firstPage } from '../components/apps/useAppSwitch';
+import AppOpening from '../components/apps/AppOpening';
+import { appsOf, openCrm } from '../lib/switchApp';
 
 export default function Login() {
   const { login } = useAuth();
@@ -21,6 +23,7 @@ export default function Login() {
   // Only populated in the rare case where the same email+password combination
   // matches more than one workspace -- see auth.controller.ts's `login`.
   const [workspaceChoices, setWorkspaceChoices] = useState(null);
+  const [opening, setOpening] = useState(false); // CRM, for somebody with only CRM
 
   // "/" is the public marketing page now, not the dashboard. Sending a freshly signed-in
   // user there looked exactly like a failed login: correct password, and you land back on
@@ -43,11 +46,14 @@ export default function Login() {
       // Where they asked to go, if they asked for somewhere specific. Otherwise the first
       // page their role can actually open: hard-coding /dashboard meant a role without
       // dashboard:view hit a wall on its very first screen, before doing anything at all.
-      const landing = redirectTo === '/dashboard'
-        ? firstLandingPath(permission => !permission
-            || (result?.permissions || []).includes('*')
-            || (result?.permissions || []).includes(permission))
-        : redirectTo;
+      // Two or more ScaleEzy apps: "Choose your app" first. Only CRM: straight there, already signed in.
+      const apps = appsOf(result);
+      if (redirectTo === '/dashboard' && apps.length === 1 && apps[0] === 'crm') {
+        setOpening(true);
+        openCrm(result.id, { replace: true });
+        return;
+      }
+      const landing = redirectTo !== '/dashboard' ? redirectTo : apps.length > 1 ? '/apps' : firstPage(result);
       navigate(landing, { replace: true });
     } catch (err) {
       setError(err?.message || 'Invalid email or password.');
@@ -89,6 +95,7 @@ export default function Login() {
     await attemptLogin();
   };
 
+  if (opening) return <AppOpening app="crm" />;
   return (
     <AuthShell
       scene={<AuthScene />}
@@ -127,7 +134,7 @@ export default function Login() {
               }}
             >
               <Building2 size={18} style={{ color: 'var(--brand-ink)', flexShrink: 0 }} />
-              {w.clientId}
+              {w.businessName || 'Your shop'}
             </button>
           ))}
           <button

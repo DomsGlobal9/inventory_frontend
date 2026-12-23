@@ -72,6 +72,9 @@ const ShippingWallet = lazy(() => import('./pages/shipping/ShippingWallet'));
 const ReturnsList = lazy(() => import('./pages/sales/ReturnsList'));
 const ReturnDetail = lazy(() => import('./pages/sales/ReturnDetail'));
 const Login = lazy(() => import('./pages/Login'));
+const ChooseApp = lazy(() => import('./pages/ChooseApp'));
+const Connect = lazy(() => import('./pages/AppDoor').then(m => ({ default: m.Connect })));
+const OpenInventory = lazy(() => import('./pages/AppDoor').then(m => ({ default: m.Open })));
 const Unauthorized = lazy(() => import('./pages/Unauthorized'));
 import ProtectedRoute from './components/ProtectedRoute';
 import Guard from './components/Guard';
@@ -112,6 +115,10 @@ function App() {
           <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
+          {/* One sign-in for Inventory and CRM (PLAN-one-login.md): choosing an app, and the two doors between them. */}
+          <Route path="/apps" element={<ChooseApp />} />
+          <Route path="/connect" element={<Connect />} />
+          <Route path="/open" element={<OpenInventory />} />
           {/* Public. Records a signup enquiry as a lead -- it creates no account and no
               workspace, so it sits outside every auth boundary by design. */}
           <Route path="/signup" element={<Signup />} />

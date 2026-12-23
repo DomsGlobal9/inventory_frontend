@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import AppSwitcher from './apps/AppSwitcher';
 import { useLocationContext } from '../contexts/LocationContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { MapPin } from 'lucide-react';
@@ -52,7 +53,7 @@ const ALERT_TONE = {
 
 export default function TopNav({ onMenuClick }) {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   // "Finish setting up your shop": the owner, until the setup is done and nothing it asks for is missing.
   const ownerHere = !!user && ownsShop(user);
   const { data: shopSetup } = useShopSetup(ownerHere);
@@ -173,11 +174,6 @@ export default function TopNav({ onMenuClick }) {
     prevUnreadCountRef.current = currentUnread;
   }, [alertData?.unreadCount]);
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login', { replace: true });
-  };
-
   /*
    * One search, three ways in: typed and Enter on a desktop, a hardware scanner typing into the
    * same box, and the phone's camera. They all land here so a scanned barcode behaves identically
@@ -295,14 +291,16 @@ export default function TopNav({ onMenuClick }) {
           @media (max-width: 1024px) {
             .nav-search-btn { display: inline-flex; color: var(--text-primary); }
           }
+          /* A tablet held upright has no room for the box as well: it was squeezed to one letter. The button stays. */
+          @media (max-width: 900px) { .nav-search-box { display: none !important; } }
           /* On a phone the store box is squeezed below what its dropdown would take, and the store
              name ran out of the box and under the bell. The pin is decoration; the name is not.
-             ponytail: below ~340px wide there is room for a letter only (the list still opens on a
-             tap); giving it more means moving a top-bar button into the menu. */
+             Light or dark sits in the slide-out menu there (Sidebar.jsx), which leaves the name its room. */
           @media (max-width: 480px) {
             .store-pin { display: none; }
             .store-box { padding: 0 6px !important; }
             .topbar-actions { gap: 6px !important; }
+            .topbar-theme { display: none !important; }
           }
         `}</style>
 
@@ -315,7 +313,7 @@ export default function TopNav({ onMenuClick }) {
           <Search size={22} />
         </button>
 
-        <div className="mobile-hide" data-tour="search" style={{
+        <div className="mobile-hide nav-search-box" data-tour="search" style={{
           position: 'relative',
           display: 'flex',
           alignItems: 'center',
@@ -410,6 +408,8 @@ export default function TopNav({ onMenuClick }) {
           /* On a phone the bar has no room: the reminder is a strip under it (ShopSetup.jsx, SetupReminderStrip). */
           @media (max-width: 720px) { .setup-chip { display: none; } }
         `}</style>
+        {/* Phones and tablets: the menu with "Switch app" in it is hidden there. */}
+        <AppSwitcher where="bar" />
         <div className="alert-dropdown-container" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
           {/*
             The "new alert" notice, INSIDE the bar rather than hanging below it.
@@ -575,7 +575,7 @@ export default function TopNav({ onMenuClick }) {
         >
           <HelpCircle size={20} />
         </a>
-        <button className="btn-icon" onClick={toggleTheme} aria-label="Light or dark theme" title="Light or dark theme" data-tour="theme">
+        <button className="btn-icon topbar-theme" onClick={toggleTheme} aria-label="Light or dark theme" title="Light or dark theme" data-tour="theme">
           {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
         </button>
       </div>

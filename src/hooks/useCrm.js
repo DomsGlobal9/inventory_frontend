@@ -17,10 +17,12 @@ const CRM_APP = String(import.meta.env.VITE_CRM_APP_URL ?? '').trim().replace(/\
 export function useCrm() {
   const { user } = useAuth();
   const on = !!CRM_APP && Array.isArray(user?.modules) && user.modules.includes('crm');
+  // A link only for somebody who may open CRM (an older saved sign-in has no list yet: as before).
+  const mayOpen = on && (!Array.isArray(user.apps) || user.apps.includes('crm'));
   return {
     on,
     profileMoved: on && user?.crmMoved?.profile === true,
-    /** This customer's page in CRM, found by their Inventory id. */
-    customerUrl: (inventoryCustomerId) => (on && inventoryCustomerId ? `${CRM_APP}/customers/from/inventory/${encodeURIComponent(inventoryCustomerId)}` : null)
+    /** This customer's page in CRM, found by their Inventory id; CRM signs them in on the way (lib/switchApp). Null: may not open CRM. */
+    customerUrl: (inventoryCustomerId) => (mayOpen && inventoryCustomerId ? `${CRM_APP}/open?next=${encodeURIComponent(`/customers/from/inventory/${encodeURIComponent(inventoryCustomerId)}`)}` : null)
   };
 }

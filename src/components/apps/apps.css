@@ -1,0 +1,135 @@
+/* Choose your app and Switch app (23 Dec 2026). Each app has its own colour here, on the choose page, in the menu and on
+   the "Opening" screen: Inventory deep green, CRM lime, POS pale sage. --p2 to --p4 are the drawing's shades on it. */
+.pka-inventory { --p: #164B1E; --pt: #fff; --ps: #c9dcc6; --p2: #A6D92B; --p3: #5d9a4e; --p4: #356f3c; }
+.pka-crm { --p: #A6D92B; --pt: #0f2f14; --ps: #274a1c; --p2: #164B1E; --p3: #4f8a27; --p4: #7fb21f; }
+.pka-pos { --p: #dfe8d6; --pt: #14301a; --ps: #43583f; --p2: #fff; --p3: #164B1E; --p4: #9dbb8c; }
+[data-theme="dark"] .pka-inventory { --p: #143d1b; }
+[data-theme="dark"] .pka-crm { --p: #9bcb28; }
+[data-theme="dark"] .pka-pos { --p: #262c23; --pt: #fff; --ps: #b9c5b2; --p2: #eef3ea; --p3: #7fa86c; --p4: #46523f; }
+
+.pka-scene { display: block; width: 100%; height: 100%; }
+.pka-scene .a { fill: var(--p2); } .pka-scene .b { fill: var(--p3); } .pka-scene .c { fill: var(--p4); } .pka-scene .cut { fill: var(--p); }
+.pka-scene .ink { fill: none; stroke: #164B1E; stroke-width: 7; stroke-linecap: round; opacity: .55; }
+.pka-scene .pka-thread { fill: none; stroke: var(--p); stroke-width: 2; stroke-linecap: round; opacity: .45; }
+.pka-scene .pka-move { transition: transform 300ms cubic-bezier(.16, 1, .3, 1); }
+
+/* ── The page. Phone first: bands that fill the screen, the last app the biggest, everything near the thumb. ── */
+.pka-page { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg-main, var(--bg-dark)); color: var(--text-primary);
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.pka-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; }
+.pka-logo img { height: 30px; width: auto; }
+.pka-head-links { display: flex; gap: 2px; }
+.pka-quiet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--text-secondary); font: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.pka-quiet:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pka-main { flex: 1; display: flex; flex-direction: column; }
+.pka-say { padding: 14px 2px 18px; }
+.pka-say h1 { margin: 0; outline: none; font-size: 27px; line-height: 1.16; letter-spacing: -.025em; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.pka-say p { margin: 6px 0 0; font-size: 15px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pka-none { margin: 16px 2px 0; font-size: 15px; line-height: 1.5; color: var(--text-secondary); max-width: 60ch; }
+.pka-apps { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.pka-apps li { flex: 1 1 0; display: flex; min-width: 0; min-height: 124px; animation: pka-in 300ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i) * 60ms); }
+.pka-has-last li:first-child { flex-grow: 1.7; min-height: 190px; }
+.pka-panel { position: relative; flex: 1; min-width: 0; overflow: hidden; border: 0; border-radius: 26px; background: var(--p); color: var(--pt); font: inherit; text-align: left; cursor: pointer; display: flex; align-items: flex-end; padding: 20px 22px; transition: transform 200ms cubic-bezier(.16, 1, .3, 1); }
+.pka-panel:active { transform: scale(.985); }
+.pka-panel:focus-visible, .pka-item:focus-visible, .pka-side:focus-visible, .pka-quiet:focus-visible { outline: 3px solid var(--brand-solid, #164B1E); outline-offset: 3px; }
+.pka-panel .pka-scene { position: absolute; right: 14px; top: 50%; width: min(38%, 190px); height: auto; translate: 0 -50%; }
+.pka-words { position: relative; display: grid; gap: 3px; max-width: 58%; }
+.pka-words b { font-size: 26px; line-height: 1.12; letter-spacing: -.025em; font-weight: 600; }
+.pka-words span, .pka-words small { font-size: 14px; line-height: 1.35; color: var(--ps); }
+.pka-has-last li:first-child .pka-words b { font-size: 34px; }
+.pka-go { display: none; }
+
+/* Tablet held upright: the last app across the top with its drawing large, the others side by side under it. */
+@media (min-width: 641px) {
+  .pka-page { padding: 18px 32px 32px; }
+  .pka-logo img { height: 38px; }
+  .pka-say { padding: 26px 2px 28px; }
+  .pka-say h1 { font-size: 42px; }
+  .pka-say p { font-size: 17px; margin-top: 8px; }
+  .pka-apps { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(260px, 1fr); }
+  .pka-apps li, .pka-has-last li:first-child { min-height: 0; }
+  .pka-n1, .pka-n2 { grid-template-columns: 1fr; }
+  .pka-n3 li:first-child { grid-column: 1 / -1; }
+  .pka-panel { border-radius: 32px; padding: 30px 32px; }
+  .pka-panel .pka-scene { width: min(44%, 340px); right: 30px; }
+  .pka-words { max-width: 50%; gap: 6px; }
+  .pka-words b, .pka-has-last li:first-child .pka-words b { font-size: 42px; }
+  .pka-words span, .pka-words small { font-size: 17px; }
+  .pka-n3 li:not(:first-child) .pka-panel .pka-scene { top: 28px; right: 28px; width: 62%; translate: none; }
+  .pka-n3 li:not(:first-child) .pka-words { max-width: 100%; }
+  .pka-n3 li:not(:first-child) .pka-words b { font-size: 32px; }
+  .pka-n3 li:not(:first-child) .pka-words span { font-size: 15.5px; }
+}
+
+/* Computer, or a tablet on its side: tall panels side by side, the last one wider. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .pka-page { padding: 22px clamp(32px, 3.4vw, 64px) clamp(28px, 3vw, 48px); }
+  .pka-say { padding: clamp(14px, 3vh, 40px) 2px clamp(20px, 3.6vh, 40px); }
+  .pka-say h1 { font-size: clamp(38px, 3.6vw, 60px); }
+  .pka-apps { grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(300px, 1fr); gap: clamp(16px, 1.4vw, 24px); }
+  .pka-n1 { grid-template-columns: 1fr; } .pka-n2 { grid-template-columns: 1fr 1fr; }
+  .pka-n3.pka-has-last { grid-template-columns: 1.5fr 1fr 1fr; } .pka-n2.pka-has-last { grid-template-columns: 1.5fr 1fr; }
+  .pka-n3 li:first-child { grid-column: auto; }
+  .pka-panel, .pka-apps li:not(:first-child) .pka-panel { padding: clamp(26px, 2.2vw, 40px); }
+  .pka-apps.pka-apps li .pka-panel .pka-scene { --pad: clamp(26px, 2.2vw, 40px); top: var(--pad); right: var(--pad); width: calc(100% - 2 * var(--pad)); height: calc(100% - 180px); translate: none; }
+  .pka-apps.pka-apps li .pka-words { max-width: calc(100% - 44px); }
+  .pka-apps.pka-apps li .pka-words b { font-size: clamp(32px, 2.6vw, 44px); }
+  .pka-apps.pka-apps.pka-has-last li:first-child .pka-words b { font-size: clamp(42px, 4vw, 66px); }
+  .pka-apps.pka-apps li .pka-words span, .pka-apps.pka-apps li .pka-words small { font-size: 16.5px; }
+  .pka-go { display: block; position: absolute; right: clamp(24px, 2.2vw, 40px); bottom: clamp(30px, 2.5vw, 44px); transition: transform 200ms cubic-bezier(.16, 1, .3, 1); }
+}
+/* A phone on its side: low panels next to each other. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .pka-say { padding: 0 2px 10px; } .pka-say h1 { font-size: 24px; } .pka-say p { display: none; }
+  .pka-apps.pka-apps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; grid-auto-rows: minmax(170px, 1fr); gap: 12px; }
+  .pka-apps.pka-apps li { grid-column: auto; min-height: 0; }
+  .pka-apps.pka-apps .pka-panel { padding: 16px 18px; border-radius: 22px; }
+  .pka-apps.pka-apps li .pka-panel .pka-scene { top: 14px; right: 14px; width: calc(100% - 28px); height: calc(100% - 112px); translate: none; }
+  .pka-apps.pka-apps li .pka-words { max-width: 100%; }
+  .pka-apps.pka-apps li .pka-words span, .pka-apps.pka-apps li .pka-words small { font-size: 13px; }
+  .pka-apps.pka-apps li .pka-words b { font-size: 24px !important; }
+  .pka-go { display: none; }
+}
+@media (hover: hover) {
+  .pka-panel:hover { transform: translateY(-4px); }
+  .pka-panel:hover .pka-move, .pka-item:hover .pka-move { transform: translateY(-9px); }
+  .pka-panel:hover .pka-go { transform: translateX(6px); }
+}
+
+/* ── Going to the other app. ── */
+.pka-opening { position: fixed; inset: 0; z-index: 990; display: grid; place-content: center; justify-items: center; gap: 22px; background: var(--p); color: var(--pt); animation: pka-fade 200ms ease-out; }
+.pka-opening .pka-scene { width: min(260px, 56vw); height: auto; }
+.pka-opening .pka-move { animation: pka-breathe 1.3s ease-in-out infinite alternate; }
+.pka-opening p { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+
+/* ── Switch app. ── */
+.pka-chip { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--p); display: grid; place-items: center; padding: 6px; overflow: hidden; }
+.pka-chip .pka-thread { display: none; }
+.pka-item-words { flex: 1; min-width: 0; display: grid; gap: 1px; text-align: left; }
+.pka-item-words b { font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--text-primary); }
+.pka-item-words small { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+.pka-side { flex: none; display: flex; align-items: center; gap: 11px; margin: 14px 12px 0; padding: 8px 12px 8px 8px; border: 0; border-radius: 16px; background: var(--bg-hover); color: var(--text-secondary); font: inherit; cursor: pointer; min-height: 58px; transition: background-color 150ms ease-out; }
+.pka-side:hover { background: color-mix(in srgb, #A6D92B 26%, var(--bg-hover)); color: var(--text-primary); }
+.sidebar.closed .pka-side { padding: 3px; margin: 14px auto 0; min-height: 48px; border-radius: 15px; }
+.pka-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pka-item { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 9px 12px 9px 9px; border: 0; border-radius: 14px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.pka-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.pka-item[aria-current] { cursor: default; color: var(--brand-ink, #164B1E); }
+.app-popover.pka-box { width: min(348px, calc(100vw - 16px)); border-radius: 20px; animation: pka-fade 150ms ease-out; }
+.cp-sheet-body .pka-item { min-height: 72px; } .cp-sheet-body .pka-chip { width: 52px; height: 52px; border-radius: 15px; } .cp-sheet-body .pka-item-words b { font-size: 17px; }
+/* Light or dark: in the menu on a small phone, in the top bar everywhere else. */
+.btn-icon.sidebar-theme { display: none; }
+@media (max-width: 480px) { .btn-icon.sidebar-theme { display: inline-flex; flex-shrink: 0; } }
+/* Computers have it under the logo; the top bar's button is for phones and tablets, where that menu is hidden. */
+.pka-bar { color: var(--text-primary); }
+@media (min-width: 1025px) { .btn-icon.pka-bar { display: none; } }
+@media (max-width: 1024px) { .pka-side { display: none; } }
+
+@keyframes pka-in { from { transform: translateY(16px); } } /* never from invisible: a slow device would show an empty page */
+@keyframes pka-fade { from { opacity: 0; } }
+@keyframes pka-breathe { from { transform: translateY(3px); } to { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pka-apps li, .pka-opening, .pka-opening .pka-move, .app-popover.pka-box { animation: none; }
+  .pka-panel, .pka-go, .pka-scene .pka-move { transition: none; }
+  .pka-panel:hover, .pka-panel:active, .pka-panel:hover .pka-move, .pka-item:hover .pka-move, .pka-panel:hover .pka-go { transform: none; }
+}

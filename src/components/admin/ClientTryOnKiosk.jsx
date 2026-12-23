@@ -55,7 +55,7 @@ export default function ClientTryOnKiosk({ clientId }) {
   );
 
   return (
-    <div className="card" style={{ padding: '24px', marginTop: '24px' }} data-testid="client-tryon-kiosk">
+    <div className="card" style={{ padding: '18px 20px', border: 0 }} data-testid="client-tryon-kiosk">
       <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>Shop-floor try-on kiosk</h3>
       <p style={{ margin: '6px 0 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
         TryOn2Buy's standing screen in the shop. Each try-on on it uses the shop's monthly try-on allowance.

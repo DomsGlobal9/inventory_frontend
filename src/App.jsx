@@ -26,13 +26,12 @@ const ReelLinks = lazy(() => import('./pages/reel-links/ReelLinks'));
 const ReelLinkEdit = lazy(() => import('./pages/reel-links/ReelLinkEdit'));
 const OfferDetail = lazy(() => import('./pages/OfferDetail'));
 const Signup = lazy(() => import('./pages/Signup'));
-const InventoryHealthPage = lazy(() => import('./pages/admin/InventoryHealthPage'));
-const OffersHealthPage = lazy(() => import('./pages/admin/OffersHealthPage'));
+const ShopHealthPage = lazy(() => import('./pages/admin/ShopHealthPage'));
+const ConsoleMorePage = lazy(() => import('./pages/admin/ConsoleMorePage'));
 const AuditLogPage = lazy(() => import('./pages/admin/AuditLogPage'));
 const ShortLinksPage = lazy(() => import('./pages/admin/ShortLinksPage'));
 const PhotoLimitsPage = lazy(() => import('./pages/admin/PhotoLimitsPage'));
 const WhatsAppPage = lazy(() => import('./pages/admin/WhatsAppPage'));
-const TillHealthPage = lazy(() => import('./pages/admin/TillHealthPage'));
 const ClientErrorsPage = lazy(() => import('./pages/admin/ClientErrorsPage'));
 const SupportTicketsPage = lazy(() => import('./pages/admin/SupportTicketsPage'));
 const MainLayout = lazy(() => import('./layouts/MainLayout'));
@@ -139,10 +138,11 @@ function App() {
               <Route path="users" element={<UsersPage />} />
               <Route path="leads" element={<LeadsPage />} />
               <Route path="onboarding" element={<OnboardingPage />} />
-              <Route path="health" element={<InventoryHealthPage />} />
-              <Route path="offers-health" element={<OffersHealthPage />} />
-              <Route path="till-health" element={<TillHealthPage />} />
+              <Route path="health" element={<ShopHealthPage />} />
+              <Route path="offers-health" element={<Navigate to="/platformconsole/health?tab=offers" replace />} />
+              <Route path="till-health" element={<Navigate to="/platformconsole/health?tab=tills" replace />} />
               <Route path="errors" element={<ClientErrorsPage />} />
+              <Route path="more" element={<ConsoleMorePage />} />
               <Route path="support" element={<SupportTicketsPage />} />
               <Route path="short-links" element={<ShortLinksPage />} />
               <Route path="photo-limits" element={<PhotoLimitsPage />} />

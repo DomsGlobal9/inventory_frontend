@@ -1,144 +1,98 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import LoadFailed from '../../components/LoadFailed';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Loader2, Bug, Building2, ChevronDown, ChevronRight } from 'lucide-react';
-import { useAdminClientErrors } from '../../hooks/admin/useAdminConsole';
-import PageGuide from '../../components/admin/PageGuide';
-import { rowToggle } from '../../components/common/rowLink';
 import TryOnFailures from '../../components/admin/TryOnFailures';
-
-const SOURCE_STYLE = {
-  BACKEND: { color: 'var(--accent-danger)', bg: 'rgba(239, 68, 68, 0.1)' },
-  FRONTEND: { color: 'var(--accent-gold)', bg: 'rgba(226, 193, 113, 0.1)' },
-};
+import { useAdminClientErrors } from '../../hooks/admin/useAdminConsole';
+import { Chips, ConsolePage, CopyButton, Empty, Tabs, Tag, Waiting, ago, clock, dayName, useShopNames, useShowMore, when } from '../../components/admin/ConsoleKit';
 
 const TABS = [{ id: 'app', label: 'App errors' }, { id: 'tryon', label: 'Try-on' }];
+const GUIDE = <>
+  <p><b>App errors</b> are things that broke for a shop: on the server, or on their screen. The same error is shown once, with how many times it happened.</p>
+  <p>Open one to see the technical details, and copy them for whoever will fix it.</p>
+  <p><b>Try-on</b> lists every try-on that failed, with the real reason and what the shop was told.</p>
+</>;
+
+/** The one line that says what went wrong: a database or loading error in plain words, else the error's own last line. */
+function headline(message) {
+  const m = String(message ?? '').trim();
+  if (/can't reach database|connection pool|server has closed the connection/i.test(m)) return 'The database could not be reached';
+  if (/dynamically imported module|loading (css )?chunk|preload css/i.test(m)) return 'A page did not load, usually just after an update';
+  if (/statement timeout|transaction already closed|unable to start a transaction/i.test(m)) return 'The database took too long to answer';
+  const lines = m.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const said = lines[/^invalid .*invocation/i.test(lines[0] ?? '') ? lines.length - 1 : 0];
+  return said?.replace(/ Available options are marked.*$/i, '') || 'An error with no message';
+}
 
 export default function ClientErrorsPage() {
-  const [params] = useSearchParams();
-  const [tab, setTab] = useState(params.get('tab') === 'tryon' ? 'tryon' : 'app');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'tryon' ? 'tryon' : 'app';
   return (
-    <div>
-      <h1 style={{ fontSize: '24px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <Bug size={22} color="var(--accent-gold)" /> Errors
-      </h1>
-      <div role="tablist" aria-label="Kinds of error" style={{ display: 'flex', gap: '24px', borderBottom: '1px solid var(--border-light)', margin: '8px 0 20px' }}>
-        {TABS.map(t => (
-          <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px 0', fontSize: '14px', fontWeight: 600,
-              color: tab === t.id ? 'var(--text-primary)' : 'var(--text-secondary)', borderBottom: `2px solid ${tab === t.id ? 'var(--accent-gold)' : 'transparent'}` }}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+    <ConsolePage title="Errors" guide={GUIDE}>
+      <Tabs label="Kinds of error" items={TABS} value={tab} onChange={id => setParams(id === 'app' ? {} : { tab: id }, { replace: true })} />
       {tab === 'app' ? <AppErrors /> : <TryOnFailures />}
-    </div>
+    </ConsolePage>
   );
 }
 
 function AppErrors() {
   const { data, isLoading, isError, error, refetch } = useAdminClientErrors();
-  const [expandedId, setExpandedId] = useState(null);
-  const navigate = useNavigate();
+  const shop = useShopNames();
+  const [source, setSource] = useState('all');
+  const [open, setOpen] = useState(null);
 
-  return (
-    <div>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '24px' }}>
-        Backend crashes and uncaught frontend errors across every client, newest first. Refreshes automatically.
-      </p>
+  // The same thing going wrong ten times is one problem: newest first, with its count.
+  const groups = useMemo(() => {
+    const map = new Map();
+    for (const e of data ?? []) {
+      const key = [e.clientId, e.source, headline(e.message)].join('|');
+      const g = map.get(key);
+      if (g) g.all.push(e); else map.set(key, { key, first: e, all: [e] });
+    }
+    return [...map.values()];
+  }, [data]);
+  const of = (s) => groups.filter(g => g.first.source === s);
+  const list = source === 'all' ? groups : of(source);
+  const [rows, more] = useShowMore(list, 20, source);
 
-      {isLoading ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '80px 20px', color: 'var(--text-muted)' }}>
-          <Loader2 size={32} className="animate-spin" style={{ marginBottom: '16px', color: 'var(--accent-gold)' }} />
-          <div style={{ fontSize: '14px', fontWeight: 500 }}>Loading data...</div>
-        </div>
-      ) : (
-        <div className="table-container" style={{ border: '1px solid var(--border-light)', borderRadius: '12px', overflow: 'auto hidden', background: 'var(--bg-card)' }}>
-          <table className="phone-cards" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-            <thead>
-              <tr style={{ background: 'var(--bg-input)' }}>
-                {['', 'Time', 'Client', 'Source', 'Message', 'Route', 'User'].map(h => (
-                  <th key={h} style={{ textAlign: 'left', padding: '10px 16px', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data?.map(err => {
-                const style = SOURCE_STYLE[err.source] || SOURCE_STYLE.FRONTEND;
-                const isExpanded = expandedId === err.id;
-                return (
-                  <React.Fragment key={err.id}>
-                    {/* Only a row that has a stack to show unfolds -- the rest were clickable and did
-                        nothing, which reads as a broken row rather than an empty one. */}
-                    <tr
-                      {...(err.stack
-                        ? rowToggle(() => setExpandedId(isExpanded ? null : err.id), { expanded: isExpanded, label: `${isExpanded ? 'Hide' : 'Show'} details for ${err.message || 'this error'}` })
-                        : {})}
-                      style={{ borderTop: '1px solid var(--border-light)' }}
-                    >
-                      <td style={{ padding: '10px 16px', color: 'var(--text-muted)', width: '20px' }}>
-                        {err.stack && (isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />)}
-                      </td>
-                      <td data-label="Time" style={{ padding: '10px 16px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                        {new Date(err.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                      </td>
-                      <td data-label="Client" style={{ padding: '10px 16px' }}>
-                        {err.clientId ? (
-                          <button
-                            onClick={(e) => { e.stopPropagation(); navigate(`/platformconsole/clients/${err.clientId}`); }}
-                            title={`View ${err.clientId} overview`}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 8px', background: 'var(--bg-hover)', borderRadius: '6px', border: '1px solid var(--border-light)', cursor: 'pointer' }}
-                          >
-                            <Building2 size={12} color="var(--accent-gold)" />
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', fontWeight: 600, color: 'var(--text-primary)' }}>{err.clientId}</span>
-                          </button>
-                        ) : (
-                          <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Unknown</span>
-                        )}
-                      </td>
-                      <td data-label="Source" style={{ padding: '10px 16px' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 8px', background: style.bg, color: style.color, borderRadius: '6px', fontSize: '11px', fontWeight: 600 }}>
-                          {err.source}{err.statusCode ? ` ${err.statusCode}` : ''}
-                        </span>
-                      </td>
-                      <td data-label="Message" style={{ padding: '10px 16px', color: 'var(--text-primary)', maxWidth: '360px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={err.message}>
-                        {err.message}
-                      </td>
-                      <td data-label="Route" style={{ padding: '10px 16px', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontSize: '12px' }}>
-                        {err.route || '—'}
-                      </td>
-                      <td data-label="User" style={{ padding: '10px 16px', color: 'var(--text-secondary)', fontSize: '12px' }}>
-                        {err.userEmail || '—'}
-                      </td>
-                    </tr>
-                    {isExpanded && err.stack && (
-                      <tr style={{ borderTop: '1px solid var(--border-light)' }}>
-                        <td colSpan={7} style={{ padding: '12px 16px', background: 'var(--bg-input)' }}>
-                          <pre style={{ margin: 0, fontSize: '11px', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: 'var(--font-mono)' }}>{err.stack}</pre>
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })}
-              {isError ? (<LoadFailed what="errors" error={error} onRetry={refetch} colSpan={7} />) : (!data || data.length === 0) && (
-                <tr><td colSpan={7} style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  <Bug size={32} style={{ opacity: 0.2, margin: '0 auto 12px' }} />
-                  <p style={{ fontSize: '15px', fontWeight: 500 }}>No errors recorded.</p>
-                </td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <PageGuide title="About Client Errors">
-        <p>This tab provides a unified log of system crashes and errors across all client environments.</p>
-        <ul style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px', margin: 0 }}>
-          <li><strong>Frontend Errors:</strong> Uncaught exceptions happening in the client's browser (e.g. React crashes).</li>
-          <li><strong>Backend Errors:</strong> Server-side crashes (HTTP 500s) indicating a bug or infrastructure issue.</li>
-          <li><strong>Stack Traces:</strong> Click on any row with a chevron to expand and view the full technical stack trace.</li>
-        </ul>
-      </PageGuide>
+  if (isLoading) return <Waiting />;
+  if (isError) return <LoadFailed what="errors" error={error} onRetry={refetch} />;
+  if (!groups.length) return <Empty>No errors recorded.</Empty>;
+  return <>
+    <div className="cx-tools">
+      <Chips value={source} onChange={setSource} items={[{ id: 'all', label: 'All', count: groups.length }, { id: 'BACKEND', label: 'Server', count: of('BACKEND').length }, { id: 'FRONTEND', label: 'Screen', count: of('FRONTEND').length }]} />
     </div>
-  );
+    {rows.length === 0 ? <Empty>None of these.</Empty> : (
+      <div className="cx-list" data-testid="app-errors" style={{ '--cols': 'minmax(0, 1fr) 150px 90px' }}>
+        {rows.map(({ key, first: e, all }) => {
+          const isOpen = open === key;
+          const place = e.source === 'FRONTEND' ? 'on their screen' : 'on the server';
+          const details = [e.route, e.statusCode && `Status ${e.statusCode}`, e.message, e.stack].filter(Boolean).join('\n\n');
+          return (
+            <React.Fragment key={key}>
+              <button type="button" className="cx-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : key)}>
+                <span><span className="cx-nm" title={headline(e.message)}>{headline(e.message)}</span><span className="cx-s">{shop(e.clientId)}, {place}</span></span>
+                <span className="cx-x cx-s">{ago(e.createdAt)}</span>
+                <span className="cx-r"><Tag tone={e.source === 'BACKEND' ? 'red' : 'amb'}>{all.length === 1 ? 'Once' : `${all.length} times`}</Tag></span>
+              </button>
+              {isOpen && (
+                <div className="cx-open">
+                  <dl className="cx-kv">
+                    <dt>Last time</dt><dd>{when(e.createdAt)}</dd>
+                    {all.length > 1 && <><dt>Also at</dt><dd>{all.slice(1, 6).map(x => `${dayName(x.createdAt)}, ${clock(x.createdAt)}${x.route && x.route !== e.route ? ` (${x.route.split('?')[0]})` : ''}`).join('; ')}{all.length > 6 ? `; and ${all.length - 6} more` : ''}</dd></>}
+                    {e.userEmail && <><dt>Person</dt><dd>{e.userEmail}</dd></>}
+                  </dl>
+                  <pre className="cx-code" tabIndex={0}>{details}</pre>
+                  <div className="cx-btns" style={{ marginTop: 0 }}>
+                    <CopyButton text={details}>Copy details</CopyButton>
+                    {e.clientId && <Link className="btn-secondary" to={`/platformconsole/clients/${e.clientId}`}>Open this shop</Link>}
+                  </div>
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    )}
+    {more}
+  </>;
 }

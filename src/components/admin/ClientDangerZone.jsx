@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Ban, Trash2, Loader2, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import {
   useSetClientSuspended, useClientDeletionPreview, useDeleteClient
 } from '../../hooks/admin/useAdminConsole';
 import BottomSheet from '../common/BottomSheet';
+import ConfirmModal from '../ConfirmModal';
 
 /**
  * Suspending and erasing a client.
@@ -87,80 +88,29 @@ export default function ClientDangerZone({ clientId, suspended }) {
     window.location.href = '/platformconsole/clients';
   };
 
-  const box = {
-    border: '1px solid var(--accent-danger, #ef4444)', borderRadius: '16px',
-    marginTop: '32px', overflow: 'hidden'
-  };
-  const rowStyle = {
-    display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px',
-    padding: '18px 20px', flexWrap: 'wrap'
-  };
-
   return (
-    <div style={box}>
-      <div style={{ padding: '14px 20px', background: 'rgba(239,68,68,0.08)', borderBottom: '1px solid var(--accent-danger,#ef4444)' }}>
-        <strong style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', color: 'var(--accent-danger,#ef4444)' }}>
-          <AlertTriangle size={17} /> Danger zone
-        </strong>
-      </div>
-
-      {/* Suspend first, and deliberately: it is the reversible answer to nearly every reason
-          someone arrives at this box. */}
-      <div style={{ ...rowStyle, borderBottom: '1px solid var(--border-light)' }}>
-        <div style={{ minWidth: '260px', flex: 1 }}>
-          <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '4px' }}>
-            {suspended ? 'Reinstate this client' : 'Suspend this client'}
-          </div>
-          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            {suspended
-              ? 'Their team will be able to sign in again. Storefronts stay paused until the shop turns them back on themselves.'
-              : 'Nobody in the workspace can sign in, and connected storefronts stop receiving updates. Nothing is deleted, and it can be undone at any time.'}
-          </p>
-        </div>
-
-        {suspended ? (
-          <button className="btn-secondary" disabled={suspend.isPending}
-            onClick={() => suspend.mutate({ clientId, suspended: false })}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '40px' }}>
-            {suspend.isPending ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}
-            {suspend.isPending ? 'Reinstating…' : 'Reinstate'}
+    <div className="cx-stack">
+      {/* Suspend first, on purpose: it can be undone, and is the answer to nearly every reason for being here. */}
+      <section className="cx-box" data-testid="client-suspend">
+        <h2>{suspended ? 'Open this shop again' : 'Suspend this shop'}</h2>
+        <p>{suspended
+          ? 'Their team can sign in again. Their connected websites stay paused until the shop turns them back on.'
+          : 'Nobody in the shop can sign in, and their connected websites stop getting updates. Nothing is deleted, and you can undo it any time.'}</p>
+        <div className="cx-btns">
+          <button type="button" className={suspended ? 'btn-primary' : 'btn-secondary'} disabled={suspend.isPending} onClick={() => (suspended ? suspend.mutate({ clientId, suspended: false }) : setConfirmSuspend(true))}>
+            {suspend.isPending && <Loader2 size={16} className="animate-spin" />}{suspended ? 'Open it again' : 'Suspend'}
           </button>
-        ) : confirmSuspend ? (
-          // A second, deliberate click. Reversible, so it does not need typed confirmation --
-          // but it does log every staff member out, which should not happen by brushing past.
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <button
-              onClick={() => { suspend.mutate({ clientId, suspended: true }); setConfirmSuspend(false); }}
-              disabled={suspend.isPending}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '40px', padding: '0 16px', borderRadius: '8px', border: 'none', fontWeight: 600, background: 'var(--accent-warning,#f59e0b)', color: '#fff', cursor: 'pointer' }}>
-              {suspend.isPending ? <Loader2 size={15} className="animate-spin" /> : <Ban size={15} />}
-              {suspend.isPending ? 'Suspending…' : 'Yes, suspend them'}
-            </button>
-            <button className="btn-secondary" onClick={() => setConfirmSuspend(false)} style={{ minHeight: '40px' }}>
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button className="btn-secondary" onClick={() => setConfirmSuspend(true)}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '40px', color: 'var(--accent-warning,#f59e0b)' }}>
-            <Ban size={15} /> Suspend
-          </button>
-        )}
-      </div>
-
-      <div style={rowStyle}>
-        <div style={{ minWidth: '260px', flex: 1 }}>
-          <div style={{ fontWeight: 600, fontSize: '14px', marginBottom: '4px' }}>Delete this client</div>
-          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            Erases the workspace and every record in it — products, stock, orders, staff and
-            history. This cannot be undone.
-          </p>
         </div>
-        <button onClick={() => setConfirmDelete(true)}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '40px', padding: '0 16px', borderRadius: '8px', fontWeight: 600, cursor: 'pointer', background: 'transparent', border: '1px solid var(--accent-danger,#ef4444)', color: 'var(--accent-danger,#ef4444)' }}>
-          <Trash2 size={15} /> Delete this client
-        </button>
-      </div>
+      </section>
+      <section className="cx-box">
+        <h2>Delete this shop</h2>
+        <p>Erases the shop and everything in it: products, stock, orders, staff and history. This cannot be undone.</p>
+        <div className="cx-btns"><button type="button" className="btn-danger" onClick={() => setConfirmDelete(true)}>Delete this shop</button></div>
+      </section>
+
+      <ConfirmModal isOpen={confirmSuspend} onClose={() => setConfirmSuspend(false)} title="Suspend this shop?" confirmText="Suspend" confirmStyle="danger"
+        message="Everyone in the shop is signed out at once and cannot sign in until you open it again. Nothing is deleted."
+        onConfirm={() => suspend.mutateAsync({ clientId, suspended: true })} />
 
       {confirmDelete && (
         <DeleteDialog

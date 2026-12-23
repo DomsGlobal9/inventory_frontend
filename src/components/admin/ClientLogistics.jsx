@@ -11,7 +11,7 @@ import ConfirmModal from '../ConfirmModal';
  * waiting parcels) is on the Logistics admin page, built once there.
  */
 const rs = (p) => `${p < 0 ? '−' : ''}₹${(Math.abs(p) / 100).toLocaleString('en-IN')}`;
-export default function ClientLogistics({ clientId, box }) {
+export default function ClientLogistics({ clientId }) {
   const qc = useQueryClient();
   const key = ['admin', 'logistics', clientId];
   const q = useQuery({ queryKey: key, queryFn: async () => (await api.get(`/admin/clients/${clientId}/logistics`)).data });
@@ -24,10 +24,8 @@ export default function ClientLogistics({ clientId, box }) {
   const d = q.data, w = d?.wallet;
   if (d && !d.configured) return null;
   return (
-    <section style={box} data-testid="client-logistics" aria-labelledby="client-logistics-title">
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
-        <h2 id="client-logistics-title" style={{ margin: 0, fontSize: 15 }}>Shipping readiness</h2>
-      </div>
+    <section className="cx-box" data-testid="client-logistics" aria-labelledby="client-logistics-title">
+      <h2 id="client-logistics-title">Shipping readiness</h2>
       <div className="clog">
         {q.isLoading ? <p>Checking…</p> : q.isError || !d.reached ? (
           <p>{q.error?.message ?? d?.problem ?? 'Logistics is not responding right now. Please try again.'} <button type="button" className="btn-secondary" onClick={() => q.refetch()}>Try again</button></p>

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MessageCircle, Loader2, RefreshCw, QrCode, KeyRound, X, AlertTriangle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Loader2, RefreshCw } from 'lucide-react';
 import { useAdminWhatsApp, useLinkScaleezyWhatsApp, useReconnectScaleezyWhatsApp } from '../../hooks/admin/useAdminConsole';
-import PageGuide from '../../components/admin/PageGuide';
+import { ConsolePage, Empty, Tag, Waiting, ago, dayName } from '../../components/admin/ConsoleKit';
 
 /**
  * ScaleEzy's own WhatsApp number (sign-up codes, "your shop's WhatsApp is disconnected", etc.):
@@ -16,28 +17,14 @@ import PageGuide from '../../components/admin/PageGuide';
 const QR_REFRESH_MS = 18_000;      // a QR lives about 20 s
 const LINK_GIVE_UP_MS = 4 * 60_000;
 
-const STATUS = {
-  CONNECTED:    { label: 'Connected',    color: 'var(--accent-success, #22c55e)', bg: 'rgba(34, 197, 94, 0.12)' },
-  LINKING:      { label: 'Linking',      color: 'var(--accent-gold)',             bg: 'rgba(226, 193, 113, 0.12)' },
-  DISCONNECTED: { label: 'Disconnected', color: 'var(--accent-danger)',           bg: 'rgba(239, 68, 68, 0.12)' },
-  LOGGED_OUT:   { label: 'Logged out',   color: 'var(--accent-danger)',           bg: 'rgba(239, 68, 68, 0.12)' },
-  NOT_LINKED:   { label: 'Not linked',   color: 'var(--text-muted)',              bg: 'var(--bg-hover)' }
-};
-
-const ago = (d) => {
-  if (!d) return '—';
-  const m = Math.round((Date.now() - new Date(d).getTime()) / 60_000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m} min ago`;
-  const h = Math.round(m / 60);
-  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
-};
-const day = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
-
-function Pill({ status }) {
-  const s = STATUS[status] ?? STATUS.NOT_LINKED;
-  return <span style={{ padding: '3px 10px', borderRadius: 12, fontSize: 12, fontWeight: 600, color: s.color, background: s.bg, whiteSpace: 'nowrap' }}>{s.label}</span>;
-}
+const STATUS = { CONNECTED: ['ok', 'Connected'], LINKING: ['amb', 'Linking'], DISCONNECTED: ['red', 'Disconnected'], LOGGED_OUT: ['red', 'Logged out'], NOT_LINKED: ['', 'Not linked'] };
+const Pill = ({ status }) => { const [tone, word] = STATUS[status] ?? STATUS.NOT_LINKED; return <Tag tone={tone}>{word}</Tag>; };
+const GUIDE = <>
+  <p><b>ScaleEzy's number</b> sends our own messages: sign-up codes, and “your shop's WhatsApp is disconnected”.</p>
+  <p><b>Reconnect</b> wakes it up again and keeps the link, so there is nothing to scan. Try it first.</p>
+  <p><b>Link again</b> is for a phone that was logged out or replaced.</p>
+  <p><b>Shop numbers</b> are linked by each shop in its own Settings, WhatsApp. They are only shown here.</p>
+</>;
 
 function LinkPanel({ connected, onDone }) {
   const link = useLinkScaleezyWhatsApp();
@@ -70,52 +57,40 @@ function LinkPanel({ connected, onDone }) {
 
   const gaveUp = startedAt && Date.now() - startedAt > LINK_GIVE_UP_MS && !connected;
   return (
-    <div style={{ marginTop: 16, padding: 16, border: '1px solid var(--border-light)', borderRadius: 12 }}>
+    <div style={{ marginTop: 18 }}>
       {!result && (
-        <>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-            <button className={method === 'qr' ? 'btn-primary' : 'btn-secondary'} onClick={() => { setMethod('qr'); setPhoneProblem(null); }}><QrCode size={15} /> QR code</button>
-            <button className={method === 'code' ? 'btn-primary' : 'btn-secondary'} onClick={() => setMethod('code')}><KeyRound size={15} /> Pairing code</button>
+        <div className="cx-pw">
+          <div className="cx-pick" role="radiogroup" aria-label="How to link">
+            <button type="button" role="radio" aria-checked={method === 'qr'} onClick={() => { setMethod('qr'); setPhoneProblem(null); }}><b>QR code</b><span>Scan it with ScaleEzy's phone</span></button>
+            <button type="button" role="radio" aria-checked={method === 'code'} onClick={() => setMethod('code')}><b>Pairing code</b><span>Type it on ScaleEzy's phone</span></button>
           </div>
-          {method === 'code' && (
-            <div style={{ marginBottom: 12 }}>
-              <label className="input-label" htmlFor="sc-phone">ScaleEzy's WhatsApp number</label>
-              <input id="sc-phone" className="input-field" inputMode="tel" placeholder="e.g. 8142424642" value={phone} onChange={(e) => { setPhone(e.target.value); setPhoneProblem(null); }} />
-              {phoneProblem && <p role="alert" style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--accent-danger)' }}>{phoneProblem}</p>}
-            </div>
-          )}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn-primary" disabled={link.isPending} onClick={() => start()}>
-              {link.isPending ? <Loader2 size={15} className="animate-spin" /> : null} {method === 'qr' ? 'Show QR code' : 'Get pairing code'}
-            </button>
-            <button className="btn-secondary" onClick={cancel}>Cancel</button>
+          {method === 'code' && <label className="cx-field">ScaleEzy's WhatsApp number
+            <input className="input-field" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setPhoneProblem(null); }} />
+            {phoneProblem && <small role="alert" style={{ color: 'var(--cx-red)' }}>{phoneProblem}</small>}
+          </label>}
+          <div className="cx-btns">
+            <button type="button" className="btn-primary" disabled={link.isPending} onClick={() => start()}>{link.isPending && <Loader2 size={16} className="animate-spin" />}{method === 'qr' ? 'Show QR code' : 'Get pairing code'}</button>
+            <button type="button" className="btn-secondary" onClick={cancel}>Cancel</button>
           </div>
-          {link.isPending && <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>Asking WhatsApp for a code. This can take up to half a minute.</p>}
-        </>
+          {link.isPending && <p className="cx-say">Asking WhatsApp. This can take half a minute.</p>}
+        </div>
       )}
-      {result?.status === 'CONNECTED' && <p style={{ margin: 0 }}>It is already connected. Nothing to do.</p>}
+      {result?.status === 'CONNECTED' && <p>It is already connected. Nothing to do.</p>}
       {result?.qr && !gaveUp && (
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-          <img src={result.qr} alt="QR code to link ScaleEzy's WhatsApp" style={{ width: 220, height: 220, background: '#fff', padding: 8, borderRadius: 8 }} />
-          <div style={{ fontSize: 14, lineHeight: 1.6, flex: '1 1 260px' }}>
-            <div>On ScaleEzy's phone, open <strong>WhatsApp → Settings → Linked devices → Link a device</strong>, and scan this.</div>
-            <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>A new code comes every 18 seconds. This page notices by itself when it is linked.</div>
-            <button className="btn-secondary" style={{ marginTop: 8 }} onClick={cancel}><X size={14} /> Cancel</button>
-          </div>
+        <div className="cx-qr">
+          <img src={result.qr} alt="QR code to link ScaleEzy's WhatsApp" />
+          <div>On ScaleEzy's phone open <b>WhatsApp, Settings, Linked devices, Link a device</b> and scan this. A new code comes every 18 seconds, and this page sees by itself when it is linked.
+            <div className="cx-btns"><button type="button" className="btn-secondary" onClick={cancel}>Cancel</button></div></div>
         </div>
       )}
       {result?.pairingCode && (
-        <div>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 30, letterSpacing: 4, fontWeight: 700 }}>{result.pairingCode}</div>
-          <div style={{ fontSize: 14, marginTop: 6 }}>On ScaleEzy's phone: <strong>WhatsApp → Settings → Linked devices → Link a device → Link with phone number instead</strong>, and type this code.</div>
-          <button className="btn-secondary" style={{ marginTop: 8 }} onClick={cancel}><X size={14} /> Cancel</button>
+        <div className="cx-pw">
+          <div className="cx-secret" style={{ fontSize: 26, letterSpacing: 4 }}>{result.pairingCode}</div>
+          <p className="cx-say">On ScaleEzy's phone open <b>WhatsApp, Settings, Linked devices, Link a device, Link with phone number instead</b> and type this code.</p>
+          <div className="cx-btns"><button type="button" className="btn-secondary" onClick={cancel}>Cancel</button></div>
         </div>
       )}
-      {gaveUp && (
-        <div style={{ color: 'var(--accent-danger)', fontSize: 14 }}>
-          Not linked after 4 minutes. <button className="btn-secondary" onClick={() => { setStartedAt(Date.now()); start('qr'); }}>Try again</button>
-        </div>
-      )}
+      {gaveUp && <><p>Not linked after 4 minutes.</p><div className="cx-btns"><button type="button" className="btn-primary" onClick={() => { setStartedAt(Date.now()); start('qr'); }}>Try again</button><button type="button" className="btn-secondary" onClick={cancel}>Cancel</button></div></>}
     </div>
   );
 }
@@ -127,76 +102,37 @@ export default function WhatsAppPage() {
   const sc = data?.scaleezy;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h1 style={{ margin: 0, fontSize: 24, display: 'flex', alignItems: 'center', gap: 10 }}><MessageCircle size={24} /> WhatsApp</h1>
-        <button className="btn-secondary" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={15} className={isFetching ? 'animate-spin' : ''} /> Refresh</button>
-      </div>
-
-      {isLoading && <div className="card" style={{ padding: 24 }}><Loader2 className="animate-spin" /></div>}
-      {(isError || data?.problem) && (
-        <div className="card" style={{ padding: 16, display: 'flex', gap: 10, color: 'var(--accent-danger)' }}>
-          <AlertTriangle size={18} /> <span>{data?.problem || error?.response?.data?.message || 'The WhatsApp service could not be reached just now.'}</span>
-        </div>
-      )}
-
-      {data && !data.problem && (
-        <>
-          <div className="card" style={{ padding: 24 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>ScaleEzy's number</h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <Pill status={sc?.status ?? 'NOT_LINKED'} />
-              <span style={{ fontFamily: 'var(--font-mono)' }}>{sc?.phone || '—'}</span>
+    <ConsolePage title="WhatsApp" guide={GUIDE} action={<button type="button" className="btn-secondary" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} /> Refresh</button>}>
+      {isLoading && <Waiting />}
+      {(isError || data?.problem) && <Empty>{data?.problem || error?.response?.data?.message || 'The WhatsApp service could not be reached just now.'}</Empty>}
+      {data && !data.problem && <>
+        <section className="cx-box">
+          <div className="cx-line" style={{ padding: 0 }}><h2>ScaleEzy's number</h2><Pill status={sc?.status ?? 'NOT_LINKED'} /></div>
+          <p>{sc?.phone || 'No number'}{sc?.linkedAt ? `, linked ${dayName(sc.linkedAt)}` : ''}. Last seen: {ago(sc?.lastSeenAt)}.{sc?.queued ? ` ${sc.queued} waiting to send.` : ''}</p>
+          {!linking && (
+            <div className="cx-btns">
+              <button type="button" className="btn-secondary" disabled={!sc || reconnect.isPending} onClick={() => reconnect.mutate()}>{reconnect.isPending && <Loader2 size={16} className="animate-spin" />} Reconnect</button>
+              <button type="button" className="btn-secondary" onClick={() => setLinking(true)}>Link again</button>
             </div>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6 }}>
-              Linked {day(sc?.linkedAt)} · seen {ago(sc?.lastSeenAt)}{sc?.queued ? ` · ${sc.queued} waiting to send` : ''}
-            </div>
-            {!linking && (
-              <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-                <button className="btn-secondary" disabled={!sc || reconnect.isPending} onClick={() => reconnect.mutate()}
-                  title="Wakes the connection up again. Keeps the link: nothing to scan.">
-                  {reconnect.isPending ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Reconnect
-                </button>
-                <button className="btn-primary" onClick={() => setLinking(true)}><QrCode size={15} /> Link again</button>
-              </div>
-            )}
-            {linking && <LinkPanel connected={sc?.status === 'CONNECTED'} onDone={() => setLinking(false)} />}
+          )}
+          {linking && <LinkPanel connected={sc?.status === 'CONNECTED'} onDone={() => setLinking(false)} />}
+        </section>
+        <h2 className="cx-day">Shop numbers</h2>
+        {data.shops.length === 0 ? <Empty>No shop has linked a number yet.</Empty> : (
+          <div className="cx-list" style={{ '--cols': 'minmax(0, 1.5fr) minmax(0, 1fr) 140px 90px 120px' }}>
+            <div className="cx-hd"><span>Shop</span><span>Number</span><span>Last seen</span><span>Waiting</span><span>State</span></div>
+            {data.shops.map(s => (
+              <Link key={s.clientId} className="cx-row" to={`/platformconsole/clients/${s.clientId}`}>
+                <span className="cx-nm">{s.businessName || s.clientId}</span>
+                <span className="cx-x">{s.phone || 'No number'}{s.queued ? <span className="cx-m">, {s.queued} waiting</span> : null}</span>
+                <span className="cx-h cx-s">{ago(s.lastSeenAt)}</span>
+                <span className="cx-h">{s.queued || 0}</span>
+                <span className="cx-r"><Pill status={s.status} /></span>
+              </Link>
+            ))}
           </div>
-
-          <div className="card" style={{ padding: 24 }}>
-            <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>Shop numbers</h2>
-            {data.shops.length === 0 ? <p style={{ color: 'var(--text-muted)', margin: 0 }}>No shop has linked a number yet.</p> : (
-              <div className="table-container" style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-                  <thead><tr style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 12 }}>
-                    <th style={{ padding: 8 }}>Shop</th><th style={{ padding: 8 }}>Status</th><th style={{ padding: 8 }}>Number</th><th style={{ padding: 8 }}>Last seen</th><th style={{ padding: 8 }}>Waiting</th>
-                  </tr></thead>
-                  <tbody>
-                    {data.shops.map(s => (
-                      <tr key={s.clientId} style={{ borderTop: '1px solid var(--border-light)' }}>
-                        <td style={{ padding: 8 }}><div style={{ fontWeight: 500 }}>{s.businessName || s.clientId}</div>{s.businessName && <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{s.clientId}</div>}</td>
-                        <td style={{ padding: 8 }}><Pill status={s.status} /></td>
-                        <td style={{ padding: 8, fontFamily: 'var(--font-mono)' }}>{s.phone || '—'}</td>
-                        <td style={{ padding: 8 }}>{ago(s.lastSeenAt)}</td>
-                        <td style={{ padding: 8 }}>{s.queued || 0}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </>
-      )}
-
-      <PageGuide title="About WhatsApp">
-        <ul style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px', margin: 0 }}>
-          <li><strong>ScaleEzy's number</strong> sends the platform's own messages: sign-up codes, and "your shop's WhatsApp is disconnected".</li>
-          <li><strong>Reconnect</strong> wakes a dropped connection up again. It keeps the link, so nobody has to scan anything. Try it first.</li>
-          <li><strong>Link again</strong> is for when the phone was logged out or replaced: scan the QR, or type the pairing code, on ScaleEzy's phone.</li>
-          <li><strong>Shop numbers</strong> are linked by each shop in Inventory → Settings → WhatsApp. This list only shows them; the shop relinks its own.</li>
-        </ul>
-      </PageGuide>
-    </div>
+        )}
+      </>}
+    </ConsolePage>
   );
 }

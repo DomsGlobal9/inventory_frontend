@@ -3,10 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../../lib/api';
-import PageLoader from '../../components/PageLoader';
 import LoadFailed from '../../components/LoadFailed';
 import BottomSheet from '../../components/common/BottomSheet';
 import usePhone from '../../hooks/usePhone';
+import { ConsolePage, Waiting, useShowMore } from '../../components/admin/ConsoleKit';
 
 /**
  * Every shop's photo limit on one page (10 Dec 2026, from the owner's mockup): used, limit, left, changed right here, and
@@ -18,6 +18,7 @@ import usePhone from '../../hooks/usePhone';
 const KEY = ['admin', 'photo-limits'];
 /** This many failures in one day means something is wrong at that shop, not bad luck. */
 const MANY_FAILED = 5;
+const GUIDE = <><p>How many sets of model photos each shop has used this month, and how many it may use. Press a shop to change its limit.</p><p>Failed tries, and runs that made only product photos, are not counted.</p></>;
 const monthName = (m) => { const [y, n] = String(m).split('-').map(Number); return new Date(y, n - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }); };
 
 function Bar({ used, limit }) {
@@ -48,12 +49,14 @@ export default function PhotoLimitsPage() {
     onError: (e) => toast.error(e?.message || 'That could not be saved just now. Please try again.')
   });
 
-  if (isLoading) return <PageLoader text="Loading photo limits..." />;
-  if (isError) return <LoadFailed what="photo limits" error={error} onRetry={refetch} />;
+  // Every shop, a few at a time, so the page is never thousands of pixels long.
+  const typed = find.trim().toLowerCase();
+  const [shops, more] = useShowMore((data?.shops ?? []).filter(s => !typed || `${s.name} ${s.clientId}`.toLowerCase().includes(typed)), 20, typed);
+
+  if (isLoading) return <ConsolePage title="Photo limits" guide={GUIDE}><Waiting /></ConsolePage>;
+  if (isError) return <ConsolePage title="Photo limits" guide={GUIDE}><LoadFailed what="photo limits" error={error} onRetry={refetch} /></ConsolePage>;
 
   const start = (what, now) => { setValue(now === null ? '' : String(now)); setOpen(what); };
-  const typed = find.trim().toLowerCase();
-  const shops = data.shops.filter(s => !typed || `${s.name} ${s.clientId}`.toLowerCase().includes(typed));
   const current = isNew ? data.newShops : open?.limit ?? null;
   const number = value === '' ? null : Number(value);
   const canSave = number !== null && number !== current && !save.isPending;
@@ -61,14 +64,13 @@ export default function PhotoLimitsPage() {
   const trouble = (s) => (s.failedToday >= MANY_FAILED ? <small className="lim-bad">{s.failedToday} failed tries today</small> : null);
 
   return (
-    <div className="lim animate-fade-in">
-      <div className="lim-head">
-        <div><h1>Photo limits</h1><p>{monthName(data.month)}, up to now</p></div>
+    <ConsolePage title="Photo limits" guide={GUIDE} action={
         <button type="button" className="lim-new" onClick={() => start('new', data.newShops)}>
           <span>New shops start with {data.newShops === null ? 'no limit' : <><b>{data.newShops}</b> a month</>}</span>
           {phone ? <ChevronRight size={18} aria-hidden="true" /> : <em>Change</em>}
-        </button>
-      </div>
+        </button>}>
+      <div className="lim cx-box">
+      <p>{monthName(data.month)}, up to now</p>
 
       {data.shops.length > 8 && (
         <label className="lim-find"><Search size={17} aria-hidden="true" />
@@ -105,6 +107,8 @@ export default function PhotoLimitsPage() {
         </table>
       ))}
 
+      {more}
+
       {open && (
         <BottomSheet title={isNew ? 'New shops start with' : open.name} onClose={() => setOpen(null)} foot={<>
           <button type="button" className="btn-primary" disabled={!canSave} onClick={() => save.mutate(number)}>{save.isPending ? 'Saving...' : 'Save'}</button>
@@ -125,6 +129,7 @@ export default function PhotoLimitsPage() {
           {!isNew && canSave && number <= open.used && <p><b>{open.used} are used already.</b> New photos wait until next month, or until you raise it.</p>}
         </BottomSheet>
       )}
-    </div>
+      </div>
+    </ConsolePage>
   );
 }

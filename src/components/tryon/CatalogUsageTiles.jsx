@@ -23,7 +23,7 @@ function Tile({ value, label, note, accent, testId }) {
     }}>
       <div style={{ fontSize: '22px', fontWeight: 700, lineHeight: 1.1, color: 'var(--text-primary)' }}>{value}</div>
       <div style={{ fontSize: '12.5px', fontWeight: 600, marginTop: '4px', color: 'var(--text-primary)' }}>{label}</div>
-      {note && <div style={{ fontSize: '11.5px', marginTop: '2px', color: 'var(--text-muted)' }}>{note}</div>}
+      {note && <div style={{ fontSize: '12.5px', marginTop: '2px', color: 'var(--text-muted)' }}>{note}</div>}
     </div>
   );
 }

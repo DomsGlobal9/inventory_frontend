@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { firstMissingField, missingFieldMessage } from '../../lib/formGuard';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
-import { KeyRound, Loader2, Check, Plug, Unplug } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import ConfirmModal from '../ConfirmModal';
+import { Tag, Waiting, dayName } from './ConsoleKit';
 import {
   useClientServiceKeys, useSetClientServiceKey, useRevokeClientServiceKey,
   useClientTryOnUsage, useSetClientTryOnLimit
@@ -22,19 +24,19 @@ import CatalogUsageTiles, { formatRupees } from '../tryon/CatalogUsageTiles';
  */
 
 const SERVICE_LABELS = {
-  CATALOG_TRYON: 'Catalog Try-On',
-  SHOPPER_TRYON: 'Try-On'
+  CATALOG_TRYON: 'Model photos',
+  SHOPPER_TRYON: 'Customer try-on'
 };
 
 /** What each service does, so an admin pasting a key knows which one they are pasting into. */
 const SERVICE_BLURBS = {
-  CATALOG_TRYON: 'Staff turn one garment photograph into three catalogue views, inside the app.',
-  SHOPPER_TRYON: 'Customers scan the QR code on a garment and see themselves wearing it.'
+  CATALOG_TRYON: 'The shop turns one photo of a garment into photos on a model.',
+  SHOPPER_TRYON: 'Customers scan the code on a tag and see themselves wearing it.'
 };
 
 /** A generation and a try-on are counted the same way and are not the same thing. */
 const SERVICE_UNITS = {
-  CATALOG_TRYON: 'generations',
+  CATALOG_TRYON: 'photo sets',
   SHOPPER_TRYON: 'try-ons'
 };
 
@@ -78,12 +80,7 @@ function ChargesLine({ charges }) {
     text = 'Prices show here once billing is switched on.';
   }
   return (
-    <p data-testid="usage-charges" style={{
-      margin: '12px 0 0', fontSize: '12.5px', lineHeight: 1.45,
-      color: charges.state === 'ON' ? 'var(--text-primary)' : 'var(--text-secondary)'
-    }}>
-      {text}
-    </p>
+    <p data-testid="usage-charges">{text}</p>
   );
 }
 
@@ -114,85 +111,35 @@ function UsageAndLimit({ clientId, service }) {
   const catalog = service === 'CATALOG_TRYON';
   const limited = u.monthlyLimit !== null;
   const fraction = limited && u.monthlyLimit > 0 ? Math.min(u.generations / u.monthlyLimit, 1) : (limited ? 1 : 0);
-  const tone = u.overLimit ? 'var(--accent-danger,#ef4444)' : u.approachingLimit ? 'var(--accent-warning,#f59e0b)' : 'var(--brand-solid)';
 
   return (
-    <div data-testid={`usage-${service}`} style={{
-      background: 'var(--bg-input)', borderRadius: '10px', padding: '14px 16px', marginBottom: '16px'
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: catalog ? '12px' : 0 }}>
-        <div style={{ fontSize: '13px', minWidth: 0 }}>
-          {catalog ? (
-            <strong>This month · {monthLabel(u.month)}</strong>
-          ) : (
-            <>
-              <strong>{u.generations}</strong>
-              {u.monthlyLimit === null ? ` ${unit}` : ` of ${u.monthlyLimit}`} this month
-            </>
-          )}
-          <span style={{ color: 'var(--text-muted)' }}>
-            {' · '}{u.viewsGenerated} views
-            {u.failed > 0 && <>{' · '}<Link to={`/platformconsole/errors?tab=tryon&shop=${encodeURIComponent(clientId)}&service=${service}&days=30`} style={{ color: 'var(--accent-danger)' }}>{u.failed} failed — see why</Link></>}
-            {!catalog && u.cancelled > 0 ? ` · ${u.cancelled} cancelled` : ''}
-          </span>
+    <div data-testid={`usage-${service}`}>
+      <div className="cx-line" style={{ padding: 0 }}>
+        <div>
+          <b>{u.generations}{limited ? ` of ${u.monthlyLimit}` : ''} {unit}</b> in {monthLabel(u.month)}
+          <span className="cx-s cx-wrap">{u.viewsGenerated} photos made{u.cancelled > 0 ? `, ${u.cancelled} cancelled` : ''}
+            {u.failed > 0 && <>, <Link className="cx-link" to={`/platformconsole/errors?tab=tryon&shop=${encodeURIComponent(clientId)}&service=${service}&days=30`}>{u.failed} failed, see why</Link></>}</span>
         </div>
-
-        {!editing && (
-          <button className="btn-secondary" style={{ fontSize: '12.5px', minHeight: '34px', padding: '0 12px' }}
-            onClick={() => { setEditing(true); setValue(u.monthlyLimit === null ? '' : String(u.monthlyLimit)); }}>
-            {u.monthlyLimit === null ? 'Set a limit' : 'Change limit'}
-          </button>
-        )}
+        {!editing && <button type="button" className="btn-secondary" onClick={() => { setEditing(true); setValue(limited ? String(u.monthlyLimit) : ''); }}>{limited ? 'Change limit' : 'Set a limit'}</button>}
       </div>
-
-      {catalog && <CatalogUsageTiles usage={u} />}
-
+      {limited && <div className="cx-meter" aria-hidden="true"><i className={u.overLimit ? 'full' : u.approachingLimit ? 'near' : ''} style={{ width: `${fraction * 100}%` }} /></div>}
       {/* Since 10 Dec 2026 the allowance counts what the Gateway bills: the runs that finished. */}
-      {catalog && limited && (
-        <div style={{ marginTop: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '12.5px', marginBottom: '6px', flexWrap: 'wrap' }}>
-            <span style={{ color: 'var(--text-secondary)' }}>Allowance</span>
-            <strong data-testid="usage-allowance">{u.generations} of {u.monthlyLimit} used</strong>
-          </div>
-          <div style={{ height: '6px', borderRadius: '3px', background: 'var(--bg-card)', overflow: 'hidden' }}>
-            <div style={{ width: `${fraction * 100}%`, height: '100%', background: tone, transition: 'width .3s' }} />
-          </div>
-          <p style={{ margin: '6px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-            Failed tries are not counted. Every shop is on <Link to="/platformconsole/photo-limits">Photo limits</Link>.
-          </p>
-        </div>
-      )}
-
-      {catalog && u.productPhotos > 0 && <p style={{ margin: '10px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>Product photos only: {u.productPhotos}, not counted.</p>}
-      {catalog && <ChargesLine charges={data.charges} />}
-
-      {/* Unlimited is a real state, and a quiet one -- try-on is GPU work, so a client with no
-          ceiling is worth naming rather than leaving as an absence on the screen. */}
-      {u.monthlyLimit === null && !editing && (
-        <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-          No limit set — this client can generate without a ceiling.
-        </p>
-      )}
-      {u.overLimit && (
-        <p style={{ margin: '8px 0 0', fontSize: '12px', color: 'var(--accent-danger,#ef4444)' }}>
-          Over the limit. Their {unit} are being refused.
-        </p>
-      )}
-
+      {limited && catalog && <p data-testid="usage-allowance">{u.generations} of {u.monthlyLimit} used. Failed tries are not counted.</p>}
+      {u.overLimit && <p style={{ color: 'var(--cx-red)' }}>Over the limit, so their {unit} are refused.</p>}
+      {!limited && !editing && <p>No limit: they can make as many as they like.</p>}
+      {catalog && <div style={{ marginTop: 12 }}><CatalogUsageTiles usage={u} /></div>}
+      {catalog && u.productPhotos > 0 && <p>Product photos only: {u.productPhotos}, not counted.</p>}
+      {catalog && data.charges && <ChargesLine charges={data.charges} />}
       {editing && (
-        <form onSubmit={save} style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }} noValidate>
-          <input className="input-field" type="number" min="0" value={value}
-            onChange={e => setValue(e.target.value)}
-            placeholder="Blank for unlimited"
-            style={{ flex: 1, minWidth: '160px' }} />
-          <button type="submit" className="btn-primary" disabled={setLimit.isPending}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '38px' }}>
-            {setLimit.isPending ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-            Save
-          </button>
-          <button type="button" className="btn-secondary" onClick={() => setEditing(false)} style={{ minHeight: '38px' }}>
-            Cancel
-          </button>
+        <form onSubmit={save} noValidate>
+          <label className="cx-field" style={{ marginTop: 14 }}>Limit a month
+            <input className="input-field" type="text" inputMode="numeric" autoFocus value={value} onChange={e => { if (/^[0-9]{0,6}$/.test(e.target.value)) setValue(e.target.value); }} />
+            <small>Leave it empty for no limit.</small>
+          </label>
+          <div className="cx-btns">
+            <button type="submit" className="btn-primary" disabled={setLimit.isPending}>{setLimit.isPending && <Loader2 size={16} className="animate-spin" />} Save</button>
+            <button type="button" className="btn-secondary" onClick={() => setEditing(false)}>Cancel</button>
+          </div>
         </form>
       )}
     </div>
@@ -206,6 +153,7 @@ export default function ClientServiceKeys({ clientId }) {
 
   const [editing, setEditing] = useState(null);
   const [key, setKey] = useState('');
+  const [removing, setRemoving] = useState(null);
 
   const submit = async (e, service) => {
     e.preventDefault();
@@ -215,124 +163,45 @@ export default function ClientServiceKeys({ clientId }) {
     setEditing(null);
   };
 
-  if (isLoading) {
-    return (
-      <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)' }}>
-        <Loader2 size={20} className="animate-spin" />
-      </div>
-    );
-  }
-
+  if (isLoading) return <Waiting rows={4} />;
   return (
-    <div style={{
-      border: '1px solid var(--border-light)', borderRadius: '16px',
-      marginTop: '24px', overflow: 'hidden', background: 'var(--bg-card)'
-    }}>
-      <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
-        <strong style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px' }}>
-          <KeyRound size={17} /> Service keys
-        </strong>
-        <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-          Generate the key in the gateway, then paste it here. Until one is set, this client
-          uses the platform's shared key and their usage cannot be told apart.
-        </p>
-      </div>
-
-      {services.map((svc, i) => (
-        <div key={svc.service} style={{
-          padding: '18px 20px',
-          // Each service is its own block with its own key, allowance and figures. Without a
-          // divider the two run together and it stops being obvious which key belongs to which.
-          borderTop: i === 0 ? 'none' : '1px solid var(--border-light)'
-        }}>
-          <UsageAndLimit clientId={clientId} service={svc.service} />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-            <div style={{ minWidth: '240px', flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                <strong style={{ fontSize: '14px' }}>{SERVICE_LABELS[svc.service] ?? svc.service}</strong>
-                {/* Two try-ons on one page, and pasting a key into the wrong one gives a
-                    client a service they did not buy while the one they did stays broken.
-                    Naming what each does costs a line and removes the guess. */}
-                <span style={{
-                  fontSize: '11px', fontWeight: 700, letterSpacing: '.04em',
-                  color: svc.configured ? 'var(--accent-success,#22c55e)' : 'var(--text-muted)'
-                }}>
-                  {svc.configured ? 'OWN KEY' : svc.usingSharedFallback ? 'SHARED KEY' : 'NOT AVAILABLE'}
-                </span>
-              </div>
-
-              {SERVICE_BLURBS[svc.service] && (
-                <p style={{ margin: '0 0 8px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                  {SERVICE_BLURBS[svc.service]}
-                </p>
-              )}
-
-              {svc.configured ? (
-                <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                  {/* The prefix, which is all the server will ever return. */}
-                  <div style={{ fontFamily: 'ui-monospace,Menlo,monospace' }}>{svc.keyPrefix}••••</div>
-                  <div style={{ marginTop: '4px' }}>
-                    Added by {svc.addedByAdmin}
-                    {svc.addedAt ? ` on ${new Date(svc.addedAt).toLocaleDateString()}` : ''}
-                    {svc.lastUsedAt
-                      ? ` · last used ${new Date(svc.lastUsedAt).toLocaleDateString()}`
-                      : ' · not used yet'}
-                  </div>
-                </div>
-              ) : (
-                <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-                  {svc.usingSharedFallback
-                    ? 'Running on the shared key. Working, but their usage is counted with everyone else’s.'
-                    : 'No key for this client, and no shared key on this deployment.'}
-                </p>
-              )}
+    <div className="cx-stack">
+      {services.map(svc => (
+        <section key={svc.service} className="cx-box cx-svc">
+          <div>
+            <div className="cx-line" style={{ padding: 0 }}>
+              <h2>{SERVICE_LABELS[svc.service] ?? svc.service}</h2>
+              <Tag tone={svc.configured ? 'ok' : svc.usingSharedFallback ? 'amb' : ''}>{svc.configured ? 'Own key' : svc.usingSharedFallback ? 'Shared key' : 'No key'}</Tag>
             </div>
-
-            <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
-              {editing === svc.service ? null : (
-                <button className="btn-secondary" onClick={() => { setEditing(svc.service); setKey(''); }}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', minHeight: '38px' }}>
-                  <Plug size={14} /> {svc.configured ? 'Replace key' : 'Add key'}
-                </button>
-              )}
-              {svc.configured && editing !== svc.service && (
-                <button className="btn-secondary" disabled={revoke.isPending}
-                  onClick={() => revoke.mutate({ clientId, service: svc.service })}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', minHeight: '38px', color: 'var(--accent-warning,#f59e0b)' }}>
-                  {revoke.isPending ? <Loader2 size={14} className="animate-spin" /> : <Unplug size={14} />}
-                  Disconnect
-                </button>
-              )}
-            </div>
+            <p>{SERVICE_BLURBS[svc.service]}</p>
           </div>
-
-          {editing === svc.service && (
-            <form onSubmit={e => submit(e, svc.service)} style={{ marginTop: '14px' }}>
-              <input
-                className="input-field" value={key} onChange={e => setKey(e.target.value)}
-                placeholder="Paste the key generated in the gateway"
-                autoComplete="off" spellCheck={false}
-                style={{ width: '100%', fontFamily: 'ui-monospace,Menlo,monospace', marginBottom: '10px' }}
-              />
-              <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                It is checked against the gateway before it is saved. A key that does not work
-                is refused here rather than failing later in front of the merchant.
-              </p>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button type="submit" className="btn-primary" disabled={!key.trim() || save.isPending}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '40px' }}>
-                  {save.isPending ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
-                  {save.isPending ? 'Checking with the gateway…' : 'Save key'}
-                </button>
-                <button type="button" className="btn-secondary"
-                  onClick={() => { setEditing(null); setKey(''); }} style={{ minHeight: '40px' }}>
-                  Cancel
-                </button>
+          <UsageAndLimit clientId={clientId} service={svc.service} />
+          {/* The first letters of the key are all the server ever returns. */}
+          <p style={{ margin: 0 }}>{svc.configured
+            ? <>Key <code>{svc.keyPrefix}••••</code>, added by {svc.addedByAdmin}{svc.addedAt ? ` on ${dayName(svc.addedAt)}` : ''}. {svc.lastUsedAt ? `Last used: ${dayName(svc.lastUsedAt)}.` : 'Not used yet.'}</>
+            : svc.usingSharedFallback ? 'It works on the shared key. Their use is counted with everyone else on it.' : 'No key for this shop, and no shared key either.'}</p>
+          {editing === svc.service ? (
+            <form onSubmit={e => submit(e, svc.service)}>
+              <label className="cx-field">Key from the gateway
+                <input className="input-field" value={key} onChange={e => setKey(e.target.value)} autoFocus autoComplete="off" spellCheck={false} style={{ fontFamily: 'ui-monospace, Consolas, monospace' }} />
+                <small>It is tried before it is saved, so a wrong key is refused here.</small>
+              </label>
+              <div className="cx-btns">
+                <button type="submit" className="btn-primary" disabled={!key.trim() || save.isPending}>{save.isPending && <Loader2 size={16} className="animate-spin" />}{save.isPending ? 'Trying the key…' : 'Save key'}</button>
+                <button type="button" className="btn-secondary" onClick={() => { setEditing(null); setKey(''); }}>Cancel</button>
               </div>
             </form>
+          ) : (
+            <div className="cx-btns" style={{ margin: 0 }}>
+              <button type="button" className="btn-secondary" onClick={() => { setEditing(svc.service); setKey(''); }}>{svc.configured ? 'Replace key' : 'Add key'}</button>
+              {svc.configured && <button type="button" className="btn-danger" disabled={revoke.isPending} onClick={() => setRemoving(svc.service)}>Remove key</button>}
+            </div>
           )}
-        </div>
+        </section>
       ))}
+      <ConfirmModal isOpen={!!removing} onClose={() => setRemoving(null)} title="Remove this key?" confirmText="Remove key" confirmStyle="danger"
+        message={`${SERVICE_LABELS[removing] ?? 'This service'} goes back to the shared key if there is one, and stops for this shop if there is not.`}
+        onConfirm={() => revoke.mutateAsync({ clientId, service: removing })} />
     </div>
   );
 }

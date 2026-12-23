@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2, RefreshCw, Copy, CheckCircle2 } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 import { api } from '../../lib/api';
 import ConfirmModal from '../ConfirmModal';
 import ClientLogistics from './ClientLogistics';
+import { CopyButton, Switch } from './ConsoleKit';
 
 /**
  * Platform Console → client → Modules and Connections (26 Nov 2026, one-switch onboarding; the owner approved the
@@ -20,18 +21,7 @@ const MODULE_TEXT = {
   boutique: { hint: 'The Boutique app runs on ScaleEzy', on: '', off: 'The Boutique app account is unlinked from this shop. Its items stay here; the Boutique app can no longer change them.' },
   logistics: { hint: 'Couriers for online orders', on: 'Packing an order books the courier through ScaleEzy Logistics, and tracking shows on the order.', off: 'Parcels stop going to Logistics. It is refused while parcels are still with Logistics.' }
 };
-const DOT = { ok: 'var(--accent-success, #2f7d3b)', warn: 'var(--accent-warning, #b7791f)', bad: 'var(--accent-danger, #b42318)' };
 const STATE_WORD = { ok: 'Done', warn: 'Needs a look', bad: 'Not working' };
-
-function Switch({ on, label, disabled, onClick }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick}
-      style={{ width: 40, height: 22, borderRadius: 999, border: 'none', padding: 0, position: 'relative', cursor: disabled ? 'default' : 'pointer', flex: 'none',
-        background: on ? 'var(--accent-gold)' : 'var(--border-light)', opacity: disabled ? 0.6 : 1, transition: 'background 150ms ease-out' }}>
-      <span style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left 150ms ease-out', boxShadow: '0 1px 2px rgba(0,0,0,.2)' }} />
-    </button>
-  );
-}
 
 export default function ClientModules({ clientId }) {
   const qc = useQueryClient();
@@ -46,7 +36,6 @@ export default function ClientModules({ clientId }) {
   const [ask, setAsk] = useState(null); // { module, on }
   const [confirmReset, setConfirmReset] = useState(false);
   const [ownerLink, setOwnerLink] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const refresh = () => { qc.invalidateQueries({ queryKey: mKey }); qc.invalidateQueries({ queryKey: cKey }); qc.invalidateQueries({ queryKey: ['admin', 'clients', clientId] }); qc.invalidateQueries({ queryKey: ['admin', 'logistics', clientId] }); };
   const fail = (e) => toast.error(e?.response?.data?.message ?? e?.message ?? 'That could not be changed just now. Please try again.');
@@ -61,81 +50,56 @@ export default function ClientModules({ clientId }) {
   const all = modules.data?.all ?? [];
   const labelOf = (m) => all.find(x => x.module === m)?.label ?? m;
   const onNow = (m) => all.find(x => x.module === m)?.on === true;
-  const box = { border: '1px solid var(--border-light)', borderRadius: '16px', marginTop: '24px', overflow: 'hidden', background: 'var(--bg-card)' };
   const groups = connections.data?.groups ?? [];
   const overall = connections.data?.overall;
 
   return (
     <>
-      <section style={box} data-testid="client-modules" aria-labelledby="modules-title">
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
-          <h2 id="modules-title" style={{ margin: 0, fontSize: '15px' }}>Modules</h2>
-          <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>Switch on what the client bought. Every module they have connects to the others by itself; the owner gets an email about each change.</p>
-        </div>
-        <div style={{ padding: '14px 20px 18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
-          {modules.isLoading ? <div style={{ color: 'var(--text-muted)', fontSize: 13 }}>Loading…</div>
-            : modules.isError ? <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>The modules could not be read just now. <button type="button" className="btn-secondary" onClick={() => modules.refetch()}>Try again</button></div>
-            : all.filter(m => m.module !== 'boutique').map(m => (
-              <div key={m.module} data-module={m.module} style={{ border: `1px solid ${m.on ? 'var(--accent-gold)' : 'var(--border-light)'}`, borderRadius: 12, padding: '12px 14px', display: 'grid', gap: 6, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <strong style={{ fontSize: 14 }}>{m.label}</strong>
-                  <Switch on={m.on} label={`${m.label} on`} disabled={set.isPending} onClick={() => setAsk({ module: m.module, on: !m.on })} />
-                </div>
-                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{m.on ? 'On' : 'Off'} · {MODULE_TEXT[m.module]?.hint}</span>
-                {m.module === 'boutique' && m.on && modules.data?.boutiqueTenant && <span style={{ fontSize: 12, color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>Account <code>{modules.data.boutiqueTenant}</code></span>}
-              </div>
-            ))}
-        </div>
+      <section className="cx-box" data-testid="client-modules" aria-labelledby="modules-title">
+        <h2 id="modules-title">Apps</h2>
+        <p>Switch on what they bought. The apps connect to each other by themselves, and the owner gets an email.</p>
+        {modules.isLoading ? <p>Loading…</p>
+          : modules.isError ? <p>The apps could not be read just now. <button type="button" className="cx-link" onClick={() => modules.refetch()}>Try again</button></p>
+          : all.filter(m => m.module !== 'boutique').map(m => (
+            <div key={m.module} data-module={m.module} className="cx-line">
+              <div><b>{m.label}</b><span className="cx-s cx-wrap">{MODULE_TEXT[m.module]?.hint}</span></div>
+              <Switch on={m.on} label={`${m.label} on`} disabled={set.isPending} onClick={() => setAsk({ module: m.module, on: !m.on })} />
+            </div>
+          ))}
       </section>
 
-      {onNow('logistics') && <ClientLogistics clientId={clientId} box={box} />}
+      {onNow('logistics') && <ClientLogistics clientId={clientId} />}
 
-      <section style={box} data-testid="client-connections" aria-labelledby="connections-title">
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <h2 id="connections-title" style={{ margin: 0, fontSize: '15px' }}>Connections</h2>
-            <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: 'var(--text-secondary)' }}>
-              {overall === 'ok' ? 'Everything is connected.' : overall === 'warn' ? 'Mostly connected. The amber lines need a look.' : overall === 'bad' ? 'Something is not working. The red lines say what.' : 'What each module says about this client.'}
-            </p>
-          </div>
-          <button type="button" className="btn-secondary" onClick={() => connections.refetch()} disabled={connections.isFetching} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            {connections.isFetching ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />} Check again
-          </button>
-        </div>
-        <div style={{ padding: '4px 20px 16px' }}>
-          {connections.isLoading ? <div style={{ color: 'var(--text-muted)', fontSize: 13, padding: '12px 0' }}>Checking every module…</div>
-            : connections.isError ? <div style={{ fontSize: 13, color: 'var(--text-secondary)', padding: '12px 0' }}>The checklist could not be made just now.</div>
-            : groups.map(g => (
-              <div key={g.module} data-group={g.module} style={{ paddingTop: 12 }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 2 }}>{g.label}</div>
-                {g.lines.map((l, i) => (
-                  <div key={l.key} data-line={l.key} data-state={l.state} style={{ display: 'grid', gridTemplateColumns: '14px minmax(0, 1fr) auto', gap: 10, alignItems: 'start', padding: '9px 0', borderTop: i ? '1px solid var(--border-light)' : 'none' }}>
-                    <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', marginTop: 5, background: DOT[l.state] ?? DOT.warn }} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600 }}>{l.label} <span className="sr-only">({STATE_WORD[l.state]})</span></div>
-                      <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>{l.says}</div>
-                    </div>
-                    {l.action?.retry ? <button type="button" className="btn-secondary" disabled={retry.isPending} onClick={() => retry.mutate(l.action.retry)}>{l.action.label}</button>
-                      : l.action?.href ? <a className="btn-secondary" href={l.action.href} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>{l.action.label}</a>
-                      : <span />}
-                  </div>
-                ))}
-                {g.module === 'pos' && (
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', padding: '8px 0 2px' }}>
-                    <button type="button" className="btn-secondary" disabled={posLink.isPending} onClick={() => posLink.mutate(false)}>New owner link</button>
-                    <button type="button" className="btn-secondary" disabled={posLink.isPending} onClick={() => setConfirmReset(true)}>Owner can't sign in</button>
-                  </div>
-                )}
-                {g.module === 'pos' && ownerLink && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0', fontSize: 12.5, minWidth: 0 }}>
-                    <span style={{ color: 'var(--text-secondary)' }}>Owner's welcome link (works once):</span>
-                    <code style={{ overflowWrap: 'anywhere', minWidth: 0 }}>{ownerLink}</code>
-                    <button type="button" className="btn-secondary" aria-label="Copy the link" onClick={async () => { try { await navigator.clipboard.writeText(ownerLink); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { toast.error('Select the link and copy it by hand.'); } }}>{copied ? <CheckCircle2 size={14} /> : <Copy size={14} />}</button>
-                  </div>
-                )}
-              </div>
-            ))}
-        </div>
+      <section className="cx-box" data-testid="client-connections" aria-labelledby="connections-title">
+        <h2 id="connections-title">Connections</h2>
+        <p>{overall === 'ok' ? 'Everything is connected.' : overall === 'warn' ? 'Mostly connected. The orange lines need a look.' : overall === 'bad' ? 'Something is not working. The red lines say what.' : 'What each app says about this shop.'}</p>
+        {connections.isLoading ? <p>Asking every app…</p>
+          : connections.isError ? <p>The apps could not be asked just now.</p>
+          : groups.map(g => (
+            <div key={g.module} data-group={g.module} style={{ marginTop: 16 }}>
+              <h3>{g.label}</h3>
+              {g.lines.map(l => (
+                <div key={l.key} data-line={l.key} data-state={l.state} className="cx-line" style={{ gap: 11 }}>
+                  <span aria-hidden="true" className={`cx-dot ${['ok', 'bad'].includes(l.state) ? l.state : 'warn'}`} />
+                  <div style={{ flex: 1, minWidth: 0 }}>{l.label} <span className="sr-only">({STATE_WORD[l.state]})</span><span className="cx-s cx-wrap">{l.says}</span></div>
+                  {l.action?.retry ? <button type="button" className="btn-secondary" disabled={retry.isPending} onClick={() => retry.mutate(l.action.retry)}>{l.action.label}</button>
+                    : l.action?.href ? <a className="btn-secondary" href={l.action.href} target="_blank" rel="noreferrer">{l.action.label}</a> : null}
+                </div>
+              ))}
+              {g.module === 'pos' && (
+                <div className="cx-btns" style={{ marginTop: 6 }}>
+                  <button type="button" className="btn-secondary" disabled={posLink.isPending} onClick={() => posLink.mutate(false)}>New owner link</button>
+                  <button type="button" className="btn-secondary" disabled={posLink.isPending} onClick={() => setConfirmReset(true)}>Owner can't sign in</button>
+                </div>
+              )}
+              {g.module === 'pos' && ownerLink && <>
+                <p>The owner's welcome link. It works once.</p>
+                <pre className="cx-code" style={{ margin: '8px 0' }}>{ownerLink}</pre>
+                <CopyButton text={ownerLink}>Copy the link</CopyButton>
+              </>}
+            </div>
+          ))}
+        <div className="cx-btns"><button type="button" className="btn-secondary" onClick={() => connections.refetch()} disabled={connections.isFetching}>{connections.isFetching ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Check again</button></div>
       </section>
 
       {/* Switching a module: what will happen, in words, before it does. */}

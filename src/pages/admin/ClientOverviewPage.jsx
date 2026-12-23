@@ -5,6 +5,8 @@ import { Loader2, ArrowLeft, LogIn, Users, Package, AlertTriangle, IndianRupee, 
 import { useAdminClient, useAssumeClient } from '../../hooks/admin/useAdminConsole';
 import ClientDangerZone from '../../components/admin/ClientDangerZone';
 import ClientServiceKeys from '../../components/admin/ClientServiceKeys';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../../lib/api';
 import ClientModules from '../../components/admin/ClientModules';
 import ClientSells from '../../components/admin/ClientSells';
 import ClientTryOnKiosk from '../../components/admin/ClientTryOnKiosk';
@@ -35,6 +37,8 @@ export default function ClientOverviewPage() {
   const navigate = useNavigate();
   const goBack = useGoBack('/platformconsole/clients');
   const { data, isLoading } = useAdminClient(clientId);
+  // The same answer the Modules box below asks for (same key, so one request): is this shop linked to a Boutique account?
+  const modules = useQuery({ queryKey: ['admin', 'clients', clientId, 'modules'], queryFn: async () => (await api.get(`/admin/clients/${clientId}/modules`)).data, enabled: !!clientId });
   const assumeMutation = useAssumeClient();
   const [passwordTarget, setPasswordTarget] = useState(null);
 
@@ -268,6 +272,12 @@ export default function ClientOverviewPage() {
               ))}
             </tbody>
           </table>
+          {/* A Boutique shop's staff are the Boutique app's own accounts (23 Dec 2026): never listed here, so say where they are. */}
+          {modules.data?.boutiqueTenant && (
+            <p style={{ margin: 0, padding: '14px 20px', fontSize: '13px', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+              Staff sign in with their Boutique app accounts. Reset those passwords in the Boutique app.
+            </p>
+          )}
         </div>
 
         {/* Recent logins */}

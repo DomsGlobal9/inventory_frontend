@@ -408,7 +408,7 @@ export default function TopNav({ onMenuClick }) {
           /* On a phone the bar has no room: the reminder is a strip under it (ShopSetup.jsx, SetupReminderStrip). */
           @media (max-width: 720px) { .setup-chip { display: none; } }
         `}</style>
-        {/* Phones and tablets: the menu with "Switch app" in it is hidden there. */}
+        {/* Tablets: the menu with "Switch app" in it is closed there. A phone has it in that menu only. */}
         <AppSwitcher where="bar" />
         <div className="alert-dropdown-container" style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
           {/*

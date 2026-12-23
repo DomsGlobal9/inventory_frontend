@@ -37,7 +37,7 @@ Some people use more than one ScaleEzy app, for example Inventory and CRM. After
 
 Have only one app? It opens straight away.
 
-**To change app later:** on a computer, press **Switch app** under the logo. On a phone or tablet, tap the four squares at the top.
+**To change app later:** on a computer, press **Switch app** under the logo. On a phone, open the menu: your other apps are at the top. On a tablet, press **Switch app** at the top of the page.
 
 **Sign out** ends Inventory and CRM together on this device. Your other devices stay signed in, and a POS till that is open stays open.
 

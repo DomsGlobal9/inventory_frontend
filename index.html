@@ -11,6 +11,8 @@
     <style>
       #app-splash { display: none; }
       html[data-opening] [data-piixpal] { display: none !important; } /* the sign-in page's little character, which draws above everything */
+      /* Pressed inside the slide-out menu of a phone: the opening screen goes over that menu too. */
+      html[data-opening] .sidebar, html[data-opening] .sidebar-overlay { z-index: 980; }
       html[data-opening] #app-splash { position: fixed; inset: 0; z-index: 990; display: grid; place-content: center; justify-items: center; gap: 14px; color: #fff; font: 600 28px/1.2 Inter, "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; transition: opacity 200ms ease-out, transform 200ms ease-out; }
       html[data-opening="inventory"], html[data-opening="inventory"] #app-splash { background: linear-gradient(#2f7a3b, #0d3315) fixed; }
       html[data-opening="crm"], html[data-opening="crm"] #app-splash { background: linear-gradient(#cdec62, #86b714) fixed; }

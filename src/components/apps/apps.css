@@ -102,13 +102,33 @@
 .pka-item { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 64px; padding: 9px 12px 9px 9px; border: 0; border-radius: 14px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
 .pka-item:hover { background: var(--bg-hover); color: var(--text-primary); }
 .app-popover.pka-box { width: min(348px, calc(100vw - 16px)); border-radius: 20px; animation: pka-fade 150ms ease-out; }
-.cp-sheet-body .pka-item { min-height: 72px; } .cp-sheet-body .pka-chip { width: 52px; height: 52px; border-radius: 15px; } .cp-sheet-body .pka-item-words b { font-size: 17px; }
 /* Light or dark: in the menu on a small phone, in the top bar everywhere else. */
 .btn-icon.sidebar-theme { display: none; }
 @media (max-width: 480px) { .btn-icon.sidebar-theme { display: inline-flex; flex-shrink: 0; } }
-/* Computers have it under the logo; the top bar's button is for phones and tablets, where that menu is hidden. */
-.pka-bar { color: var(--text-primary); }
-@media (min-width: 1025px) { .btn-icon.pka-bar { display: none; } }
+/* The other apps at the top of the slide-out menu, on phones and tablets. */
+.pka-menu { flex: none; padding: 14px 12px 2px; }
+.pka-menu h2 { margin: 0 0 8px 4px; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--text-secondary); }
+.pka-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pka-tile { min-width: 0; display: grid; justify-items: center; gap: 7px; padding: 12px 6px 10px; border: 0; border-radius: 16px; background: var(--bg-hover); color: var(--text-primary); font: inherit; cursor: pointer; transition: transform 100ms ease-out; }
+.pka-tile .pka-chip { width: 56px; height: 56px; border-radius: 16px; }
+.pka-tile b { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.pka-tile:active { transform: scale(.97); }
+.pka-tile:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.pka-one { grid-template-columns: 1fr; }
+.pka-one .pka-tile { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 13px; padding: 8px 12px 8px 8px; }
+.pka-one b { font-size: 15px; }
+/* A phone held sideways: small and in one line, so the menu under it keeps its room. */
+@media (max-height: 480px) and (max-width: 1024px) {
+  .pka-menu { padding-top: 8px; }
+  .pka-menu h2 { margin-bottom: 5px; }
+  .pka-menu .pka-tile { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 9px; min-height: 48px; padding: 5px 8px 5px 5px; border-radius: 13px; }
+  .pka-menu .pka-chip { width: 38px; height: 38px; border-radius: 11px; }
+}
+/* A computer has it under the logo, a tablet in the top bar and the menu, a phone in the menu. */
+.pka-bar { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: var(--bg-hover); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pka-bar:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+@media (max-width: 640px), (min-width: 1025px) { .pka-bar { display: none; } }
+@media (min-width: 1025px) { .pka-menu { display: none; } }
 @media (max-width: 1024px) { .pka-side { display: none; } }
 
 @keyframes pka-in { from { transform: translateY(16px); } } /* never from invisible: a slow device would show an empty page */

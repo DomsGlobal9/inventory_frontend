@@ -128,6 +128,7 @@ export default function Sidebar({ isOpen }) {
 
       {/* Which ScaleEzy app this is, and the way to the others (only for people who have others). */}
       <AppSwitcher where="side" closed={closed} onTag={(name) => (name ? showTag(name) : setTag(null))} />
+      <AppSwitcher where="menu" />
 
       {/* Navigation */}
       {/* minHeight: 0 overrides the flex-item default of min-height: auto, which

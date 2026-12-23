@@ -39,6 +39,8 @@
           // The movement is set by the clock, so it carries on from page to page instead of starting again on each.
           html.style.setProperty('--since', '-' + (Date.now() % 2800) + 'ms');
           html.classList.remove('opening-done'); html.classList.toggle('opening-new', !!pressed); html.setAttribute('data-opening', app);
+          // Never for ever: a page that could not finish loading must be seen as it is.
+          late = setTimeout(hide, 15000);
         };
         var hide = function () {
           if (!html.hasAttribute('data-opening')) return;
@@ -48,8 +50,7 @@
         window.scaleezySplash = { show: show, hide: hide };
         var here = location.pathname, app = here === '/connect' ? 'crm' : here === '/open' ? 'inventory' : null;
         try { app = app || sessionStorage.getItem('scaleezy:arriving'); sessionStorage.removeItem('scaleezy:arriving'); } catch (e) { /* private window */ }
-        // Never for ever: a page that could not finish loading must be seen as it is.
-        if (app) { show(app); late = setTimeout(hide, 15000); }
+        if (app) show(app);
       })();
     </script>
 

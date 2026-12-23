@@ -86,7 +86,10 @@ api.interceptors.response.use(
       // The Help Center is a whole public tree, /help and everything under it.
       const path = window.location.pathname;
       if (PUBLIC_PATHS.some(p => path === p) || path === '/help' || path.startsWith('/help/')) {
-        return Promise.reject(error.response?.data || error);
+        // With its status: without it the session check took this plain "nobody is signed in" for a server it could not
+        // reach, and went on showing the person from last time (23 Dec 2026).
+        const said = error.response.data;
+        return Promise.reject(said && typeof said === 'object' ? Object.assign(said, { statusCode: 401 }) : error);
       }
 
       // Session was rejected/expired — send the user back to login.

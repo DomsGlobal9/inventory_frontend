@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { CRM_APP, appsOf, askForInventory, joinedCrm, keptSecret, noteApp, ownPath, whoIs } from '../lib/switchApp';
+import { CRM_APP, appsOf, askForInventory, joinedByTicket, joinedCrm, keptSecret, noteApp, ownPath, whoIs } from '../lib/switchApp';
 import { keepSplash } from '../lib/splash';
 import AppOpening from '../components/apps/AppOpening';
 import ConfirmModal from '../components/ConfirmModal';
@@ -81,6 +81,7 @@ export function Open() {
       const kept = keptSecret();
       try {
         await api.post('/auth/open', { ticket, verifier: kept?.verifier ?? '' });
+        joinedByTicket();
         // A fresh page: nothing the last person's screens had loaded in this tab stays.
         enter(kept?.next);
       } catch (e) { setProblem(e?.message || COULD_NOT); }

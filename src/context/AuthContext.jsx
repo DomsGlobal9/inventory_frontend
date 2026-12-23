@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { api } from '../lib/api';
 import { holdsEverything } from '../lib/authority';
-import { forgetCrm } from '../lib/switchApp';
+import { forgetCrm, settleJoined } from '../lib/switchApp';
 
 const STORAGE_KEY = 'scaleezy_auth_user';
 
@@ -40,6 +40,7 @@ export function AuthProvider({ children }) {
         // away, leaving the app with no idea which tenant it was acting for. Fold it into
         // the stored user so there is exactly one place to read it from.
         const hydrated = fromSession(res);
+        settleJoined(hydrated.id);
         setUser(hydrated);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(hydrated));
       } else {
@@ -102,8 +103,14 @@ export function AuthProvider({ children }) {
     const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
     // Another tab of this browser signed out, or signed somebody else in (Switch app, a shared counter): at once here too.
     const onOtherTab = (e) => {
-      if (e.key !== STORAGE_KEY || !current.current) return;
+      if (e.key !== STORAGE_KEY) return;
       const now = readStoredUser();
+      // This tab was left on the sign-in page and somebody signed in next door: back to where it was, as them.
+      // Never while a password is being typed here.
+      if (!current.current) {
+        if (now && window.location.pathname === '/login' && !document.getElementById('password')?.value) window.location.replace(window.history.state?.usr?.from || '/dashboard');
+        return;
+      }
       if (!now) setUser(null);
       else if (now.id !== current.current.id) window.location.reload();
     };

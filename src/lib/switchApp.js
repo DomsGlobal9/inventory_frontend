@@ -49,6 +49,10 @@ export async function whoIs(user) {
 const JOINED = 'scaleezy:crm-joined';
 export const joinedCrm = (userId) => { try { if (userId) localStorage.setItem(JOINED, userId); } catch { /* private window: always the long way */ } };
 export const forgetCrm = () => { try { localStorage.removeItem(JOINED); } catch { /* the same */ } };
+/** Opened with CRM's ticket: the same sign-in on both sides too. Whose it is, is known at the next session check. */
+const NEXT = 'next';
+export const joinedByTicket = () => joinedCrm(NEXT);
+export const settleJoined = (userId) => { try { if (localStorage.getItem(JOINED) === NEXT) joinedCrm(userId); } catch { /* the same */ } };
 const isJoined = (userId) => { try { return !!userId && localStorage.getItem(JOINED) === userId; } catch { return false; } };
 
 const KEEP = 'scaleezy:opening';

@@ -44,18 +44,18 @@ The status changes to **Received**.
 
 ![The Inspect Items box with its list open. The list is marked 1 and shows Choose, Restock (Add to Inventory), Damaged and Scrap.](3-choose-list.webp "Every item needs a choice.")
 
-3. Click [[2]] **Save Dispositions**.
+3. Click [[2]] **Save outcomes**.
 
-![The Inspect Items box. DUP-CHA-PCH set to Restock is marked 1 and the Save Dispositions button is marked 2.](3-inspect-items.webp "Save Dispositions stays grey until every item has a choice.")
+![The Inspect Items box. DUP-CHA-PCH set to Restock is marked 1 and the Save outcomes button is marked 2.](3-inspect-items.webp "Save outcomes stays grey until every item has a choice.")
 
 The status changes to **Inspected**.
 
 ## 4. Complete the return
 
-1. [[1]] Check the choice for each item in the **Disposition** column. Wrong? Click **Inspect Items** again and change it.
+1. [[1]] Check the choice for each item in the **Outcome** column. Wrong? Click **Inspect Items** again and change it.
 2. Click [[2]] **Complete Return**.
 
-![The return page after checking. Restock in the Disposition column is marked 1 and the Complete Return button is marked 2.](4-complete-return.webp "After Complete Return you cannot change the choices.")
+![The return page after checking. Restock in the Outcome column is marked 1 and the Complete Return button is marked 2.](4-complete-return.webp "After Complete Return you cannot change the choices.")
 
 The status changes to **Completed**. Pieces marked Restock are added back to the stock of the store the order was sold from.
 
@@ -82,7 +82,7 @@ Returns are a tab at the top of **Orders**, not an entry in the menu. If there i
 Use [Take a return at the counter](/help/returns/take-a-return) instead. It does all four steps and the money in one go.
 :::
 
-:::faq Save Dispositions is grey
+:::faq Save outcomes is grey
 One or more items still say **Choose…**. Choose Restock, Damaged or Scrap for every item.
 :::
 

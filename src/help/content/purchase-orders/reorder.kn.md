@@ -28,9 +28,9 @@ keywords: ರೀಆರ್ಡರ್ ಸಲಹೆ ಕಡಿಮೆ ಸ್ಟಾಕ�
 4. [[4]] **Order Quantity**: ಇದರಲ್ಲಿ ಮೊದಲೇ ಒಂದು ಸಲಹೆ ಇರುತ್ತದೆ. ಬೇಕಾದರೆ ಬದಲಿಸಿ.
 5. [[5]] **Create Draft Orders** ಒತ್ತಿರಿ. ಅದರ ಮೇಲಿರುವ ಒಟ್ಟು ಮೊತ್ತ ನೀವು ಟಿಕ್ ಮಾಡಿದ್ದರ ಮೌಲ್ಯವನ್ನು ತೋರಿಸುತ್ತದೆ.
 
-![Main Store ಗಾಗಿ Action Required. Kanchipuram Silk Saree Maroon ಗೆ ಟಿಕ್ ಬಾಕ್ಸ್ 1, Stock here 2, On order 3 ಮತ್ತು Order Quantity 4 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. Create Draft Orders 5 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](2-choose.webp "Reorder Threshold ಅಂದರೆ ಐಟಂನ ರೀಆರ್ಡರ್ ಲೆವೆಲ್. Unit Cost ಅಂದರೆ ಸಪ್ಲೈಯರ್‌ನ ಬೆಲೆ.")
+![Main Store ಗಾಗಿ Action Required. Kanchipuram Silk Saree Maroon ಗೆ ಟಿಕ್ ಬಾಕ್ಸ್ 1, Stock here 2, On order 3 ಮತ್ತು Order Quantity 4 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ. Create Draft Orders 5 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](2-choose.webp "Reorder at ಅಂದರೆ ಐಟಂನ ರೀಆರ್ಡರ್ ಲೆವೆಲ್. Unit Cost ಅಂದರೆ ಸಪ್ಲೈಯರ್‌ನ ಬೆಲೆ.")
 
-ಸಪ್ಲೈಯರ್‌ಗೆ ಕನಿಷ್ಠ ಆರ್ಡರ್ ಇದ್ದರೆ, ಸಂಖ್ಯೆಯನ್ನು ಅಷ್ಟಕ್ಕೆ ಹೆಚ್ಚಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಸಾಲಿನಲ್ಲಿ *Auto-adjusted to minimum order* ಎಂದು ಬರುತ್ತದೆ.
+ಸಪ್ಲೈಯರ್‌ಗೆ ಕನಿಷ್ಠ ಆರ್ಡರ್ ಇದ್ದರೆ, ಸಂಖ್ಯೆಯನ್ನು ಅಷ್ಟಕ್ಕೆ ಹೆಚ್ಚಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಸಾಲಿನಲ್ಲಿ *Raised to their minimum order* ಎಂದು ಬರುತ್ತದೆ.
 
 ## 3. ಹೊಸ ಆರ್ಡರ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ
 

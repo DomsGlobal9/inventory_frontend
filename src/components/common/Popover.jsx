@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
  * the modal's scrolling body. Below the field when it fits, above when it does not, never past either edge.
  * A press outside, or Escape, closes it; the Escape is taken so a dialog around the field stays open.
  */
-export default function Popover({ anchorRef, open, onClose, children, label, className = '' }) {
+export default function Popover({ anchorRef, open, onClose, children, label, className = '', matchWidth = 0 }) {
   const boxRef = useRef(null);
   const [pos, setPos] = useState(null);
   const latestClose = useRef(onClose);
@@ -25,8 +25,10 @@ export default function Popover({ anchorRef, open, onClose, children, label, cla
     const up = below < h && r.top - GAP - MARGIN > below;
     const top = up ? Math.max(MARGIN, r.top - GAP - h) : Math.min(r.bottom + GAP, Math.max(MARGIN, window.innerHeight - MARGIN - h));
     const left = Math.max(MARGIN, Math.min(r.left, window.innerWidth - MARGIN - w));
-    setPos(p => (p && p.top === top && p.left === left ? p : { top, left }));
-  }, [anchorRef]);
+    // matchWidth: as wide as the button that opened it, but never under this many pixels.
+    const width = matchWidth ? Math.max(matchWidth, Math.round(r.width)) : undefined;
+    setPos(p => (p && p.top === top && p.left === left && p.width === width ? p : { top, left, width }));
+  }, [anchorRef, matchWidth]);
 
   useLayoutEffect(() => { if (open) place(); else setPos(null); }, [open, place]);
   // Measured again once the box has its real size.
@@ -59,7 +61,7 @@ export default function Popover({ anchorRef, open, onClose, children, label, cla
     // data-pf-keep: a filter menu (products/ProductFilters useOutside) counts a press in here as inside itself, so
     // picking a day in a date box that sits in a filter menu does not close the menu.
     <div ref={boxRef} role="dialog" aria-label={label} className={`app-popover ${className}`} data-pf-keep=""
-      style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos ? 'visible' : 'hidden' }}>
+      style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos ? 'visible' : 'hidden', ...(pos?.width && { width: pos.width, boxSizing: 'border-box' }) }}>
       {children}
     </div>,
     document.body

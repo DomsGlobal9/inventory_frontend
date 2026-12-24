@@ -6,17 +6,17 @@ export function buildCredentialMessage({ recipientName, email, tempPassword, rol
   const loginUrl = `${window.location.origin}/login`;
   return `Hi ${recipientName},
 
-You've been added to the Scaleezy Inventory workspace${roleLabel ? ` as ${roleLabel}` : ''}.
+You've been added to ScaleEzy Inventory${roleLabel ? ` as ${roleLabel}` : ''}.
 
 Email: ${email}
 Password: ${tempPassword}
 
 Log in here: ${loginUrl}
-If you ever need this password re-shared or changed, ask your Super Admin or Admin.`;
+If you ever need this password re-shared or changed, ask your shop's owner or an admin.`;
 }
 
 export function buildCredentialMailto({ recipientName, email, tempPassword, roleLabel }) {
-  const subject = 'Your Scaleezy Inventory login';
+  const subject = 'Your ScaleEzy Inventory login';
   const body = buildCredentialMessage({ recipientName, email, tempPassword, roleLabel });
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

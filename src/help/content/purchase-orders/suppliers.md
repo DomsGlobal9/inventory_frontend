@@ -40,9 +40,9 @@ Click **Add Supplier** and fill in:
 Open a supplier to see everything about them.
 
 - [[1]] **Edit Supplier**: change the details. Untick **Active Supplier** to stop ordering from them, without losing their history.
-- [[2]] **Procurement Overview**: **Total Orders**, **Open Orders** (drafts and orders not fully received yet), **Total Spend** (the value of every order raised with them) and **Last Order Date**.
+- [[2]] **Buying so far**: **Total Orders**, **Open Orders** (drafts and orders not fully received yet), **Total Spend** (the value of every order raised with them) and **Last Order Date**.
 
-![The Kanchi Weavers page. Edit Supplier is marked 1 and Procurement Overview is marked 2.](4-supplier-page.webp "Contact Details are on the left.")
+![The Kanchi Weavers page. Edit Supplier is marked 1 and Buying so far is marked 2.](4-supplier-page.webp "Contact Details are on the left.")
 
 ## 5. Items We Buy Here
 

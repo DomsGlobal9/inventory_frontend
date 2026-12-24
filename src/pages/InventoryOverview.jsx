@@ -91,10 +91,10 @@ export default function InventoryOverview() {
 
   const getStatusBadge = (status) => {
     switch (status) {
-      case 'HEALTHY': return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-success)' }}>🟢 Healthy</span>;
-      case 'LOW_STOCK': return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B' }}>🟡 Low Stock</span>;
-      case 'OUT_OF_STOCK': return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--accent-danger)' }}>🔴 Out of Stock</span>;
-      case 'ARCHIVED': return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(255, 255, 255, 0.05)', color: 'var(--text-secondary)' }}>⚫ Archived</span>;
+      case 'HEALTHY': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: 'var(--accent-success)' }}>Healthy</span>;
+      case 'LOW_STOCK': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B' }}>Low Stock</span>;
+      case 'OUT_OF_STOCK': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--accent-danger)' }}>Out of Stock</span>;
+      case 'ARCHIVED': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>Archived</span>;
       default: return null;
     }
   };
@@ -107,13 +107,13 @@ export default function InventoryOverview() {
     // One scroll for the whole page (.page-scroll); the table is plain content in it. It used to scroll in
     // its own box under the header and filters, which on a laptop showed about a third of the screen of rows.
     <div className="mobile-no-scroll page-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '24px', height: '100%' }}>
-      <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0, gap: '16px' }}>
+      <div className="mobile-col head-stack" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexShrink: 0, gap: '16px' }}>
         <div>
           <div className="page-title-row" style={{ marginBottom: '8px' }}>
             <h1 style={{ fontSize: '32px', fontWeight: '600', letterSpacing: '-0.03em', color: 'var(--text-primary)', margin: 0 }}>Inventory Overview</h1>
             <PageHelp id="inventory" />
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>Manage stock levels, valuations, and adjustments.</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>How many you have, what they cost you, and every change.</p>
         </div>
         {/* Alerts were only reachable from the bell, and stock counts from nowhere at all. On a phone the three
             look-up pages are one "More" button beside Move stock: four stacked buttons pushed the stock off the
@@ -158,10 +158,10 @@ export default function InventoryOverview() {
         
         <Select className="input-field" style={{ width: '160px' }} value={filters.status} onChange={(e) => updateFilter('status', e.target.value)}>
           <option value="">All Inventory</option>
-          <option value="HEALTHY">🟢 Healthy</option>
-          <option value="LOW_STOCK">🟡 Low Stock</option>
-          <option value="OUT_OF_STOCK">🔴 Out of Stock</option>
-          <option value="ARCHIVED">⚫ Archived</option>
+          <option value="HEALTHY">Healthy</option>
+          <option value="LOW_STOCK">Low Stock</option>
+          <option value="OUT_OF_STOCK">Out of Stock</option>
+          <option value="ARCHIVED">Archived</option>
         </Select>
         
 

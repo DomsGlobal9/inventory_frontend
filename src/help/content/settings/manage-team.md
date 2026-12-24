@@ -26,7 +26,7 @@ Your own card is greyed out. Nobody can change their own role, status or passwor
 
 Click the role box and choose the new role. It saves at once. There is no Save button.
 
-![The role list open on Anjali Devi's card, showing ADMIN, INVENTORY MANAGER, SALES, SUPER ADMIN and WAREHOUSE.](2-change-role.webp "The tick shows the role the person has now.")
+![The role list open on Anjali Devi's card, showing Admin, Inventory Manager, Sales, Owner and Warehouse.](2-change-role.webp "The tick shows the role the person has now.")
 
 The change works straight away. They do not need to sign in again, but their menu changes only the next time they open or refresh ScaleEzy. To see what each role can do, read [Roles and permissions](/help/settings/roles).
 
@@ -41,7 +41,7 @@ A team member forgot their password? You can see it, or set a new one.
 
 ![Kiran Rao's Password box. View Current is marked 1, Reveal Password 2 and Set New 3.](3-password.webp "Every time a password is revealed, it is recorded.")
 
-To reveal a password you also need the permission **Read a team member's password**. The owner and **ADMIN** have it.
+To reveal a password you also need the permission **Read a team member's password**. The owner and **Admin** have it.
 
 If it says *No viewable password on file for this account*, use **Set New** instead.
 
@@ -72,7 +72,7 @@ Click [[1]] **ACTIVE** on their card. It changes to **INACTIVE** at once.
 - If you switch them back on, they must sign in again. Their old sign-ins do not come back.
 
 :::note The last owner cannot be switched off
-If only one person is **SUPER ADMIN**, ScaleEzy refuses to switch them off or change their role. Make someone else SUPER ADMIN first.
+If only one person is **Owner**, ScaleEzy refuses to switch them off or change their role. Make someone else Owner first.
 :::
 
 ## 6. See recent activity

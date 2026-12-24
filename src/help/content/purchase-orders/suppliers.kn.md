@@ -39,9 +39,9 @@ keywords: ಸಪ್ಲೈಯರ್ ವೆಂಡರ್ ನೇಕಾರರು ಹ�
 ಸಪ್ಲೈಯರ್ ಬಗ್ಗೆ ಎಲ್ಲವನ್ನೂ ನೋಡಲು ಅವರನ್ನು ತೆರೆಯಿರಿ.
 
 - [[1]] **Edit Supplier**: ವಿವರಗಳನ್ನು ಬದಲಿಸಿ. ಅವರ ಇತಿಹಾಸ ಕಳೆದುಕೊಳ್ಳದೆ ಅವರಿಂದ ಆರ್ಡರ್ ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಲು **Active Supplier** ಟಿಕ್ ತೆಗೆಯಿರಿ.
-- [[2]] **Procurement Overview**: **Total Orders**, **Open Orders** (ಡ್ರಾಫ್ಟ್‌ಗಳು ಮತ್ತು ಇನ್ನೂ ಪೂರ್ತಿ ಬರದ ಆರ್ಡರ್‌ಗಳು), **Total Spend** (ಅವರಿಗೆ ಮಾಡಿದ ಎಲ್ಲಾ ಆರ್ಡರ್‌ಗಳ ಮೊತ್ತ) ಮತ್ತು **Last Order Date**.
+- [[2]] **Buying so far**: **Total Orders**, **Open Orders** (ಡ್ರಾಫ್ಟ್‌ಗಳು ಮತ್ತು ಇನ್ನೂ ಪೂರ್ತಿ ಬರದ ಆರ್ಡರ್‌ಗಳು), **Total Spend** (ಅವರಿಗೆ ಮಾಡಿದ ಎಲ್ಲಾ ಆರ್ಡರ್‌ಗಳ ಮೊತ್ತ) ಮತ್ತು **Last Order Date**.
 
-![Kanchi Weavers ಪೇಜ್. Edit Supplier 1 ಮತ್ತು Procurement Overview 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](4-supplier-page.webp "Contact Details ಎಡಗಡೆ ಇವೆ.")
+![Kanchi Weavers ಪೇಜ್. Edit Supplier 1 ಮತ್ತು Buying so far 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](4-supplier-page.webp "Contact Details ಎಡಗಡೆ ಇವೆ.")
 
 ## 5. Items We Buy Here
 

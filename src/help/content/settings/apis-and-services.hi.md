@@ -25,7 +25,7 @@ keywords: एपीआई सर्विस की ट्राई-ऑन ट�
 2. [[2]] **Last used**: सर्विस आखिरी बार किस दिन इस्तेमाल हुई, या **Used this month**, या **Not used yet**।
 3. [[3]] **This month**: इस महीने आपने कितना इस्तेमाल किया। अगर ScaleEzy ने महीने की लिमिट रखी है, तो लिमिट और उसमें से कितना इस्तेमाल हुआ, यह भी दिखता है।
 
-![Catalog Try-On कार्ड। ACTIVE पर 1, Last used Not used yet पर 2 और This month 0 generations पर 3 का निशान है।](2-a-service.webp "Managed by Scaleezy का मतलब है कि ScaleEzy आपके लिए इसका ध्यान रखता है।")
+![Catalog Try-On कार्ड। ACTIVE पर 1, Last used Not used yet पर 2 और This month 0 made पर 3 का निशान है।](2-a-service.webp "Managed by ScaleEzy का मतलब है कि ScaleEzy आपके लिए इसका ध्यान रखता है।")
 
 कुछ कार्ड पर **Key** भी दिखती है: सर्विस की की के सिर्फ़ शुरू के कुछ अक्षर, उसके बाद बिंदु। इससे ScaleEzy सपोर्ट को पता चलता है कि आप किस की की बात कर रहे हैं। पूरी की कभी नहीं दिखती।
 

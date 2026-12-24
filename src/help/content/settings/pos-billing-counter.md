@@ -36,7 +36,7 @@ Once POS is on, **Settings → POS (billing counter)** shows:
 - **Counters**: which store each counter sells from, and when its last bill came in.
 - **Bills not added to Inventory**, if any (see [below](#bills-not-added-to-inventory)).
 
-Only people who can add and change stores see it. In the ready roles, that is the owner, **ADMIN** and **INVENTORY_MANAGER**.
+Only people who can add and change stores see it. In the ready roles, that is the owner, **Admin** and **Inventory Manager**.
 
 To add a counter, turn POS off, or when the owner cannot sign in, contact ScaleEzy. The till's key is made and changed automatically.
 

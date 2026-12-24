@@ -43,18 +43,18 @@ keywords: रिटर्न मिला आया जाँच चेक र�
 
 ![Inspect Items बॉक्स, उसकी लिस्ट खुली है। लिस्ट पर 1 का निशान है और उसमें Choose, Restock (Add to Inventory), Damaged और Scrap दिख रहे हैं।](3-choose-list.webp "हर आइटम के लिए कुछ चुनना ज़रूरी है।")
 
-3. [[2]] **Save Dispositions** दबाएँ।
+3. [[2]] **Save outcomes** दबाएँ।
 
-![Inspect Items बॉक्स। Restock पर सेट DUP-CHA-PCH पर 1 और Save Dispositions बटन पर 2 का निशान है।](3-inspect-items.webp "जब तक हर आइटम के लिए कुछ न चुना जाए, Save Dispositions ग्रे रहता है।")
+![Inspect Items बॉक्स। Restock पर सेट DUP-CHA-PCH पर 1 और Save outcomes बटन पर 2 का निशान है।](3-inspect-items.webp "जब तक हर आइटम के लिए कुछ न चुना जाए, Save outcomes ग्रे रहता है।")
 
 स्टेटस **Inspected** हो जाता है।
 
 ## 4. रिटर्न पूरा करें
 
-1. [[1]] **Disposition** कॉलम में हर आइटम के लिए चुना गया विकल्प जाँचें। गलत है? फिर से **Inspect Items** दबाकर बदलें।
+1. [[1]] **Outcome** कॉलम में हर आइटम के लिए चुना गया विकल्प जाँचें। गलत है? फिर से **Inspect Items** दबाकर बदलें।
 2. [[2]] **Complete Return** दबाएँ।
 
-![जाँच के बाद रिटर्न का पेज। Disposition कॉलम में Restock पर 1 और Complete Return बटन पर 2 का निशान है।](4-complete-return.webp "Complete Return के बाद आप विकल्प नहीं बदल सकते।")
+![जाँच के बाद रिटर्न का पेज। Outcome कॉलम में Restock पर 1 और Complete Return बटन पर 2 का निशान है।](4-complete-return.webp "Complete Return के बाद आप विकल्प नहीं बदल सकते।")
 
 स्टेटस **Completed** हो जाता है। Restock मार्क किए पीस उस स्टोर के स्टॉक में वापस जुड़ जाते हैं जहाँ से ऑर्डर बिका था।
 
@@ -81,7 +81,7 @@ Returns अब मेन्यू में अलग से नहीं, **Ord
 इसकी जगह [काउंटर पर रिटर्न लें](/help/returns/take-a-return) इस्तेमाल करें। यह चारों स्टेप और पैसे का काम एक ही बार में कर देता है।
 :::
 
-:::faq Save Dispositions ग्रे है
+:::faq Save outcomes ग्रे है
 एक या ज़्यादा आइटम पर अभी भी **Choose…** लिखा है। हर आइटम के लिए Restock, Damaged या Scrap चुनें।
 :::
 

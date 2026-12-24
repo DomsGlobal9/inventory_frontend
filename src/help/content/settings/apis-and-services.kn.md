@@ -25,7 +25,7 @@ keywords: ಎಪಿಐ ಸೇವೆಗಳು ಸರ್ವೀಸ್ ಕೀ ಟ್
 2. [[2]] **Last used**: ಸೇವೆಯನ್ನು ಕೊನೆಯದಾಗಿ ಬಳಸಿದ ದಿನ, **Used this month**, ಅಥವಾ **Not used yet**.
 3. [[3]] **This month**: ಈ ತಿಂಗಳು ಎಷ್ಟು ಬಳಸಿದ್ದೀರಿ. ScaleEzy ತಿಂಗಳ ಮಿತಿ ಇಟ್ಟಿದ್ದರೆ, ಮಿತಿ ಮತ್ತು ಅದರಲ್ಲಿ ಎಷ್ಟು ಬಳಸಲಾಗಿದೆ ಎಂದೂ ಕಾಣುತ್ತದೆ.
 
-![Catalog Try-On ಕಾರ್ಡ್. ACTIVE 1, Last used Not used yet 2 ಮತ್ತು This month 0 generations 3 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](2-a-service.webp "Managed by Scaleezy ಎಂದರೆ ScaleEzy ಇದನ್ನು ನಿಮಗಾಗಿ ನೋಡಿಕೊಳ್ಳುತ್ತದೆ.")
+![Catalog Try-On ಕಾರ್ಡ್. ACTIVE 1, Last used Not used yet 2 ಮತ್ತು This month 0 made 3 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](2-a-service.webp "Managed by ScaleEzy ಎಂದರೆ ScaleEzy ಇದನ್ನು ನಿಮಗಾಗಿ ನೋಡಿಕೊಳ್ಳುತ್ತದೆ.")
 
 ಕೆಲವು ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ **Key** ಕೂಡ ಇರುತ್ತದೆ: ಸೇವೆಯ ಕೀಯ ಮೊದಲ ಕೆಲವು ಅಕ್ಷರಗಳು ಮಾತ್ರ, ನಂತರ ಚುಕ್ಕೆಗಳು. ನೀವು ಯಾವ ಕೀ ಬಗ್ಗೆ ಹೇಳುತ್ತಿದ್ದೀರಿ ಎಂದು ScaleEzy ಸಪೋರ್ಟ್‌ಗೆ ತಿಳಿಯಲು ಇದು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ಪೂರ್ತಿ ಕೀ ಎಂದಿಗೂ ಕಾಣುವುದಿಲ್ಲ.
 

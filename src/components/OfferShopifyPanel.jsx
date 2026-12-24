@@ -90,7 +90,7 @@ export default function OfferShopifyPanel({ offer, onClose }) {
 
           {data && !data.connected && (
             <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-              No Shopify store is connected to this workspace. Connect one in Settings → Connected websites to put offers on it.
+              No Shopify store is connected to your shop. Connect one in Settings → Connected websites to put offers on it.
             </p>
           )}
 

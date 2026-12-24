@@ -533,7 +533,7 @@ export default function SalesOrderDetail() {
             <h3 style={{ margin: '0 0 24px', fontSize: '18px', fontWeight: '600' }}>Summary</h3>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', color: 'var(--text-secondary)' }}>
-              <span>Subtotal ({order.items?.length} items)</span>
+              <span>Subtotal ({order.items?.length} {order.items?.length === 1 ? 'item' : 'items'})</span>
               <span>{formatINRExact(Number(order.subtotal))}</span>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: orderDiscounts.length > 0 ? '8px' : '12px', color: 'var(--text-secondary)' }}>

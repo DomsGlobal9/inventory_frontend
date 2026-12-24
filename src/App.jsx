@@ -180,7 +180,7 @@ function App() {
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/dashboard" element={<Guard permission="dashboard:view"><Dashboard /></Guard>} />
           
-          <Route path="/add" element={<Guard permission="product:create" what="add products"><WizardLayout title="Add Your Product" subtitle="Create a new product and configure its details before publishing." /></Guard>}>
+          <Route path="/add" element={<Guard permission="product:create" what="add products"><WizardLayout title="Add Your Product" subtitle="Say what it is, set its price and sizes, then add photos." /></Guard>}>
             {/* Without this, a bare /add matched the layout with no child to fill its
                 outlet: the wizard chrome rendered with an empty body and no way forward.
                 Reachable by refreshing or bookmarking on /add, since the "Add Product"

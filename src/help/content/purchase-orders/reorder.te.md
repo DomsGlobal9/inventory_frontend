@@ -28,9 +28,9 @@ keywords: రీఆర్డర్ సూచనలు తక్కువ స్�
 4. [[4]] **Order Quantity**: మొదట ఇందులో ఒక సూచన ఉంటుంది. కావాలంటే మార్చండి.
 5. [[5]] **Create Draft Orders** నొక్కండి. దాని పైన ఉన్న మొత్తం మీరు టిక్ చేసిన వాటి విలువ చూపిస్తుంది.
 
-![Main Store కోసం Action Required. Kanchipuram Silk Saree Maroon కు టిక్ బాక్స్ 1, Stock here 2, On order 3, Order Quantity 4 గా గుర్తించబడ్డాయి. Create Draft Orders 5 గా గుర్తించబడింది.](2-choose.webp "Reorder Threshold అంటే వస్తువు రీఆర్డర్ లెవెల్. Unit Cost అంటే సప్లయర్ ధర.")
+![Main Store కోసం Action Required. Kanchipuram Silk Saree Maroon కు టిక్ బాక్స్ 1, Stock here 2, On order 3, Order Quantity 4 గా గుర్తించబడ్డాయి. Create Draft Orders 5 గా గుర్తించబడింది.](2-choose.webp "Reorder at అంటే వస్తువు రీఆర్డర్ లెవెల్. Unit Cost అంటే సప్లయర్ ధర.")
 
-సప్లయర్‌కు మినిమమ్ ఆర్డర్ ఉంటే, క్వాంటిటీ ఆ మినిమమ్‌కు పెరుగుతుంది, లైన్‌లో *Auto-adjusted to minimum order* అని కనిపిస్తుంది.
+సప్లయర్‌కు మినిమమ్ ఆర్డర్ ఉంటే, క్వాంటిటీ ఆ మినిమమ్‌కు పెరుగుతుంది, లైన్‌లో *Raised to their minimum order* అని కనిపిస్తుంది.
 
 ## 3. కొత్త ఆర్డర్లు తెరవండి
 

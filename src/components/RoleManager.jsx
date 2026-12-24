@@ -3,6 +3,7 @@ import { Shield, Plus, Trash2, Users, Lock, AlertTriangle, Check, X, Eye } from 
 import {
   useRoles, usePermissionCatalogue, useCreateRole, useUpdateRole, useDeleteRole, useRoleImpact
 } from '../hooks/useRoles';
+import { roleWords } from '../lib/roleWords';
 import ConfirmModal from './ConfirmModal';
 import TickWarning from './common/TickWarning';
 import PageHelp from './common/PageHelp';
@@ -130,13 +131,13 @@ export default function RoleManager() {
                 <Shield size={16} style={{ color: role.isOwner ? '#b45309' : 'var(--text-secondary)', flexShrink: 0 }} />
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <strong style={{ color: 'var(--text-primary)', fontSize: 14 }}>{role.name}</strong>
+                    <strong style={{ color: 'var(--text-primary)', fontSize: 14 }}>{roleWords(role.name)}</strong>
                     {role.isOwner && <span style={pillWarn}><Lock size={10} /> Owner — cannot be changed</span>}
                     {/* The single fact a shopkeeper most wants to know at a glance. */}
                     {role.canSeeCost && !role.isOwner && <span style={pillCost}><Eye size={10} /> Sees what you paid</span>}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 3 }}>
-                    {role.description || 'No description'}
+                    {role.isOwner ? 'Runs the whole shop' : role.description || 'No description'}
                   </div>
                 </div>
               </div>
@@ -149,7 +150,7 @@ export default function RoleManager() {
                   <Users size={13} /> {role.memberCount}
                 </span>
                 <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                  {role.isOwner ? 'everything' : `${role.effectivePermissions.length} things`}
+                  {role.isOwner ? 'can do everything' : `can do ${role.effectivePermissions.length} ${role.effectivePermissions.length === 1 ? 'thing' : 'things'}`}
                 </span>
                 {role.editable ? (
                   <>
@@ -172,7 +173,7 @@ export default function RoleManager() {
 
         <ConfirmModal
           isOpen={!!confirmDelete}
-          title={`Delete "${confirmDelete?.name}"?`}
+          title={`Delete "${roleWords(confirmDelete?.name)}"?`}
           // Said before they click, not after the server refuses. The refusal still happens --
           // this is so it is not a surprise.
           message={confirmDelete?.memberCount > 0

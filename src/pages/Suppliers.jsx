@@ -79,7 +79,7 @@ export default function Suppliers() {
             </h1>
             <PageHelp id="suppliers" />
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Manage vendors and purchase order destinations</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Who you buy from, and what you have ordered from them</p>
         </div>
 
         {can('supplier:create') && <button

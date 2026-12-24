@@ -25,7 +25,7 @@ keywords: ఏపీఐ ఏపీఐలు సర్వీసులు సర్�
 2. [[2]] **Last used**: సర్వీస్ చివరిసారి వాడిన రోజు, **Used this month**, లేదా **Not used yet**.
 3. [[3]] **This month**: ఈ నెల మీరు ఎంత వాడారు. ScaleEzy నెలవారీ లిమిట్ పెట్టి ఉంటే, లిమిట్, ఎంత వాడారో కూడా కనిపిస్తాయి.
 
-![Catalog Try-On కార్డ్. ACTIVE 1, Last used Not used yet 2, This month 0 generations 3 గా గుర్తించబడ్డాయి.](2-a-service.webp "Managed by Scaleezy అంటే ScaleEzy దీన్ని మీ కోసం చూసుకుంటుంది.")
+![Catalog Try-On కార్డ్. ACTIVE 1, Last used Not used yet 2, This month 0 made 3 గా గుర్తించబడ్డాయి.](2-a-service.webp "Managed by ScaleEzy అంటే ScaleEzy దీన్ని మీ కోసం చూసుకుంటుంది.")
 
 కొన్ని కార్డ్‌లలో **Key** కూడా కనిపిస్తుంది: సర్వీస్ కీ లోని మొదటి కొన్ని అక్షరాలు మాత్రమే, తర్వాత చుక్కలు. మీరు ఏ కీ గురించి చెబుతున్నారో ScaleEzy సపోర్ట్‌కు తెలియడానికి ఇది సహాయపడుతుంది. పూర్తి కీ ఎప్పుడూ కనిపించదు.
 

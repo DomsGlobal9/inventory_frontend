@@ -110,7 +110,7 @@ export default function Login() {
       ]}
       footer={
         <>
-          Don&apos;t have a workspace?{' '}
+          Don&apos;t have an account?{' '}
           <Link to="/signup" style={{ color: 'var(--brand-ink)', textDecoration: 'none', fontWeight: 600 }}>
             Request access
           </Link>

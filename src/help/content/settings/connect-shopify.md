@@ -10,7 +10,7 @@ keywords: put on shopify put all products archive archived changed in shopify pu
 
 When Shopify is connected, **every Shopify sale arrives in ScaleEzy as an order**. For that to work, ScaleEzy must know which of your stores each Shopify location is, and which of your products each Shopify product is. This page shows how. Once connected, ScaleEzy also puts the products you choose on Shopify and keeps them up to date.
 
-Only people who can **Add and change shops and warehouses** see **Connected websites**. In the ready roles: the owner, **ADMIN** and **INVENTORY_MANAGER**.
+Only people who can **Add and change shops and warehouses** see **Connected websites**. In the ready roles: the owner, **Admin** and **Inventory Manager**.
 
 ## 1. Open Connected websites
 

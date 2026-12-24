@@ -84,7 +84,7 @@ export default function TryOnTagSheet({ product, onClose }) {
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
             {(variants?.data ?? []).length === 0
               ? 'This product has no colours or sizes yet. Add them on the Variants tab and each one gets its own tag.'
-              : 'Try-on is not switched on for this workspace yet, so there is no code to put on a tag.'}
+              : 'Try-on is not switched on for your shop yet, so there is no code to put on a tag.'}
           </p>
         ) : (
           <>

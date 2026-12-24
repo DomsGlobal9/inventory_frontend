@@ -28,7 +28,9 @@
       #app-splash u + u { animation-delay: calc(var(--since, 0s) - 1.4s); }
       @keyframes app-float { 0%, 100% { transform: perspective(700px) translateY(5px) rotateY(-9deg); } 50% { transform: perspective(700px) translateY(-9px) rotateY(9deg); } }
       @keyframes app-ring { from { transform: scale(.7); opacity: 0; } 25% { opacity: 1; } to { transform: scale(2.3); opacity: 0; } }
-      html.opening-new #app-splash { animation: app-in 260ms ease-out; }
+      /* The colour is there at once: faded in, the open menu's words showed through it (the owner, 25 Dec). Only the picture and name fade. */
+      html.opening-new #app-splash > b { animation: app-in 200ms ease-out; }
+      html.opening-new #app-splash > i { animation: app-in 200ms ease-out, app-float 2.8s ease-in-out infinite; animation-delay: 0s, var(--since, 0s); }
       @keyframes app-in { from { opacity: 0; } }
       #app-splash b { font-weight: 600; }
       /* The two pictures are written into this file: fetched by every page on the way, they went away and came back each time. */

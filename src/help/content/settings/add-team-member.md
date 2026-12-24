@@ -10,7 +10,7 @@ keywords: staff employee user add new team member login account invite role pass
 
 Give every person their own login. Then each person sees only what their job needs, and the app records who did what.
 
-Only the owner and people who can **Manage the team and their roles** see **Team members**. In the ready roles, that is the owner and **ADMIN**.
+Only the owner and people who can **Manage the team and their roles** see **Team members**. In the ready roles, that is the owner and **Admin**.
 
 ## 1. Open Team members
 
@@ -33,20 +33,20 @@ Only the owner and people who can **Manage the team and their roles** see **Team
 
 ## 3. Choose the right role
 
-![The Role list open, showing ADMIN, INVENTORY MANAGER, SALES, SUPER ADMIN and WAREHOUSE.](3-roles.webp "Your own roles from Roles and Permissions also appear in this list.")
+![The Role list open, showing Admin, Inventory Manager, Sales, Owner and Warehouse.](3-roles.webp "Your own roles from Roles and Permissions also appear in this list.")
 
 | Role | In one line |
 |---|---|
-| **SUPER ADMIN** | The owner. Can do everything. Only the owner can give this role. |
-| **ADMIN** | Almost everything, including the team, costs and money reports. |
-| **INVENTORY MANAGER** | Buys and manages stock: products, suppliers, purchase orders, counts, shelves, stores and costs. Does not sell or manage the team. |
-| **SALES** | Sells at the counter, takes orders and adds customers. Sees products and where they are kept. Does not see costs. |
-| **WAREHOUSE** | Receives, moves and counts stock, sends out orders and handles returns. Does not see money or customers. |
+| **Owner** | The owner. Can do everything. Only the owner can give this role. |
+| **Admin** | Almost everything, including the team, costs and money reports. |
+| **Inventory Manager** | Buys and manages stock: products, suppliers, purchase orders, counts, shelves, stores and costs. Does not sell or manage the team. |
+| **Sales** | Sells at the counter, takes orders and adds customers. Sees products and where they are kept. Does not see costs. |
+| **Warehouse** | Receives, moves and counts stock, sends out orders and handles returns. Does not see money or customers. |
 
 Need something in between? Make your own role. See [Roles and permissions](/help/settings/roles).
 
 :::note You cannot give more than you have
-An admin cannot give someone a role that can do more than the admin can. Only the owner can make someone **SUPER ADMIN**.
+An admin cannot give someone a role that can do more than the admin can. Only the owner can make someone **Owner**.
 :::
 
 ## 4. Share the login

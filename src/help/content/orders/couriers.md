@@ -16,7 +16,7 @@ A shop that does not use Logistics sends its parcels itself, with **Ship this or
 
 In **Settings**, under **Selling online**, open **Shipping**.
 
-1. [[1]] Switch on **Ship with ScaleEzy Logistics**. Logistics can then see your products, so it can fill in each shipment. Only people who can add and change shops and warehouses can switch it: the owner, **ADMIN** and **INVENTORY_MANAGER**.
+1. [[1]] Switch on **Ship with ScaleEzy Logistics**. Logistics can then see your products, so it can fill in each shipment. Only people who can add and change shops and warehouses can switch it: the owner, **Admin** and **Inventory Manager**.
 2. [[2]] **Box sizes**: the boxes you pack parcels in, in cm. Give each a name you know it by, for example *Saree box*, and press **Add a box** for more. Logistics sends the courier the box size with the real weight. Keep at least one box.
 
 ![Settings, Shipping. The Ship with ScaleEzy Logistics switch is marked 1 and the Box sizes list 2.](1-settings-shipping.webp "Box sizes show once the switch is on.")

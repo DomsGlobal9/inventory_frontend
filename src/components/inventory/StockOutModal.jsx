@@ -7,6 +7,7 @@ import { X, Minus, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStockOut, useInventoryMetadata } from '../../hooks/useInventory';
 import Select from '../common/Select';
+import ReferenceFields from './ReferenceFields';
 import { isMeasured, toBase, fromBase, formatQty, storedPrice, pricePerUnit, priceProblem } from '../../lib/units';
 import TakeFromShelf, { fromSpotsFor } from '../shelves/TakeFromShelf';
 import { useLocationContext } from '../../contexts/LocationContext';
@@ -121,16 +122,7 @@ export default function StockOutModal({ variant, onClose }) {
 
           <TakeFromShelf variantId={variant.variantId} locationId={currentLocation?.id} quantity={formData.quantity} value={fromSpot} onChange={setFromSpot} />
 
-          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor={`${ids}-f3`}>Reference Type</label>
-              <input id={`${ids}-f3`} type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. SUPPLIER_RETURN" />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor={`${ids}-f4`}>Reference No</label>
-              <input id={`${ids}-f4`} type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. SO-9923" />
-            </div>
-          </div>
+          <ReferenceFields way="out" ids={ids} formData={formData} setFormData={setFormData} />
 
           <div className="form-group">
             <label className="form-label" htmlFor={`${ids}-f5`}>Notes</label>

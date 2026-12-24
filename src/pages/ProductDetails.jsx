@@ -649,7 +649,7 @@ export default function ProductDetails() {
                           </>
                         ) : (
                           <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', maxWidth: '240px' }}>
-                            Try-On is not switched on for this workspace yet, so there is no code to print.
+                            Try-On is not switched on for your shop yet, so there is no code to print.
                           </p>
                         )}
                       </div>

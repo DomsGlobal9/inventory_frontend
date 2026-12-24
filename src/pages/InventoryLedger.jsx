@@ -62,7 +62,7 @@ export default function InventoryLedger() {
   };
 
   const getReasonBadge = (reason) => {
-    return <span style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(255, 255, 255, 0.05)', color: 'var(--text-secondary)' }}>{reasonWords(reason)}</span>;
+    return <span style={{ display: 'inline-block', padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', backgroundColor: 'rgba(255, 255, 255, 0.05)', color: 'var(--text-secondary)' }}>{reasonWords(reason)}</span>;
   };
 
   const getTypeBadge = (type) => {
@@ -144,7 +144,7 @@ export default function InventoryLedger() {
             ))}
           </ul>
         ) : (
-          <motion.table variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <motion.table className="tab-tight ledger-table" variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>
                 <th>Date</th>

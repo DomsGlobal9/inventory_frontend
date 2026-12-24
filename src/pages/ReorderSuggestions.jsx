@@ -214,7 +214,7 @@ export default function ReorderSuggestions() {
             <PageHelp id="reorder" />
           </div>
           <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-secondary)' }}>
-            {data.summary.lineCount} item{data.summary.lineCount === 1 ? '' : 's'} {data.summary.lineCount === 1 ? 'is' : 'are'} critically low{storeName ? ` at ${storeName}` : ''}
+            {data.summary.lineCount} item{data.summary.lineCount === 1 ? '' : 's'} {data.summary.lineCount === 1 ? 'is' : 'are'} running low{storeName ? ` at ${storeName}` : ''}
             {suppliers.length > 0 ? ` across ${suppliers.length} supplier${suppliers.length === 1 ? '' : 's'}.` : '.'}
             {storeName && ' Orders made here are delivered to this store.'}
           </p>
@@ -310,7 +310,7 @@ export default function ReorderSuggestions() {
                       </div>
                       {line.raisedToMinimum && (
                         <div style={{ fontSize: '12px', color: 'var(--accent-warning)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <AlertTriangle size={12}/> Auto-adjusted to minimum order: {line.minOrderQty}
+                          <AlertTriangle size={12}/> Raised to their minimum order: {line.minOrderQty}
                         </div>
                       )}
                     </div>
@@ -340,7 +340,7 @@ export default function ReorderSuggestions() {
                 <th>Item Details</th>
                 <th style={{ textAlign: 'right' }}>{storeName ? 'Stock here' : 'Current Stock'}</th>
                 <th style={{ textAlign: 'right' }}>On order</th>
-                <th style={{ textAlign: 'right' }}>Reorder Threshold</th>
+                <th style={{ textAlign: 'right' }}>Reorder at</th>
                 <th style={{ textAlign: 'center' }}>Order Quantity</th>
                 <th style={{ textAlign: 'right' }}>Unit Cost</th>
                 <th style={{ textAlign: 'right', paddingRight: '24px' }}>Total</th>
@@ -373,7 +373,7 @@ export default function ReorderSuggestions() {
                       </div>
                       {line.raisedToMinimum && (
                         <div style={{ fontSize: '12px', color: 'var(--accent-warning)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <AlertTriangle size={12}/> Auto-adjusted to minimum order: {line.minOrderQty}
+                          <AlertTriangle size={12}/> Raised to their minimum order: {line.minOrderQty}
                         </div>
                       )}
                     </td>

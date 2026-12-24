@@ -28,9 +28,9 @@ keywords: ரீஆர்டர் பரிந்துரை ஸ்டாக�
 4. [[4]] **Order Quantity**: ஒரு பரிந்துரையுடன் தொடங்கும். வேண்டுமென்றால் மாற்றுங்கள்.
 5. [[5]] **Create Draft Orders** அழுத்துங்கள். நீங்கள் டிக் செய்தவற்றின் மதிப்பை அதற்கு மேலே உள்ள மொத்தம் காட்டும்.
 
-![Main Store-க்கான Action Required. Kanchipuram Silk Saree Maroon-க்கு டிக் பெட்டி 1, Stock here 2, On order 3, Order Quantity 4 எனக் குறிக்கப்பட்டுள்ளன. Create Draft Orders 5 எனக் குறிக்கப்பட்டுள்ளது.](2-choose.webp "Reorder Threshold என்பது பொருளின் ரீஆர்டர் லெவல். Unit Cost என்பது சப்ளையரின் விலை.")
+![Main Store-க்கான Action Required. Kanchipuram Silk Saree Maroon-க்கு டிக் பெட்டி 1, Stock here 2, On order 3, Order Quantity 4 எனக் குறிக்கப்பட்டுள்ளன. Create Draft Orders 5 எனக் குறிக்கப்பட்டுள்ளது.](2-choose.webp "Reorder at என்பது பொருளின் ரீஆர்டர் லெவல். Unit Cost என்பது சப்ளையரின் விலை.")
 
-ஒரு சப்ளையருக்கு மினிமம் ஆர்டர் இருந்தால், அளவு அந்த மினிமம் வரை உயர்த்தப்படும், அந்த வரியில் *Auto-adjusted to minimum order* என்று வரும்.
+ஒரு சப்ளையருக்கு மினிமம் ஆர்டர் இருந்தால், அளவு அந்த மினிமம் வரை உயர்த்தப்படும், அந்த வரியில் *Raised to their minimum order* என்று வரும்.
 
 ## 3. புதிய ஆர்டர்களைத் திறக்கவும்
 

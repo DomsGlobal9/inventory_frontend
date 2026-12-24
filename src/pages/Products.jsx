@@ -355,7 +355,7 @@ export default function Products() {
             <h1 style={{ fontSize: '28px', color: 'var(--text-primary)', margin: 0 }}>Products</h1>
             <PageHelp id="products" />
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Manage your catalog, variants, and base pricing.</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>Everything you sell, with its colours, sizes and prices.</p>
         </div>
         {/* The main action stays beside the title; the tools sit in their own row under it. */}
         {can('product:create') && (

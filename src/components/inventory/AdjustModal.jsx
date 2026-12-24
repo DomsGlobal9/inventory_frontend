@@ -7,6 +7,7 @@ import { X, Settings2, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAdjustment, useInventoryMetadata } from '../../hooks/useInventory';
 import Select from '../common/Select';
+import ReferenceFields from './ReferenceFields';
 import { isMeasured, toBase, fromBase, formatQty } from '../../lib/units';
 import { reasonWords } from '../../lib/stockReasons';
 
@@ -101,16 +102,7 @@ export default function AdjustModal({ variant, onClose }) {
             </Select>
           </div>
 
-          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor={`${ids}-f3`}>Reference Type</label>
-              <input id={`${ids}-f3`} type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. MANUAL" />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor={`${ids}-f4`}>Reference No</label>
-              <input id={`${ids}-f4`} type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. ADJ-001" />
-            </div>
-          </div>
+          <ReferenceFields way="adjust" ids={ids} formData={formData} setFormData={setFormData} />
 
           <div className="form-group">
             <label className="form-label" htmlFor={`${ids}-f5`}>Notes</label>

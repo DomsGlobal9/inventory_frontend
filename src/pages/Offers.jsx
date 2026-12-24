@@ -122,7 +122,7 @@ export default function Offers() {
   const unusedRetired = (o) => o.status === 'ARCHIVED' && !(o.redemptionCount > 0) && !(o.usageCount > 0);
   const navigate = useNavigate();
   const [tillRules, setTillRules] = useState(false);
-  const phone = useMediaQuery('(max-width: 640px)');
+  const phone = useMediaQuery('(max-width: 1024px)');   // and a tablet: the table needs 900px with its buttons
 
   /**
    * What can be done to one offer. The same buttons in the table and on a phone's card, so the two
@@ -271,7 +271,7 @@ export default function Offers() {
         /* A card per offer on a phone. The table needed 760px, so at 390px USED, STATUS and every
            button sat off-screen inside a sideways scroller -- whether an offer was running could
            not be seen without sliding. */
-        <ul aria-label="Offers" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <ul aria-label="Offers" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: '12px' }}>
           {rows.map(offer => (
             <li key={offer.id} className="card" style={{ padding: '14px 16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
@@ -304,11 +304,11 @@ export default function Offers() {
           {/* Scrolls sideways inside the card rather than being clipped by it, and the first
               column stays put -- the same treatment every other table here gets. */}
           <div className="table-container" style={{ border: 'none', borderRadius: 0 }}>
-            <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <table className="tab-tight" style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-hover)' }}>
                   {['OFFER', 'WHAT IT DOES', 'WHEN', 'USED', 'STATUS', ''].map((h, i) => (
-                    <th key={h || i} style={{ padding: '14px 20px', fontWeight: 500, color: 'var(--text-secondary)', fontSize: '13px', textAlign: i === 3 ? 'right' : 'left', minWidth: i === 0 ? 180 : undefined }}>{h}</th>
+                    <th key={h || i} style={{ padding: '14px 20px', fontWeight: 500, color: 'var(--text-secondary)', fontSize: '13px', textAlign: i === 3 ? 'right' : 'left', minWidth: i === 0 ? 170 : i === 1 ? 150 : undefined }}>{h}</th>
                   ))}
                 </tr>
               </thead>

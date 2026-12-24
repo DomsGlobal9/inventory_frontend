@@ -112,7 +112,7 @@ export default function Customers() {
             <h1 style={{ fontSize: '32px', color: 'var(--text-primary)', margin: 0 }}>Customers</h1>
             <PageHelp id="customers" />
           </div>
-          <p style={{ color: 'var(--text-secondary)' }}>Manage your customer database and view order history.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Everyone who buys from you, and what they bought.</p>
         </div>
         <div className="cust-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {/* On a phone the two are one "More" beside Add customer (they wrapped 2 + 1; 9 Dec). */}

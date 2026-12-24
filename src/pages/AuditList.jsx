@@ -87,7 +87,7 @@ export default function AuditList() {
             <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>Inventory Audits</h1>
             <PageHelp id="stock-counts" />
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Reconcile system inventory with physical stock.</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Count what is really in the shop, and correct the stock to match.</p>
         </div>
         {can('stock_count:create') && <button 
           className="btn-primary" 

@@ -9,7 +9,7 @@ keywords: ಶಾಪಿಫೈ Shopify ಕನೆಕ್ಟ್ ಲಿಂಕ್ ಆ�
 
 Shopify ಕನೆಕ್ಟ್ ಆದಾಗ, **ಪ್ರತಿ Shopify ಸೇಲ್ ScaleEzy ಗೆ ಆರ್ಡರ್ ಆಗಿ ಬರುತ್ತದೆ**. ಇದು ಕೆಲಸ ಮಾಡಲು, ಪ್ರತಿ Shopify ಲೊಕೇಶನ್ ನಿಮ್ಮ ಯಾವ ಸ್ಟೋರ್, ಮತ್ತು ಪ್ರತಿ Shopify ಪ್ರಾಡಕ್ಟ್ ನಿಮ್ಮ ಯಾವ ಪ್ರಾಡಕ್ಟ್ ಎಂದು ScaleEzy ಗೆ ಗೊತ್ತಿರಬೇಕು. ಅದನ್ನು ಹೇಗೆ ಮಾಡುವುದು ಎಂದು ಈ ಪೇಜ್ ತೋರಿಸುತ್ತದೆ. ಕನೆಕ್ಟ್ ಆದ ಮೇಲೆ, ನೀವು ಆರಿಸುವ ಪ್ರಾಡಕ್ಟ್‌ಗಳನ್ನು ScaleEzy Shopify ಗೆ ಹಾಕುತ್ತದೆ ಮತ್ತು ಅವುಗಳನ್ನು ಅಪ್‌ಡೇಟ್ ಆಗಿ ಇಡುತ್ತದೆ.
 
-**Add and change shops and warehouses** ಅನುಮತಿ ಇರುವವರಿಗೆ ಮಾತ್ರ **Connected websites** ಕಾಣುತ್ತದೆ. ಸಿದ್ಧ ರೋಲ್‌ಗಳಲ್ಲಿ: ಮಾಲೀಕರು, **ADMIN** ಮತ್ತು **INVENTORY_MANAGER**.
+**Add and change shops and warehouses** ಅನುಮತಿ ಇರುವವರಿಗೆ ಮಾತ್ರ **Connected websites** ಕಾಣುತ್ತದೆ. ಸಿದ್ಧ ರೋಲ್‌ಗಳಲ್ಲಿ: ಮಾಲೀಕರು, **Admin** ಮತ್ತು **Inventory Manager**.
 
 ## 1. Connected websites ತೆರೆಯಿರಿ
 

@@ -41,7 +41,7 @@ const ICONS = {
  * "generations" would be accurate and useless.
  */
 const UNIT_FOR = {
-  CATALOG_TRYON: { noun: 'generations', showViews: true, split: true },
+  CATALOG_TRYON: { noun: 'made', showViews: true, split: true },
   SHOPPER_TRYON: { noun: 'try-ons', showViews: false }
 };
 
@@ -79,12 +79,12 @@ function UsageBar({ usage, unit = UNIT_FOR.CATALOG_TRYON }) {
 
       {usage.overLimit && (
         <p style={{ margin: '10px 0 0', fontSize: '12.5px', color: 'var(--accent-danger,#ef4444)' }}>
-          You have used this month's allowance. Ask Scaleezy to raise it to carry on generating.
+          You have used this month's allowance. Ask ScaleEzy to raise it to make more.
         </p>
       )}
       {usage.approachingLimit && (
         <p style={{ margin: '10px 0 0', fontSize: '12.5px', color: 'var(--accent-warning,#f59e0b)' }}>
-          {usage.remaining} left this month. Ask Scaleezy to raise it before you run out.
+          {usage.remaining} left this month. Ask ScaleEzy to raise it before you run out.
         </p>
       )}
 
@@ -165,8 +165,7 @@ export default function ServicesPanel() {
           <PageHelp id="settings-services" />
         </div>
         <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
-          Platform services switched on for this workspace. These are set up and looked after by
-          Scaleezy — there is nothing to configure here.
+          Extra services switched on for your shop. ScaleEzy looks after them, so there is nothing to set up here.
         </p>
       </div>
 
@@ -176,7 +175,7 @@ export default function ServicesPanel() {
           border: '1px dashed var(--border-light)', borderRadius: '12px'
         }}>
           <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
-            No platform services are switched on for this workspace yet.
+            No extra services are switched on for your shop yet.
           </p>
         </div>
       ) : (

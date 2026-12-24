@@ -401,7 +401,7 @@ export default function SupplierDetails() {
         <motion.div variants={item} className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '14px', marginBottom: '18px' }}>
             <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <TrendingUp size={16} style={{ color: 'var(--accent-gold)' }} /> Procurement Overview
+              <TrendingUp size={16} style={{ color: 'var(--accent-gold)' }} /> Buying so far
             </h3>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'var(--bg-input)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-light)' }}>
               Lifetime
@@ -418,7 +418,7 @@ export default function SupplierDetails() {
                 <CountUp value={metrics.totalOrders || 0} format={whole} />
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                POs placed to date
+                Orders made so far
               </div>
             </div>
 
@@ -431,7 +431,7 @@ export default function SupplierDetails() {
                 <CountUp value={metrics.openOrders || 0} format={whole} />
               </div>
               <div style={{ fontSize: '11px', color: metrics.openOrders > 0 ? 'var(--accent-gold)' : 'var(--accent-success)', marginTop: '4px', fontWeight: 500 }}>
-                {metrics.openOrders > 0 ? 'Active in pipeline' : 'All fulfilled'}
+                {metrics.openOrders > 0 ? 'Not fully received yet' : 'All received'}
               </div>
             </div>
 
@@ -444,7 +444,7 @@ export default function SupplierDetails() {
                 <CountUp value={Number(metrics.totalSpend || 0)} format={(v) => `₹${v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} />
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Procurement volume
+                Value of all orders
               </div>
             </div>
 
@@ -457,7 +457,7 @@ export default function SupplierDetails() {
                 {metrics.lastOrderDate ? new Date(metrics.lastOrderDate).toLocaleDateString() : 'Never'}
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                {metrics.lastOrderDate ? 'Most recent PO' : 'No previous orders'}
+                {metrics.lastOrderDate ? 'Latest order' : 'No previous orders'}
               </div>
             </div>
           </div>
@@ -494,7 +494,7 @@ export default function SupplierDetails() {
               </span>
             </div>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
-              Order history and delivery status for this supplier.
+              What you ordered from them, and what has arrived.
             </p>
           </div>
 

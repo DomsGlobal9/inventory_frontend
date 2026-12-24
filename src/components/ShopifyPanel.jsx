@@ -103,7 +103,7 @@ export default function ShopifyPanel() {
             first sync has run". No such sync exists -- nothing is pushed to Shopify yet -- so it
             now says what actually happens: sales come in, and they need to know where to land. */}
         <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--text-secondary)' }}>
-          Your Shopify store is linked to this workspace. Its sales arrive here as orders. Pair
+          Your Shopify store is linked to your shop here. Its sales arrive here as orders. Pair
           your locations and match your products below so each sale takes stock from the right place.
         </p>
 

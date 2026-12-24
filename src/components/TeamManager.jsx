@@ -1,3 +1,4 @@
+import { roleWords } from '../lib/roleWords';
 import React, { useState } from 'react';
 import { backdropClose } from '../lib/sheet';
 import { createPortal } from 'react-dom';
@@ -354,7 +355,7 @@ function InviteForm({ roles, onDone }) {
       <div>
         <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }} htmlFor="tm-role">Role</label>
         <Select id="tm-role" className="input-field" value={roleId} onChange={e => setRoleId(e.target.value)}>
-          {roles?.map(r => <option key={r.id} value={r.id}>{r.name.replace(/_/g, ' ')}</option>)}
+          {roles?.map(r => <option key={r.id} value={r.id}>{roleWords(r.name)}</option>)}
         </Select>
       </div>
       <div>
@@ -610,13 +611,13 @@ export default function TeamManager() {
            screen. The table was wider than that and, with its box set to overflow visibly, pushed the whole
            Settings card sideways: the title slid off the left and the Password button off the right. */
         .team-panel { container: team / inline-size; }
-        .team-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .team-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
         .team-head-actions { display: flex; align-items: center; gap: 12px; }
         /* A long name or email wraps instead of pushing Password out of sight. */
         .team-table td.team-name { min-width: 170px; max-width: 260px; overflow-wrap: anywhere; }
         .team-table td.team-seen > div { white-space: nowrap; }
         @container team (max-width: 700px) {
-          .team-head { flex-direction: column; align-items: stretch; }
+          .team-head { flex-direction: column; align-items: stretch; } .team-head > p { flex: none !important; }
           .team-head-actions { flex-wrap: wrap; }
           .team-head-actions > button { flex: 1 1 140px; justify-content: center; }
           .team-table-box { border: none !important; overflow: visible !important; padding-bottom: 0 !important; }
@@ -643,8 +644,8 @@ export default function TeamManager() {
         }
       `}</style>
       <div className="team-head">
-        <p style={{ color: 'var(--text-secondary)', margin: 0, maxWidth: '480px', fontSize: '14px' }}>
-          Add staff, assign their role, and manage access to your workspace.
+        <p style={{ color: 'var(--text-secondary)', margin: 0, flex: '1 1 260px', maxWidth: '480px', fontSize: '14px' }}>
+          Add your staff, and choose what each person can see and do.
         </p>
         <div className="team-head-actions">
           <button onClick={() => setShowActivity(true)} className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', flexShrink: 0 }}>
@@ -688,7 +689,7 @@ export default function TeamManager() {
                 const canManageThisRow = !isSelf && (currentUserIsSuperAdmin || !targetIsSuperAdmin);
                 const disabledReason = isSelf
                   ? "You can't manage your own account here"
-                  : (!canManageThisRow ? "Only a Super Admin can manage another Super Admin's account" : undefined);
+                  : (!canManageThisRow ? "Only an owner can manage another owner's account" : undefined);
                 return (
                   <tr key={m.id} className="team-row" style={{ borderTop: '1px solid var(--border-light)' }}>
                     <td className="team-name" style={{ padding: '10px 16px' }}>
@@ -704,7 +705,7 @@ export default function TeamManager() {
                         style={{ padding: '4px 8px', fontSize: '12px', width: 'auto' }}
                         title={disabledReason}
                       >
-                        {roles?.map(r => <option key={r.id} value={r.id}>{r.name.replace(/_/g, ' ')}</option>)}
+                        {roles?.map(r => <option key={r.id} value={r.id}>{roleWords(r.name)}</option>)}
                       </Select>
                     </td>
                     <td className="team-stores" style={{ padding: '10px 16px' }}>

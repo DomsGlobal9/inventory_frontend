@@ -9,7 +9,8 @@ import { useAppSwitch } from './useAppSwitch';
 /**
  * "Switch app", for a person with two or more ScaleEzy apps; nothing for everybody else. It lists only the other apps:
  * the one you are in is no choice (the owner, 23 Dec).
- *   side  on a computer: under the logo, saying which app this is (an icon when the menu is closed to a strip)
+ *   side  on a computer: under the logo, saying which app this is (an icon when the menu is closed to a strip). Its list
+ *         is as wide as the button, so it stays inside the side menu (the owner, 25 Dec: it spread out over the page)
  *   menu  on a phone or tablet: the other apps as pictures at the top of the slide-out menu, one tap to open. The owner
  *         looked for it there (23 Dec); four squares in the top bar were read as Dashboard's icon.
  *   bar   on a tablet as well: a button with its words in the top bar. A phone's bar has no room for words.
@@ -48,8 +49,8 @@ export default function AppSwitcher({ where, closed = false, onTag }) {
         <li key={a}>
           <button type="button" className={`pka-item pka-${a}`} autoFocus={i === 0} onClick={() => { close(); open(a); }}>
             <span className="pka-chip"><AppScene app={a} /></span>
-            <span className="pka-item-words"><b>{APP_INFO[a].name}</b><small>{APP_INFO[a].line}</small></span>
-            <ArrowRight size={19} aria-hidden="true" />
+            <span className="pka-item-words"><b>{APP_INFO[a].name}</b><small>{where === 'side' ? APP_INFO[a].short : APP_INFO[a].line}</small></span>
+            {where !== 'side' && <ArrowRight size={19} aria-hidden="true" />}
           </button>
         </li>
       ))}
@@ -66,7 +67,7 @@ export default function AppSwitcher({ where, closed = false, onTag }) {
           {!closed && <><span className="pka-item-words"><b>Inventory</b><small>Switch app</small></span><ChevronsUpDown size={17} aria-hidden="true" /></>}
         </button>
       )}
-      <Popover anchorRef={button} open={shown} onClose={close} label="Switch app" className="pka-box">{list}</Popover>
+      <Popover anchorRef={button} open={shown} onClose={close} label="Switch app" className="pka-box" matchWidth={where === 'side' ? 216 : 0}>{list}</Popover>
       {dialogs}
     </>
   );

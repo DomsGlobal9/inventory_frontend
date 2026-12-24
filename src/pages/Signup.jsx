@@ -379,7 +379,7 @@ export default function Signup() {
       ]}
       footer={
         <>
-          Already have a workspace?{' '}
+          Already have an account?{' '}
           <Link to="/login" style={{ color: 'var(--brand-ink)', textDecoration: 'none', fontWeight: 600 }}>
             Sign in
           </Link>

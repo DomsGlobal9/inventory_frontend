@@ -110,7 +110,7 @@ export default function OfferDetail() {
   return (
     <div style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%' }}>
       {/* Header */}
-      <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '24px' }}>
+      <div className="mobile-col head-stack" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', gap: '12px', minWidth: 0 }}>
           <button onClick={goBack} aria-label="Back"
             style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'flex-start', paddingTop: '6px', width: 'auto' }}>

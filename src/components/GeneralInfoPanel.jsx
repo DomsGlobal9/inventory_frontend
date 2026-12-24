@@ -1,3 +1,4 @@
+import { roleWords } from '../lib/roleWords';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { User as UserIcon, Mail, Shield, Edit2, Save, X, Loader2, Info } from 'lucide-react';
@@ -103,7 +104,6 @@ export const GENERAL_INFO_CSS = `
   }
 `;
 
-const prettyRole = (role) => String(role).toLowerCase().split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
 export default function GeneralInfoPanel() {
   const { user, refreshUser } = useAuth();
@@ -221,7 +221,7 @@ export default function GeneralInfoPanel() {
                 <span className="gi-eyebrow">Access level</span>
                 <div className="gi-roles">
                   {roles.map(role => (
-                    <span key={role} className="gi-role"><Shield size={12} /> {prettyRole(role)}</span>
+                    <span key={role} className="gi-role"><Shield size={12} /> {roleWords(role)}</span>
                   ))}
                 </div>
               </div>

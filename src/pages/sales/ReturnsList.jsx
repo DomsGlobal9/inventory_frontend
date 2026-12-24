@@ -105,8 +105,8 @@ export default function ReturnsList() {
                   style={{ borderBottom: '1px solid var(--border-light)' }}
                   {...rowLink(() => navigate(`/returns/${ret.id}`), { label: `Open return ${ret.returnNumber || ''}` })}
                 >
-                  <td style={{ padding: '16px 24px', fontWeight: 500 }}>{ret.returnNumber}</td>
-                  <td style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>{ret.salesOrder?.orderNumber}</td>
+                  <td style={{ padding: '16px 24px', fontWeight: 500, whiteSpace: 'nowrap' }}>{ret.returnNumber}</td>
+                  <td style={{ padding: '16px 24px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{ret.salesOrder?.orderNumber}</td>
                   <td style={{ padding: '16px 24px' }}>{ret.salesOrder?.customer?.name}</td>
                   <td style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>
                     {new Date(ret.createdAt).toLocaleDateString()}

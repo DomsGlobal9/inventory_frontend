@@ -25,7 +25,7 @@ Everyone can change their own name.
 
 ![The Edit profile form. Full name is marked 1 and Save changes is marked 2.](5-change-your-name.webp "Cancel closes the form without saving.")
 
-Your role is shown under your name, for example **Super Admin** or **Sales**. You cannot change your role or your email here. The owner or an admin changes roles in **Team members**.
+Your role is shown under your name, for example **Owner** or **Sales**. You cannot change your role or your email here. The owner or an admin changes roles in **Team members**.
 
 ## Change your password (owner)
 
@@ -77,7 +77,7 @@ The second and third boxes are different. Click the eye button to see them, and 
 :::
 
 :::faq I forgot my password and cannot sign in
-ScaleEzy does not send password reset emails. Staff: ask your owner or admin to set a new one. Owner: if another person in your shop is **SUPER ADMIN**, they can set a new one for you in **Team members**. If not, contact ScaleEzy. See [Sign in](/help/start/sign-in).
+ScaleEzy does not send password reset emails. Staff: ask your owner or admin to set a new one. Owner: if another person in your shop is **Owner**, they can set a new one for you in **Team members**. If not, contact ScaleEzy. See [Sign in](/help/start/sign-in).
 :::
 
 :::faq "Enter your name."

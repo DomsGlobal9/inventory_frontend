@@ -32,7 +32,8 @@ export const SHOWN_STATUS = {
 /** The same word worked out from one order with its parcels (the order page has them all). */
 export function shownStatusOf(order) {
   if (!order || order.status !== 'DISPATCHED' || order.handover === 'KEEP_FOR_CUSTOMER') return null;
-  const parcels = (order.dispatches || []).filter(d => d.courierName && d.status !== 'CANCELLED');
+  // The order page carries its couriers in `parcels`; its `dispatches` have no courier name, so a delivered order read "Packed".
+  const parcels = (order.parcels ?? order.dispatches ?? []).filter(d => d.courierName && d.status !== 'CANCELLED');
   if ((order.sourceSystem === 'SCALEEZY_POS' || order.handover === 'TAKEN_NOW') && !parcels.length) return 'TAKEN_HOME';
   if (!parcels.length) return 'PACKED';
   return parcels.every(d => d.status === 'DELIVERED') ? 'DELIVERED' : 'SENT';

@@ -28,9 +28,9 @@ keywords: रीऑर्डर दोबारा ऑर्डर सुझा�
 4. [[4]] **Order Quantity**: इसमें पहले से एक सुझाई गई गिनती होती है। चाहें तो बदलें।
 5. [[5]] **Create Draft Orders** दबाएँ। इसके ऊपर का टोटल दिखाता है कि टिक किए आइटम की कीमत कितनी है।
 
-![Main Store के लिए Action Required। Kanchipuram Silk Saree Maroon के टिक बॉक्स पर 1, Stock here पर 2, On order पर 3 और Order Quantity पर 4 का निशान है। Create Draft Orders पर 5 का निशान है।](2-choose.webp "Reorder Threshold आइटम का रीऑर्डर लेवल है। Unit Cost सप्लायर की कीमत है।")
+![Main Store के लिए Action Required। Kanchipuram Silk Saree Maroon के टिक बॉक्स पर 1, Stock here पर 2, On order पर 3 और Order Quantity पर 4 का निशान है। Create Draft Orders पर 5 का निशान है।](2-choose.webp "Reorder at आइटम का रीऑर्डर लेवल है। Unit Cost सप्लायर की कीमत है।")
 
-अगर सप्लायर का कोई मिनिमम ऑर्डर है, तो गिनती बढ़ाकर उतनी कर दी जाती है और लाइन पर *Auto-adjusted to minimum order* लिखा आता है।
+अगर सप्लायर का कोई मिनिमम ऑर्डर है, तो गिनती बढ़ाकर उतनी कर दी जाती है और लाइन पर *Raised to their minimum order* लिखा आता है।
 
 ## 3. नए ऑर्डर खोलें
 

@@ -10,7 +10,7 @@ keywords: role roles permission permissions access rights job template new role 
 
 A **role** decides what a person can see and do. Every person has one role. When you change a role, it changes for **everyone** who has it.
 
-Only the owner and people who can **Manage the team and their roles** can open **Roles and permissions**. In the ready roles, that is the owner and **ADMIN**. Everyone else sees *You need permission to manage the team before you can change what roles can do.*
+Only the owner and people who can **Manage the team and their roles** can open **Roles and permissions**. In the ready roles, that is the owner and **Admin**. Everyone else sees *You need permission to manage the team before you can change what roles can do.*
 
 ## 1. Open Roles and permissions
 
@@ -30,21 +30,21 @@ On each role card you see:
 
 ## The ready roles
 
-Every new shop starts with these five roles. You can edit or delete all of them except **SUPER_ADMIN**.
+Every new shop starts with these five roles. You can edit or delete all of them except **Owner**.
 
 | Role | Who it is for |
 |---|---|
-| **SUPER_ADMIN** | The owner. Can do everything. Cannot be edited or deleted. |
-| **ADMIN** | Someone who runs the shop with you. Everything the owner can do, except change the shop name, logo and letterhead, change their own password, or change the owner's login. |
-| **INVENTORY_MANAGER** | Buys and looks after stock. Sees costs and money reports. Does not sell or manage the team. |
-| **SALES** | Sells at the counter and takes orders. Does not see costs. |
-| **WAREHOUSE** | Brings stock in, moves it, counts it, sends orders out and handles returns. No money reports. |
+| **Owner** | The owner. Can do everything. Cannot be edited or deleted. |
+| **Admin** | Someone who runs the shop with you. Everything the owner can do, except change the shop name, logo and letterhead, change their own password, or change the owner's login. |
+| **Inventory Manager** | Buys and looks after stock. Sees costs and money reports. Does not sell or manage the team. |
+| **Sales** | Sells at the counter and takes orders. Does not see costs. |
+| **Warehouse** | Brings stock in, moves it, counts it, sends orders out and handles returns. No money reports. |
 
 ### What each ready role can do
 
 *Yes* means the role can do it. *–* means it cannot.
 
-| What | SUPER_ADMIN | ADMIN | INVENTORY_MANAGER | SALES | WAREHOUSE |
+| What | Owner | Admin | Inventory Manager | Sales | Warehouse |
 |---|---|---|---|---|---|
 | See the dashboard | Yes | Yes | Yes | Yes | Yes |
 | **Selling** | | | | | |
@@ -86,8 +86,8 @@ Every new shop starts with these five roles. You can edit or delete all of them 
 | Read a team member's password | Yes | Yes | – | – | – |
 | Shop name, logo, letterhead, own password | Yes | – | – | – | – |
 
-:::note WAREHOUSE sees prices on purchase orders
-To receive a delivery, a person must be able to open the purchase order, and a purchase order shows what you pay. So **WAREHOUSE** sees the prices on purchase orders, even though its card has no **Sees what you paid** tag. It does not see costs anywhere else.
+:::note Warehouse sees prices on purchase orders
+To receive a delivery, a person must be able to open the purchase order, and a purchase order shows what you pay. So **Warehouse** sees the prices on purchase orders, even though its card has no **Sees what you paid** tag. It does not see costs anywhere else.
 :::
 
 ## 2. Make a new role
@@ -144,7 +144,7 @@ When you **Edit** a role that people already have:
 3. [[2]] It shows how many people have this role, and their names.
 4. [[3]] It shows what they will **lose** (yellow box) or **gain** (green box). If nothing changes, it says *Nothing changes for them.*
 
-![Editing the SALES role. Who does this affect is marked 1, the line 1 person has this role Anjali Devi is marked 2, and They will lose change a customer is marked 3.](5-who-does-this-affect.webp "Nothing changes until you press Save role.")
+![Editing the Sales role. Who does this affect is marked 1, the line 1 person has this role Anjali Devi is marked 2, and They will lose change a customer is marked 3.](5-who-does-this-affect.webp "Nothing changes until you press Save role.")
 
 Nothing is saved until you press **Save role**. A new role has no **Who does this affect?**, because nobody has it yet.
 
@@ -156,14 +156,14 @@ To give a person a different role, see [Change a role, reset a password, switch 
 
 Click the bin on the role card. The box tells you first whether anyone uses the role.
 
-![The Delete SALES box. It says 1 person is using this role, move them to another role first, this will not go through. Delete role is marked 1.](6-delete-role.webp "Cancel closes the box without deleting.")
+![The Delete Sales box. It says 1 person is using this role, move them to another role first, this will not go through. Delete role is marked 1.](6-delete-role.webp "Cancel closes the box without deleting.")
 
 - If nobody uses the role, it says *Nobody is using this role, so nothing changes for anyone.* Press [[1]] **Delete role**.
 - If people use it, the delete is refused. Give those people another role in **Team members** first.
 
 ## The owner's role
 
-Click **View** on **SUPER_ADMIN** to see it. Every box is ticked and nothing can be changed. It is your way back in if another role is set up wrong.
+Click **View** on **Owner** to see it. Every box is ticked and nothing can be changed. It is your way back in if another role is set up wrong.
 
 ## Common problems
 
@@ -175,8 +175,8 @@ Give those people another role in **Team members**, then delete the role.
 Two roles cannot have the same name. Choose a different name.
 :::
 
-:::faq "SUPER_ADMIN" is reserved for the account owner
-You cannot name a role **SUPER_ADMIN**. Choose another name.
+:::faq "Owner" is reserved for the account owner
+You cannot name a role **Owner**. Choose another name.
 :::
 
 :::faq Save role stays grey

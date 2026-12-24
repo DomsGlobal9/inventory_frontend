@@ -1,3 +1,4 @@
+import { roleWords } from '../../lib/roleWords';
 import React from 'react';
 import { Store, Users, Grid, Globe, IndianRupee, MessageCircle, Key, LifeBuoy, Copy } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -64,7 +65,6 @@ export const GROUPS = [
 /** The card a section belongs to, for the breadcrumb above an open section. */
 export const groupOf = (sectionId) => GROUPS.find(g => g.links.some(l => l.section === sectionId)) ?? null;
 
-const prettyRole = (role) => String(role).toLowerCase().split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('') || '?';
 
 const CSS = `
@@ -111,7 +111,7 @@ export default function SettingsHub({ open, canOpen }) {
   const { data: branding } = useBranding();
   const isOwner = holdsEverything(user);
   const roles = user?.roles ?? [];
-  const roleWord = isOwner ? 'Owner' : roles.length ? roles.map(prettyRole).join(', ') : 'Team member';
+  const roleWord = isOwner ? 'Owner' : roles.length ? roles.map(roleWords).join(', ') : 'Team member';
 
   const allowed = (link) => canOpen(link.section) && (!link.ownerOnly || isOwner);
   const cards = GROUPS.map(g => ({ ...g, links: g.links.filter(allowed) })).filter(g => g.links.length);

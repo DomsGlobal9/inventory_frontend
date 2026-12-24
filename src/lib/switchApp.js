@@ -9,9 +9,9 @@ export const CRM_APP = clean(import.meta.env.VITE_CRM_APP_URL || 'https://scalee
 export const POS_APP = clean(import.meta.env.VITE_POS_APP_URL || 'https://pos.scaleezy.com');
 
 export const APP_INFO = {
-  inventory: { name: 'Inventory', line: 'Products, stock and orders' },
-  crm: { name: 'CRM', line: 'Customers, follow-ups and offers' },
-  pos: { name: 'POS', line: 'Billing, with its own login' }
+  inventory: { name: 'Inventory', line: 'Products, stock and orders', short: 'Your stock' },
+  crm: { name: 'CRM', line: 'Customers, follow-ups and offers', short: 'Your customers' },
+  pos: { name: 'POS', line: 'Billing, with its own login', short: 'Billing counter' }
 };
 
 /** The apps this person may open, as the server says. None listed (an older saved sign-in): no choosing, no switching. */

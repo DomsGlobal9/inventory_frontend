@@ -10,7 +10,7 @@ keywords: location locations store branch godown warehouse online virtual add ne
 
 A **location** is any place where you keep stock: a shop, a godown, or stock kept only for online orders. Every stock number in ScaleEzy belongs to one location. Your team picks the location they work in at the top of the screen.
 
-Only people who can **Add and change shops and warehouses** see **Stock locations**. In the ready roles, that is the owner, **ADMIN** and **INVENTORY_MANAGER**.
+Only people who can **Add and change shops and warehouses** see **Stock locations**. In the ready roles, that is the owner, **Admin** and **Inventory Manager**.
 
 ## 1. Open Stock locations
 
@@ -49,9 +49,9 @@ Open the **Type** list and pick one:
 
 | In the form | In the list | Use it for |
 |---|---|---|
-| **Retail Store** | STORE | A shop where customers come and buy. |
-| **Warehouse** | WAREHOUSE | A godown or store room. |
-| **Online / Virtual** | ONLINE | Stock kept only for online orders, not a place customers visit. |
+| **Retail Store** | Store | A shop where customers come and buy. |
+| **Warehouse** | Warehouse | A godown or store room. |
+| **Online / Virtual** | Online | Stock kept only for online orders, not a place customers visit. |
 
 :::tip The type is a label
 The type helps your team tell locations apart. It does not change what a location can do. Stock can be brought in, moved and sold at any location that is switched on.
@@ -67,7 +67,7 @@ The new location is added to the list, and to the store list at the top of the s
 4. [[4]] The pencil opens the form again, now called **Edit Location**. Change anything and press **Save Changes**.
 5. [[5]] The bin deletes the location. See *Delete a location* below.
 
-![The locations list. The search box is marked 1. For Brodipet Branch, the type STORE is marked 2, Active 3, the pencil 4 and the bin 5.](4-in-the-list.webp "The address and phone show under the code.")
+![The locations list. The search box is marked 1. For Brodipet Branch, the type Store is marked 2, Active 3, the pencil 4 and the bin 5.](4-in-the-list.webp "The address and phone show under the code.")
 
 :::tip On a phone
 The list is wider than the screen. Slide it sideways to reach the pencil and the bin.

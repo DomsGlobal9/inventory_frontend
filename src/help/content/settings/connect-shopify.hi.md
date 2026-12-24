@@ -9,7 +9,7 @@ keywords: शॉपिफ़ाई Shopify जोड़ें कनेक्ट
 
 Shopify जुड़ने पर, **Shopify की हर बिक्री ScaleEzy में ऑर्डर बनकर आती है**। इसके लिए ScaleEzy को पता होना चाहिए कि Shopify की हर लोकेशन आपका कौन-सा स्टोर है, और Shopify का हर प्रोडक्ट आपका कौन-सा प्रोडक्ट है। यह पेज बताता है कैसे। जुड़ने के बाद, ScaleEzy आपके चुने हुए प्रोडक्ट Shopify पर भी डालता है और उन्हें अप-टू-डेट रखता है।
 
-**Connected websites** सिर्फ़ उन लोगों को दिखता है जिनके पास **Add and change shops and warehouses** की इजाज़त है। पहले से बने रोल में: मालिक, **ADMIN** और **INVENTORY_MANAGER**।
+**Connected websites** सिर्फ़ उन लोगों को दिखता है जिनके पास **Add and change shops and warehouses** की इजाज़त है। पहले से बने रोल में: मालिक, **Admin** और **Inventory Manager**।
 
 ## 1. Connected websites खोलें
 

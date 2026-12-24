@@ -126,10 +126,10 @@ export default function StorefrontManager() {
         }}>
           <Globe size={38} style={{ opacity: 0.3, marginBottom: '14px' }} />
           <h3 style={{ fontSize: '16px', margin: '0 0 8px', color: 'var(--text-primary)' }}>
-            No storefront connected yet
+            No other website connected
           </h3>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '0 0 18px' }}>
-            Connect one and your website will follow this inventory automatically.
+            Connect your own website and it follows your stock automatically.
           </p>
           <button className="btn-primary" onClick={() => setShowForm(true)}
             style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>

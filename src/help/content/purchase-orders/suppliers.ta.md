@@ -39,9 +39,9 @@ keywords: சப்ளையர் சப்ளையர்கள் வெண�
 ஒரு சப்ளையரைப் பற்றிய எல்லா விவரங்களையும் பார்க்க அவரைத் திறங்கள்.
 
 - [[1]] **Edit Supplier**: விவரங்களை மாற்றலாம். அவரிடம் ஆர்டர் செய்வதை நிறுத்த **Active Supplier** டிக்கை எடுங்கள். பழைய பதிவுகள் அழியாது.
-- [[2]] **Procurement Overview**: **Total Orders**, **Open Orders** (டிராஃப்ட்களும் இன்னும் முழுவதும் பெறாத ஆர்டர்களும்), **Total Spend** (அவரிடம் போட்ட எல்லா ஆர்டர்களின் மதிப்பு) மற்றும் **Last Order Date**.
+- [[2]] **Buying so far**: **Total Orders**, **Open Orders** (டிராஃப்ட்களும் இன்னும் முழுவதும் பெறாத ஆர்டர்களும்), **Total Spend** (அவரிடம் போட்ட எல்லா ஆர்டர்களின் மதிப்பு) மற்றும் **Last Order Date**.
 
-![Kanchi Weavers பக்கம். Edit Supplier 1 எனவும், Procurement Overview 2 எனவும் குறிக்கப்பட்டுள்ளன.](4-supplier-page.webp "Contact Details இடது பக்கம் உள்ளன.")
+![Kanchi Weavers பக்கம். Edit Supplier 1 எனவும், Buying so far 2 எனவும் குறிக்கப்பட்டுள்ளன.](4-supplier-page.webp "Contact Details இடது பக்கம் உள்ளன.")
 
 ## 5. Items We Buy Here
 

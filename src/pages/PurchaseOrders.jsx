@@ -1,3 +1,4 @@
+import { poStatusColor } from '../lib/poStatus';
 import React, { useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -144,17 +145,6 @@ function PurchaseOrdersList() {
     )
   );
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'DRAFT': return 'var(--text-secondary)';
-      case 'SENT': return '#3b82f6';
-      case 'PARTIALLY_RECEIVED': return 'var(--accent-gold)';
-      case 'RECEIVED': return 'var(--accent-success)';
-      case 'CANCELLED': return 'var(--accent-danger)';
-      default: return 'var(--text-secondary)';
-    }
-  };
-
   const getStatusLabel = (status) => {
     return status.replace('_', ' ');
   };
@@ -183,7 +173,7 @@ function PurchaseOrdersList() {
             </h1>
             <PageHelp id="purchase-orders" />
           </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>Manage inbound inventory from suppliers</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '14px', margin: '4px 0 0' }}>What you have ordered from suppliers, and what has arrived</p>
         </div>
 
         {can('purchase_order:create') && (
@@ -275,8 +265,8 @@ function PurchaseOrdersList() {
                     fontSize: '11px',
                     fontWeight: '700',
                     letterSpacing: '0.5px',
-                    color: getStatusColor(po.status),
-                    backgroundColor: `color-mix(in srgb, ${getStatusColor(po.status)} 13%, transparent)`
+                    color: poStatusColor(po.status),
+                    backgroundColor: `color-mix(in srgb, ${poStatusColor(po.status)} 13%, transparent)`
                   }}>
                     {getStatusLabel(po.status)}
                   </span>

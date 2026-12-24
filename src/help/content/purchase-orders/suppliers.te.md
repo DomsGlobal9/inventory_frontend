@@ -39,9 +39,9 @@ keywords: సప్లయర్ సప్లయర్లు వెండర్ v
 సప్లయర్ గురించి అన్నీ చూడటానికి వారిని తెరవండి.
 
 - [[1]] **Edit Supplier**: వివరాలు మార్చండి. వారి దగ్గర ఆర్డర్ చేయడం ఆపడానికి **Active Supplier** టిక్ తీసేయండి. వారి హిస్టరీ పోదు.
-- [[2]] **Procurement Overview**: **Total Orders**, **Open Orders** (డ్రాఫ్ట్‌లు, ఇంకా పూర్తిగా రిసీవ్ కాని ఆర్డర్లు), **Total Spend** (వారి దగ్గర పెట్టిన ప్రతి ఆర్డర్ విలువ), **Last Order Date**.
+- [[2]] **Buying so far**: **Total Orders**, **Open Orders** (డ్రాఫ్ట్‌లు, ఇంకా పూర్తిగా రిసీవ్ కాని ఆర్డర్లు), **Total Spend** (వారి దగ్గర పెట్టిన ప్రతి ఆర్డర్ విలువ), **Last Order Date**.
 
-![Kanchi Weavers పేజీ. Edit Supplier 1 గా, Procurement Overview 2 గా గుర్తించబడ్డాయి.](4-supplier-page.webp "Contact Details ఎడమ వైపు ఉంటాయి.")
+![Kanchi Weavers పేజీ. Edit Supplier 1 గా, Buying so far 2 గా గుర్తించబడ్డాయి.](4-supplier-page.webp "Contact Details ఎడమ వైపు ఉంటాయి.")
 
 ## 5. Items We Buy Here
 

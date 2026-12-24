@@ -9,7 +9,7 @@ keywords: Shopify షాపిఫై కనెక్ట్ లింక్ ఆ�
 
 Shopify కనెక్ట్ అయితే, **ప్రతి Shopify సేల్ ScaleEzy లో ఒక ఆర్డర్‌గా వస్తుంది**. అది పనిచేయాలంటే, ప్రతి Shopify లొకేషన్ మీ స్టోర్‌లలో ఏది, ప్రతి Shopify ప్రొడక్ట్ మీ ప్రొడక్ట్‌లలో ఏది అని ScaleEzy కి తెలియాలి. ఎలాగో ఈ పేజీ చూపిస్తుంది. కనెక్ట్ అయిన తర్వాత, మీరు ఎంచుకున్న ప్రొడక్ట్‌లను ScaleEzy Shopify లో పెట్టి, ఎప్పుడూ తాజాగా ఉంచుతుంది.
 
-**Add and change shops and warehouses** అనుమతి ఉన్నవారికి మాత్రమే **Connected websites** కనిపిస్తుంది. తయారుగా ఉన్న రోల్స్‌లో: యజమాని, **ADMIN**, **INVENTORY_MANAGER**.
+**Add and change shops and warehouses** అనుమతి ఉన్నవారికి మాత్రమే **Connected websites** కనిపిస్తుంది. తయారుగా ఉన్న రోల్స్‌లో: యజమాని, **Admin**, **Inventory Manager**.
 
 ## 1. Connected websites తెరవండి
 

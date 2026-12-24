@@ -29,9 +29,9 @@ For each item:
 4. [[4]] **Order Quantity**: starts with a suggestion. Change it if you like.
 5. Press [[5]] **Create Draft Orders**. The total above it shows the value of what you ticked.
 
-![Action Required for Main Store. For Kanchipuram Silk Saree Maroon, the tick box is marked 1, Stock here 2, On order 3 and Order Quantity 4. Create Draft Orders is marked 5.](2-choose.webp "Reorder Threshold is the item's reorder level. Unit Cost is the supplier's price.")
+![Action Required for Main Store. For Kanchipuram Silk Saree Maroon, the tick box is marked 1, Stock here 2, On order 3 and Order Quantity 4. Create Draft Orders is marked 5.](2-choose.webp "Reorder at is the item's reorder level. Unit Cost is the supplier's price.")
 
-If a supplier has a minimum order, the quantity is raised to it and the line says *Auto-adjusted to minimum order*.
+If a supplier has a minimum order, the quantity is raised to it and the line says *Raised to their minimum order*.
 
 ## 3. Open the new orders
 

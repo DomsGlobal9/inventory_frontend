@@ -148,7 +148,7 @@ export default function StockLocationsPage() {
       isOpen: true,
       title: 'Delete location',
       message:
-        `"${loc.name}" (${loc.code}) will be removed from this workspace. Stock history that ` +
+        `"${loc.name}" (${loc.code}) will be removed from your shop. Stock history that ` +
         `mentions it is kept, so past movements still read correctly. If it still holds stock, ` +
         `this will be refused and nothing will change.`,
       confirmText: 'Delete location',
@@ -203,8 +203,7 @@ export default function StockLocationsPage() {
             <PageHelp id="settings-locations" />
           </div>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', maxWidth: '600px' }}>
-            Manage your physical stores, warehouses, and virtual fulfillment centers.
-            Ensure codes are unique across your enterprise.
+            Your stores and godowns. Each one needs a short code of its own.
           </p>
         </div>
 
@@ -264,7 +263,7 @@ export default function StockLocationsPage() {
                     background: 'var(--bg-hover)', color: 'var(--text-secondary)',
                     borderRadius: '6px', fontSize: '12px', fontWeight: 500
                   }}>
-                    {loc.type}
+                    {{ STORE: 'Store', WAREHOUSE: 'Warehouse', ONLINE: 'Online' }[loc.type] ?? loc.type}
                   </span>
                 </td>
                 <td className="card-state" data-label="Status" style={{ padding: '16px' }}>

@@ -108,7 +108,7 @@ export default function SupplierProductsPanel({ supplierId, supplierName, suppli
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>
               {totalCount === 0
                 ? 'Nothing linked yet — raising a purchase order records items automatically.'
-                : 'Products mapped to this supplier with negotiated purchase prices and warehouse stock levels.'}
+                : 'What you buy from them, the price they give you, and how many you have.'}
             </p>
           </div>
 

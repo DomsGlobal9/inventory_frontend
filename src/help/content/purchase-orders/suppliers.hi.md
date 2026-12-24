@@ -39,9 +39,9 @@ keywords: सप्लायर वेंडर बुनकर होलसे�
 सप्लायर के बारे में सब कुछ देखने के लिए उसे खोलें।
 
 - [[1]] **Edit Supplier**: जानकारी बदलें। उनसे मँगाना बंद करने के लिए **Active Supplier** का टिक हटाएँ। उनकी पुरानी हिस्ट्री नहीं मिटती।
-- [[2]] **Procurement Overview**: **Total Orders**, **Open Orders** (ड्राफ़्ट और वे ऑर्डर जिनका पूरा माल अभी नहीं आया), **Total Spend** (उनके साथ बने हर ऑर्डर की कुल कीमत) और **Last Order Date**।
+- [[2]] **Buying so far**: **Total Orders**, **Open Orders** (ड्राफ़्ट और वे ऑर्डर जिनका पूरा माल अभी नहीं आया), **Total Spend** (उनके साथ बने हर ऑर्डर की कुल कीमत) और **Last Order Date**।
 
-![Kanchi Weavers का पेज। Edit Supplier पर 1 और Procurement Overview पर 2 का निशान है।](4-supplier-page.webp "Contact Details बाईं तरफ़ हैं।")
+![Kanchi Weavers का पेज। Edit Supplier पर 1 और Buying so far पर 2 का निशान है।](4-supplier-page.webp "Contact Details बाईं तरफ़ हैं।")
 
 ## 5. Items We Buy Here
 

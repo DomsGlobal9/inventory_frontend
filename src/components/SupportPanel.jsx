@@ -118,8 +118,8 @@ function TicketDetail({ ticketId, onBack }) {
           <StatusBadge status={ticket.status} />
         </div>
       </>}
-      <Chat title={ticket.subject} under="Scaleezy Support" state={<StatusBadge status={ticket.status} />}
-        messages={ticket.messages} mySide="CLIENT" me={me} nameOf={m => (m.authorType === 'CLIENT' ? m.authorName : `${m.authorName}, Scaleezy Support`)}
+      <Chat title={ticket.subject} under="ScaleEzy Support" state={<StatusBadge status={ticket.status} />}
+        messages={ticket.messages} mySide="CLIENT" me={me} nameOf={m => (m.authorType === 'CLIENT' ? m.authorName : `${m.authorName}, ScaleEzy Support`)}
         draft={reply} setDraft={setReply} onSend={send} placeholder="Type a reply..." onBack={onBack}
         closed={ticket.status === 'CLOSED' && 'This ticket is closed. Raise a new one if you need more help.'} />
     </>
@@ -166,8 +166,8 @@ export default function SupportPanel() {
 
       <div className="sup-intro" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px 24px', marginBottom: '20px' }}>
         <p style={{ color: 'var(--text-secondary)', margin: 0, flex: '1 1 300px' }}>
-          Raise an issue or question and hear back from Scaleezy support here.
-          {seesAll ? ' Every ticket raised by your team is listed.' : ' Tickets you raised are listed.'}
+          Ask a question or report a problem, and ScaleEzy support answers here.
+          {seesAll ? ' You see every ticket your team has raised.' : ' You see the tickets you raised.'}
         </p>
         <button onClick={() => setView('NEW')} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', flexShrink: 0 }}>
           <Plus size={16} /> New Ticket

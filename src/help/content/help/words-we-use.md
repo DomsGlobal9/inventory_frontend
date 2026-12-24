@@ -87,4 +87,4 @@ keywords: glossary meaning dictionary term definition what does mean sku variant
 |---|---|
 | **Role** | A job, like Sales or Warehouse. It decides what a person can see and do. |
 | **Permission** | One thing a role is allowed to do, for example *see what you paid*. |
-| **Owner (Super Admin)** | The shop owner. Can do everything, and this role cannot be changed. |
+| **Owner** | The shop owner. Can do everything, and this role cannot be changed. |

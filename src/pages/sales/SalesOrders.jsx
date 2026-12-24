@@ -317,7 +317,7 @@ export default function SalesOrders() {
                         <input type="checkbox" aria-label={`Tick ${order.orderNumber}`} checked={ticked.includes(order.id)} onChange={() => tick(order.id)} />
                       </td>
                     )}
-                    <td style={{ ...td, fontWeight: 500 }}>{order.orderNumber}</td>
+                    <td style={{ ...td, fontWeight: 500, whiteSpace: 'nowrap' }}>{order.orderNumber}</td>
                     <td style={td}>
                       <div style={{ fontWeight: 500 }}>{order.customer?.name}</div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} · {order.items?.length || 0} {order.items?.length === 1 ? 'item' : 'items'}</div>

@@ -337,7 +337,7 @@ export default function ReturnDetail() {
               <tr style={{ borderBottom: '1px solid var(--border-light)', textAlign: 'left', backgroundColor: 'var(--bg-card)' }}>
                 <th style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontWeight: 500 }}>Product</th>
                 <th style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontWeight: 500 }}>Qty</th>
-                <th style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontWeight: 500 }}>Disposition</th>
+                <th style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontWeight: 500 }}>Outcome</th>
                 <th style={{ padding: '12px 20px', color: 'var(--text-secondary)', fontWeight: 500, textAlign: 'right' }}>Refund</th>
               </tr>
             </thead>
@@ -358,7 +358,7 @@ export default function ReturnDetail() {
                     </div>
                   </td>
                   <td data-label="Qty" style={{ padding: '16px 20px', fontWeight: 500 }}>{item.quantity}</td>
-                  <td data-label="Disposition" style={{ padding: '16px 20px' }}>{getDispositionBadge(item.disposition)}</td>
+                  <td data-label="Outcome" style={{ padding: '16px 20px' }}>{getDispositionBadge(item.disposition)}</td>
                   <td data-label="Refund" style={{ padding: '16px 20px', textAlign: 'right', fontWeight: 500 }}>
                     {formatINRExact(Number(item.refundAmount || 0))}
                   </td>
@@ -451,7 +451,7 @@ export default function ReturnDetail() {
           <div ref={inspectDialogRef} role="dialog" aria-modal="true" aria-labelledby="inspect-items-title" tabIndex={-1}
             className="card" style={{ width: '500px', maxWidth: '90vw', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
             <h2 id="inspect-items-title" style={{ margin: '0 0 16px 0', fontSize: '20px' }}>Inspect Items</h2>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Select the disposition for each returned item.</p>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Choose what happens to each returned item.</p>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
               {ret.items.map(item => (
@@ -470,7 +470,7 @@ export default function ReturnDetail() {
                     {/* No "Pending" option: picking it saved a disposition the rest of the
                         workflow treats as undecided, permanently blocking completion. */}
                     <option value="" hidden disabled>Choose…</option>
-                    <option value="RESTOCK">Restock (Add to Inventory)</option>
+                    <option value="RESTOCK">Restock (back into stock)</option>
                     <option value="DAMAGED">Damaged</option>
                     <option value="SCRAP">Scrap</option>
                   </Select>
@@ -484,9 +484,9 @@ export default function ReturnDetail() {
                 className="btn-primary" 
                 onClick={handleInspectSubmit}
                 disabled={inspectMutation.isPending || !allItemsDecided}
-                title={allItemsDecided ? undefined : 'Choose a disposition for every returned item first'}
+                title={allItemsDecided ? undefined : 'Choose what happens to every item first'}
               >
-                Save Dispositions
+                Save outcomes
               </button>
             </div>
           </div>

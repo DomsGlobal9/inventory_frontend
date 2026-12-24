@@ -43,18 +43,18 @@ keywords: ರಿಟರ್ನ್ ಬಂದಿದೆ ಪಡೆದಿದೆ ಚೆ�
 
 ![ಪಟ್ಟಿ ತೆರೆದಿರುವ Inspect Items ಬಾಕ್ಸ್. ಪಟ್ಟಿ 1 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ, ಅದರಲ್ಲಿ Choose, Restock (Add to Inventory), Damaged ಮತ್ತು Scrap ಇವೆ.](3-choose-list.webp "ಪ್ರತಿ ಐಟಂಗೂ ಒಂದು ಆಯ್ಕೆ ಬೇಕು.")
 
-3. [[2]] **Save Dispositions** ಒತ್ತಿರಿ.
+3. [[2]] **Save outcomes** ಒತ್ತಿರಿ.
 
-![Inspect Items ಬಾಕ್ಸ್. Restock ಗೆ ಇಟ್ಟ DUP-CHA-PCH 1 ಎಂದು, Save Dispositions ಬಟನ್ 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](3-inspect-items.webp "ಪ್ರತಿ ಐಟಂಗೂ ಆಯ್ಕೆ ಆಗುವವರೆಗೆ Save Dispositions ಬೂದು ಬಣ್ಣದಲ್ಲೇ ಇರುತ್ತದೆ.")
+![Inspect Items ಬಾಕ್ಸ್. Restock ಗೆ ಇಟ್ಟ DUP-CHA-PCH 1 ಎಂದು, Save outcomes ಬಟನ್ 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](3-inspect-items.webp "ಪ್ರತಿ ಐಟಂಗೂ ಆಯ್ಕೆ ಆಗುವವರೆಗೆ Save outcomes ಬೂದು ಬಣ್ಣದಲ್ಲೇ ಇರುತ್ತದೆ.")
 
 ಸ್ಟೇಟಸ್ **Inspected** ಗೆ ಬದಲಾಗುತ್ತದೆ.
 
 ## 4. ರಿಟರ್ನ್ ಮುಗಿಸಿ
 
-1. [[1]] **Disposition** ಕಾಲಂನಲ್ಲಿ ಪ್ರತಿ ಐಟಂನ ಆಯ್ಕೆ ನೋಡಿ. ತಪ್ಪಾಗಿದೆಯೇ? ಮತ್ತೆ **Inspect Items** ಒತ್ತಿ ಬದಲಿಸಿ.
+1. [[1]] **Outcome** ಕಾಲಂನಲ್ಲಿ ಪ್ರತಿ ಐಟಂನ ಆಯ್ಕೆ ನೋಡಿ. ತಪ್ಪಾಗಿದೆಯೇ? ಮತ್ತೆ **Inspect Items** ಒತ್ತಿ ಬದಲಿಸಿ.
 2. [[2]] **Complete Return** ಒತ್ತಿರಿ.
 
-![ಚೆಕ್ ಮಾಡಿದ ನಂತರದ ರಿಟರ್ನ್ ಪೇಜ್. Disposition ಕಾಲಂನ Restock 1 ಎಂದು, Complete Return ಬಟನ್ 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](4-complete-return.webp "Complete Return ನಂತರ ಆಯ್ಕೆಗಳನ್ನು ಬದಲಿಸಲು ಆಗುವುದಿಲ್ಲ.")
+![ಚೆಕ್ ಮಾಡಿದ ನಂತರದ ರಿಟರ್ನ್ ಪೇಜ್. Outcome ಕಾಲಂನ Restock 1 ಎಂದು, Complete Return ಬಟನ್ 2 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](4-complete-return.webp "Complete Return ನಂತರ ಆಯ್ಕೆಗಳನ್ನು ಬದಲಿಸಲು ಆಗುವುದಿಲ್ಲ.")
 
 ಸ್ಟೇಟಸ್ **Completed** ಗೆ ಬದಲಾಗುತ್ತದೆ. Restock ಎಂದು ಗುರುತಿಸಿದ ಪೀಸ್‌ಗಳು, ಆರ್ಡರ್ ಮಾರಿದ ಸ್ಟೋರ್‌ನ ಸ್ಟಾಕ್‌ಗೆ ವಾಪಸ್ ಸೇರುತ್ತವೆ.
 
@@ -81,7 +81,7 @@ Razorpay ಮೂಲಕ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಹಣ ಕಟ�
 ಅದರ ಬದಲು [ಕೌಂಟರ್‌ನಲ್ಲಿ ರಿಟರ್ನ್ ತೆಗೆದುಕೊಳ್ಳಿ](/help/returns/take-a-return) ಬಳಸಿ. ಅದು ನಾಲ್ಕೂ ಸ್ಟೆಪ್‌ಗಳನ್ನು ಮತ್ತು ಹಣವನ್ನು ಒಂದೇ ಬಾರಿಗೆ ಮಾಡುತ್ತದೆ.
 :::
 
-:::faq Save Dispositions ಬೂದು ಬಣ್ಣದಲ್ಲಿದೆ
+:::faq Save outcomes ಬೂದು ಬಣ್ಣದಲ್ಲಿದೆ
 ಒಂದು ಅಥವಾ ಹೆಚ್ಚು ಐಟಂಗಳಲ್ಲಿ ಇನ್ನೂ **Choose…** ಎಂದಿದೆ. ಪ್ರತಿ ಐಟಂಗೂ Restock, Damaged ಅಥವಾ Scrap ಆರಿಸಿ.
 :::
 

@@ -7,6 +7,7 @@ import { X, Plus, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStockIn, useInventoryMetadata } from '../../hooks/useInventory';
 import Select from '../common/Select';
+import ReferenceFields from './ReferenceFields';
 import { isMeasured, toBase, fromBase, formatQty, storedPrice, pricePerUnit, priceProblem } from '../../lib/units';
 import { reasonWords } from '../../lib/stockReasons';
 
@@ -122,16 +123,7 @@ export default function StockInModal({ variant, onClose, locationId = null, loca
             </Select>
           </div>
 
-          <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            <div className="form-group">
-              <label className="form-label" htmlFor={`${ids}-rt`}>Reference Type</label>
-              <input id={`${ids}-rt`} type="text" className="input-field" value={formData.referenceType} onChange={e => setFormData({...formData, referenceType: e.target.value})} placeholder="e.g. PURCHASE_ORDER" />
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor={`${ids}-rn`}>Reference No</label>
-              <input id={`${ids}-rn`} type="text" className="input-field" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="e.g. PO-12345" />
-            </div>
-          </div>
+          <ReferenceFields way="in" ids={ids} formData={formData} setFormData={setFormData} />
 
           <div className="form-group">
             <label className="form-label" htmlFor={`${ids}-n`}>Notes</label>

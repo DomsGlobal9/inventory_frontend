@@ -370,7 +370,7 @@ export default function Settings() {
               ) : (
                 <div style={{ textAlign: 'center', padding: '32px', color: 'var(--text-secondary)' }}>
                   <Shield size={32} style={{ opacity: 0.4, margin: '0 auto 12px' }} />
-                  <p>Only a Super Admin or Admin can manage team members and roles.</p>
+                  <p>Only the owner or an admin can manage team members and roles.</p>
                 </div>
               )}
             </div>

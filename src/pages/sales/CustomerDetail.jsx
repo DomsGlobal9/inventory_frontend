@@ -17,7 +17,7 @@ import CustomerModal from '../../components/sales/CustomerModal';
 import { formatPhone } from '../../utils/phone';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { COUNTER_PHONE_QUERY } from '../../hooks/useCounterSale';
-import { ORDER_STATUS, DISPATCH_STATUS, CUSTOMER_STATUS, RETURN_REASONS, StatusPill } from '../../components/sales/labels';
+import { ORDER_STATUS, SHOWN_STATUS, shownStatusOf, DISPATCH_STATUS, CUSTOMER_STATUS, RETURN_REASONS, StatusPill } from '../../components/sales/labels';
 import { rowLink } from '../../components/common/rowLink';
 import { useGoBack } from '../../hooks/useGoBack';
 import { useCrm } from '../../hooks/useCrm';
@@ -167,7 +167,7 @@ export default function CustomerDetail() {
         </div>
       </div>
 
-      <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '32px' }}>
+      <div className="mobile-stack-grid cd-cols" style={{ display: 'grid', gridTemplateColumns: '300px minmax(0, 1fr)', gap: '32px' }}>
 
         {/* Left Sidebar: CRM Details. minWidth 0 so a long email cannot widen the column past a phone. */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0 }}>
@@ -277,10 +277,10 @@ export default function CustomerDetail() {
                         style={{ borderBottom: '1px solid var(--border-light)' }}
                         {...rowLink(() => navigate(`/orders/${order.id}`), { label: `Open ${order.orderNumber}` })}
                       >
-                        <td style={{ padding: '16px 24px', fontWeight: '500' }}>{order.orderNumber}</td>
+                        <td style={{ padding: '16px 24px', fontWeight: '500', whiteSpace: 'nowrap' }}>{order.orderNumber}</td>
                         <td data-label="DATE" style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>{new Date(order.createdAt).toLocaleDateString()}</td>
                         <td data-label="STATUS" style={{ padding: '16px 24px' }}>
-                          <StatusPill map={ORDER_STATUS} value={order.status} />
+                          {shownStatusOf(order) ? <StatusPill map={SHOWN_STATUS} value={shownStatusOf(order)} /> : <StatusPill map={ORDER_STATUS} value={order.status} />}
                         </td>
                         <td data-label="TOTAL" style={{ padding: '16px 24px', textAlign: 'right', fontWeight: '500' }}>{formatINR(Number(order.total))}</td>
                         <td className="phone-actions" style={{ padding: '16px 24px', textAlign: 'right' }}>

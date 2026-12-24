@@ -1,3 +1,4 @@
+import { poStatusColor } from '../lib/poStatus';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -647,8 +648,8 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                 fontSize: '12px',
                 fontWeight: '700',
                 letterSpacing: '0.5px',
-                color: po.status === 'DRAFT' ? 'var(--text-secondary)' : 'var(--text-primary)',
-                backgroundColor: po.status === 'DRAFT' ? 'var(--bg-input)' : 'var(--accent-gold)'
+                color: poStatusColor(po.status),
+                backgroundColor: `color-mix(in srgb, ${poStatusColor(po.status)} 13%, transparent)`
               }}>
                 {po.status.replace('_', ' ')}
               </span>

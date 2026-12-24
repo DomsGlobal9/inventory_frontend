@@ -26,7 +26,7 @@ If no service is on, the screen says *No platform services are switched on for t
 2. [[2]] **Last used**: the last day the service was used, **Used this month**, or **Not used yet**.
 3. [[3]] **This month**: how much you used this month. When ScaleEzy has set a monthly limit, you also see the limit and how much is used.
 
-![The Catalog Try-On card. ACTIVE is marked 1, Last used Not used yet 2 and This month 0 generations 3.](2-a-service.webp "Managed by Scaleezy means ScaleEzy looks after it for you.")
+![The Catalog Try-On card. ACTIVE is marked 1, Last used Not used yet 2 and This month 0 made 3.](2-a-service.webp "Managed by ScaleEzy means ScaleEzy looks after it for you.")
 
 Some cards also show **Key**: only the first few characters of the service key, followed by dots. It helps ScaleEzy support know which key you mean. The full key is never shown.
 

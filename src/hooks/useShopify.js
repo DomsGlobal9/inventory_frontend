@@ -68,7 +68,7 @@ export const useClaimShopify = () => {
     mutationFn: async (shop) => (await api.post('/shopify-connect/claim', { shop })).data,
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['shopify'] });
-      toast.success(`${result?.shopDomain ?? 'That store'} is now connected to this workspace.`);
+      toast.success(`${result?.shopDomain ?? 'That store'} is now connected to your shop.`);
     },
     onError: (error) => toast.error(error?.message || 'Could not claim that store.')
   });

@@ -6,6 +6,7 @@ import PageLoading from '../components/common/PageLoading';
 import { usePlatformAdmin } from '../context/PlatformAdminContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAdminLeads, useAdminSupportTickets, useAdminTryOnFailures } from '../hooks/admin/useAdminConsole';
+import { useConsoleLive } from '../hooks/useLiveUpdates';
 import { api } from '../lib/api';
 import '../components/admin/console.css';
 
@@ -71,6 +72,7 @@ export function useConsoleActions() {
 }
 
 export default function AdminConsoleLayout() {
+  useConsoleLive();
   const { admin } = usePlatformAdmin();
   const { theme, toggleTheme, signOut } = useConsoleActions();
   const counts = useConsoleCounts();

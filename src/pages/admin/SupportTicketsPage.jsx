@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2, Send } from 'lucide-react';
+import { Clock, Send } from 'lucide-react';
+import { usePlatformAdmin } from '../../context/PlatformAdminContext';
 import LoadFailed from '../../components/LoadFailed';
 import Select from '../../components/common/Select';
-import { useAdminSupportTickets, useAdminSupportTicket, useAdminReplySupportTicket, useAdminUpdateTicketStatus } from '../../hooks/admin/useAdminConsole';
+import { useAdminSupportTickets, useAdminSupportTicket, useAdminSendSupportMessage, useAdminUpdateTicketStatus } from '../../hooks/admin/useAdminConsole';
 import { Chips, ConsolePage, Empty, Tag, Waiting, ago, roleName, useShopNames, useShowMore, when } from '../../components/admin/ConsoleKit';
 
 const STATUS = { OPEN: ['red', 'Open'], IN_PROGRESS: ['amb', 'Working on it'], RESOLVED: ['ok', 'Solved'], CLOSED: ['', 'Closed'] };
@@ -13,7 +14,8 @@ function Ticket({ ticketId, onBack }) {
   const { data: ticket, isLoading, isError, error, refetch } = useAdminSupportTicket(ticketId);
   const shop = useShopNames();
   const [reply, setReply] = useState('');
-  const send = useAdminReplySupportTicket();
+  const { admin } = usePlatformAdmin();
+  const send = useAdminSendSupportMessage(ticketId, admin?.name, text => setReply(typed => (typed ? `${typed} ${text}` : text)));
   const change = useAdminUpdateTicketStatus();
   // Follow the conversation down as it grows, but only when the reader is already at the bottom: somebody who has
   // scrolled up to re-read is not pulled back down by every refresh.
@@ -28,10 +30,12 @@ function Ticket({ ticketId, onBack }) {
 
   if (isLoading || !ticket) return <ConsolePage title="Support" onBack={onBack}>{isError ? <LoadFailed what="this ticket" error={error} onRetry={refetch} /> : <Waiting />}</ConsolePage>;
   const status = change.isPending ? change.variables?.status ?? ticket.status : ticket.status;
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
     if (!reply.trim()) return;
-    try { await send.mutateAsync({ ticketId, body: reply }); setReply(''); } catch { /* said by the hook; the text stays */ }
+    atBottom.current = true; // your own message is always brought into view
+    send(reply.trim());
+    setReply('');
   };
   return (
     <ConsolePage title={ticket.subject} onBack={onBack}>
@@ -50,13 +54,12 @@ function Ticket({ ticketId, onBack }) {
       <div className="cx-chat">
         <div className="cx-chat-in" ref={box} tabIndex={0} aria-label="Messages" onScroll={() => { const el = box.current; atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}>
           {ticket.messages.map(m => (
-            // A message still being sent carries 'PLATFORM', a saved one 'PLATFORM_ADMIN'.
-            <div key={m.id} className={`cx-msg${String(m.authorType).startsWith('PLATFORM') ? ' me' : ''}`}><small>{m.authorName}, {when(m.createdAt)}</small><div>{m.body}</div></div>
+            <div key={m.id} className={`cx-msg${m.authorType === 'PLATFORM_ADMIN' ? ' me' : ''}`}><small>{m.authorName}, {m.pending ? <Clock size={12} role="img" aria-label="Sending" /> : when(m.createdAt)}</small><div>{m.body}</div></div>
           ))}
         </div>
         <form onSubmit={submit}>
           <input type="text" className="input-field" value={reply} onChange={e => setReply(e.target.value)} placeholder="Write an answer" aria-label="Write an answer" />
-          <button type="submit" className="btn-primary" aria-label="Send" disabled={send.isPending || !reply.trim()}>{send.isPending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}</button>
+          <button type="submit" className="btn-primary" aria-label="Send" disabled={!reply.trim()} onMouseDown={e => e.preventDefault()}><Send size={18} /></button>
         </form>
       </div>
     </ConsolePage>

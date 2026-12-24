@@ -39,6 +39,7 @@ Write the order number, SKU or product name if the problem is about one of them.
 1. Open **Settings → Help and support**. Your ticket is in the list with its status: **Open**, **In Progress**, **Resolved** or **Closed**.
 2. Click the ticket to open the conversation. Replies from ScaleEzy show **Scaleezy Support** next to the name.
 3. To answer, type in **Type a reply...** at the bottom and press the send button.
+4. New replies appear by themselves while the ticket is open, so there is nothing to refresh. A small clock beside your message means it is still being sent.
 
 If you reply to a **Resolved** ticket, it opens again. A **Closed** ticket has no reply box. Raise a new ticket if you need more help.
 

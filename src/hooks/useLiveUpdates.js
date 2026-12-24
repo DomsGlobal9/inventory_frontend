@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { API_BASE_URL } from '../lib/config';
+import { CONSOLE_TICKETS, SHOP_TICKETS, lineIs, takeTicketNews } from '../lib/supportChat';
 
 /**
  * Instant updates (12 Nov 2026, PLAN-live.md): one line per signed-in tab to GET /api/v1/live, which says only
@@ -25,7 +26,9 @@ export const TOPIC_KEYS = {
   purchases: [['purchase-orders'], ['reorder-suggestions'], ['suppliers'], ['supplier'], ['supplier-products'], ['variant-suppliers'], ...DASHBOARD],
   counts: [['stock-counts']],
   offers: [['offers']],
-  settings: [['branding']]
+  settings: [['branding']],
+  // Support messages come with their text (`event: support`); this is for the reload after a drop.
+  support: [SHOP_TICKETS]
 };
 const EVERYTHING = Object.keys(TOPIC_KEYS);
 const FALLBACK_MS = 60_000;
@@ -39,6 +42,10 @@ export function keysFor(topics) {
   }
   return out;
 }
+
+const hearSupport = (source, queryClient, key) => source.addEventListener('support', (event) => {
+  try { takeTicketNews(queryClient, key, JSON.parse(event.data)); } catch { /* not ours */ }
+});
 
 export function useLiveUpdates() {
   const queryClient = useQueryClient();
@@ -64,11 +71,16 @@ export function useLiveUpdates() {
       source.addEventListener('ready', (event) => {
         // The server is up but not hearing the database yet: refresh on the minute until it is.
         let listening = true;
-        try { listening = JSON.parse(event.data)?.listening !== false; } catch { /* keep true */ }
+        try {
+          const said = JSON.parse(event.data);
+          listening = said?.listening !== false;
+          lineIs(SHOP_TICKETS, said?.support === true);
+        } catch { /* keep true */ }
         if (listening) stopFallback(); else startFallback();
         // Back after a drop: reload everything once, since changes meanwhile were not heard.
         if (dropped) { dropped = false; reload(EVERYTHING); }
       });
+      hearSupport(source, queryClient, SHOP_TICKETS);
       source.onmessage = (event) => {
         try {
           const topics = JSON.parse(event.data)?.topics;
@@ -77,9 +89,10 @@ export function useLiveUpdates() {
         } catch { /* not ours */ }
       };
       // Too many screens open for this shop: stop asking, refresh on the minute instead.
-      source.addEventListener('busy', () => { source?.close(); startFallback(); });
+      source.addEventListener('busy', () => { source?.close(); lineIs(SHOP_TICKETS, false); startFallback(); });
       source.onerror = () => {
         dropped = true;
+        lineIs(SHOP_TICKETS, false);
         // CLOSED: the browser gave up (signed out, or the server refused). Try again in a while; meanwhile refresh.
         if (source?.readyState === 2) {
           startFallback();
@@ -88,6 +101,32 @@ export function useLiveUpdates() {
       };
     };
     connect();
-    return () => { closed = true; stopFallback(); source?.close(); };
+    return () => { closed = true; stopFallback(); source?.close(); lineIs(SHOP_TICKETS, false); };
+  }, [queryClient]);
+}
+
+/** The Platform Console's own line, GET /api/v1/admin/live: support messages of every shop as they are written. */
+export function useConsoleLive() {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.EventSource === 'undefined') return undefined;
+    let source = null;
+    let again = null;
+    const connect = () => {
+      source = new window.EventSource(`${API_BASE_URL}/admin/live`, { withCredentials: true });
+      source.addEventListener('ready', (event) => {
+        try { lineIs(CONSOLE_TICKETS, JSON.parse(event.data)?.support === true); } catch { /* keep asking */ }
+        // What was written before the line opened, or while it was down, was not heard.
+        queryClient.invalidateQueries({ queryKey: CONSOLE_TICKETS });
+      });
+      hearSupport(source, queryClient, CONSOLE_TICKETS);
+      source.onerror = () => {
+        lineIs(CONSOLE_TICKETS, false);
+        // CLOSED: the browser will not try again by itself.
+        if (source.readyState === 2) again = window.setTimeout(connect, 15_000);
+      };
+    };
+    connect();
+    return () => { window.clearTimeout(again); source.close(); lineIs(CONSOLE_TICKETS, false); };
   }, [queryClient]);
 }

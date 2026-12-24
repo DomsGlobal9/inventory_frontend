@@ -3,8 +3,9 @@ import { firstMissingField, missingFieldMessage } from '../lib/formGuard';
 import toast from 'react-hot-toast';
 import LoadFailed from './LoadFailed';
 import { LifeBuoy, Plus, ArrowLeft, Send, Loader2, Clock, Compass } from 'lucide-react';
-import { useSupportTickets, useSupportTicket, useCreateSupportTicket, useReplySupportTicket } from '../hooks/useSupportTickets';
+import { useSupportTickets, useSupportTicket, useCreateSupportTicket, useSendSupportMessage } from '../hooks/useSupportTickets';
 import Select from './common/Select';
+import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
 import { START_TOUR_EVENT } from './onboarding/WelcomeTour';
 
@@ -124,12 +125,14 @@ function TicketDetail({ ticketId, onBack }) {
   }, [messageCount]);
 
   const [reply, setReply] = useState('');
-  const replyMutation = useReplySupportTicket();
+  const { user } = useAuth();
+  const send = useSendSupportMessage(ticketId, user?.name || user?.email, text => setReply(typed => (typed ? `${typed} ${text}` : text)));
 
-  const handleReply = async (e) => {
+  const handleReply = (e) => {
     e.preventDefault();
     if (!reply.trim()) return;
-    await replyMutation.mutateAsync({ ticketId, body: reply });
+    stickToBottom.current = true; // your own message is always brought into view
+    send(reply.trim());
     setReply('');
   };
 
@@ -181,7 +184,7 @@ function TicketDetail({ ticketId, onBack }) {
                 {m.authorType === 'CLIENT' ? m.authorName : `${m.authorName} · Scaleezy Support`}
               </span>
               <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                {new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {m.pending ? <Clock size={10} role="img" aria-label="Sending" /> : new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
             
@@ -216,10 +219,13 @@ function TicketDetail({ ticketId, onBack }) {
           />
           <button 
             type="submit" 
-            disabled={replyMutation.isPending || !reply.trim()} 
+            aria-label="Send"
+            disabled={!reply.trim()} 
+            // The box keeps the cursor, so a phone's keyboard stays open for the next message.
+            onMouseDown={e => e.preventDefault()}
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', background: reply.trim() ? 'var(--primary-color)' : 'var(--bg-input)', color: reply.trim() ? 'var(--bg-card)' : 'var(--text-muted)', border: 'none', borderRadius: '12px', cursor: reply.trim() ? 'pointer' : 'not-allowed', transition: 'all 0.2s' }}
           >
-            {replyMutation.isPending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} style={{ transform: 'translateX(-2px) translateY(2px)' }} />}
+            <Send size={18} style={{ transform: 'translateX(-2px) translateY(2px)' }} />
           </button>
         </form>
       )}

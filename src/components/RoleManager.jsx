@@ -141,7 +141,7 @@ export default function RoleManager() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0, marginLeft: 'auto' }}>
+              <div className="role-acts" style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0, marginLeft: 'auto' }}>
                 <span
                   style={{ fontSize: 12, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: 5 }}
                   title={role.memberCount === 1 ? '1 person has this role' : `${role.memberCount} people have this role`}
@@ -218,7 +218,7 @@ export default function RoleManager() {
 
       {!locked && (
         <>
-          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.4fr)', marginBottom: 18 }}>
+          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', marginBottom: 18 }}>
             <label style={{ display: 'grid', gap: 5 }}>
               <span style={labelText}>Name this job</span>
               <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Shop floor" style={input} maxLength={40} />
@@ -366,8 +366,8 @@ const row = {
   borderRadius: 10, border: '1px solid var(--border-light)'
 };
 const input = {
-  padding: '9px 12px', borderRadius: 8, border: '1px solid var(--border-light)',
-  background: 'var(--bg-card)', color: 'var(--text-primary)', fontSize: 13, width: '100%'
+  padding: '11px 12px', borderRadius: 8, border: '1px solid var(--border-light)',
+  background: 'var(--bg-card)', color: 'var(--text-primary)', fontSize: 14, width: '100%'
 };
 const labelText = { fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', letterSpacing: '0.01em' };
 const pillBase = {

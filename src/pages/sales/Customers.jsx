@@ -77,7 +77,7 @@ export default function Customers() {
     setTypedPage(null);
   };
   const pager = meta && meta.total > 0 && (
-    <nav aria-label="Customer pages" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '14px 16px' }}>
+    <nav aria-label="Customer pages" className="list-pager" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '14px 16px' }}>
       <span aria-live="polite" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
         {(meta.page - 1) * meta.limit + 1}–{Math.min(meta.page * meta.limit, meta.total)} of {meta.total.toLocaleString('en-IN')} customers
       </span>

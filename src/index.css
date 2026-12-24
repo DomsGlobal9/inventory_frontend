@@ -1254,6 +1254,8 @@ html.theme-wipe *, html.theme-wipe *::before, html.theme-wipe *::after { transit
   .pf-tiles-x { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text-secondary); cursor: pointer; }
   .pf-bar.pf-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .pf-tiles .pf-btn > button { width: 100%; min-height: 56px; justify-content: space-between; border-radius: 14px; padding: 10px 12px; font-size: 14px; font-weight: 600; background: var(--bg-input); white-space: normal; text-align: left; }
+  .pf-tiles .pf-btn > button > svg:last-child { margin-left: auto; }
+  .pf-tiles .pf-btn > button { justify-content: flex-start !important; }
   .pf-tiles .pf-btn > button.on { background: color-mix(in srgb, var(--brand) 18%, var(--bg-card)); }
   .pf-tiles-done { width: 100%; min-height: 46px; }
   .pf-backdrop { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(0, 0, 0, .35); }
@@ -2340,6 +2342,8 @@ p.hiw-label { margin: 12px 0 8px; font-size: 12px; font-weight: 700; letter-spac
 
 /* Orders list: tick boxes (OrdersBulkBar), 9 Dec. */
 .order-tick { display: flex; align-items: center; padding: 0 4px; cursor: pointer; }
+.order-card { display: flex; align-items: stretch; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; }
+.order-card.ticks > .order-tick { padding: 0 2px 0 12px; }
 .order-tick input { width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent-primary); }
 
 /* Add product, step 3: Upload photos (10 Dec 2026, owner: "stretched boxes, best for each device"). The boxes are tall
@@ -2613,6 +2617,7 @@ p.hiw-label { margin: 12px 0 8px; font-size: 12px; font-weight: 700; letter-spac
 .cp-sheet-foot button, .cp-sheet-foot a { width: 100%; min-height: 50px; justify-content: center; font-size: 15px; }
 .cp-sheet-foot a { display: inline-flex; align-items: center; text-decoration: none; }
 .cp-sheet-foot .cp-small { text-align: center; }
+.cp-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cp-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .cp-three img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border-radius: 10px; display: block; background: var(--bg-hover); }
 .cp-ticks { display: grid; }
@@ -3443,3 +3448,29 @@ main p, [role='dialog'] p { text-wrap: pretty; }
   .db-fig > :nth-child(3) { grid-column: 2; }
   .db-fig > :nth-child(4) { grid-column: 1; grid-row: 2; }
 }
+@media (max-width: 600px) {
+  /* A stock pop-up's fields scroll; its buttons stay at the bottom, half each. */
+  [data-sheet-fixed]:has(> form > .mobile-sticky-footer) { overflow: hidden !important; }
+  [data-sheet-fixed] > form:has(> .mobile-sticky-footer) { padding: 16px 16px 0 !important; max-height: none !important; flex: 0 1 auto; min-height: 0; }
+  [data-sheet-fixed] > form > .mobile-sticky-footer { margin: 0 -16px !important; padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px)) !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; }
+  [data-sheet-fixed] > form > .mobile-sticky-footer > button { justify-content: center; min-height: 48px; }
+  /* The bell's list: the screen's width, not a narrow box hanging off the bell. */
+  .alert-pop { position: fixed !important; top: 64px !important; left: 8px !important; right: 8px !important; width: auto !important; border-radius: 14px !important; }
+  .alert-pop-list { max-height: 60dvh !important; }
+  .alert-pop-list > div > div:first-child { align-items: center !important; margin-bottom: 0 !important; }
+  .alert-pop-list button { min-width: 36px !important; width: 36px; height: 36px; min-height: 36px !important; justify-content: center; align-items: center; }
+  .list-pager { padding: 14px 0 !important; }
+  /* One customer: the back arrow beside the name, two equal buttons under it, and closer, smaller cards. */
+  .cust-page { padding-top: 0 !important; }
+  .cust-head { gap: 8px 10px !important; margin-bottom: 14px !important; }
+  .cust-head > div:not(.cust-acts) { flex: 1 1 0; min-width: 0; }
+  .cust-head > div > p { margin-top: 2px !important; font-size: 13px; }
+  .cust-acts { flex: 1 1 100%; margin: 0 !important; }
+  .cust-acts > * { flex: 1 1 0; justify-content: center; }
+  .cust-page .mobile-stack-grid, .cust-page .mobile-stack-grid > div { gap: 12px !important; }
+  .cust-page .card { padding: 16px !important; font-size: 14px; }
+  .role-acts { width: 100%; }
+  .role-acts > button:first-of-type { margin-left: auto; }
+  .sidebar { width: min(300px, 82vw); }
+}
+.alert-pop p { text-align: left; }

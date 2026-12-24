@@ -83,7 +83,7 @@ export default function StockOutModal({ variant, onClose }) {
         style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', zIndex: 1000, backdropFilter: 'blur(4px)' }}
         onClick={onClose}
       />
-      <motion.div key="panel" ref={ref} role="dialog" aria-modal="true" aria-labelledby={`${ids}-t`} tabIndex={-1}
+      <motion.div key="panel" ref={ref} data-sheet-fixed role="dialog" aria-modal="true" aria-labelledby={`${ids}-t`} tabIndex={-1}
         initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
         animate={{ opacity: 1, y: '-50%', scale: 1, x: '-50%' }}
         exit={{ opacity: 0, scale: 0.95, y: '-40%', x: '-50%' }}

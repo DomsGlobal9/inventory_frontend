@@ -247,11 +247,11 @@ export const AN_CSS = `
 .an-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
 .an-row:first-child { padding-top: 2px; } .an-row:last-child { border-bottom: 0; padding-bottom: 2px; }
 .an-row.mine { box-shadow: inset 3px 0 0 var(--ov-till); padding-left: 12px; }
-.an-row-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.an-row-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .an-row-top > .an-row-name { flex: 1 1 0; min-width: 0; }
 .an-row-name { font-weight: 700; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; text-decoration: none; display: inline-block; padding: 4px 0; }
 a.an-row-name:hover { color: var(--brand-ink); }
-.an-row-fig { flex: 0 1 auto; overflow-wrap: break-word; max-width: 48%; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.an-row-fig { flex: 0 1 auto; white-space: nowrap; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .an-row-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; font-size: 12.5px; color: var(--text-muted); }
 .an-row-meta > span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .an-row .btn-secondary { width: 100%; min-height: 42px; margin-top: 4px; justify-content: center; }
@@ -268,9 +268,14 @@ button.an-row-name { background: none; border: 0; padding: 0; font: inherit; fon
   /* every date choice in view: they wrap onto a second line instead of hiding Custom range off the side */
   .an-seg-wrap { overflow: visible; }
   /* An even grid of two (9 Dec: 4 + 1 looked broken); an odd last one takes the whole row. */
-  .an-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); white-space: nowrap; gap: 6px; }
+  .an-seg { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); white-space: nowrap; gap: 6px; }
+  .an-seg button { grid-column: span 3; }
   .an-seg button { min-height: 40px; padding: 8px 10px; }
-  .an-seg button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Three in a row; five as three and two (24 Dec: Custom range had a whole row to itself). */
+  .an-seg:has(> button:nth-child(3):last-child) > button, .an-seg:has(> button:nth-child(5):last-child) > button:nth-child(-n+3) { grid-column: span 2; padding: 8px 4px; }
+  .an-row { gap: 2px; padding: 10px 0; } .an-row-fig { font-size: 14px; }
+  .an-row-meta { min-height: 0; } .an-row-meta > span { overflow: visible; }
+  .an-row-meta .an-link { position: relative; min-height: 0 !important; padding: 0 2px; } .an-row-meta .an-link::before { content: ''; position: absolute; inset: -12px -6px; }
   .an-tools .an-select, .an-tools .custom-select-container.an-select { width: 100%; }
   .an-select .custom-select-trigger { min-height: 44px; font-size: 14px; }
   .an-more { min-height: 44px; }

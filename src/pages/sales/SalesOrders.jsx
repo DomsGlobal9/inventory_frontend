@@ -257,14 +257,14 @@ export default function SalesOrders() {
             : isError ? <LoadFailed what="orders" error={error} onRetry={refetch} />
             : orders.length === 0 ? <div style={{ padding: 32, textAlign: 'center', color: 'var(--text-secondary)' }}>{filtering ? <>No orders match these filters. <button type="button" className="pf-clear" onClick={clearAll}>Clear all</button></> : 'No orders yet.'}</div>
             : orders.map(order => (
-              <div key={order.id} style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+              <div key={order.id} className={`order-card${mayTick ? ' ticks' : ''}`}>
               {mayTick && (
                 <label className="order-tick" aria-label={`Tick ${order.orderNumber}`}>
                   <input type="checkbox" checked={ticked.includes(order.id)} onChange={() => tick(order.id)} />
                 </label>
               )}
               <button type="button" onClick={() => navigate(`/orders/${order.id}`)}
-                style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 12, padding: 14, color: 'var(--text-primary)', display: 'grid', gap: 6, cursor: 'pointer' }}>
+                style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 0, borderRadius: 12, padding: 14, color: 'var(--text-primary)', display: 'grid', gap: 6, cursor: 'pointer' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
                   <span style={{ fontWeight: 600 }}>{order.orderNumber}</span>
                   <span style={{ fontWeight: 600 }}>{formatINRExact(Number(order.total))}</span>

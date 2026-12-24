@@ -90,8 +90,15 @@ const CSS = `
   .hub-help:hover { filter: brightness(1.08); }
   @media (max-width: 720px) {
     .hub-profile { grid-template-columns: 1fr; }
-    .hub-facts { grid-template-columns: 1fr; row-gap: 4px; }
-    .hub-facts .hub-k { margin-top: 8px; }
+    .page-title-row:has(> .hub-help) { margin-bottom: 12px !important; }
+    .hub-who { padding: 16px; } .hub-avatar { width: 56px; height: 56px; }
+    .hub-who .hub-link, .hub-who .btn-icon { position: relative; min-height: 0 !important; min-width: 0 !important; height: auto; }
+    .hub-who .hub-link::before, .hub-who .btn-icon::before { content: ''; position: absolute; inset: -12px; }
+    .hub-facts { grid-template-columns: auto minmax(0, 1fr); padding: 8px 16px; row-gap: 0; align-items: center; }
+    .hub-facts > * { min-height: 44px; display: flex; align-items: center; }
+    .hub-facts > .hub-v { justify-content: flex-end; }
+    .hub-card { padding: 14px 16px; } .hub-card h3 { margin-bottom: 4px; }
+    .hub-card ul { gap: 0; } .hub-card .hub-hint { margin: -8px 0 8px; }
   }
 `;
 

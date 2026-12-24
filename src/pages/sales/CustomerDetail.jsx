@@ -137,11 +137,11 @@ export default function CustomerDetail() {
   const activeTab = chosenTab ?? (!customer.salesOrders?.length && pastBills.length ? 'past' : 'orders');
 
   return (
-    <div style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className="cust-page" style={{ maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '64px', width: '100%', display: 'flex', flexDirection: 'column' }}>
 
       {/* Header section */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px', flexWrap: 'wrap' }}>
-        <button onClick={goBack} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+      <div className="cust-head" style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '32px', flexWrap: 'wrap' }}>
+        <button onClick={goBack} aria-label="Back" style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
           <ArrowLeft size={24} />
         </button>
         <div>
@@ -152,7 +152,7 @@ export default function CustomerDetail() {
           </div>
           <p style={{ margin: '8px 0 0', color: 'var(--text-secondary)' }}>{customer.customerCode}</p>
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="cust-acts" style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {/* CRM on: notes, timeline and what they looked at online are there. */}
           {crm.customerUrl(customer.id) && (
             <a href={crm.customerUrl(customer.id)} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none', fontWeight: 600 }}>
@@ -214,7 +214,7 @@ export default function CustomerDetail() {
           <div className="card" style={{ padding: '24px' }}>
             <h3 style={{ margin: '0 0 16px', fontSize: '16px', fontWeight: '600', color: 'var(--text-primary)' }}>Address</h3>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', color: 'var(--text-secondary)' }}>
-              <MapPin size={16} style={{ marginTop: '2px' }} />
+              <MapPin size={16} style={{ marginTop: '2px', flexShrink: 0 }} />
               <div>
                 {/* A plain text column. JSON.stringify printed it wrapped in quote marks. */}
                 {customer.billingAddress || customer.shippingAddress || 'No address on file'}

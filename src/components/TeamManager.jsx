@@ -623,27 +623,27 @@ export default function TeamManager() {
           .team-table thead { display: none; }
           .team-table, .team-table tbody { display: block; width: 100%; }
           .team-table tr.team-row {
-            display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px;
             padding: 14px; margin-bottom: 10px; border: 1px solid var(--border-light) !important; border-radius: 12px;
             background: var(--bg-card);
           }
           /* index.css pins a table's first column for sideways scrolling; a card does not scroll. */
           .team-table td { display: block; padding: 0 !important; position: static !important; border-right: none !important; background: transparent !important; min-width: 0; }
-          .team-table td.team-name { grid-column: 1 / -1; min-width: 0; max-width: none; }
-          .team-table td.team-role { grid-column: 1 / -1; }
-          .team-table td.team-stores { grid-column: 1 / -1; }
+          /* Name and state, then job and stores, then last seen and password: three short lines a person (24 Dec 2026). */
+          .team-table.team-table tr.team-row > td { padding: 0 !important; }
+          .team-table td.team-name { grid-column: 1 / -1; grid-row: 1; min-width: 0; max-width: none; z-index: 0 !important; }
+          .team-table td.team-name > div:first-child { padding-right: 92px; }
+          /* Above the name's cell, which shares its line, or a tap on it lands on the name. */
+          .team-table.team-table tr.team-row > td.team-status { grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: start; position: relative !important; z-index: 1; }
           .team-table td.team-stores button { max-width: none !important; width: 100%; justify-content: flex-start; padding: 8px 10px !important; }
           .team-table td { border-bottom: none !important; }
           .team-table td.team-role .custom-select-container { width: 100% !important; padding: 0 !important; }
           .team-table td.team-status button { min-height: 32px; padding: 6px 12px !important; }
-          .team-table td.team-password { grid-column: 1 / -1; text-align: left !important; }
           .team-table td.team-password button { width: 100%; justify-content: center; padding: 8px 10px !important; font-size: 12px !important; }
-          .team-table td.team-seen { text-align: right; }
-          .team-table td.team-seen > div { justify-content: flex-end; }
         }
       `}</style>
       <div className="team-head">
-        <p style={{ color: 'var(--text-secondary)', margin: 0, maxWidth: '480px' }}>
+        <p style={{ color: 'var(--text-secondary)', margin: 0, maxWidth: '480px', fontSize: '14px' }}>
           Add staff, assign their role, and manage access to your workspace.
         </p>
         <div className="team-head-actions">

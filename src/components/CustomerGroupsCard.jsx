@@ -26,7 +26,7 @@ export default function CustomerGroupsCard({ customer }) {
         {crm.on ? 'Groups are made and changed in ScaleEzy CRM.' : 'Groups are made and changed in ScaleEzy CRM. To change them, ask ScaleEzy to switch CRM on for your shop.'}
       </p>
       {inCrm && (
-        <a href={inCrm} target="_blank" rel="noreferrer" className="btn-secondary" style={{ display: 'inline-block', marginTop: '10px', fontSize: '13px', padding: '6px 12px' }}>
+        <a href={inCrm} target="_blank" rel="noreferrer" className="btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', marginTop: '10px', fontSize: '13px', padding: '6px 12px', textDecoration: 'none' }}>
           Change groups in CRM
         </a>
       )}

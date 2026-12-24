@@ -1421,7 +1421,7 @@ export default function VariantTable({ productId, productName, productCode, prod
             zIndex: 1000, backdropFilter: 'blur(4px)'
           }}
         />
-        <motion.div
+        <motion.div data-sheet data-sheet-fixed role="dialog" aria-modal="true" aria-label="Delete this variant"
           initial={{ opacity: 0, scale: 0.92, x: '-50%', y: '-50%' }}
           animate={{ opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
           exit={{ opacity: 0, scale: 0.92, x: '-50%', y: '-50%' }}
@@ -1524,7 +1524,7 @@ export default function VariantTable({ productId, productName, productCode, prod
             pinned with its top-left corner at the centre of the screen instead of its
             middle. On a phone that put it at x=188 of 375, half of it off the edge; on a
             desktop it was simply always off-centre. */}
-        <motion.div
+        <motion.div data-sheet data-sheet-fixed role="dialog" aria-modal="true" aria-label="Stock by location"
           initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
           animate={{ opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
           exit={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}

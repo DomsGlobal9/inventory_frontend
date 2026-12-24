@@ -463,7 +463,7 @@ export default function TopNav({ onMenuClick }) {
           
           {/* Alert Dropdown Menu */}
           {isAlertMenuOpen && (
-            <div style={{
+            <div className="alert-pop" style={{
               position: 'absolute', top: '48px', right: 0, width: '320px',
               background: 'var(--bg-card)', border: '1px solid var(--border-light)',
               borderRadius: '8px', boxShadow: 'var(--shadow-panel)',
@@ -484,7 +484,7 @@ export default function TopNav({ onMenuClick }) {
                   </button>
                 )}
               </div>
-              <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+              <div className="alert-pop-list" style={{ maxHeight: '300px', overflowY: 'auto' }}>
                 {alertData?.alerts?.length > 0 ? (
                   alertData.alerts.slice(0, 5).map(alert => (
                     <div

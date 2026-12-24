@@ -19,7 +19,7 @@ keywords: ಸ್ಟಾಕ್ ಸರಿಪಡಿಸಿ ಅಡ್ಜಸ್ಟ್ �
 
 1. [[1]] **Counted Physical Stock**: ನಿಮ್ಮ ಬಳಿ ನಿಜವಾಗಿ ಇರುವ ಪೀಸ್‌ಗಳ ಸಂಖ್ಯೆ. ಪೂರ್ತಿ ಸಂಖ್ಯೆ ಟೈಪ್ ಮಾಡಿ, ವ್ಯತ್ಯಾಸ ಅಲ್ಲ.
 2. [[2]] ಅದರ ಕೆಳಗಿನ ಸಾಲು ನೋಡಿ. *System says* ಅಂದರೆ ScaleEzy ನಲ್ಲಿ ಇದ್ದದ್ದು. *Adjustment will be* ಅಂದರೆ ಆಪ್ ಮಾಡುವ ಬದಲಾವಣೆ, ಉದಾಹರಣೆಗೆ **-2**.
-3. [[3]] **Reason**: ಎಣಿಕೆಯ ನಂತರ **AUDIT** ಅಥವಾ **AUDIT CORRECTION**, ತಪ್ಪು ಸರಿಪಡಿಸಲು **MANUAL ADJUSTMENT** / **MANUAL CORRECTION**.
+3. [[3]] **Reason**: ಎಣಿಕೆಯ ನಂತರ **Stock count** ಅಥವಾ **Stock count correction**, ತಪ್ಪು ಸರಿಪಡಿಸಲು **Corrected by hand** / **Correction**.
 4. ಯಾಕೆ ಎಂದು ಇತರರಿಗೆ ತಿಳಿಯಲು **Note** ಬರೆಯಿರಿ. ಬೇಕಾದರೆ ಮಾತ್ರ, ಆದರೆ ಇದು ಒಳ್ಳೆಯ ಅಭ್ಯಾಸ.
 
 ![Stock Adjustment ಫಾರ್ಮ್. Counted Physical Stock 1, System says ಸಾಲು 2 ಮತ್ತು Reason 3 ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.](2-type-count.webp "ಸಿಸ್ಟಮ್ ಹೇಳುವುದಕ್ಕಿಂತ ಎರಡು ಪೀಸ್ ಕಡಿಮೆ, ಆದ್ದರಿಂದ ಬದಲಾವಣೆ -2.")

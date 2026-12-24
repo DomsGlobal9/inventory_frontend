@@ -19,7 +19,7 @@ keywords: అడ్జస్ట్ అడ్జస్ట్‌మెంట్ �
 
 1. [[1]] **Counted Physical Stock**: మీ దగ్గర నిజంగా ఉన్న పీస్‌ల సంఖ్య. తేడా కాదు, పూర్తి నంబర్ టైప్ చేయండి.
 2. [[2]] దాని కింద లైన్ చెక్ చేయండి. *System says* అంటే ScaleEzy లో ఉన్నది. *Adjustment will be* అంటే అది చేసే మార్పు, ఉదాహరణకు **-2**.
-3. [[3]] **Reason**: లెక్క పెట్టిన తర్వాత **AUDIT** లేదా **AUDIT CORRECTION**, పొరపాటు సరిచేయడానికి **MANUAL ADJUSTMENT** / **MANUAL CORRECTION**.
+3. [[3]] **Reason**: లెక్క పెట్టిన తర్వాత **Stock count** లేదా **Stock count correction**, పొరపాటు సరిచేయడానికి **Corrected by hand** / **Correction**.
 4. ఎందుకో మిగతావారికి తెలియడానికి **Note** రాయండి. తప్పనిసరి కాదు, కానీ మంచి అలవాటు.
 
 ![Stock Adjustment ఫారం. Counted Physical Stock 1, System says లైన్ 2, Reason 3 గా గుర్తించబడ్డాయి.](2-type-count.webp "సిస్టమ్ చెప్పినదానికంటే రెండు పీస్‌లు తక్కువ, కాబట్టి అడ్జస్ట్‌మెంట్ -2.")

@@ -1028,7 +1028,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan="3" style={{ padding: '16px 0', textAlign: 'right', fontWeight: '600', color: 'var(--text-secondary)' }}>Grand Total</td>
+                    <td colSpan="3" style={{ padding: '16px 16px 16px 0', textAlign: 'right', fontWeight: '600', color: 'var(--text-secondary)' }}>Grand Total</td>
                     <td style={{ padding: '16px 0', textAlign: 'right', fontWeight: '700', fontSize: '18px', color: 'var(--text-primary)' }}>
                       {rupees(grandTotal)}
                     </td>

@@ -20,7 +20,7 @@ In **Inventory**, click [[1]] the adjust button (Adjust Stock) on the item's lin
 
 1. [[1]] **Counted Physical Stock**: the number of pieces you really have. Type the full number, not the difference.
 2. [[2]] Check the line under it. *System says* is what ScaleEzy had. *Adjustment will be* is the change it will make, for example **-2**.
-3. [[3]] **Reason**: **AUDIT** or **AUDIT CORRECTION** after a count, or **MANUAL ADJUSTMENT** / **MANUAL CORRECTION** to fix a mistake.
+3. [[3]] **Reason**: **Stock count** or **Stock count correction** after a count, or **Corrected by hand** / **Correction** to fix a mistake.
 4. Write a **Note** so others know why. Optional, but a good habit.
 
 ![The Stock Adjustment form. Counted Physical Stock is marked 1, the System says line 2 and Reason 3.](2-type-count.webp "Two pieces fewer than the system says, so the adjustment is -2.")

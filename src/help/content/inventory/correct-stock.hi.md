@@ -19,7 +19,7 @@ keywords: एडजस्ट सही करें गिनती गिना
 
 1. [[1]] **Counted Physical Stock**: आपके पास असल में कितने पीस हैं। पूरी संख्या टाइप करें, फ़र्क नहीं।
 2. [[2]] इसके नीचे की लाइन देखें। *System says* वह है जो ScaleEzy में था। *Adjustment will be* वह बदलाव है जो होगा, जैसे **-2**।
-3. [[3]] **Reason**: गिनती के बाद **AUDIT** या **AUDIT CORRECTION**, या गलती ठीक करने के लिए **MANUAL ADJUSTMENT** / **MANUAL CORRECTION**।
+3. [[3]] **Reason**: गिनती के बाद **Stock count** या **Stock count correction**, या गलती ठीक करने के लिए **Corrected by hand** / **Correction**।
 4. **Note** लिखें ताकि बाकी लोगों को वजह पता रहे। ज़रूरी नहीं है, पर अच्छी आदत है।
 
 ![Stock Adjustment फ़ॉर्म। Counted Physical Stock पर 1, System says वाली लाइन पर 2 और Reason पर 3 का निशान है।](2-type-count.webp "सिस्टम से दो पीस कम हैं, इसलिए adjustment -2 है।")

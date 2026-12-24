@@ -449,13 +449,13 @@ export default function ReturnDetail() {
       {inspectModalOpen && (
         createPortal(<div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div ref={inspectDialogRef} role="dialog" aria-modal="true" aria-labelledby="inspect-items-title" tabIndex={-1}
-            className="card" style={{ width: '500px', maxWidth: '90vw', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
+            className="card" style={{ width: '520px', maxWidth: 'calc(100vw - 32px)', padding: '24px', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto' }}>
             <h2 id="inspect-items-title" style={{ margin: '0 0 16px 0', fontSize: '20px' }}>Inspect Items</h2>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>Choose what happens to each returned item.</p>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
               {ret.items.map(item => (
-                <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid var(--border-light)', borderRadius: '6px' }}>
+                <div key={item.id} style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'space-between', alignItems: 'center', padding: '12px', border: '1px solid var(--border-light)', borderRadius: '6px' }}>
                   <div>
                     <div style={{ fontWeight: 500 }}>{item.dispatchItem?.salesOrderItem?.variant?.sku}</div>
                     <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Qty: {item.quantity}</div>
@@ -463,7 +463,7 @@ export default function ReturnDetail() {
                   <Select 
                     className="input-field" 
                     aria-label={`What to do with ${item.dispatchItem?.salesOrderItem?.variant?.sku || 'this item'}`}
-                    style={{ width: '150px' }}
+                    style={{ width: '220px', maxWidth: '100%' }}
                     value={inspectionData[item.id] || ''}
                     onChange={(e) => setInspectionData({ ...inspectionData, [item.id]: e.target.value })}
                   >

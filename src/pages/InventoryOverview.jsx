@@ -140,7 +140,7 @@ export default function InventoryOverview() {
 
       {receiving && (
         <div role="status" style={{ flexShrink: 0, padding: '12px 16px', borderRadius: '10px', background: 'color-mix(in srgb, var(--brand) 16%, transparent)', color: 'var(--text-primary)', fontSize: '14px' }}>
-          To receive stock, scan the item's barcode or type its name below, then press <b>Receive Stock</b> (the down arrow) on its row.
+          To receive stock, scan the item's barcode or type its name below, then press <b>Receive Stock</b> (the plus sign) on its row.
         </div>
       )}
       <div className="inv-filters" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 }}>

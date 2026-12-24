@@ -211,7 +211,7 @@ export default function ReturnDetail() {
 
       <div className="mobile-col" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '24px' }}>
         <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px', flexWrap: 'wrap' }}>
+          <div className="hiw-tight" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '28px', margin: 0 }}>{ret.returnNumber}</h1>
             <StatusPill map={RETURN_STATUS} value={ret.status} size="large" />
             <PageHelp id="return" />
@@ -327,8 +327,8 @@ export default function ReturnDetail() {
       {/* mobile-stack-grid: a fixed 300px column beside a flexible one squeezed the items table to
           nothing on a phone -- the same trap the order page fell into. */}
       <div className="mobile-stack-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '24px' }}>
-        <div className="card" style={{ padding: '0', minWidth: 0 }}>
-          <div className="table-container" style={{ padding: '20px', borderBottom: '1px solid var(--border-light)' }}>
+        <div className="card" style={{ padding: '0', minWidth: 0, overflow: 'hidden' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-light)' }}>
             <h3 style={{ margin: 0, fontSize: '16px' }}>Returned Items</h3>
           </div>
           <div className="table-container" style={{ border: 'none', borderRadius: 0 }}>
@@ -370,7 +370,7 @@ export default function ReturnDetail() {
         </div>
 
         <div>
-          <div className="card" style={{ marginBottom: '24px' }}>
+          <div className="card" style={{ marginBottom: '24px', padding: '20px' }}>
             <h3 style={{ margin: '0 0 16px 0', fontSize: '16px' }}>Return Info</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {/*

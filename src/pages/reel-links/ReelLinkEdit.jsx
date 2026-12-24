@@ -387,7 +387,7 @@ function ReelLinkEdit() {
               </>
             ) : (<>
             <p className="rl-colh">1. Pick the pieces in the reel</p>
-            <input className="input-field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, product code or SKU, or scan a barcode" aria-label="Search pieces" />
+            <input className="input-field" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, product code, SKU or barcode" aria-label="Search pieces" />
             <div className="rl-chips" role="group" aria-label="Show">
               {FILTERS.map(f => <button key={f.label} type="button" className={`rl-chip${filter === f.key ? ' on' : ''}`} aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>{f.label}</button>)}
             </div>

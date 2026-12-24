@@ -51,7 +51,7 @@ export default function GiftVouchers() {
 
       {q.isError ? <LoadFailed onRetry={q.refetch} /> : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+          <div className="tiles-odd" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px', marginBottom: '20px' }}>
             <Metric label="Still owed to customers" value={q.data ? <CountUp value={Number(q.data.summary.owedPaise)} format={countRupees(Number(q.data.summary.owedPaise))} /> : '…'} sub={q.data ? `${q.data.summary.openVouchers} open vouchers` : ''} />
             <Metric label="Sold this month" value={q.data ? <CountUp value={Number(q.data.summary.soldThisMonthPaise)} format={countRupees(Number(q.data.summary.soldThisMonthPaise))} /> : '…'} sub={q.data ? `${q.data.summary.soldThisMonth} ${q.data.summary.soldThisMonth === 1 ? 'voucher' : 'vouchers'}` : ''} />
             <Metric label="Expiring in 30 days" value={q.data ? <CountUp value={q.data.summary.expiringIn30Days} format={(v) => String(Math.round(v))} /> : '…'} sub="still have money on them" />
@@ -78,8 +78,8 @@ export default function GiftVouchers() {
                 {q.data.vouchers.length === 200 && <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>Showing the newest 200. Search to find an older one.</p>}
                 {q.data.vouchers.map(v => (
                   <div key={v.id} style={box}>
-                    <button type="button" aria-expanded={openId === v.id} onClick={() => setOpenId(openId === v.id ? null : v.id)}
-                      style={{ all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', flexWrap: 'wrap' }}>
+                    <button type="button" className="gv-open" aria-expanded={openId === v.id} onClick={() => setOpenId(openId === v.id ? null : v.id)}
+                      style={{ all: 'unset', position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '12px', width: '100%', flexWrap: 'wrap' }}>
                       {openId === v.id ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                       <span style={{ fontFamily: 'monospace', fontWeight: 600, minWidth: '130px' }}>{v.code}</span>
                       <span style={{ flex: '1 1 140px', color: 'var(--text-secondary)', fontSize: '14px' }}>{v.buyerName || 'No name'}{v.buyerPhone ? ` · ${formatPhone(v.buyerPhone)}` : ''}</span>

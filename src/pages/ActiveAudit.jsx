@@ -257,14 +257,14 @@ export default function ActiveAudit() {
             <ArrowLeft size={16} />
           </button>
           <div>
-            <div className="page-title-row">
+            <div className="page-title-row hiw-tight">
               <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)' }}>{audit.name}</h1>
               <PageHelp id="stock-count" />
             </div>
             <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginTop: '4px' }}>
               <StatusPill status={audit.status} small />
               <span style={{ color: 'var(--text-secondary)', fontSize: '13px', whiteSpace: 'nowrap' }}>
-                {audit.status === 'CANCELLED' ? `${audit.totalItems || 0} items` : `${audit.items?.length || 0} items to count`}
+                {(n => `${n} ${n === 1 ? 'item' : 'items'}${audit.status === 'CANCELLED' ? '' : ' to count'}`)((audit.status === 'CANCELLED' ? audit.totalItems : audit.items?.length) || 0)}
               </span>
             </div>
           </div>

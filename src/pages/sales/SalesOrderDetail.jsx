@@ -372,8 +372,8 @@ export default function SalesOrderDetail() {
         <button type="button" aria-label="Back" onClick={goBack} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
           <ArrowLeft size={24} />
         </button>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <div className="od-title">
+          <div className="hiw-tight" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '32px', margin: 0, color: 'var(--text-primary)' }}>Order {order.orderNumber}</h1>
             {shownStatusOf(order) ? <StatusPill map={SHOWN_STATUS} value={shownStatusOf(order)} /> : <StatusPill map={ORDER_STATUS} value={order.status} />}
             <PageHelp id="order" />
@@ -391,13 +391,13 @@ export default function SalesOrderDetail() {
         </div>
         {/* A customer bringing something from this bill back: straight to Take a return, bill chosen. */}
         {['DISPATCHED', 'PARTIALLY_DISPATCHED'].includes(order.status) && canTakeReturn(can) && (
-          <button className="btn-secondary" onClick={() => navigate(`/returns/new?order=${order.id}`)}
+          <button className="btn-secondary od-one" onClick={() => navigate(`/returns/new?order=${order.id}`)}
             style={{ marginLeft: order.atCounter ? 0 : 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px', alignSelf: 'flex-start', order: order.atCounter ? 1 : 0 }}>
             <Undo2 size={15} /> Take a return
           </button>
         )}
         {order.atCounter && (
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div className="od-acts" style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <button className="btn-secondary" onClick={() => window.open(`/orders/${order.id}/receipt`, '_blank', 'noopener')}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               <Printer size={15} /> Print receipt
@@ -425,7 +425,7 @@ export default function SalesOrderDetail() {
         {/* An online or app-made order's invoice (owner, 18 Dec 2026): the same A4 bill, headed TAX INVOICE when GST was
             charged, with where it was shipped. Shopify sends its own; the POS till prints its own. */}
         {invoiceable && (
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div className="od-acts" style={{ marginLeft: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <button className="btn-secondary" disabled={makingInvoice} onClick={downloadInvoice}
               style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
               {makingInvoice ? <Loader2 size={15} className="animate-spin" /> : <FileText size={15} />} Download invoice
@@ -465,7 +465,7 @@ export default function SalesOrderDetail() {
           <ShelvesUsed orderId={id} />
 
           <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            <div className="table-container" style={{ padding: '24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '600' }}>Line Items</h3>
             </div>
 

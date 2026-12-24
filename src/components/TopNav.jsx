@@ -250,7 +250,7 @@ export default function TopNav({ onMenuClick }) {
   const onScanned = (code) => { setScanning(false); setQuery(code); runSearch(code); };
 
   return (
-    <nav style={{
+    <nav className="topbar" style={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',

@@ -72,7 +72,7 @@ export default function Suppliers() {
       {/* Header */}
       <motion.div variants={itemVariants} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
-          <div className="page-title-row">
+          <div className="page-title-row hiw-tight">
             <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Truck size={24} style={{ color: 'var(--text-secondary)' }} />
               Suppliers
@@ -112,7 +112,7 @@ export default function Suppliers() {
         {filteredSuppliers.map(supplier => (
           <div 
             key={supplier.id} 
-            className="glass-panel" 
+            className="glass-panel sup-card" 
             style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', cursor: 'pointer' }}
             onClick={() => navigate(`/inventory/suppliers/${supplier.id}`)}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--bg-hover)'}
@@ -134,7 +134,7 @@ export default function Suppliers() {
               <ChevronRight size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} aria-hidden="true" />
             </div>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {(supplier.email || supplier.phone) && <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {supplier.email && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                   <Mail size={14} style={{ color: 'var(--text-muted)' }} />
@@ -147,9 +147,9 @@ export default function Suppliers() {
                   {formatPhone(supplier.phone)}
                 </div>
               )}
-            </div>
+            </div>}
 
-            <div style={{ marginTop: '8px', paddingTop: '16px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="sup-card-foot" style={{ marginTop: '8px', paddingTop: '16px', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total POs</div>
                 <div style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>{supplier._count?.purchaseOrders || 0}</div>

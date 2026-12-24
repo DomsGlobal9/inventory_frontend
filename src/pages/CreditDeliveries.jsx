@@ -105,7 +105,7 @@ export default function CreditDeliveries() {
         </div>
       ) : (
         <div className="table-container mobile-no-scroll" style={{ flex: 'none', opacity: isFetching && !isLoading ? 0.7 : 1 }}>
-          <table className="phone-cards cr-list">
+          <table className="phone-cards cards-tight cr-list">
             <thead>
               <tr>
                 <th>Delivery</th>
@@ -121,8 +121,8 @@ export default function CreditDeliveries() {
               ) : rows.map(d => (
                   <tr key={d.id} {...rowLink(() => navigate(`/inventory/credit-deliveries/${d.id}`), { label: `Open ${d.number}` })}>
                     <td><span style={{ fontWeight: 600, fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{d.number}</span></td>
-                    <td data-label="Supplier"><span style={{ fontWeight: 500 }}>{d.supplier?.name ?? '—'}</span></td>
-                    <td data-label="Status"><StatusPill status={d.status} /></td>
+                    <td><span style={{ fontWeight: 500 }}>{d.supplier?.name ?? '—'}</span></td>
+                    <td className="card-state" data-label="Status"><StatusPill status={d.status} /></td>
                     <td data-label="Left" className="cr-num">{PIECES_LEFT.includes(d.status) ? sumByUnit(d.lines, 'left') : '0'}</td>
                     <td data-label="Due" className="cr-num" style={{ color: d.status === 'DUE' ? 'var(--accent-warning)' : d.status === 'TO_PAY' ? 'var(--accent-danger)' : d.dueSoon ? 'var(--text-primary)' : 'var(--text-secondary)', fontWeight: d.status === 'DUE' || d.status === 'TO_PAY' ? 600 : 400 }}>
                       {dueWords(d)}

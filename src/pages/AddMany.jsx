@@ -443,7 +443,7 @@ export default function AddMany() {
     <div className="am-head">
       <button type="button" className="btn-icon" aria-label="Back to Products" onClick={() => navigate('/products')}><ArrowLeft size={18} /></button>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="page-title-row"><h1 className="am-title">Add many products</h1>
+        <div className="page-title-row hiw-tight"><h1 className="am-title">Add many products</h1>
           {/* Words in help/popups (every language); the folder example stays as it is (folder names are examples). */}
           <HowItWorks id="add-many" popup="add-many" guide="/help/products/import-products#add-many-products-from-photos"
             slots={{ tree: (

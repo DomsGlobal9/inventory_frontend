@@ -34,7 +34,7 @@ export default function RackMap() {
   return (
     <ShelvesLayout title="Rack map" icon={MapIcon} subtitle="Every area, rack and shelf in walking order, with how many pieces each holds. Search for an item to light up the shelves that have it.">
       <div className="sh-card" style={{ display: 'grid', gap: 10 }}>
-        <ScanInput value={text} onChange={setText} busy={find.isFetching} placeholder="Type or scan an item to light up its shelves" label="Search the map" />
+        <ScanInput value={text} onChange={setText} busy={find.isFetching} placeholder="Type or scan an item" label="Search the map" />
         {q && <span className="sh-muted">{lit.size ? `Found on ${lit.size} ${lit.size === 1 ? 'shelf' : 'shelves'}.` : find.isFetching ? 'Searching…' : `Not on any shelf here.`}</span>}
       </div>
 

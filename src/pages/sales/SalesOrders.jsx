@@ -203,7 +203,7 @@ export default function SalesOrders() {
     // The space above the title is the title's own, not the scroller's padding: padding there left a 24px
     // strip above the pinned filters (.pf-sticky sticks inside it) where rows showed through (23 Oct).
     <div className="mobile-no-scroll page-scroll" style={{ display: 'flex', flexDirection: 'column', gap: 20, height: '100%', paddingBottom: 24 }}>
-      <div style={{ paddingTop: 24, flexShrink: 0 }}><OrdersTabs /></div>
+      <div className="no-top-gap" style={{ paddingTop: 24, flexShrink: 0 }}><OrdersTabs /></div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', flexShrink: 0 }}>
         <div>
           <div className="page-title-row" style={{ marginBottom: '8px' }}>

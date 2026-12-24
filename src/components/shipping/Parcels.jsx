@@ -104,7 +104,7 @@ export default function Parcels({ order }) {
                   </button>
                 )}
               </div>
-              <div data-parcel-actions style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <div data-parcel-actions className="parcel-acts" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                 {own && !p.pickup && (
                   <a className="btn-secondary" href={`/dispatches/${p.id}/label`} target="_blank" rel="noopener noreferrer" style={small}><Printer size={14} /> Address slip</a>
                 )}

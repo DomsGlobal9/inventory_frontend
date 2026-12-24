@@ -117,7 +117,7 @@ export default function OfferDetail() {
             <ArrowLeft size={24} />
           </button>
           <div style={{ minWidth: 0 }}>
-            <div className="page-title-row">
+            <div className="page-title-row hiw-tight">
               <h1 style={{ fontSize: '28px', margin: 0, color: 'var(--text-primary)', overflowWrap: 'anywhere' }}>{offer.name}</h1>
               <OfferStatusPill status={offer.effectiveStatus} />
               {offer.shopify && <ShopifyChip status={offer.shopify.status} problem={offer.shopify.problem} />}

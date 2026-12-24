@@ -43,7 +43,7 @@ function BillPicker({ onPick }) {
       <div style={{ position: 'relative' }}>
         <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
         <input id="ret-q" className="input-field" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Bill number, or the customer's phone or name" style={{ width: '100%', paddingLeft: 36 }} />
+          placeholder="Bill number, phone or name" style={{ width: '100%', paddingLeft: 36 }} />
       </div>
       {found.isFetching && <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}><Loader2 size={14} className="animate-spin" /> Looking…</div>}
       {found.error && <div role="alert" style={{ fontSize: 13, color: 'var(--accent-warning)' }}>{found.error.message}</div>}

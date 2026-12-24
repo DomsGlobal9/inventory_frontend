@@ -232,7 +232,7 @@ export default function DayBook() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
+        <div className="db-ctrl" data-mode={mode} style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
           <div role="group" aria-label="One day or several" style={{ display: 'inline-flex', border: '1px solid var(--border-light)', borderRadius: '8px', overflow: 'hidden' }}>
             {[['day', 'One day'], ['range', 'From - to']].map(([key, text]) => (
               <button key={key} type="button" aria-pressed={mode === key}
@@ -274,7 +274,7 @@ export default function DayBook() {
               <button className="btn-secondary" style={{ fontSize: '13px' }} onClick={() => showRange(`${todayKey.slice(0, 8)}01`, todayKey)}>This month</button>
             </>
           )}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, maxWidth: '100%' }}>
+          <div className="db-store" style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, maxWidth: '100%' }}>
             <MapPin size={15} color="var(--text-muted)" style={{ flexShrink: 0 }} />
             <Select className="input-field" aria-label="Store" value={locationId}
               onChange={(e) => setLocationId(e.target.value)}
@@ -289,7 +289,7 @@ export default function DayBook() {
           </div>
           {/* PDF and Share as one pair, pushed to the right: on a tablet Share wrapped alone onto a second row (9 Dec). */}
           {/* Wraps on a phone: PDF, the nightly button and Send made one row wider than the screen (18 Dec 2026). */}
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
+          <div className="db-out" style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: 'auto', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
           <button className="btn-secondary" onClick={downloadPdf} disabled={printing || !d || isFetching}
             style={{
               display: 'flex', alignItems: 'center', gap: '7px', fontSize: '13px',
@@ -318,7 +318,7 @@ export default function DayBook() {
 
       {/* ── Nothing happened ────────────────────────────────────────────── */}
       {d?.quiet && (
-        <div style={{ padding: '64px 24px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-light)', borderRadius: '12px', marginBottom: '24px' }}>
+        <div style={{ padding: 'clamp(28px, 8vw, 64px) 24px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-light)', borderRadius: '12px', marginBottom: '24px' }}>
           <Coffee size={40} style={{ opacity: 0.25, marginBottom: '14px' }} />
           <h3 style={{ fontSize: '17px', color: 'var(--text-primary)', margin: '0 0 8px' }}>Nothing moved {span}</h3>
           <p style={{ fontSize: '14px', margin: 0 }}>
@@ -331,7 +331,7 @@ export default function DayBook() {
       {d?.opening && d?.closing && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           className="glass-panel" style={{ padding: '24px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
+          <div className="db-eq" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
             <Figure label="Opening stock" units={d.opening.units} value={d.opening.value}
               note={d.opening.source === 'derived' ? 'worked back from today' : null} />
             <Operator symbol="+" />
@@ -577,7 +577,7 @@ function Figure({ label, units, split, value, note, strong, tone }) {
     : tone === 'out' ? 'var(--accent-warning)'
     : 'var(--text-primary)';
   return (
-    <div style={{ minWidth: '130px' }}>
+    <div className="db-fig" style={{ minWidth: '130px' }}>
       <div style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '6px' }}>
         {label}
       </div>
@@ -591,7 +591,7 @@ function Figure({ label, units, split, value, note, strong, tone }) {
 }
 
 const Operator = ({ symbol }) => (
-  <div style={{ fontSize: '22px', color: 'var(--text-muted)', fontWeight: 300 }}>{symbol}</div>
+  <div className="db-op" style={{ fontSize: '22px', color: 'var(--text-muted)', fontWeight: 300 }}>{symbol}</div>
 );
 
 function Stat({ label, value, tone }) {

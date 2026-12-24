@@ -142,13 +142,13 @@ export default function InventoryOverview() {
           To receive stock, scan the item's barcode or type its name below, then press <b>Receive Stock</b> (the down arrow) on its row.
         </div>
       )}
-      <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 }}>
+      <div className="inv-filters" style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 }}>
         <div style={{ position: 'relative', width: '300px' }}>
           <Search size={16} color="var(--text-muted)" style={{ position: 'absolute', left: '12px', top: '10px' }} />
           <input 
             type="text" 
             autoFocus={receiving}
-            placeholder="Search by SKU, Barcode, or Product Name" 
+            placeholder="Search by name, SKU or barcode" 
             className="input-field" 
             style={{ paddingLeft: '36px', width: '100%' }}
             value={filters.search}
@@ -188,7 +188,7 @@ export default function InventoryOverview() {
             No inventory records found.
           </div>
         ) : (
-          <motion.table className="phone-cards" variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <motion.table className="phone-cards cards-tight" variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>
                 <th>Product & SKU</th>
@@ -211,9 +211,9 @@ export default function InventoryOverview() {
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{variant.sku}</span>
                     </div>
                   </td>
-                  <td data-label="Category">{variant.category}</td>
-                  <td data-label="Status">{getStatusBadge(variant.inventoryStatus)}</td>
-                  <td data-label="Stock Qty" style={{ textAlign: 'right', fontWeight: '600', color: variant.quantity <= 0 ? 'var(--accent-danger)' : 'inherit' }}>
+                  <td>{variant.category}</td>
+                  <td className="card-state" data-label="Status">{getStatusBadge(variant.inventoryStatus)}</td>
+                  <td data-label="Stock" style={{ textAlign: 'right', fontWeight: '600', color: variant.quantity <= 0 ? 'var(--accent-danger)' : 'inherit' }}>
                     {isMeasured(variant.soldBy) ? formatQty(variant.quantity, variant.soldBy) : variant.quantity}
                   </td>
                   {/*

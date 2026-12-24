@@ -46,7 +46,7 @@ export default function Transfers() {
         </div>
       ) : (
         <div className="table-container">
-          <table className="phone-cards" style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <table className="phone-cards cards-tight" style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>{['When', 'From', 'To', 'Pieces', 'By', 'Note'].map(h => <th key={h} style={{ padding: '12px 16px', fontWeight: 500, color: 'var(--text-secondary)', textAlign: h === 'Pieces' ? 'right' : 'left' }}>{h}</th>)}</tr>
             </thead>

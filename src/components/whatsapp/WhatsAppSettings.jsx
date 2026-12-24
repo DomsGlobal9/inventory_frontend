@@ -414,7 +414,7 @@ export default function WhatsAppSettings() {
           <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--text-secondary)' }}>
             {data.dayBook.enabled && data.dayBook.to ? `On: it comes to ${data.dayBook.to} every night at ${data.dayBook.time}.` : 'Off.'} Set it on the Day Book page, with "Every night on WhatsApp".
           </p>
-          <Link className="ms-link" to="/reports/daybook">Open the Day Book</Link>
+          <Link className="ms-link" style={{ marginLeft: 0 }} to="/reports/daybook">Open the Day Book</Link>
         </section>
       ) : null}
 

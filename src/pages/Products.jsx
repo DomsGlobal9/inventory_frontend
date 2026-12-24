@@ -427,6 +427,8 @@ export default function Products() {
                 liveSelected.length > 0 && `${liveSelected.length} published`,
                 binnedSelected.length > 0 && `${binnedSelected.length} in Trash`].filter(Boolean).join(' · ')}
             </span>
+            {/* On a phone the list has no heading row, so its "tick all" box lives here. */}
+            {!allOnPageSelected && <button type="button" className="bulk-clear bulk-all" onClick={toggleAll}>Select all {products.length}</button>}
             <button type="button" className="bulk-clear" onClick={() => setSelected(new Set())}>Clear</button>
           </div>
           <div className="bulk-actions">
@@ -511,7 +513,7 @@ export default function Products() {
           </div>
           )
         ) : (
-          <motion.table variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+          <motion.table className="phone-cards cards-tight" variants={container} initial="hidden" animate="show" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
               <tr>
                 {/* Selecting is only for publishing in bulk, so it goes when publishing does. */}
@@ -546,16 +548,18 @@ export default function Products() {
                 >
                   {/* stopPropagation: the whole row opens the product, and a tick that also
                       navigated away would make selecting more than one impossible. */}
-                  {canEdit && <td onClick={(e) => e.stopPropagation()} style={{ width: '44px' }}>
-                    <input
-                      type="checkbox"
-                      checked={selected.has(product.id)}
-                      onChange={() => toggleOne(product.id)}
-                      aria-label={`Select ${product.title}`}
-                      style={{ cursor: 'pointer', width: '16px', height: '16px' }}
-                    />
+                  {canEdit && <td className="card-tick" onClick={(e) => e.stopPropagation()} style={{ width: '44px' }}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(product.id)}
+                        onChange={() => toggleOne(product.id)}
+                        aria-label={`Select ${product.title}`}
+                        style={{ cursor: 'pointer', width: '16px', height: '16px' }}
+                      />
+                    </label>
                   </td>}
-                  <td>
+                  <td className="card-main">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       {/* Its photo (20 Dec 2026): every row was the same grey box, so the list could not be scanned by eye. */}
                       <div style={{ width: '40px', height: '40px', background: 'var(--bg-input)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
@@ -563,7 +567,7 @@ export default function Products() {
                           ? <img src={product.searchedColour?.photoUrl || product.coverImageUrl || product.colours.find(c => c?.photoUrl).photoUrl} alt="" loading="lazy" width="40" height="40" style={{ width: '40px', height: '40px', objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                           : <Package size={20} color="var(--text-secondary)" />}
                       </div>
-                      <div>
+                      <div style={{ minWidth: 0 }}>
                         {/* A very long name used to stretch the table until CATEGORY, STOCK and
                             STATUS were off the screen for every row. */}
                         <p style={{ margin: 0, fontWeight: '500', fontSize: '14px', maxWidth: 360, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={product.title}>{product.title}</p>
@@ -573,14 +577,14 @@ export default function Products() {
                   </td>
                   {/* What the shop calls it (Saree, Lehenga); the old category column said WOMEN on every row. */}
                   <td>{product.dressType || product.category}</td>
-                  <td>{product.variantSummary?.variantCount || 0}</td>
-                  <td style={{ color: product.variantSummary?.lowStockVariants > 0 ? 'var(--accent-danger)' : 'inherit', fontWeight: '500' }}>
+                  <td data-label="Variants">{product.variantSummary?.variantCount || 0}</td>
+                  <td data-label="Stock" style={{ color: product.variantSummary?.lowStockVariants > 0 ? 'var(--accent-danger)' : 'inherit', fontWeight: '500' }}>
                     {/* A service keeps no stock: "Service", not a 0 that reads as sold out (17 Dec 2026, the walk). */}
                     {product.isService ? <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}>Service</span>
                       : isMeasured(product.soldBy) ? formatQty(product.variantSummary?.totalUnits || 0, product.soldBy) : (product.variantSummary?.totalUnits || 0)}
                   </td>
                   <td style={{ fontWeight: '500', whiteSpace: 'nowrap' }}>{isMeasured(product.soldBy) ? formatPrice(product.basePrice, product.soldBy) : formatRupees(product.basePrice)}</td>
-                  <td>
+                  <td className="card-state">
                     <span style={{ 
                       padding: '4px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: '600', textTransform: 'uppercase',
                       backgroundColor: product.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.05)',
@@ -590,7 +594,7 @@ export default function Products() {
                     </span>
                   </td>
                   {/* Sell online (PLAN-sell-online.md): only a published product for sale has a choice. */}
-                  <td style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>
+                  <td className={product.status !== 'ACTIVE' || product.sellInShop === false ? 'card-open' : undefined} data-label="Online" style={{ whiteSpace: 'nowrap', fontSize: '13px' }}>
                     {product.status !== 'ACTIVE' || product.sellInShop === false
                       ? <span style={{ color: 'var(--text-muted)' }}>—</span>
                       : product.sellOnline === false

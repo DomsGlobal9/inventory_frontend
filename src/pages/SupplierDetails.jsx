@@ -167,7 +167,7 @@ export default function SupplierDetails() {
       {/* Header Bar */}
       <motion.div
         variants={item}
-        className="glass-panel"
+        className="glass-panel sup-bar"
         style={{
           padding: '20px 24px',
           display: 'flex',
@@ -214,7 +214,7 @@ export default function SupplierDetails() {
           </div>
 
           <div className="sup-name" style={{ minWidth: 0 }}>
-            <div className="page-title-row">
+            <div className="page-title-row hiw-tight">
               <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0, minWidth: 0, overflowWrap: 'anywhere', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
                 {supplier.name}
               </h1>

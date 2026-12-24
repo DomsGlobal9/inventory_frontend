@@ -335,7 +335,7 @@ export const RL_CSS = `
 @media (max-width: 640px) {
   .rl-bio { grid-template-columns: minmax(0, 1fr); }
   .rl-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .rl-newreel { min-height: 0; aspect-ratio: auto; padding: 22px 10px; }
+  .rl-newreel { display: none; } /* the same button is at the top of the page */
   .rl-reel-acts { grid-template-columns: 1fr; }
   .rl-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .rl-line { grid-template-columns: auto minmax(0, 1fr); padding-left: 10px; row-gap: 4px; }

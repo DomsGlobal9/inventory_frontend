@@ -176,7 +176,7 @@ function PurchaseOrdersList() {
       {/* Header */}
       <motion.div variants={itemVariants} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
         <div>
-          <div className="page-title-row">
+          <div className="page-title-row hiw-tight">
             <h1 style={{ fontSize: '24px', margin: 0, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FileText size={24} style={{ color: 'var(--text-secondary)' }} />
               Purchase Orders
@@ -201,7 +201,7 @@ function PurchaseOrdersList() {
       </motion.div>
 
       {/* Toolbar */}
-      <motion.div variants={itemVariants} style={{ display: 'flex', gap: '16px', flexShrink: 0 }}>
+      <motion.div variants={itemVariants} className="inv-filters one" style={{ display: 'flex', gap: '16px', flexShrink: 0 }}>
         <div style={{ position: 'relative', flex: 1, maxWidth: '400px' }}>
           <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
@@ -226,7 +226,7 @@ function PurchaseOrdersList() {
 
       {/* Table */}
       <motion.div variants={itemVariants} className="table-container mobile-no-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-        <table className="phone-cards">
+        <table className="phone-cards cards-tight">
           <thead>
             <tr>
               <th>PO Number</th>
@@ -257,7 +257,7 @@ function PurchaseOrdersList() {
                 <td>
                   <div style={{ fontWeight: '600', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>{po.poNumber}</div>
                 </td>
-                <td data-label="Supplier">
+                <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Building2 size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
                     <span style={{ fontWeight: '500', color: 'var(--text-primary)' }}>{po.supplier?.name}</span>
@@ -268,7 +268,7 @@ function PurchaseOrdersList() {
                     ? <span style={{ color: 'var(--text-primary)' }}>{po.location.name}</span>
                     : <span style={{ color: 'var(--accent-warning, #f59e0b)', fontSize: '13px' }}>Not chosen</span>}
                 </td>
-                <td data-label="Status">
+                <td className="card-state" data-label="Status">
                   <span style={{
                     padding: '4px 10px',
                     borderRadius: '20px',
@@ -276,7 +276,7 @@ function PurchaseOrdersList() {
                     fontWeight: '700',
                     letterSpacing: '0.5px',
                     color: getStatusColor(po.status),
-                    backgroundColor: `${getStatusColor(po.status)}20` // 20% opacity background
+                    backgroundColor: `color-mix(in srgb, ${getStatusColor(po.status)} 13%, transparent)`
                   }}>
                     {getStatusLabel(po.status)}
                   </span>
@@ -287,13 +287,13 @@ function PurchaseOrdersList() {
                     {po._count?.items || 0}
                   </div>
                 </td>
-                <td data-label="Date">
+                <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', fontSize: '13px' }}>
                     <Calendar size={16} style={{ color: 'var(--text-muted)' }} />
                     {new Date(po.createdAt).toLocaleDateString()}
                   </div>
                 </td>
-                <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                <td className="card-open" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   {/* The whole row opens the order; this used to be a ⋮ button that did nothing. */}
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--text-secondary)', fontSize: '13px', fontWeight: 500 }}>
                     Open <ChevronRight size={16} />

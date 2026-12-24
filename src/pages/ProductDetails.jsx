@@ -451,7 +451,7 @@ export default function ProductDetails() {
               : { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}
           >
             {activeTab === 'overview' && (
-              <div className="glass-panel mobile-no-scroll" style={{ padding: '32px' }}>
+              <div className="glass-panel mobile-no-scroll pd-panel" style={{ padding: '32px' }}>
                 {/*
                   * Stacks on a phone. The Identifiers panel beside this is a fixed 280px and does
                   * not shrink, so on a 390px screen it took 280 of the 326 available and left the
@@ -484,7 +484,7 @@ export default function ProductDetails() {
                       /> : <>
                     <p style={{ color: 'var(--text-secondary)', lineHeight: '1.6' }}>{product.description || 'No description provided.'}</p>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '24px', marginTop: '32px' }}>
+                    <div className="pd-facts" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '24px', marginTop: '32px' }}>
                       {product.brand && (
                         <div>
                           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Brand</p>

@@ -92,7 +92,7 @@ export default function GeneralInfo() {
 
   return (
     <div className="animate-fade-in mobile-no-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
-      <div className="glass-panel mobile-col" style={{ padding: '32px', display: 'flex', gap: '48px', flex: 1 }}>
+      <div className="glass-panel mobile-col gi-card" style={{ padding: '32px', display: 'flex', gap: '48px', flex: 1 }}>
         {/* Left Column */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
           <WhatAreYouAdding
@@ -205,7 +205,7 @@ export default function GeneralInfo() {
 
         {/* Right Column */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {!isFabric && <div>
+          {!isFabric && PRODUCT_TYPES_LABELS.length > 0 && <div>
             {/* "Stitching", not "Product type": garment or fabric is asked first (the pop-up), and this only says whether
                 the garment is stitched -- which also decides its GST (unstitched cloth is 5% flat). */}
             <label className="input-label">Stitching</label>

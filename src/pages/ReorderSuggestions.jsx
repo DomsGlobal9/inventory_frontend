@@ -220,8 +220,8 @@ export default function ReorderSuggestions() {
           </p>
           {storeNotes}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-          <div style={{ textAlign: 'right' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: narrow ? '16px' : '24px', ...(narrow && { width: '100%', justifyContent: 'space-between' }) }}>
+          <div style={{ textAlign: narrow ? 'left' : 'right' }}>
             <div style={{ fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)', lineHeight: '1.2' }}><CountUp value={Number(selectedTotal || 0)} format={money} /></div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{selectedCount} item{selectedCount === 1 ? '' : 's'} selected</div>
           </div>
@@ -230,7 +230,7 @@ export default function ReorderSuggestions() {
             className="btn-primary"
             disabled={createDrafts.isPending || selectedCount === 0}
             onClick={handleCreate}
-            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 24px', fontSize: '14px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: narrow ? '12px 16px' : '12px 24px', fontSize: '14px', whiteSpace: 'nowrap', flexShrink: 0 }}
           >
             {createDrafts.isPending ? <Loader2 size={18} className="animate-spin" /> : <ShoppingCart size={18} />}
             {createDrafts.isPending ? 'Generating...' : 'Create Draft Orders'}
@@ -248,7 +248,7 @@ export default function ReorderSuggestions() {
           style={{ padding: 0, marginBottom: '24px', overflow: 'hidden' }}
         >
           <div style={{
-            padding: '20px 24px', borderBottom: '1px solid var(--border-light)', background: 'var(--bg-input)',
+            padding: narrow ? '14px' : '20px 24px', borderBottom: '1px solid var(--border-light)', background: 'var(--bg-input)',
             display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -414,7 +414,7 @@ export default function ReorderSuggestions() {
 
       {unassigned.length > 0 && (
         <div className="glass-panel" style={{ padding: 0, border: '1px solid rgba(245, 158, 11, 0.2)', overflow: 'hidden' }}>
-          <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(245, 158, 11, 0.1)', background: 'rgba(245, 158, 11, 0.05)' }}>
+          <div style={{ padding: narrow ? '16px 14px' : '20px 24px', borderBottom: '1px solid rgba(245, 158, 11, 0.1)', background: 'rgba(245, 158, 11, 0.05)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {/* A plain icon (22 Dec 2026): it sat in a .table-container box, which stretched it into an empty yellow
                   bar across the page and pushed the heading to the right. */}
@@ -425,12 +425,12 @@ export default function ReorderSuggestions() {
                 No supplier yet ({unassigned.length})
               </strong>
             </div>
-            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '12px 0 0 46px', lineHeight: '1.5' }}>
+            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: narrow ? '12px 0 0' : '12px 0 0 46px', lineHeight: '1.5' }}>
               These are running low, but no supplier is linked to them, so no draft order can be made for them.
               Make a purchase order by hand; the supplier is then remembered for next time.
             </p>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>
+          <table className="phone-cards cards-tight" style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, textAlign: 'left' }}>
             <tbody>
               {unassigned.map((line, index) => (
                 <tr key={line.variantId} style={{ borderTop: index !== 0 ? '1px solid var(--border-light)' : 'none' }}>
@@ -438,14 +438,14 @@ export default function ReorderSuggestions() {
                     <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--text-primary)', marginBottom: '4px' }}>{line.productTitle}</div>
                     <div style={{ fontSize: '13px', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>{line.sku}</div>
                   </td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="card-state" style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '14px', fontWeight: '500' }}>
                       <span style={{ color: 'var(--accent-danger)' }}>{line.currentStock}</span>
                       <span style={{ color: 'var(--text-muted)', margin: '0 4px' }}>/</span>
                       <span style={{ color: 'var(--text-secondary)' }}>{line.reorderLevel}</span>
                     </div>
                   </td>
-                  <td style={{ textAlign: 'right', paddingRight: '24px' }}>
+                  <td className="phone-actions" style={{ textAlign: 'right', paddingRight: '24px' }}>
                     {canOrder && <button
                       className="btn-secondary"
                       style={{ fontSize: '13px', padding: '8px 16px' }}

@@ -48,7 +48,7 @@ function Chart({ series, by }) {
             <g key={s.key}>
               {ht > 0 && <rect x={cx - bw / 2} y={T + ch - ht} width={bw} height={ht} fill="var(--ov-till)" rx={Math.min(3, bw / 3)} />}
               {ho > 0 && <rect x={cx - bw / 2} y={T + ch - ht - ho} width={bw} height={ho} fill="var(--ov-online)" rx={Math.min(3, bw / 3)} />}
-              {(i % every === 0 || i === series.length - 1) && <text x={cx} y={H - 6} textAnchor="middle" fontSize="11" fill="var(--text-muted)">{axisLabel(s.key, by)}</text>}
+              {(i % every === 0 || i === series.length - 1) && <text x={i === series.length - 1 && series.length > 12 ? w : cx} y={H - 6} textAnchor={i === series.length - 1 && series.length > 12 ? 'end' : 'middle'} fontSize="11" fill="var(--text-muted)">{axisLabel(s.key, by)}</text>}
               {s.till + s.online > 0 && <rect x={L + slot * i} y={T} width={slot} height={ch} fill="transparent" onMouseEnter={show} onClick={show} />}
             </g>
           );

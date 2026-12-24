@@ -29,7 +29,7 @@ keywords: ஸ்டாக் சேர் ஸ்டாக் வரவு பீ
 
 நீங்கள் தேர்ந்தெடுக்கக்கூடிய காரணங்கள்:
 
-![Reason லிஸ்ட் திறந்துள்ளது: PURCHASE, RETURN, INITIAL STOCK, SUPPLIER DELIVERY மற்றும் PURCHASE RECEIPT.](3-reasons.webp "கடையில் ஏற்கனவே உள்ளதை முதல் முறை பதியும்போது INITIAL STOCK பயன்படுத்துங்கள்.")
+![Reason லிஸ்ட் திறந்துள்ளது: Bought from a supplier, Returned, Opening stock, Supplier delivery மற்றும் Purchase order delivery.](3-reasons.webp "கடையில் ஏற்கனவே உள்ளதை முதல் முறை பதியும்போது Opening stock பயன்படுத்துங்கள்.")
 
 ## 3. Receive Stock அழுத்துங்கள்
 

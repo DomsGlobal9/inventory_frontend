@@ -20,7 +20,7 @@ keywords: रिटर्न मिला आया जाँच चेक र�
 1. बाईं तरफ़ के मेन्यू में [[1]] **Orders** दबाएँ, फिर ऊपर [[2]] **Returns** टैब।
 2. जो रिटर्न आ गया है, [[3]] उसे दबाएँ। नए रिटर्न पर **Requested** लिखा होता है।
 
-![Customer Returns लिस्ट। मेन्यू में Orders पर 1, Returns टैब पर 2 और Lakshmi Devi के Requested रिटर्न पर 3 का निशान है।](1-open.webp "सबसे नया रिटर्न सबसे ऊपर होता है।")
+![Customer Returns लिस्ट। मेन्यू में Orders पर 1, Returns टैब पर 2 और Lakshmi Narayanan के Requested रिटर्न पर 3 का निशान है।](1-open.webp "सबसे नया रिटर्न सबसे ऊपर होता है।")
 
 ## 2. इसे received मार्क करें
 
@@ -37,11 +37,11 @@ keywords: रिटर्न मिला आया जाँच चेक र�
 
 1. **Inspect Items** दबाएँ।
 2. [[1]] हर आइटम के लिए चुनें कि उसका क्या होगा:
-   - **Restock (Add to Inventory)**: पीस ठीक है। वह स्टॉक में वापस जाता है।
+   - **Restock (back into stock)**: पीस ठीक है। वह स्टॉक में वापस जाता है।
    - **Damaged**: बेचा नहीं जा सकता। स्टॉक में वापस नहीं जाता।
    - **Scrap**: फेंक दिया जाता है। स्टॉक में वापस नहीं जाता।
 
-![Inspect Items बॉक्स, उसकी लिस्ट खुली है। लिस्ट पर 1 का निशान है और उसमें Choose, Restock (Add to Inventory), Damaged और Scrap दिख रहे हैं।](3-choose-list.webp "हर आइटम के लिए कुछ चुनना ज़रूरी है।")
+![Inspect Items बॉक्स, उसकी लिस्ट खुली है। लिस्ट पर 1 का निशान है और उसमें Restock (back into stock), Damaged और Scrap दिख रहे हैं।](3-choose-list.webp "हर आइटम के लिए कुछ चुनना ज़रूरी है।")
 
 3. [[2]] **Save outcomes** दबाएँ।
 

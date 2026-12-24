@@ -21,7 +21,7 @@ With the standard roles, **stock room staff, admins and the owner**. Sales staff
 1. In the menu on the left, click [[1]] **Orders**, then the [[2]] **Returns** tab at the top.
 2. Click [[3]] the return that has arrived. New returns say **Requested**.
 
-![The Customer Returns list. Orders is marked 1 in the menu, the Returns tab 2 and a Requested return for Lakshmi Devi 3.](1-open.webp "The newest return is at the top.")
+![The Customer Returns list. Orders is marked 1 in the menu, the Returns tab 2 and a Requested return for Lakshmi Narayanan 3.](1-open.webp "The newest return is at the top.")
 
 ## 2. Mark it as received
 
@@ -38,11 +38,11 @@ The status changes to **Received**.
 
 1. Click **Inspect Items**.
 2. [[1]] For each item, choose what happens to it:
-   - **Restock (Add to Inventory)**: it is fine. It goes back into stock.
+   - **Restock (back into stock)**: it is fine. It goes back into stock.
    - **Damaged**: it cannot be sold. It does not go back into stock.
    - **Scrap**: it is thrown away. It does not go back into stock.
 
-![The Inspect Items box with its list open. The list is marked 1 and shows Choose, Restock (Add to Inventory), Damaged and Scrap.](3-choose-list.webp "Every item needs a choice.")
+![The Inspect Items box with its list open. The list is marked 1 and shows Restock (back into stock), Damaged and Scrap.](3-choose-list.webp "Every item needs a choice.")
 
 3. Click [[2]] **Save outcomes**.
 

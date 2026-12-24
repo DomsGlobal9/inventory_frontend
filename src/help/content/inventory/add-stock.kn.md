@@ -29,7 +29,7 @@ keywords: ಸ್ಟಾಕ್ ಸೇರಿಸಿ ಸ್ಟಾಕ್ ಬಂದಿ�
 
 ನೀವು ಆರಿಸಬಹುದಾದ ಕಾರಣಗಳು:
 
-![Reason ಪಟ್ಟಿ ತೆರೆದಿದೆ: PURCHASE, RETURN, INITIAL STOCK, SUPPLIER DELIVERY ಮತ್ತು PURCHASE RECEIPT.](3-reasons.webp "ಅಂಗಡಿಯಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಸ್ಟಾಕ್ ಅನ್ನು ಮೊದಲ ಬಾರಿ ಸೇರಿಸುವಾಗ INITIAL STOCK ಬಳಸಿ.")
+![Reason ಪಟ್ಟಿ ತೆರೆದಿದೆ: Bought from a supplier, Returned, Opening stock, Supplier delivery ಮತ್ತು Purchase order delivery.](3-reasons.webp "ಅಂಗಡಿಯಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಸ್ಟಾಕ್ ಅನ್ನು ಮೊದಲ ಬಾರಿ ಸೇರಿಸುವಾಗ Opening stock ಬಳಸಿ.")
 
 ## 3. Receive Stock ಒತ್ತಿರಿ
 

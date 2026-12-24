@@ -39,6 +39,8 @@ ScaleEzy makes **one draft purchase order per supplier**, delivered to this stor
 
 ![The green box saying 1 Draft Purchase Order Created. The order number button is marked 1.](3-created.webp "Nothing is sent to the supplier yet.")
 
+ScaleEzy then asks if you want to send the orders on WhatsApp. Press **Later** if you want to check them first.
+
 Check each order, then send it with **Email to supplier**, **Send on WhatsApp** or **Mark as Sent**. See [Raise and send a purchase order](/help/purchase-orders/create-a-purchase-order).
 
 :::note Draft orders cannot be edited
@@ -47,7 +49,7 @@ The green box says you can adjust the drafts, but a saved purchase order cannot 
 
 ## Items with no supplier
 
-Items that are low but have never been ordered from any supplier show under **Action Required: Unassigned Items**. Press **Create Manual Order** to start a purchase order for one, then choose the supplier. Next time, that item is grouped under that supplier.
+Items that are low but have never been ordered from any supplier show under **No supplier yet**. Press **Create Manual Order** to start a purchase order for one, then choose the supplier. Next time, that item is grouped under that supplier.
 
 ## Who can do this
 

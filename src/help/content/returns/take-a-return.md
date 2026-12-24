@@ -21,7 +21,7 @@ When the customer is standing at the counter with the piece, you do not need the
 2. [[4]] Type the bill number from the receipt (for example *SO-000123*, or just *123*), or the customer's phone number or name.
 3. [[5]] Click the right bill. It says how many pieces can still come back.
 
-![Find the bill. The search box with the name Lakshmi is marked 4 and the bill SO-000162, with 2 pieces that can come back, 5.](2-find-the-bill.webp "Bills with nothing left to return are grey.")
+![Find the bill. The search box with the name Lakshmi is marked 4 and the bill SO-000005, with 2 pieces that can come back, 5.](2-find-the-bill.webp "Bills with nothing left to return are grey.")
 
 ## 2. Choose what is coming back
 

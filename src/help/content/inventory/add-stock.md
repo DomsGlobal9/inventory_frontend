@@ -30,7 +30,7 @@ If you raised a purchase order, receive the goods on that order instead: [Receiv
 
 The reasons you can pick:
 
-![The Reason list open: PURCHASE, RETURN, INITIAL STOCK, SUPPLIER DELIVERY and PURCHASE RECEIPT.](3-reasons.webp "Use INITIAL STOCK when you first enter what is already in the shop.")
+![The Reason list open: Bought from a supplier, Returned, Opening stock, Supplier delivery and Purchase order delivery.](3-reasons.webp "Use Opening stock when you first enter what is already in the shop.")
 
 ## 3. Press Receive Stock
 

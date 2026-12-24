@@ -29,7 +29,7 @@ keywords: స్టాక్ రిసీవ్ స్టాక్ ఇన్ ప
 
 మీరు ఎంచుకోగల కారణాలు:
 
-![Reason లిస్ట్ తెరిచి ఉంది: PURCHASE, RETURN, INITIAL STOCK, SUPPLIER DELIVERY, PURCHASE RECEIPT.](3-reasons.webp "షాప్‌లో ఇప్పటికే ఉన్నది మొదటిసారి నమోదు చేసేటప్పుడు INITIAL STOCK వాడండి.")
+![Reason లిస్ట్ తెరిచి ఉంది: Bought from a supplier, Returned, Opening stock, Supplier delivery, Purchase order delivery.](3-reasons.webp "షాప్‌లో ఇప్పటికే ఉన్నది మొదటిసారి నమోదు చేసేటప్పుడు Opening stock వాడండి.")
 
 ## 3. Receive Stock నొక్కండి
 

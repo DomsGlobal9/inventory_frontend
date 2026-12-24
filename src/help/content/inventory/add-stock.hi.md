@@ -29,7 +29,7 @@ keywords: स्टॉक लें स्टॉक जोड़ें पीस
 
 आप ये वजहें चुन सकते हैं:
 
-![Reason लिस्ट खुली है: PURCHASE, RETURN, INITIAL STOCK, SUPPLIER DELIVERY और PURCHASE RECEIPT।](3-reasons.webp "दुकान में पहले से पड़ा माल पहली बार भरते समय INITIAL STOCK चुनें।")
+![Reason लिस्ट खुली है: Bought from a supplier, Returned, Opening stock, Supplier delivery और Purchase order delivery।](3-reasons.webp "दुकान में पहले से पड़ा माल पहली बार भरते समय Opening stock चुनें।")
 
 ## 3. Receive Stock दबाएँ
 

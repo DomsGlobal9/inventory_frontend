@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 const ThemeContext = createContext();
@@ -17,6 +17,8 @@ export const ThemeProvider = ({ children }) => {
     localStorage.setItem('scale_easy_theme', theme);
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  const running = useRef(null); // the circle that is spreading now, if any
 
   /**
    * Switch light/dark. Given the click, the new theme spreads out as a circle from the button that was
@@ -52,7 +54,24 @@ export const ThemeProvider = ({ children }) => {
         { duration: WIPE_MS, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' }
       ))
       .catch(() => { /* the switch itself has happened; only the flourish was skipped */ });
-    transition.finished.finally(() => root.classList.remove('theme-wipe'));
+    // While the circle grows the browser hands every press to the page as a whole, so the button under the
+    // finger never hears it. Such a press ends the circle at once and is passed on to what it was meant for.
+    const passOn = (e) => {
+      if (e.target !== root) return;
+      transition.skipTransition();
+      transition.finished.then(() => {
+        const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('a, button, input, select, textarea, label, summary, [role="button"]');
+        el?.focus({ preventScroll: true });
+        el?.click();
+      });
+    };
+    document.addEventListener('click', passOn);
+    running.current = transition;
+    transition.finished.finally(() => {
+      document.removeEventListener('click', passOn);
+      // A second press starts its own circle and ends this one: only the last takes the class away.
+      if (running.current === transition) { running.current = null; root.classList.remove('theme-wipe'); }
+    });
   };
 
   return (

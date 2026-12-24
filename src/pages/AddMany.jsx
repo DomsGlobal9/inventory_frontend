@@ -462,7 +462,7 @@ export default function AddMany() {
 
   const stepper = (
     <ol className="am-steps" aria-label="Steps">
-      {['Drop photos', 'Fill the table', 'Add them'].map((t, i) => (
+      {['Photos', 'Fill the table', 'Add them'].map((t, i) => (
         <li key={t} aria-current={step === i + 1 ? 'step' : undefined} className={step === i + 1 ? 'on' : step > i + 1 ? 'done' : ''}>
           <button type="button" disabled={added || (i + 1 > step && !(i === 1 && rows.length))} onClick={() => setStep(i + 1)}>{i + 1} · {t}</button>
         </li>
@@ -484,8 +484,8 @@ export default function AddMany() {
             onDrop={async (e) => { e.preventDefault(); setDragOver(false); takePhotos(await filesFromDrop(e.dataTransfer)); }}
           >
             {reading ? <Loader2 size={28} className="animate-spin" /> : <Images size={28} />}
-            <div className="am-drop-t">Drop a folder or photos here</div>
-            <div className="am-drop-s">JPG, PNG or WebP, any size (big ones are made smaller) · iPhone photos are turned into JPEG where your browser can</div>
+            <div className="am-drop-t"><span className="on-mouse">Drop a folder or photos here</span><span className="on-touch">Choose your photos</span></div>
+            <div className="am-drop-s">JPG, PNG or WebP, any size. iPhone photos work too.</div>
             <div className="am-drop-tip">Best: one folder for each product, a folder for each colour inside it. The folder names become the names and colours.</div>
             <div className="pim-choose">
               <button type="button" className="btn-secondary" onClick={() => folderRef.current?.click()}><FolderOpen size={14} /> Choose a folder</button>
@@ -511,7 +511,7 @@ export default function AddMany() {
 
           {rows.length > 0 && (
             <>
-              <p className="am-count"><b>{allPhotos.length} {allPhotos.length === 1 ? 'photo' : 'photos'}</b> · grouped into <b>{rows.length} {rows.length === 1 ? 'product' : 'products'}</b>. Wrong group? Drag a photo onto another product, or tap <b>Move</b>.</p>
+              <p className="am-count"><b>{allPhotos.length} {allPhotos.length === 1 ? 'photo' : 'photos'}</b> · grouped into <b>{rows.length} {rows.length === 1 ? 'product' : 'products'}</b>. Wrong group? <span className="on-mouse">Drag a photo onto another product, or press</span><span className="on-touch">Tap</span> <b>Move</b>.</p>
               <div className="am-groups">
                 {rows.map((r, gi) => (
                   <div key={r.id} className={`am-group${dragging && dragging.from !== r.id ? ' target' : ''}`}

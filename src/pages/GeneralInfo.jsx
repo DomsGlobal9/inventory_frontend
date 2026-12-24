@@ -1,3 +1,4 @@
+import { categoryWord } from '../lib/categoryWord';
 import MoreDetails from '../components/products/MoreDetails';
 import GstChoice from '../components/products/GstChoice';
 import React from 'react';
@@ -91,7 +92,7 @@ export default function GeneralInfo() {
   }, [storeName, productData.id, productData.brand, updateProductData]);
 
   return (
-    <div className="animate-fade-in mobile-no-scroll" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
+    <div className="animate-fade-in mobile-no-scroll gi-step" style={{ display: 'flex', flexDirection: 'column', gap: '24px', flex: 1, minHeight: 0 }}>
       <div className="glass-panel mobile-col gi-card" style={{ padding: '32px', display: 'flex', gap: '48px', flex: 1 }}>
         {/* Left Column */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -121,13 +122,13 @@ export default function GeneralInfo() {
           {/* For fabric: what kind it is (fabric, lining, lace, buttons...), right after its name. */}
           <WhatAreYouAdding part="kinds" selling={selling} onChange={(v) => updateProductData('selling', v)} isNew={!productData.id} />
 
-          <div className="mobile-col" style={{ display: 'flex', gap: '24px' }}>
-            <div style={{ flex: 1 }}>
+          <div className="gi-pair">
+            <div>
               <label className="input-label">Product Category</label>
               <Dropdown 
                 value={productData.category}
                 placeholder="Select Category"
-                options={categories}
+                options={categories.map(c => ({ value: c, label: categoryWord(c) }))}
                 onChange={(val) => {
                   updateProductData('category', val);
                   updateProductData('dressType', ''); // Reset dress type
@@ -135,7 +136,7 @@ export default function GeneralInfo() {
               />
             </div>
             
-            {!isFabric && <div style={{ flex: 1 }}>
+            {!isFabric && <div>
               <label className="input-label">Dress Type</label>
               <Dropdown 
                 value={productData.dressType}
@@ -148,8 +149,8 @@ export default function GeneralInfo() {
             </div>}
           </div>
 
-          <div className="mobile-col" style={{ display: 'flex', gap: '24px' }}>
-            <div style={{ flex: 1 }}>
+          <div className="gi-pair">
+            <div>
               <label className="input-label">Craft / work</label>
               <Dropdown 
                 value={productData.craft}
@@ -160,7 +161,7 @@ export default function GeneralInfo() {
               />
             </div>
 
-            <div style={{ flex: 1 }}>
+            <div>
               <label className="input-label">Fabric</label>
               <Dropdown
                 value={productData.fabric}
@@ -220,16 +221,17 @@ export default function GeneralInfo() {
                     background: productData.productType === type ? 'var(--text-primary)' : 'transparent', 
                     color: productData.productType === type ? 'var(--bg-dark)' : 'var(--text-secondary)', 
                     borderRadius: '2px', 
-                    fontSize: '12px', 
-                    fontWeight: '500' 
+                    fontSize: '13.5px', 
+                    fontWeight: '600' 
                   }}
                 >
-                  {type.toUpperCase()}
+                  {type}
                 </button>
               ))}
             </div>
           </div>}
           
+          <div className="gi-pair">
           <div>
             <label className="input-label" htmlFor="gi-brand">Brand / Collection</label>
             <input
@@ -251,8 +253,7 @@ export default function GeneralInfo() {
             * time. Optional, because a shop that is not registered never needs any of it and a
             * draft is a save-point for something unfinished.
             */}
-          <div className="mobile-col" style={{ display: 'flex', gap: '24px' }}>
-            <div style={{ flex: 1 }}>
+            <div>
               <label className="input-label" htmlFor="gi-hsn">HSN code</label>
               <input
                 id="gi-hsn"
@@ -304,6 +305,7 @@ export default function GeneralInfo() {
             }
             if (!productData.title?.trim()) {
               toast.error('Give the product a name before continuing.');
+              document.getElementById('gi-name')?.focus();
               return;
             }
             if (!productData.category) {
@@ -312,8 +314,8 @@ export default function GeneralInfo() {
             }
             // A garment needs its dress type: it decides the GST and the photos on a model, which cannot be made
             // without one. A live saree went through with none, and its views never started (owner, 17 Dec 2026).
-            // Fabric and services have none; a product saved before is left as it was.
-            if (!isFabric && !productData.isService && !productData.id && !String(productData.dressType ?? '').trim()) {
+            // Fabric and services have none, nor may a category the shop made itself; a product saved before is left as it was.
+            if (!isFabric && !productData.isService && !productData.id && DRESS_TYPES.length > 0 && !String(productData.dressType ?? '').trim()) {
               toast.error('Choose the dress type, like Saree or Kurti, before continuing.');
               return;
             }

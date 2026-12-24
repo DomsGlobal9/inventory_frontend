@@ -1,3 +1,4 @@
+import { categoryWord } from '../lib/categoryWord';
 import { moreDetailsOf } from '../components/products/MoreDetails';
 import { gstWords } from '../components/products/GstChoice';
 import React, { useState } from 'react';
@@ -494,7 +495,7 @@ export default function ProductDetails() {
                       {product.category && (
                         <div>
                           <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Category</p>
-                          <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{product.category}</p>
+                          <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{categoryWord(product.category)}</p>
                         </div>
                       )}
                       {product.productType && (

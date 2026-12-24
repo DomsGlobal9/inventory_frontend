@@ -66,9 +66,9 @@ export default {
     icon: 'PackagePlus',
     summary: 'Add a new saree, kurti or any other item in three steps, then publish it or keep it as a draft.',
     steps: [
-      { b: 'General information.', t: 'Type the name, and choose the category and dress type. Add GST and HSN if your shop charges GST.' },
-      { b: 'Measurements.', t: 'Type your price and what you paid. Pick the sizes and colours, and type the pieces you have.' },
-      { b: 'Upload photos.', t: 'Press a box and add its photo. A phone asks: gallery or camera.' },
+      { b: 'Details.', t: 'Type the name, and choose the category and dress type. Add GST and HSN if your shop charges GST.' },
+      { b: 'Price and stock.', t: 'Type your price and what you paid. Pick the sizes and colours, and type the pieces you have.' },
+      { b: 'Photos.', t: 'Press a box and add its photo. A phone asks: gallery or camera.' },
       { b: 'Review and publish.', t: 'Look through the photos, price and stock, then press Publish product. Or press Save as draft.' }
     ],
     good: [

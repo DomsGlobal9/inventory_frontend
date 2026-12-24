@@ -48,7 +48,7 @@ keywords: ఇంపోర్ట్ అప్‌డేట్ బల్క్ స�
 ## 3. స్టోర్ ఎంచుకుని ఇంపోర్ట్ చేయండి
 
 1. మీ ఫైల్‌లో **quantity** కాలమ్ ఉంటే, **Apply these quantities to** కింద [[1]] స్టోర్ ఎంచుకోండి. మొదట స్క్రీన్ పైన ఎంచుకున్న స్టోర్ ఉంటుంది.
-2. ఆకుపచ్చ లైన్ [[2]] చెక్ చేయండి, ఉదాహరణకు *Ready to import 2 valid updates into Main Store.*
+2. ఆకుపచ్చ లైన్ [[2]] చెక్ చేయండి, ఉదాహరణకు *Ready to import 2 changes into Main Store.*
 3. [[3]] **Import Updates** నొక్కండి.
 
 ![ఫైల్ ఎంచుకున్న తర్వాత విండో. స్టోర్ 1, ఆకుపచ్చ Ready to import లైన్ 2, Import Updates బటన్ 3 గా గుర్తించబడ్డాయి.](3-choose-store-and-import.webp "quantity అంటే ఈ స్టోర్‌లో మాత్రమే స్టాక్.")
@@ -67,7 +67,7 @@ keywords: ఇంపోర్ట్ అప్‌డేట్ బల్క్ స�
 
 ## సాధారణ సమస్యలు
 
-:::faq "Row 2 (SKU-001): No valid update fields provided." అని వస్తోంది
+:::faq "Row 2 (SKU-001): There is nothing to change in this row." అని వస్తోంది
 ఆ వరుసలో SKU ఉంది కానీ మిగతా సెల్స్ అన్నీ ఖాళీ. quantity లేదా reorder level యాడ్ చేయండి, లేదా ఆ వరుస డిలీట్ చేయండి.
 :::
 
@@ -75,7 +75,7 @@ keywords: ఇంపోర్ట్ అప్‌డేట్ బల్క్ స�
 మీ ఫైల్‌లోని SKU ఏ వస్తువుతోనూ సరిపోలడం లేదు. స్పెల్లింగ్ చెక్ చేయండి. సరైన SKU ను ప్రొడక్ట్ **Variants** ట్యాబ్ నుండి కాపీ చేయవచ్చు.
 :::
 
-:::faq "Invalid quantity." అని వస్తోంది
+:::faq "The quantity must be a number, 0 or more." అని వస్తోంది
 quantity 0 లేదా అంతకంటే ఎక్కువ నంబర్ అయి ఉండాలి. అక్షరాలు, స్పేస్‌లు, మైనస్ గుర్తులు తీసేయండి.
 :::
 

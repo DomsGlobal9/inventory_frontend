@@ -8,7 +8,7 @@ appLabel: Products
 keywords: new product add item create saree kurti price size colour color stock photo publish draft wizard
 ---
 
-Adding a product has three steps: **General Information**, **Measurements** (price, sizes, colours and stock) and **Upload Photos**. Then you check everything on one page and publish.
+Adding a product has three steps: **Details**, **Price and stock** (price, sizes, colours and stock) and **Photos**. Then you check everything on one page and publish.
 
 ## 1. Open Add Product
 
@@ -20,13 +20,13 @@ Adding a product has three steps: **General Information**, **Measurements** (pri
 ## 2. Fill in the general information
 
 1. [[1]] Type the **Product Name**, for example *Pochampally Ikat Saree*.
-2. [[2]] Choose the **Product Category**, for example WOMEN.
+2. [[2]] Choose the **Product Category**, for example Women.
 3. [[3]] Choose the **Dress Type**, for example Saree. The list changes with the category.
 4. **Craft / work**, **Fabric**, **More about it**, **Product Description** and **Brand / Collection** are optional. They help customers find the item on your website. A shop that sells fabric also fills in **Fabric details** there (weaving, zari, pallu, saree and blouse lengths, Silk Mark and Handloom Mark numbers), and picks a **Type** under the kind: a Border can be Temple, Korvai, Ganga-Jamuna and more.
 5. **GST**: choose **Saree or fabric** for a saree or cloth (5%), or **Stitched garment** for stitched clothes (5% when one piece is ₹2,500 or less, 18% above). For anything else choose **Other** and pick the rate. Type the **HSN code** if you know it. Not sure? Ask your accountant; you can change it later.
 6. Click [[4]] **Continue**.
 
-![General Information. The name box is marked 1, the category 2, the dress type 3 and the Continue button 4.](2-general-information.webp "Only the name and the category are needed to go on.")
+![Details. The name box is marked 1, the category 2, the dress type 3 and the Continue button 4.](2-general-information.webp "Only the name and the category are needed to go on.")
 
 :::tip A category or dress type is missing?
 The lists come from **Settings → Catalogue**. See [Catalog settings](/help/settings/catalog-settings).
@@ -40,7 +40,7 @@ The lists come from **Settings → Catalogue**. See [Catalog settings](/help/set
 4. [[4]] **Colours**: press a colour to pick it. Press it again to take it off. Its shades then show under it by name, for example Maroon under Red. **All shades** shows every shade there is.
 5. [[5]] **Stock**: type how many pieces you have of each colour and size. Leave a box empty if you have none yet. **In all** adds them up.
 
-![Measurements. You sell at is marked 1, You pay 2, Free Size 3, the colours 4 and the stock of Red 5.](3-price-colours-stock.webp "Red is picked, with 3 pieces. You keep ₹2,600 on each.")
+![Price and stock. You sell at is marked 1, You pay 2, Free Size 3, the colours 4 and the stock of Red 5.](3-price-colours-stock.webp "Red is picked, with 3 pieces. You keep ₹2,600 on each.")
 
 The **Supplier** box is optional. Choose the supplier you buy this item from, so you can reorder it later without typing again.
 

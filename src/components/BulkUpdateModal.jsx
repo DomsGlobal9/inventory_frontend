@@ -32,8 +32,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
   // needs no location and is not asked for one.
   const touchesQuantity = (parsedData || []).some(u => u.quantity !== undefined);
 
-  const handleFileChange = async (e) => {
-    const selectedFile = e.target.files[0];
+  const handleFileChange = async (selectedFile) => {
     if (!selectedFile) return;
 
     setFile(selectedFile);
@@ -44,7 +43,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
       const data = await parseCSV(selectedFile);
       validateData(data);
     } catch (err) {
-      setErrors(['Failed to parse CSV file.']);
+      setErrors(['This file could not be read. Save it as a CSV file and choose it again.']);
     }
   };
 
@@ -53,7 +52,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
     const validUpdates = [];
 
     if (data.length === 0) {
-      newErrors.push('The CSV file is empty.');
+      newErrors.push('This file has no rows.');
     } else {
       data.forEach((row, index) => {
         // Skip empty rows (papaparse might leave a trailing empty row)
@@ -71,7 +70,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
         const quantity = row.quantity !== undefined ? row.quantity : row.Quantity;
         if (quantity !== undefined && quantity !== null && quantity !== '') {
           if (isNaN(Number(quantity)) || Number(quantity) < 0) {
-            newErrors.push(`Row ${index + 2} (${sku}): Invalid quantity.`);
+            newErrors.push(`Row ${index + 2} (${sku}): The quantity must be a number, 0 or more.`);
           } else {
             update.quantity = Number(quantity);
             hasUpdate = true;
@@ -81,7 +80,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
         const priceOverride = row.priceOverride !== undefined ? row.priceOverride : row.PriceOverride;
         if (priceOverride !== undefined && priceOverride !== null && priceOverride !== '') {
           if (isNaN(Number(priceOverride)) || Number(priceOverride) < 0) {
-            newErrors.push(`Row ${index + 2} (${sku}): Invalid price override.`);
+            newErrors.push(`Row ${index + 2} (${sku}): The price must be a number, 0 or more.`);
           } else {
             update.priceOverride = Number(priceOverride);
             hasUpdate = true;
@@ -91,7 +90,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
         const reorderLevel = row.reorderLevel !== undefined ? row.reorderLevel : row.ReorderLevel;
         if (reorderLevel !== undefined && reorderLevel !== null && reorderLevel !== '') {
           if (isNaN(Number(reorderLevel)) || Number(reorderLevel) < 0) {
-            newErrors.push(`Row ${index + 2} (${sku}): Invalid reorder level.`);
+            newErrors.push(`Row ${index + 2} (${sku}): The reorder level must be a number, 0 or more.`);
           } else {
             update.reorderLevel = Number(reorderLevel);
             hasUpdate = true;
@@ -99,7 +98,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
         }
 
         if (!hasUpdate) {
-          newErrors.push(`Row ${index + 2} (${sku}): No valid update fields provided.`);
+          newErrors.push(`Row ${index + 2} (${sku}): There is nothing to change in this row.`);
         } else {
           validUpdates.push(update);
         }
@@ -111,7 +110,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
     } else if (validUpdates.length > 0) {
       setParsedData(validUpdates);
     } else {
-      setErrors(['No valid updates found in CSV.']);
+      setErrors(['Nothing to change was found. Check that the first row has the column names shown above.']);
     }
   };
 
@@ -155,7 +154,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
             initial={{ opacity: 0, scale: 0.95, x: '-50%', y: '-50%' }}
             animate={{ opacity: 1, y: '-50%', scale: 1, x: '-50%' }}
             exit={{ opacity: 0, scale: 0.95, y: '-40%', x: '-50%' }}
-            role="dialog" aria-modal="true" aria-label="Import Bulk Updates"
+            role="dialog" aria-modal="true" aria-label="Import Bulk Updates" className="bu-sheet"
             style={{
               position: 'fixed',
               top: '50%',
@@ -176,7 +175,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
               <div>
                 <h3 style={{ margin: 0 }}>Import Bulk Updates</h3>
                 <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--text-secondary)' }}>
-                  Update stock, price, or reorder levels via CSV.
+                  Change stock, prices or reorder levels from a CSV file.
                 </p>
               </div>
               <button type="button" aria-label="Close" onClick={handleClose} style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
@@ -187,7 +186,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
             <div style={{ padding: '24px', overflowY: 'auto' }}>
               <div style={{ marginBottom: '24px' }}>
                 <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                  Required CSV format — type the column names exactly like this:
+                  Type the column names exactly like this:
                 </p>
                 <div style={{ background: 'var(--bg-input)', padding: '12px', borderRadius: '4px', fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--text-primary)' }}>
                   sku,quantity,priceOverride,reorderLevel<br />
@@ -196,19 +195,21 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
                   SKU-003,,2499,
                 </div>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px' }}>
-                  Only <code>sku</code> is strictly required. Any other column provided will update that field.
+                  Only <code>sku</code> is needed. An empty box stays as it is.
                 </p>
               </div>
 
               <input
                 type="file"
                 accept=".csv"
-                onChange={handleFileChange}
+                onChange={(e) => { handleFileChange(e.target.files?.[0]); e.target.value = ''; }}
                 style={{ display: 'none' }}
                 id="csv-upload"
               />
               <label 
                 htmlFor="csv-upload"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => { e.preventDefault(); handleFileChange(e.dataTransfer.files?.[0]); }}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -228,7 +229,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
                   {file ? file.name : 'Click to select CSV file'}
                 </span>
                 <span style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '8px' }}>
-                  {file ? `${(file.size / 1024).toFixed(2)} KB` : 'or drag and drop'}
+                  {file ? `${Math.max(1, Math.round(file.size / 1024))} KB` : <span className="on-mouse">or drop it here</span>}
                 </span>
               </label>
 
@@ -236,7 +237,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
                 <div style={{ padding: '16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '8px', marginBottom: '24px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#ef4444', marginBottom: '8px' }}>
                     <AlertCircle size={16} />
-                    <span style={{ fontWeight: '600', fontSize: '14px' }}>Validation Errors</span>
+                    <span style={{ fontWeight: '600', fontSize: '14px' }}>Please fix these and choose the file again</span>
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '20px', color: 'var(--text-primary)', fontSize: '14px' }}>
                     {errors.map((err, i) => (
@@ -281,7 +282,7 @@ export default function BulkUpdateModal({ isOpen, onClose }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10b981' }}>
                     <FileText size={16} />
                     <span style={{ fontWeight: '600', fontSize: '14px' }}>
-                      Ready to import {parsedData.length} valid update{parsedData.length === 1 ? '' : 's'}
+                      Ready to import {parsedData.length} {parsedData.length === 1 ? 'change' : 'changes'}
                       {touchesQuantity && locationId
                         ? ` into ${locations.find(l => l.id === locationId)?.name || 'the selected location'}`
                         : ''}.

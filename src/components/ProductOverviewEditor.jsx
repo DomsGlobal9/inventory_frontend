@@ -1,3 +1,4 @@
+import { categoryWord } from '../lib/categoryWord';
 import MoreDetails from './products/MoreDetails';
 import Dropdown from './Dropdown';
 import { useCatalogData } from '../hooks/useCatalogConfig';
@@ -172,7 +173,7 @@ export default function ProductOverviewEditor({ product, saving, onCancel, onSav
         <div>
           <label className="input-label">Category</label>
           <Select className="input-field" aria-label="Category" value={form.category} onChange={set('category')}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            {CATEGORIES.map((c) => <option key={c} value={c}>{categoryWord(c)}</option>)}
           </Select>
         </div>
         <div>

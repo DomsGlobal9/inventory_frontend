@@ -6,9 +6,9 @@ import { useProduct } from '../context/ProductContext';
 import PageHelp from '../components/common/PageHelp';
 
 const STEPS = [
-  { id: 'general', num: 1, label: 'General Information' },
-  { id: 'measurements', num: 2, label: 'Measurements' },
-  { id: 'upload', num: 3, label: 'Upload Photos' }
+  { id: 'general', num: 1, label: 'Details' },
+  { id: 'measurements', num: 2, label: 'Price and stock' },
+  { id: 'upload', num: 3, label: 'Photos' }
 ];
 
 export default function WizardLayout({ title, subtitle }) {
@@ -78,6 +78,8 @@ export default function WizardLayout({ title, subtitle }) {
           .wizard-step-line { width: 16px; height: 1px; }
           .wizard-content { padding: 16px 0 0 !important; }
         }
+        /* A tablet has room for all three names. */
+        @media (min-width: 600px) and (max-width: 768px) { .wizard-step .wizard-step-label { display: inline !important; } }
       `}</style>
       <div className="wizard-top">
         <header className="wizard-header-title" style={{ minWidth: 0 }}>

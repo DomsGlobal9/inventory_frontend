@@ -1,3 +1,4 @@
+import { categoryWord } from '../lib/categoryWord';
 import React, { useState } from 'react';
 import usePhone from '../hooks/usePhone';
 import MoreActions from '../components/common/MoreActions';
@@ -211,7 +212,7 @@ export default function InventoryOverview() {
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{variant.sku}</span>
                     </div>
                   </td>
-                  <td>{variant.category}</td>
+                  <td>{categoryWord(variant.category)}</td>
                   <td className="card-state" data-label="Status">{getStatusBadge(variant.inventoryStatus)}</td>
                   <td data-label="Stock" style={{ textAlign: 'right', fontWeight: '600', color: variant.quantity <= 0 ? 'var(--accent-danger)' : 'inherit' }}>
                     {isMeasured(variant.soldBy) ? formatQty(variant.quantity, variant.soldBy) : variant.quantity}

@@ -1,3 +1,4 @@
+import { categoryWord } from '../lib/categoryWord';
 import React from 'react';
 import { limitToast } from '../components/PhotoLimitWarning';
 import { usePhotoLimit } from '../hooks/usePhotoJobs';
@@ -576,7 +577,7 @@ export default function Products() {
                     </div>
                   </td>
                   {/* What the shop calls it (Saree, Lehenga); the old category column said WOMEN on every row. */}
-                  <td>{product.dressType || product.category}</td>
+                  <td>{product.dressType || categoryWord(product.category)}</td>
                   <td data-label="Variants">{product.variantSummary?.variantCount || 0}</td>
                   <td data-label="Stock" style={{ color: product.variantSummary?.lowStockVariants > 0 ? 'var(--accent-danger)' : 'inherit', fontWeight: '500' }}>
                     {/* A service keeps no stock: "Service", not a 0 that reads as sold out (17 Dec 2026, the walk). */}

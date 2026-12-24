@@ -170,7 +170,7 @@ export default function WhatAreYouAdding({ selling, onChange, isNew, onCancel, p
           </div>
           {/* The kind's type (16 Dec 2026): a Border is Temple, Korvai...; a Dori is Latkan, Potli... Optional. */}
           {selling.kind && kindTypesFor(selling.kind).length > 0 && (
-            <div data-kind-type style={{ marginTop: 12, maxWidth: 320 }}>
+            <div data-kind-type className="gi-kind-type">
               <label className="input-label">Type <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>(optional)</span></label>
               <Dropdown value={selling.kindType ?? ''} placeholder={`Which ${(fabrics.kinds ?? []).find(k => k.key === selling.kind)?.label.toLowerCase() ?? 'type'}?`}
                 options={kindTypesFor(selling.kind)} clearLabel="Not set" onChange={(v) => onChange({ ...selling, kindType: v || null })} />

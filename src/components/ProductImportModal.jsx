@@ -217,7 +217,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
         <div style={{ padding: '24px' }}>
           {!plan && (
             <>
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+              <div className="pim-downs" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <button className="btn-secondary" onClick={downloadTemplate} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <Download size={15} /> Download template
                 </button>
@@ -240,7 +240,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 {busy ? <Loader2 size={30} className="animate-spin" color="var(--text-secondary)" />
                       : <FileSpreadsheet size={30} color="var(--text-secondary)" />}
                 <div style={{ marginTop: '12px', fontSize: '14px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {busy ? 'Reading your file…' : (file ? file.name : 'Drop your sheet, your photo folder, or both')}
+                  {busy ? 'Reading your file…' : (file ? file.name : <><span className="on-mouse">Drop your sheet, your photo folder, or both</span><span className="on-touch">Choose your sheet, your photos, or both</span></>)}
                 </div>
                 <div style={{ marginTop: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>
                   Sheet: .xlsx or .csv · Photos: JPG, PNG or WebP

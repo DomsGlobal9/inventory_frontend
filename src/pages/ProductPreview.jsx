@@ -1,3 +1,4 @@
+import { categoryWord } from '../lib/categoryWord';
 import { resolveTryOnCategory } from '../lib/photoSets';
 import { limitToast } from '../components/PhotoLimitWarning';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -775,7 +776,7 @@ export default function ProductPreview() {
 
           <section className="pv-details">
             <div>
-              <p className="pv-cat">{productData.category || 'No category yet'}</p>
+              <p className="pv-cat">{categoryWord(productData.category) || 'No category yet'}</p>
               <div className="pv-name"><h2>{productData.title || 'No name yet'}</h2>{edit('/add/general', 'the name and details')}</div>
               <p className="pv-price">{high > 0 ? (low === high ? rupees(low) : `${rupees(low)} to ${rupees(high)}`) : 'No price yet'}{high > 0 && measuredHere ? <small> a metre</small> : null}</p>
               {cost > 0 && high > 0 && (

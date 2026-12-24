@@ -48,30 +48,30 @@ export default function HowItIsSold({ value, onChange }) {
         </div>
 
         {measured && (
-          <>
-            <label style={{ display: 'grid', gap: 6, width: 150 }}>
+          <div className="hs-lengths">
+            <label style={{ display: 'grid', gap: 6, alignContent: 'start' }}>
               <span className="input-label" style={{ marginBottom: 0 }}>Width (optional)</span>
               <input className="input-field" inputMode="numeric" placeholder="e.g. 112" value={value.widthCm ?? ''}
                 onChange={e => set({ widthCm: e.target.value === '' ? null : Number(e.target.value) || e.target.value })} />
               <span style={hint}>In centimetres. 44 inches is 112 cm.</span>
             </label>
-            <label style={{ display: 'grid', gap: 6, width: 150 }}>
+            <label style={{ display: 'grid', gap: 6, alignContent: 'start' }}>
               <span className="input-label" style={{ marginBottom: 0 }}>Minimum cut length</span>
               <input className="input-field" inputMode="decimal" placeholder={metres(fabrics.fabricMinCut)} value={metres(value.minCut)}
                 onChange={e => typedMetres(e.target.value, 'minCut')} />
               <span style={hint}>In metres. Empty uses your shop's {metres(fabrics.fabricMinCut)} m.</span>
             </label>
-            <label style={{ display: 'grid', gap: 6, width: 150 }}>
+            <label style={{ display: 'grid', gap: 6, alignContent: 'start' }}>
               <span className="input-label" style={{ marginBottom: 0 }}>Bought in rolls of</span>
               <input className="input-field" inputMode="decimal" placeholder="e.g. 25" value={metres(value.rollSize)}
                 onChange={e => typedMetres(e.target.value, 'rollSize')} />
               <span style={hint}>In metres. "2 rolls" then adds that much.</span>
             </label>
-          </>
+          </div>
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '4px 24px', flexWrap: 'wrap', fontSize: 14 }}>
         {measured && (
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
             <input type="checkbox" checked={!!value.cutReturnable} onChange={e => set({ cutReturnable: e.target.checked })} />

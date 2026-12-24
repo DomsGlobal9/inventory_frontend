@@ -48,7 +48,7 @@ keywords: इम्पोर्ट अपडेट बल्क csv स्टॉ
 ## 3. स्टोर चुनें और इम्पोर्ट करें
 
 1. जब आपकी फ़ाइल में **quantity** कॉलम हो, तो **Apply these quantities to** के नीचे [[1]] स्टोर चुनें। शुरू में स्क्रीन के ऊपर चुना गया स्टोर होता है।
-2. हरी लाइन [[2]] देखें, जैसे *Ready to import 2 valid updates into Main Store.*
+2. हरी लाइन [[2]] देखें, जैसे *Ready to import 2 changes into Main Store.*
 3. [[3]] **Import Updates** दबाएँ।
 
 ![फ़ाइल चुनने के बाद की विंडो। स्टोर पर 1, हरी Ready to import लाइन पर 2 और Import Updates बटन पर 3 का निशान है।](3-choose-store-and-import.webp "quantity सिर्फ़ इसी स्टोर का स्टॉक है।")
@@ -67,7 +67,7 @@ keywords: इम्पोर्ट अपडेट बल्क csv स्टॉ
 
 ## आम समस्याएँ
 
-:::faq "Row 2 (SKU-001): No valid update fields provided." लिखा आ रहा है
+:::faq "Row 2 (SKU-001): There is nothing to change in this row." लिखा आ रहा है
 उस लाइन में SKU है लेकिन बाकी हर सेल खाली है। quantity या reorder level भरें, या लाइन हटा दें।
 :::
 
@@ -75,7 +75,7 @@ keywords: इम्पोर्ट अपडेट बल्क csv स्टॉ
 आपकी फ़ाइल का SKU किसी आइटम से मेल नहीं खाता। स्पेलिंग जाँचें। आप प्रोडक्ट के **Variants** टैब से सही SKU कॉपी कर सकते हैं।
 :::
 
-:::faq "Invalid quantity." लिखा आ रहा है
+:::faq "The quantity must be a number, 0 or more." लिखा आ रहा है
 quantity 0 या उससे ज़्यादा की संख्या होनी चाहिए। अक्षर, खाली जगह और माइनस का निशान हटा दें।
 :::
 

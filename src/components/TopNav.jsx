@@ -288,11 +288,12 @@ export default function TopNav({ onMenuClick }) {
              button takes its place and opens the same search over the page. */
           .nav-search-btn { display: none; }
           ${SS_CSS}
-          @media (max-width: 1024px) {
+          @media (max-width: 1180px) {
             .nav-search-btn { display: inline-flex; color: var(--text-primary); }
           }
           /* A tablet held upright has no room for the box as well: it was squeezed to one letter. The button stays. */
-          @media (max-width: 900px) { .nav-search-box { display: none !important; } }
+          @media (max-width: 1180px) { .nav-search-box { display: none !important; } }
+          @media (min-width: 481px) and (max-width: 819px) { .store-pin { display: none; } }
           /* On a phone the store box is squeezed below what its dropdown would take, and the store
              name ran out of the box and under the bell. The pin is decoration; the name is not.
              Light or dark sits in the slide-out menu there (Sidebar.jsx), which leaves the name its room. */

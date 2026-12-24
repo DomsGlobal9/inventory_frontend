@@ -49,7 +49,7 @@ A number in **priceOverride** is saved as the old, crossed-out price that a conn
 ## 3. Choose the store and import
 
 1. When your file has a **quantity** column, choose [[1]] the store under **Apply these quantities to**. It starts with the store chosen at the top of the screen.
-2. Check the green line [[2]], for example *Ready to import 2 valid updates into Main Store.*
+2. Check the green line [[2]], for example *Ready to import 2 changes into Main Store.*
 3. Click [[3]] **Import Updates**.
 
 ![The window after choosing a file. The store is marked 1, the green Ready to import line 2 and the Import Updates button 3.](3-choose-store-and-import.webp "The quantity is the stock at this store only.")
@@ -68,7 +68,7 @@ To see the new number, open **Inventory** and search for the SKU. [[1]] The stoc
 
 ## Common problems
 
-:::faq "Row 2 (SKU-001): No valid update fields provided."
+:::faq "Row 2 (SKU-001): There is nothing to change in this row."
 That row has a SKU but every other cell is empty. Add a quantity or a reorder level, or delete the row.
 :::
 
@@ -76,7 +76,7 @@ That row has a SKU but every other cell is empty. Add a quantity or a reorder le
 The SKU in your file does not match any item. Check the spelling. You can copy the exact SKU from the product's **Variants** tab.
 :::
 
-:::faq "Invalid quantity."
+:::faq "The quantity must be a number, 0 or more."
 Quantities must be a number of 0 or more. Remove text, spaces and minus signs.
 :::
 

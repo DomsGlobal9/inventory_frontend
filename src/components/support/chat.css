@@ -47,7 +47,7 @@
 /* Help and support on a phone: one heading, the tickets first, and the tour after them. */
 @media (max-width: 768px) {
   .sup-head h2 { font-size: 20px !important; }
-  .sup-head { margin-bottom: 12px !important; }
+  .sup-head { margin-bottom: 12px !important; padding-top: 8px; }
   .sup-head .page-title-row { flex-wrap: nowrap; justify-content: space-between; margin: 0 !important; }
   .sup { display: flex; flex-direction: column; }
   .sup-tour { order: 3; margin: 18px 0 0 !important; padding: 10px 12px !important; flex-wrap: nowrap !important; }

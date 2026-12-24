@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // An iPhone or iPad enlarges the whole page when a box with small text is tapped, and leaves it enlarged. This stops
+      // that; pinching to zoom still works there. Not for Android, which never does it and would lose pinching.
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1))
+        document.querySelector('meta[name=viewport]').content += ', maximum-scale=1';
+    </script>
 
     <!--
       The still screen between the ScaleEzy apps (src/lib/splash.js). First in the file, and only an attribute on <html>,

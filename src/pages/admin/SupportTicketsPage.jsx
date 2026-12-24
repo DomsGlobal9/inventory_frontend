@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Clock, Send } from 'lucide-react';
 import { usePlatformAdmin } from '../../context/PlatformAdminContext';
 import LoadFailed from '../../components/LoadFailed';
 import Select from '../../components/common/Select';
+import Chat, { PHONE } from '../../components/support/Chat';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useAdminSupportTickets, useAdminSupportTicket, useAdminSendSupportMessage, useAdminUpdateTicketStatus } from '../../hooks/admin/useAdminConsole';
-import { Chips, ConsolePage, Empty, Tag, Waiting, ago, roleName, useShopNames, useShowMore, when } from '../../components/admin/ConsoleKit';
+import { Chips, ConsolePage, Empty, Tag, Waiting, ago, roleName, useShopNames, useShowMore } from '../../components/admin/ConsoleKit';
 
 const STATUS = { OPEN: ['red', 'Open'], IN_PROGRESS: ['amb', 'Working on it'], RESOLVED: ['ok', 'Solved'], CLOSED: ['', 'Closed'] };
 const GUIDE = <><p>Every question and problem shops send from Help, newest first. New messages come in by themselves.</p><p>Open one to answer it, and set how it is going so the shop knows.</p></>;
@@ -13,55 +14,34 @@ const GUIDE = <><p>Every question and problem shops send from Help, newest first
 function Ticket({ ticketId, onBack }) {
   const { data: ticket, isLoading, isError, error, refetch } = useAdminSupportTicket(ticketId);
   const shop = useShopNames();
+  const phone = useMediaQuery(PHONE);
   const [reply, setReply] = useState('');
   const { admin } = usePlatformAdmin();
   const send = useAdminSendSupportMessage(ticketId, admin?.name, text => setReply(typed => (typed ? `${typed} ${text}` : text)));
   const change = useAdminUpdateTicketStatus();
-  // Follow the conversation down as it grows, but only when the reader is already at the bottom: somebody who has
-  // scrolled up to re-read is not pulled back down by every refresh.
-  const box = useRef(null);
-  const atBottom = useRef(true);
-  const count = ticket?.messages?.length ?? 0;
-  useEffect(() => {
-    // After paint: before it, scrollHeight does not include the message just added.
-    const raf = requestAnimationFrame(() => { if (box.current && atBottom.current) box.current.scrollTop = box.current.scrollHeight; });
-    return () => cancelAnimationFrame(raf);
-  }, [count]);
 
   if (isLoading || !ticket) return <ConsolePage title="Support" onBack={onBack}>{isError ? <LoadFailed what="this ticket" error={error} onRetry={refetch} /> : <Waiting />}</ConsolePage>;
   const status = change.isPending ? change.variables?.status ?? ticket.status : ticket.status;
-  const submit = (e) => {
-    e.preventDefault();
-    if (!reply.trim()) return;
-    atBottom.current = true; // your own message is always brought into view
-    send(reply.trim());
-    setReply('');
-  };
+  const who = `${ticket.createdByName}, ${ticket.createdByEmail}`, kind = `${roleName(ticket.category)}, ${ticket.priority.toLowerCase()} priority`;
+  const shopLink = <Link className="cx-link" to={`/platformconsole/clients/${ticket.clientId}`}>{shop(ticket.clientId)}</Link>;
+  const going = (
+    <Select className="input-field" aria-label="How it is going" value={status} disabled={change.isPending} onChange={e => change.mutate({ ticketId, status: e.target.value })}>
+      {Object.keys(STATUS).map(s => <option key={s} value={s}>{STATUS[s][1]}</option>)}
+    </Select>
+  );
   return (
     <ConsolePage title={ticket.subject} onBack={onBack}>
-      <div className="cx-tools" style={{ justifyContent: 'space-between' }}>
+      {!phone && <div className="cx-tools" style={{ justifyContent: 'space-between' }}>
         <div style={{ minWidth: 0, flex: '1 1 260px' }}>
-          <Link className="cx-link" to={`/platformconsole/clients/${ticket.clientId}`}>{shop(ticket.clientId)}</Link>
-          <span className="cx-s cx-wrap">{ticket.createdByName}, {ticket.createdByEmail}</span>
-          <span className="cx-s cx-wrap">{roleName(ticket.category)}, {ticket.priority.toLowerCase()} priority</span>
+          {shopLink}
+          <span className="cx-s cx-wrap">{who}</span>
+          <span className="cx-s cx-wrap">{kind}</span>
         </div>
-        <div style={{ width: 170 }}>
-          <Select className="input-field" aria-label="How it is going" value={status} disabled={change.isPending} onChange={e => change.mutate({ ticketId, status: e.target.value })}>
-            {Object.keys(STATUS).map(s => <option key={s} value={s}>{STATUS[s][1]}</option>)}
-          </Select>
-        </div>
-      </div>
-      <div className="cx-chat">
-        <div className="cx-chat-in" ref={box} tabIndex={0} aria-label="Messages" onScroll={() => { const el = box.current; atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }}>
-          {ticket.messages.map(m => (
-            <div key={m.id} className={`cx-msg${m.authorType === 'PLATFORM_ADMIN' ? ' me' : ''}`}><small>{m.authorName}, {m.pending ? <Clock size={12} role="img" aria-label="Sending" /> : when(m.createdAt)}</small><div>{m.body}</div></div>
-          ))}
-        </div>
-        <form onSubmit={submit}>
-          <input type="text" className="input-field" value={reply} onChange={e => setReply(e.target.value)} placeholder="Write an answer" aria-label="Write an answer" />
-          <button type="submit" className="btn-primary" aria-label="Send" disabled={!reply.trim()} onMouseDown={e => e.preventDefault()}><Send size={18} /></button>
-        </form>
-      </div>
+        <div style={{ width: 170 }}>{going}</div>
+      </div>}
+      <Chat console title={ticket.subject} under={shopLink} state={going} about={`${who}. ${kind}.`}
+        messages={ticket.messages} mySide="PLATFORM_ADMIN" me={admin?.name}
+        draft={reply} setDraft={setReply} onSend={send} placeholder="Write an answer" onBack={onBack} />
     </ConsolePage>
   );
 }

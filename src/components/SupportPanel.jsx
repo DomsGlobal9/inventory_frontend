@@ -1,10 +1,13 @@
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { firstMissingField, missingFieldMessage } from '../lib/formGuard';
 import toast from 'react-hot-toast';
 import LoadFailed from './LoadFailed';
-import { LifeBuoy, Plus, ArrowLeft, Send, Loader2, Clock, Compass } from 'lucide-react';
+import { LifeBuoy, Plus, ArrowLeft, Send, Loader2, Compass } from 'lucide-react';
 import { useSupportTickets, useSupportTicket, useCreateSupportTicket, useSendSupportMessage } from '../hooks/useSupportTickets';
 import Select from './common/Select';
+import Chat, { PHONE } from './support/Chat';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useAuth } from '../context/AuthContext';
 import { usePermission } from '../hooks/usePermission';
 import { START_TOUR_EVENT } from './onboarding/WelcomeTour';
@@ -30,7 +33,7 @@ const PRIORITY_OPTIONS = ['LOW', 'NORMAL', 'HIGH', 'URGENT'];
 function StatusBadge({ status }) {
   const s = STATUS_STYLE[status] || STATUS_STYLE.OPEN;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 10px', background: s.bg, color: s.color, borderRadius: '6px', fontSize: '11px', fontWeight: 600 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '3px 10px', background: s.bg, color: s.color, borderRadius: '6px', fontSize: '11px', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
       {s.label}
     </span>
   );
@@ -90,53 +93,15 @@ function NewTicketForm({ onDone }) {
 }
 
 function TicketDetail({ ticketId, onBack }) {
-  const { data: ticket, isLoading } = useSupportTicket(ticketId);
-
-  /**
-   * Follow the conversation down as it grows.
-   *
-   * Nothing scrolled this list, so a message arriving below the fold simply did not appear --
-   * you had to notice and scroll to it. Together with the reply not showing until a refetch,
-   * that is why reloading the page felt like the way to read your own chat.
-   *
-   * Only follows when the reader is already at the bottom. Somebody who has scrolled up to
-   * re-read something earlier should not be yanked back down every three seconds by the poll,
-   * so "near the bottom" (within 80px) is the test rather than "there are new messages".
-   */
-  const scrollerRef = useRef(null);
-  const stickToBottom = useRef(true);
-  const messageCount = ticket?.messages?.length ?? 0;
-
-  const onScroll = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-  };
-
-  useEffect(() => {
-    // After paint, not during it. Running synchronously read a scrollHeight that did not yet
-    // include the message just added, so the list scrolled to where the bottom USED to be and
-    // stopped one message short -- which looks identical to the bug this is meant to fix.
-    const raf = requestAnimationFrame(() => {
-      const el = scrollerRef.current;
-      if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [messageCount]);
-
-  const [reply, setReply] = useState('');
+  const { data: ticket, isLoading, isError, error, refetch } = useSupportTicket(ticketId);
+  const phone = useMediaQuery(PHONE);
   const { user } = useAuth();
-  const send = useSendSupportMessage(ticketId, user?.name || user?.email, text => setReply(typed => (typed ? `${typed} ${text}` : text)));
-
-  const handleReply = (e) => {
-    e.preventDefault();
-    if (!reply.trim()) return;
-    stickToBottom.current = true; // your own message is always brought into view
-    send(reply.trim());
-    setReply('');
-  };
+  const me = user?.name || user?.email;
+  const [reply, setReply] = useState('');
+  const send = useSendSupportMessage(ticketId, me, text => setReply(typed => (typed ? `${typed} ${text}` : text)));
 
   if (isLoading || !ticket) {
+    if (isError) return <><BackToTickets onBack={onBack} /><LoadFailed what="this ticket" error={error} onRetry={refetch} /></>;
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px', color: 'var(--text-muted)' }}>
         <Loader2 size={24} className="animate-spin" />
@@ -145,96 +110,37 @@ function TicketDetail({ ticketId, onBack }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 280px)', minHeight: '400px' }}>
-      {/* Header */}
-      <div style={{ flexShrink: 0 }}>
-        <button onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '13px', marginBottom: '16px', padding: 0 }}>
-          <ArrowLeft size={14} /> Back to tickets
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>{ticket.subject}</h3>
+    <>
+      {!phone && <>
+        <BackToTickets onBack={onBack} />
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '14px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 600, color: 'var(--text-primary)', margin: 0, minWidth: 0, overflowWrap: 'anywhere' }}>{ticket.subject}</h3>
           <StatusBadge status={ticket.status} />
         </div>
-      </div>
-
-      {/* Messages Area */}
-      <div
-        ref={scrollerRef}
-        onScroll={onScroll}
-        style={{ flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 16px', background: 'var(--bg-dark)', borderRadius: '12px', border: '1px solid var(--border-light)', marginBottom: '16px' }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-          <span style={{ fontSize: '11px', background: 'var(--bg-card)', padding: '4px 12px', borderRadius: '12px', color: 'var(--text-muted)', border: '1px solid var(--border-light)' }}>
-            Ticket Opened • {new Date(ticket.createdAt).toLocaleDateString()}
-          </span>
-        </div>
-        
-        {ticket.messages.map(m => (
-          <div key={m.id} style={{
-            alignSelf: m.authorType === 'CLIENT' ? 'flex-end' : 'flex-start',
-            maxWidth: '85%', display: 'flex', flexDirection: 'column', gap: '4px'
-          }}>
-            <div style={{ 
-              display: 'flex', alignItems: 'center', gap: '6px', 
-              alignSelf: m.authorType === 'CLIENT' ? 'flex-end' : 'flex-start',
-              padding: '0 4px'
-            }}>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: m.authorType === 'CLIENT' ? 'var(--primary-color)' : 'var(--text-primary)' }}>
-                {m.authorType === 'CLIENT' ? m.authorName : `${m.authorName} · Scaleezy Support`}
-              </span>
-              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                {m.pending ? <Clock size={10} role="img" aria-label="Sending" /> : new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            </div>
-            
-            <div style={{
-              background: m.authorType === 'CLIENT' ? 'var(--primary-color)' : 'var(--bg-input)',
-              // The client's own messages sit on --primary-color, which is white in dark
-              // mode -- so '#fff' made them unreadable to the person who wrote them.
-              color: m.authorType === 'CLIENT' ? 'var(--bg-card)' : 'var(--text-primary)',
-              borderRadius: '16px', 
-              borderTopLeftRadius: m.authorType === 'CLIENT' ? '16px' : '4px',
-              borderTopRightRadius: m.authorType === 'CLIENT' ? '4px' : '16px',
-              padding: '10px 14px', border: '1px solid rgba(255,255,255,0.05)'
-            }}>
-              <div style={{ fontSize: '14px', whiteSpace: 'pre-wrap', lineHeight: '1.5' }}>{m.body}</div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Reply Form */}
-      {ticket.status !== 'CLOSED' && (
-        <form onSubmit={handleReply} style={{ flexShrink: 0, display: 'flex', gap: '12px' }}>
-          <input 
-            type="text" 
-            className="input-field" 
-            style={{ flex: 1, padding: '12px 16px', borderRadius: '12px', background: 'var(--bg-input)', border: '1px solid var(--border-light)', fontSize: '14px', outline: 'none' }} 
-            value={reply} 
-            onChange={e => setReply(e.target.value)} 
-            placeholder="Type a reply..." 
-            onFocus={e => e.target.style.borderColor = 'var(--primary-color)'}
-            onBlur={e => e.target.style.borderColor = 'var(--border-light)'}
-          />
-          <button 
-            type="submit" 
-            aria-label="Send"
-            disabled={!reply.trim()} 
-            // The box keeps the cursor, so a phone's keyboard stays open for the next message.
-            onMouseDown={e => e.preventDefault()}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '48px', height: '48px', background: reply.trim() ? 'var(--primary-color)' : 'var(--bg-input)', color: reply.trim() ? 'var(--bg-card)' : 'var(--text-muted)', border: 'none', borderRadius: '12px', cursor: reply.trim() ? 'pointer' : 'not-allowed', transition: 'all 0.2s' }}
-          >
-            <Send size={18} style={{ transform: 'translateX(-2px) translateY(2px)' }} />
-          </button>
-        </form>
-      )}
-    </div>
+      </>}
+      <Chat title={ticket.subject} under="Scaleezy Support" state={<StatusBadge status={ticket.status} />}
+        messages={ticket.messages} mySide="CLIENT" me={me} nameOf={m => (m.authorType === 'CLIENT' ? m.authorName : `${m.authorName}, Scaleezy Support`)}
+        draft={reply} setDraft={setReply} onSend={send} placeholder="Type a reply..." onBack={onBack}
+        closed={ticket.status === 'CLOSED' && 'This ticket is closed. Raise a new one if you need more help.'} />
+    </>
   );
 }
 
+const BackToTickets = ({ onBack }) => (
+  <button type="button" onClick={onBack} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '13px', marginBottom: '16px', padding: 0 }}>
+    <ArrowLeft size={14} /> Back to tickets
+  </button>
+);
+
 export default function SupportPanel() {
-  const [view, setView] = useState('LIST'); // LIST | NEW | { ticketId }
+  const [view, setView] = useState('LIST'); // LIST | NEW
+  // The open ticket is in the address, so the phone's own Back button closes it.
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const fromList = useLocation().state?.fromTickets === true;
+  const ticketId = params.get('ticket');
+  const openTicket = (id) => setParams(p => { p.set('ticket', id); return p; }, { state: { fromTickets: true } });
+  const closeTicket = () => (fromList ? navigate(-1) : setParams(p => { p.delete('ticket'); return p; }, { replace: true }));
   const { data: tickets, isLoading, isError, error, refetch } = useSupportTickets();
   // The owner and whoever manages the team see every ticket the shop raised; everyone else, their own.
   const { can } = usePermission();
@@ -243,14 +149,12 @@ export default function SupportPanel() {
   if (view === 'NEW') {
     return <NewTicketForm onDone={() => setView('LIST')} />;
   }
-  if (view?.ticketId) {
-    return <TicketDetail ticketId={view.ticketId} onBack={() => setView('LIST')} />;
-  }
+  if (ticketId) return <TicketDetail key={ticketId} ticketId={ticketId} onBack={closeTicket} />;
 
   return (
-    <div>
+    <div className="sup">
       {/* The short tour shows itself once, on somebody's first visit. This is how to ask for it again. */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: '16px', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 10 }}>
+      <div className="sup-tour" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: '16px', padding: '12px 14px', border: '1px solid var(--border-light)', borderRadius: 10 }}>
         <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
           New to ScaleEzy, or want the quick look around again?
         </span>
@@ -260,7 +164,7 @@ export default function SupportPanel() {
         </button>
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px 24px', marginBottom: '20px' }}>
+      <div className="sup-intro" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px 24px', marginBottom: '20px' }}>
         <p style={{ color: 'var(--text-secondary)', margin: 0, flex: '1 1 300px' }}>
           Raise an issue or question and hear back from Scaleezy support here.
           {seesAll ? ' Every ticket raised by your team is listed.' : ' Tickets you raised are listed.'}
@@ -285,7 +189,8 @@ export default function SupportPanel() {
           {tickets.map(t => (
             <button
               key={t.id}
-              onClick={() => setView({ ticketId: t.id })}
+              className="sup-row"
+              onClick={() => openTicket(t.id)}
               style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
                 padding: '14px 16px', background: 'var(--bg-input)', border: '1px solid var(--border-light)',

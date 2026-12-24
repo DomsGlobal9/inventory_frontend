@@ -175,10 +175,12 @@ export default function Settings() {
   const activeCatalogInfo = CATALOG_TABS.find(t => t.id === activeCatalogTab);
 
   return (
-    <div className="mobile-no-scroll" style={{ width: '100%', maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div className="mobile-no-scroll settings-page" style={{ width: '100%', maxWidth: 'none', margin: '0 auto', paddingTop: '24px', flex: 1, height: '100%', display: 'flex', flexDirection: 'column' }}>
       <style>{`
         @media (max-width: 768px) {
-          .settings-header { margin-bottom: 16px !important; }
+          .settings-header { margin-bottom: 14px !important; }
+          /* The page around it already leaves 16px above. */
+          .settings-page { padding-top: 0 !important; }
         }
         .settings-crumb { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; padding: 0; font: inherit; font-size: 14px; color: var(--brand-ink); cursor: pointer; }
         .settings-crumb:hover { color: var(--brand-ink); }
@@ -389,7 +391,7 @@ export default function Settings() {
 
           {activeDomain === 'SUPPORT' && (
             <div className="set-card">
-              <div style={{ marginBottom: '24px' }}>
+              <div className="sup-head" style={{ marginBottom: '24px' }}>
                 <div className="page-title-row" style={{ marginBottom: '8px' }}>
                   <h2 style={{ fontSize: '24px', color: 'var(--text-primary)', margin: 0 }}>Help and support</h2>
                   <PageHelp id="settings-support" />

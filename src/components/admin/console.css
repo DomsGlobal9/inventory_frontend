@@ -151,16 +151,6 @@ a.cx-row:hover, button.cx-row:hover { background: var(--bg-dark); }
 .cx-steps .on b, .cx-steps .done b { background: var(--brand-solid); color: var(--brand-on-solid); }
 
 /* ── Support chat ── */
-.cx-chat { display: flex; flex-direction: column; height: calc(100dvh - 210px); min-height: 340px; border-radius: 14px; background: var(--bg-card); overflow: hidden; }
-.cx-chat-in { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px; }
-.cx-msg { max-width: 78%; align-self: flex-start; }
-.cx-msg.me { align-self: flex-end; }
-.cx-msg small { display: block; margin-bottom: 3px; font-size: 13px; color: var(--text-muted); }
-.cx-msg.me small { text-align: right; }
-.cx-msg div { padding: 10px 14px; border-radius: 14px; background: var(--bg-hover); white-space: pre-wrap; overflow-wrap: anywhere; }
-.cx-msg.me div { background: #164B1E; color: #fff; }
-.cx-chat form { display: flex; gap: 8px; padding: 12px; }
-.cx-chat form .input-field { flex: 1; min-width: 0; }
 
 @media (max-width: 900px) {
   .cx { flex-direction: column; }
@@ -196,8 +186,6 @@ a.cx-row:hover, button.cx-row:hover { background: var(--bg-dark); }
   .cx-kp { grid-template-columns: 1fr 1fr; gap: 12px; } .cx-kp dd { font-size: 19px; }
   .cx-steps { gap: 6px; } .cx-steps li:not(.on) span { display: none; }
   .cx-open { padding: 4px 12px 14px; }
-  .cx-chat { height: calc(100dvh - 268px - env(safe-area-inset-bottom)); }
-  .cx-msg { max-width: 88%; }
 }
 @media (max-width: 480px) { .cx-kv { grid-template-columns: minmax(0, 1fr); gap: 1px; } .cx-kv dd { margin-bottom: 9px; } }
 @media (prefers-reduced-motion: reduce) { .cx-wait i { animation: none; } .cx-sw, .cx-sw::after { transition: none; } }

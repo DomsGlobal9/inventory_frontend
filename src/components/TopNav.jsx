@@ -308,6 +308,7 @@ export default function TopNav({ onMenuClick }) {
         <button
           type="button"
           className="btn-icon nav-search-btn"
+          data-tour="search-button"
           onClick={() => setSearchOpen(true)}
           aria-label="Search or scan a barcode"
         >

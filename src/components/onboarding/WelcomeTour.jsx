@@ -16,8 +16,8 @@ import { useAuth } from '../../context/AuthContext';
  *               phone, a second computer, or after the browser is cleared. If saving that fails,
  *               the browser remembers instead -- nagging somebody is worse than forgetting.
  *   honest      A step is only shown if the person's role can use that part AND the thing is
- *               actually on the screen. On a phone the search box is hidden, so that step is not
- *               shown; a salesperson is never shown the alerts bell they will find empty.
+ *               actually on the screen. On a phone or tablet it points at the search and menu buttons instead;
+ *               a salesperson is never shown the alerts bell they will find empty.
  *   escapable   Skip, Esc, or the × at any point. It is a welcome, not a gate.
  *
  * Anyone can ask for it again from Settings → Help & Support, which fires `scaleezy:start-tour`.
@@ -35,7 +35,7 @@ const STEPS = [
   {
     id: 'menu',
     target: '[data-tour="sidebar"]',
-    phoneTarget: '[data-tour="menu-button"]',
+    orTarget: '[data-tour="menu-button"]',
     title: 'Everything your shop does',
     text: 'Products, sales, stock, shelves, purchase orders and settings all live in this menu.',
   },
@@ -48,6 +48,7 @@ const STEPS = [
   {
     id: 'search',
     target: '[data-tour="search"]',
+    orTarget: '[data-tour="search-button"]',
     title: 'Find anything quickly',
     text: 'Type a name, SKU or order number — or scan a barcode with a scanner.',
   },
@@ -82,6 +83,13 @@ const STEPS = [
 const CARD_WIDTH = 330;
 const GAP = 14;
 
+/** The thing a step points at: the first of its two that is really on the screen. A folded-away menu has a size, but
+ *  sits off the edge; a phone and a tablet have buttons where a laptop has the menu and the search box. */
+const onScreen = (step) => [step.target, step.orTarget].filter(Boolean).map(s => document.querySelector(s)).find(el => {
+  const r = el?.getBoundingClientRect();
+  return !!r && r.width > 0 && r.right > 0 && r.left < window.innerWidth;
+}) ?? null;
+
 export default function WelcomeTour() {
   const { can } = usePermission();
   const { user } = useAuth();
@@ -90,16 +98,11 @@ export default function WelcomeTour() {
   const [rect, setRect] = useState(null);
   const cardRef = useRef(null);
 
-  const onPhone = typeof window !== 'undefined' && window.innerWidth <= 768;
-
   /** The steps this person can actually be shown, right now, on this screen. */
   const steps = React.useMemo(() => STEPS.filter(step => {
     if (step.permission && !can(step.permission)) return false;
-    const selector = (onPhone && step.phoneTarget) || step.target;
-    if (!selector) return true;
-    const el = document.querySelector(selector);
-    return !!el && el.getBoundingClientRect().width > 0;
-  }), [can, onPhone, running]);   // eslint-disable-line react-hooks/exhaustive-deps
+    return !step.target || !!onScreen(step);
+  }), [can, running]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const step = steps[index];
   const isOwnerHere = !!user && ownsShop(user);
@@ -139,17 +142,12 @@ export default function WelcomeTour() {
   // Where the thing being talked about is, kept right through scrolling and resizing.
   useLayoutEffect(() => {
     if (!running || !step) return;
-    const selector = (onPhone && step.phoneTarget) || step.target;
-    const measure = () => {
-      if (!selector) { setRect(null); return; }
-      const el = document.querySelector(selector);
-      setRect(el ? el.getBoundingClientRect() : null);
-    };
+    const measure = () => setRect((step.target && onScreen(step)?.getBoundingClientRect()) || null);
     measure();
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, true);
     return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
-  }, [running, step, index, onPhone]);
+  }, [running, step, index]);
 
   useEffect(() => { if (running) cardRef.current?.focus(); }, [running, index]);
 

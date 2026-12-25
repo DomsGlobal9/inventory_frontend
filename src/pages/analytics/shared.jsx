@@ -24,7 +24,8 @@ export const shortRupees = (n) => {
   const v = Math.abs(Number(n) || 0), sign = n < 0 ? '-' : '';
   if (v >= 1e7) return `${sign}₹${(v / 1e7).toFixed(2).replace(/\.?0+$/, '')} Cr`;
   if (v >= 1e5) return `${sign}₹${(v / 1e5).toFixed(2).replace(/\.?0+$/, '')} L`;
-  if (v >= 1e3) return `${sign}₹${Math.round(v / 1e3)}k`;
+  // Two decimals, not a round number: ₹1,500 and ₹2,000 on one scale both read "₹2k".
+  if (v >= 1e3) return `${sign}₹${(v / 1e3).toFixed(2).replace(/\.?0+$/, '')}k`;
   return `${sign}₹${Math.round(v)}`;
 };
 export const share = (part, whole) => (whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0);

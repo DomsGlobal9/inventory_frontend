@@ -180,7 +180,7 @@ export default function TransactionHistory({ productId, onNewTransaction }) {
                         </span>
                       </div>
                       <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                        {new Date(t.createdAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        {new Date(t.createdAt).toLocaleString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
 

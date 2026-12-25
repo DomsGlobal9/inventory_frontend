@@ -230,7 +230,7 @@ export default function ReturnDetail() {
             <p style={{ color: 'var(--text-secondary)', margin: '6px 0 0', fontSize: '14px' }}>
               Credit note <strong>{ret.creditNoteNo}</strong>
               {Number(ret.cgst || 0) + Number(ret.sgst || 0) + Number(ret.igst || 0) > 0 && (
-                <> • GST reversed ₹{(Number(ret.cgst || 0) + Number(ret.sgst || 0) + Number(ret.igst || 0)).toFixed(2)}</>
+                <> • GST reversed ₹{(Number(ret.cgst || 0) + Number(ret.sgst || 0) + Number(ret.igst || 0)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</>
               )}
             </p>
           )}

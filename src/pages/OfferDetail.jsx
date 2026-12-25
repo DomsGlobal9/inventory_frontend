@@ -28,8 +28,8 @@ import { useShopifyStatus } from '../hooks/useShopify';
 /** A count shown as the plain number it always was (no grouping), whole while it counts up. */
 const whole = (v) => String(Math.round(v));
 
-const dateTime = (d) => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-const dateOnly = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const dateTime = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+const dateOnly = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function endText(endsAt) {
   if (!endsAt) return 'Until you stop it';

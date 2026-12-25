@@ -38,8 +38,8 @@ const filterLabel = (f) => (f === 'ALL' ? 'All' : f === 'CURRENT' ? 'Current' : 
 /** "20% off every Saree", "₹500 off the whole bill" -- the same words the offer page and editor use. */
 const describe = (offer) => describeOffer(offerSummaryInput(offer));
 
-const shortDate = (d) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-const shortTime = (d) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const shortDate = (d) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+const shortTime = (d) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 /**
  * The exclusive end, said the way a person means it.

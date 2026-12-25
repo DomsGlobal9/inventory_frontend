@@ -22,7 +22,7 @@ export default function RecordRefund({ ret, canRecord }) {
   if (ret.refundStatus === 'REFUNDED' && ret.refundMethod) {
     return (
       <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-        Paid back {WORD[ret.refundMethod] ?? ret.refundMethod}{ret.refundedAt ? ` on ${new Date(ret.refundedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : ''}{ret.atCounter ? ', at the counter' : ''}.
+        Paid back {WORD[ret.refundMethod] ?? ret.refundMethod}{ret.refundedAt ? ` on ${new Date(ret.refundedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}{ret.atCounter ? ', at the counter' : ''}.
       </div>
     );
   }

@@ -14,6 +14,7 @@ import { useGoBack } from '../hooks/useGoBack';
 import { isMeasured, toBase, fromBase, qtyShown, unitOf } from '../lib/units';
 import NotHere from '../components/common/NotHere';
 import PageHelp from '../components/common/PageHelp';
+import { dateShown } from '../lib/dates.js';
 
 // Fabric is counted in its unit (metres), stored in its base (cm). Pieces stay whole numbers, as before.
 const soldByOf = (item) => item?.variant?.product?.soldBy ?? 'PIECE';
@@ -304,7 +305,7 @@ export default function ActiveAudit() {
         <div role="status" style={{ padding: '12px 16px', backgroundColor: 'rgba(239, 68, 68, 0.06)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '8px', display: 'flex', gap: '12px', alignItems: 'center' }}>
           <XCircle size={20} color="var(--accent-danger)" style={{ flexShrink: 0 }} />
           <span style={{ fontSize: '14px', color: 'var(--text-primary)' }}>
-            This count was cancelled{audit.completedBy ? ` by ${audit.completedBy}` : ''}{audit.completedAt ? ` on ${new Date(audit.completedAt).toLocaleDateString()}` : ''}. No stock was changed. What was counted before then is kept below, for reference. To count again, start a new count from the list.
+            This count was cancelled{audit.completedBy ? ` by ${audit.completedBy}` : ''}{audit.completedAt ? ` on ${dateShown(audit.completedAt)}` : ''}. No stock was changed. What was counted before then is kept below, for reference. To count again, start a new count from the list.
           </span>
         </div>
       )}

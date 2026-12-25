@@ -4,7 +4,7 @@ import { TriangleAlert, CheckCircle2, Loader2, ClipboardCheck, ChevronDown, Chev
 import { useLocationContext } from '../../contexts/LocationContext';
 import { usePermission } from '../../hooks/usePermission';
 import { useShelfIssues, useResolveIssue, ISSUE_KINDS } from '../../hooks/useShelves';
-import { ShelvesLayout, EmptyState, pieces } from '../../components/shelves/ShelfBits';
+import { ShelvesLayout, EmptyState, pieces, amount } from '../../components/shelves/ShelfBits';
 import { Switch } from '../../components/settings/SettingsKit';
 
 const FILTERS = [
@@ -21,7 +21,7 @@ const SHORT = {
   AUTO_TAKEN_FROM_SHELF: { word: 'Shelf chosen by the app', tone: 'info', sign: '' }
 };
 
-const when = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const when = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /**
  * Shelf problems: what the shelf rule could not do cleanly. Never corrected quietly -- someone looks, checks the shelf,
@@ -50,8 +50,10 @@ export default function ShelfIssues() {
     byKey.get(key).items.push(issue);
   }
   const open = rows.filter(i => i.status !== 'RESOLVED');
-  const missing = open.filter(i => i.kind === 'NOT_FOUND_ON_SHELF').reduce((n, i) => n + (Number(i.quantity) || 0), 0);
-  const extra = open.filter(i => i.kind === 'COUNT_BELOW_SHELVES').reduce((n, i) => n + (Number(i.quantity) || 0), 0);
+  // Pieces and cloth (cm) apart: 2 m missing from a roll read "200 pieces missing".
+  const sum = (kind) => open.filter(i => i.kind === kind).reduce((t, i) => { t[i.item?.soldBy === 'METRE' ? 'cm' : 'pcs'] += Number(i.quantity) || 0; return t; }, { pcs: 0, cm: 0 });
+  const missing = sum('NOT_FOUND_ON_SHELF'), extra = sum('COUNT_BELOW_SHELVES');
+  const figure = (t) => (t.cm ? amount(t.pcs, t.cm) : t.pcs), noun = (t) => (t.cm ? '' : t.pcs === 1 ? 'piece ' : 'pieces ');
   const onThisPage = pages > 1 ? ' on this page' : '';
 
   return (
@@ -76,8 +78,8 @@ export default function ShelfIssues() {
       {status === 'OPEN' && rows.length > 0 && (
         <div className="spb-sum" aria-label="Summary">
           <div><b>{groups.length}</b><span>{groups.length === 1 ? 'shelf' : 'shelves'} to check{onThisPage}</span></div>
-          {missing > 0 && <div><b className="miss">{missing}</b><span>{missing === 1 ? 'piece' : 'pieces'} missing{onThisPage}</span></div>}
-          {extra > 0 && <div><b className="more">{extra}</b><span>{extra === 1 ? 'piece' : 'pieces'} more than recorded{onThisPage}</span></div>}
+          {(missing.pcs > 0 || missing.cm > 0) && <div><b className="miss">{figure(missing)}</b><span>{noun(missing)}missing{onThisPage}</span></div>}
+          {(extra.pcs > 0 || extra.cm > 0) && <div><b className="more">{figure(extra)}</b><span>{noun(extra)}more than recorded{onThisPage}</span></div>}
         </div>
       )}
 

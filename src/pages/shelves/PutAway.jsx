@@ -9,6 +9,7 @@ import { api } from '../../lib/api';
 import { useNotShelved, useWhereIs, usePutAway, useSpotTree, isLabelScan, looksLikeAddress, resolveSpot } from '../../hooks/useShelves';
 import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, Stepper, itemDetail, pieces } from '../../components/shelves/ShelfBits';
 import SpotPicker, { holdingSpots } from '../../components/shelves/SpotPicker';
+import { dateShown } from '../../lib/dates.js';
 
 /**
  * Put away: pieces that are in the location but on no shelf yet -- new stock, returns, a transfer in.
@@ -175,7 +176,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
       for (const n of nodes ?? []) {
         const onFloor = n.isShopFloor ?? floor;
         if (n.children?.length) walk(n.children, onFloor);
-        else if (n.active !== false && (n.pieces ?? 0) === 0) out.push({ ...n, isShopFloor: onFloor });
+        else if (n.active !== false && (n.pieces ?? 0) === 0 && (n.cm ?? 0) === 0) out.push({ ...n, isShopFloor: onFloor });
       }
     };
     walk(tree.data?.spots, false);
@@ -258,7 +259,7 @@ function PutAwayPanel({ variantId, locationId, onDone, hasSpots }) {
               <button type="button" className={`sh-list-btn${spot?.id === cameOff.spotId ? ' selected' : ''}`} style={{ border: '1px solid var(--border-light)' }}
                 onClick={() => { setScanRefused(false); setSpot({ id: cameOff.spotId, address: cameOff.address, name: cameOff.name, colour: cameOff.colour, isShopFloor: cameOff.isShopFloor }); }}>
                 <span style={{ flex: 1 }}><SpotChip address={cameOff.address} name={cameOff.name} colour={cameOff.colour} isShopFloor={cameOff.isShopFloor} /></span>
-                <span className="sh-muted">{cameOff.leftAs === 'SALE' ? 'sold from here' : 'left from here'} {new Date(cameOff.leftAt).toLocaleDateString()}</span>
+                <span className="sh-muted">{cameOff.leftAs === 'SALE' ? 'sold from here' : 'left from here'} {dateShown(cameOff.leftAt)}</span>
               </button>
             </div>
           )}

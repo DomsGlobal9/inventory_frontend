@@ -4,6 +4,7 @@ import { useShopifyPrivacyRequests, useExportShopifyPrivacyRequest } from '../ho
 import { usePermission } from '../hooks/usePermission';
 import { sectionStyle, headerButton, hint } from './ShopifyLocationPairing';
 import { useExportWarning } from '../hooks/useExportWarning';
+import { dateTimeShown } from '../lib/dates.js';
 
 /**
  * Privacy requests Shopify sent on behalf of a customer or the store.
@@ -104,9 +105,9 @@ export default function ShopifyPrivacyRequests() {
                   </p>
                   {r.detail && <p style={{ margin: '0 0 4px', fontSize: '12px', color: 'var(--text-secondary)' }}>{r.detail}</p>}
                   <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                    Received {new Date(r.receivedAt).toLocaleString()}
+                    Received {dateTimeShown(r.receivedAt)}
                     {r.shopifyRequestId && ` · Shopify request ${r.shopifyRequestId}`}
-                    {r.exportedAt && ` · saved ${new Date(r.exportedAt).toLocaleString()}`}
+                    {r.exportedAt && ` · saved ${dateTimeShown(r.exportedAt)}`}
                   </p>
 
                   {r.canExport && (

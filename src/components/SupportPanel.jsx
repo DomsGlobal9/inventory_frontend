@@ -200,7 +200,7 @@ export default function SupportPanel() {
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 500, color: 'var(--text-primary)', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.subject}</div>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                  {t._count?.messages ?? 1} message{(t._count?.messages ?? 1) === 1 ? '' : 's'} · updated {new Date(t.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                  {t._count?.messages ?? 1} message{(t._count?.messages ?? 1) === 1 ? '' : 's'} · updated {new Date(t.updatedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                 </div>
               </div>
               <StatusBadge status={t.status} />

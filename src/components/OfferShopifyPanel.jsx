@@ -6,6 +6,7 @@ import {
   usePushOfferToShopify, useAcceptShopifyVersion
 } from '../hooks/useOffers';
 import { usePermission } from '../hooks/usePermission';
+import { dateTimeShown } from '../lib/dates.js';
 
 /**
  * One offer's copy on the connected Shopify store.
@@ -118,7 +119,7 @@ export default function OfferShopifyPanel({ offer, onClose }) {
                   <p style={{ margin: '10px 0 0', overflowWrap: 'anywhere' }}>{mirror.problem || state?.meaning}</p>
                   {mirror.lastCheckedAt && (
                     <p style={{ margin: '6px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                      Last checked {new Date(mirror.lastCheckedAt).toLocaleString()}
+                      Last checked {dateTimeShown(mirror.lastCheckedAt)}
                     </p>
                   )}
                 </div>

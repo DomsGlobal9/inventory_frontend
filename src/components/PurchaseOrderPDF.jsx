@@ -98,7 +98,7 @@ const PurchaseOrderPDF = ({ order, shop = {}, logo = null }) => {
         <View style={s.totals} wrap={false}>
           <View style={s.totalRow}>
             <Text style={{ color: '#6b7280' }}>Items</Text>
-            <Text>{items.length} lines · {pieces} pieces</Text>
+            <Text>{items.length} {items.length === 1 ? 'line' : 'lines'} · {pieces} {pieces === 1 ? 'piece' : 'pieces'}</Text>
           </View>
           <View style={s.grandRow}>
             <Text style={s.grand}>Total</Text>

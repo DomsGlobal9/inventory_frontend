@@ -5,6 +5,7 @@ import { useLocationContext } from '../../contexts/LocationContext';
 import { qtyShown } from '../../lib/units';
 import DateField from '../../components/common/DateField';
 import { AN_CSS, PageHead, StorePick, Seg, Stat, Bar, Loading, Problem, CountMoney, CountNum, useAnalytics, useFilters, useIsPhone, rupees, shortRupees, share } from './shared';
+import { todayInIndia } from '../../lib/dates.js';
 
 /**
  * Sales: the dashboard's sales cards, opened up. A period (7 days, the card's 30 days, this month, 12 months, or a
@@ -99,7 +100,7 @@ export default function SalesPage() {
     setDateProblem(''); set({ from, to });
   };
   const t = data?.totals;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayInIndia();
   // Only once there is a period to describe: a custom range without its dates has none yet.
   const range = data && ready ? `${data.store ? data.store.name : 'All stores'} · ${day(data.period.from, { day: 'numeric', month: 'short', year: 'numeric' })} to ${day(data.period.to, { day: 'numeric', month: 'short', year: 'numeric' })}` : null;
 

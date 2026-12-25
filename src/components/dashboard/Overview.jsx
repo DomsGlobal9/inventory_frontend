@@ -10,6 +10,9 @@ import { useAuth } from '../../context/AuthContext';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { usePermission } from '../../hooks/usePermission';
 import { rowLink } from '../common/rowLink';
+import { qtyShown } from '../../lib/units';
+import { ORDER_STATUS, SHOWN_STATUS, shownStatusOf } from '../sales/labels';
+import { amountText } from '../../pages/analytics/shared';
 
 /**
  * The Dashboard's top half: a welcome line, three live cards (sales, stock, running low), sales by
@@ -36,9 +39,17 @@ function useCardLink() {
   };
 }
 
+/** Is there anything in a { pieces, fabricCm, weightG }? */
+const some = (a) => !!a && (a.pieces > 0 || a.fabricCm > 0 || a.weightG > 0);
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
-/** Short money for an axis: ₹1.5L, ₹50k, ₹800. */
-const short = (n) => (n >= 1e5 ? `₹${(n / 1e5).toFixed(2).replace(/\.?0+$/, '')}L` : n >= 1e3 ? `₹${Math.round(n / 1e3)}k` : `₹${Math.round(n)}`);
+/** Short money for an axis: ₹1.5L, ₹1.5k, ₹800. Never rounded to a whole k: ₹1,500 and ₹2,000 both read "₹2k". */
+const short = (n) => (n >= 1e5 ? `₹${(n / 1e5).toFixed(2).replace(/\.?0+$/, '')}L` : n >= 1e3 ? `₹${(n / 1e3).toFixed(2).replace(/\.?0+$/, '')}k` : `₹${Math.round(n)}`);
+/**
+ * An order's state in the word the Orders page has for it (25 Dec 2026). This card made up its own: a packed online
+ * order and a delivered one both read "Sent", and a partly sent one "To pack".
+ */
+const orderWord = (o) => SHOWN_STATUS[shownStatusOf(o)]?.label
+  ?? (o.status === 'DISPATCHED' ? (o.handedOverAt ? 'Handed over' : 'Kept') : o.status === 'CONFIRMED' ? 'To pack' : ORDER_STATUS[o.status]?.label ?? 'To pack');
 const isOnline = (channel) => channel === 'ONLINE' || channel === 'MARKETPLACE';
 // Cards used to rise in one after another; since 1 Dec the whole page fades in once, as one (index.css).
 const rise = () => ({ initial: false });
@@ -296,11 +307,11 @@ export default function Overview({ actions, summary }) {
             </div>
             <div className="ov-muted">At cost{trend.length > 1 ? ` · ${rupees(trend[0].value)} 30 days ago` : ''}{summary?.companyWideValue != null ? ` · ${rupees(summary.companyWideValue)} across all stores` : ''}</div>
             {/* How far to trust that value (moved here from the old Inventory value tile). */}
-            {(summary?.unitsWithoutCost > 0 || summary?.unitsValuedAtPrice > 0) && (
+            {(some(summary?.withoutCost) || some(summary?.valuedAtPrice)) && (
               <div className="ov-muted" style={{ fontSize: 11.5 }}>
-                {summary.unitsWithoutCost > 0
-                  ? `${summary.unitsWithoutCost.toLocaleString('en-IN')} pieces have no cost or price and count as ₹0. Add a unit cost when you stock in.`
-                  : `${summary.unitsValuedAtPrice.toLocaleString('en-IN')} pieces are valued at their selling price (no cost recorded). Add a unit cost when you stock in.`}
+                {some(summary.withoutCost)
+                  ? `${amountText(summary.withoutCost)} with no cost or price, counted as ₹0. Add a unit cost when you stock in.`
+                  : `${amountText(summary.valuedAtPrice)} valued at the selling price (no cost recorded). Add a unit cost when you stock in.`}
               </div>
             )}
           </motion.div>
@@ -309,8 +320,12 @@ export default function Overview({ actions, summary }) {
         {d?.stock && (
           <motion.div {...rise(2)} {...stockLink} className={`ov-card ov-kpi${stockLink.role ? ' ov-click' : ''}`}>
             <div className="ov-kpi-head"><span>Stock on hand{currentLocation ? ` · ${currentLocation.name}` : ''}</span><span className="ov-ico"><Package size={17} /></span></div>
-            <div className="ov-big"><CountUp value={d.stock.units} /> <small>pieces</small></div>
-            <div className="ov-muted">{d.stock.colours.toLocaleString('en-IN')} colours across your products</div>
+            {/* A shop with cloth: pieces and metres each on their own, never added (a 25 m roll read "2,500 pieces"). */}
+            {d.stock.units > 0 || !(d.stock.fabricCm || d.stock.weightG)
+              ? <div className="ov-big"><CountUp value={d.stock.units} /> <small>{d.stock.units === 1 ? 'piece' : 'pieces'}</small></div>
+              : <div className="ov-big">{amountText({ fabricCm: d.stock.fabricCm, weightG: d.stock.weightG })}</div>}
+            {d.stock.units > 0 && (d.stock.fabricCm > 0 || d.stock.weightG > 0) && <div style={{ fontWeight: 600 }}>and {amountText({ fabricCm: d.stock.fabricCm, weightG: d.stock.weightG })}</div>}
+            <div className="ov-muted">{d.stock.colours.toLocaleString('en-IN')} {d.stock.colours === 1 ? 'colour' : 'colours'} across your products</div>
             <div style={{ marginTop: 'auto', display: 'grid', gap: 7 }}>
               <div className="ov-split" aria-hidden="true">
                 {[[plenty, 'var(--ov-till)'], [d.stock.low, 'var(--accent-warning)'], [d.stock.out, 'var(--accent-danger)']].map(([v, c], i) => (
@@ -331,11 +346,11 @@ export default function Overview({ actions, summary }) {
           <motion.div {...rise(3)} {...lowLink} className={`ov-card ov-kpi${lowLink.role ? ' ov-click' : ''}`}>
             <div className="ov-kpi-head"><span>Running low</span><span className="ov-ico warn"><TriangleAlert size={17} /></span></div>
             <div className="ov-big"><CountUp value={d.stock.low} /> <small>colour{d.stock.low === 1 ? '' : 's'}</small></div>
-            <div className="ov-muted">{d.stock.low > 0 ? `${d.stock.lowPieces} pieces left between them · at or under their reorder level` : 'Nothing at or under its reorder level.'}</div>
+            <div className="ov-muted">{d.stock.low > 0 ? `${amountText({ pieces: d.stock.lowPieces, fabricCm: d.stock.lowFabricCm, weightG: d.stock.lowWeightG })} left between them · at or under their reorder level` : 'Nothing at or under its reorder level.'}</div>
             {d.stock.lowest.length > 0 && (
               <div className="ov-lows">
                 {d.stock.lowest.map((l, i) => (
-                  <Link key={i} to={`/products/${l.productId}`} title={`${l.title}${l.colour ? ` · ${l.colour}` : ''}${l.size ? ` · ${l.size}` : ''}: ${l.left} left`}><span>{l.title}{l.colour ? ` · ${l.colour}` : ''}{l.size && !/free/i.test(l.size) ? ` · ${l.size}` : ''}</span><b>{l.left} left</b></Link>
+                  <Link key={i} to={`/products/${l.productId}`} title={`${l.title}${l.colour ? ` · ${l.colour}` : ''}${l.size ? ` · ${l.size}` : ''}: ${qtyShown(l.left, l.soldBy)} left`}><span>{l.title}{l.colour ? ` · ${l.colour}` : ''}{l.size && !/free/i.test(l.size) ? ` · ${l.size}` : ''}</span><b>{qtyShown(l.left, l.soldBy)} left</b></Link>
                 ))}
                 {d.stock.low > d.stock.lowest.length && <Link to={lowTo} style={{ fontWeight: 600 }}><span>See all {d.stock.low}</span></Link>}
               </div>
@@ -357,7 +372,7 @@ export default function Overview({ actions, summary }) {
         <section className={`ov-row3${d.topSellers?.length > 0 && d.latestOrders ? '' : ' one'}`}>
           {d.topSellers?.length > 0 && (
             <motion.div className="ov-card" {...rise(5)}>
-              <div className="ov-head"><h2>Top sellers · last 30 days</h2><span className="sp" /><span className="ov-muted">{d.topSellers[0].revenue != null ? 'by sales value' : 'by pieces sold'}</span></div>
+              <div className="ov-head"><h2>Top sellers · last 30 days</h2><span className="sp" /><span className="ov-muted">{d.topSellers[0].revenue != null ? 'by sales value' : 'by quantity sold'}</span></div>
               <div className="ov-sellers">
                 {d.topSellers.map((t, i) => (
                   <Link key={t.productId} to={`/products/${t.productId}`} className="ov-seller">
@@ -366,7 +381,7 @@ export default function Overview({ actions, summary }) {
                       <span className="ov-rank">{i + 1}</span>
                     </span>
                     <span className="nm">{t.title}</span>
-                    <span className="ov-muted">{t.revenue != null ? `${rupees(t.revenue)} · ` : ''}{t.pieces} sold</span>
+                    <span className="ov-muted">{t.revenue != null ? `${rupees(t.revenue)} · ` : ''}{qtyShown(t.pieces, t.soldBy)} sold</span>
                   </Link>
                 ))}
               </div>
@@ -382,8 +397,7 @@ export default function Overview({ actions, summary }) {
                   <span className="meta">
                     <span>{o.orderNumber}</span>
                     <span className={`ov-pill ${isOnline(o.channel) ? 'online' : ''}`}>{isOnline(o.channel) ? 'Online' : 'Till'}</span>
-                    {/* A till bill is taken home, not sent (20 Dec 2026). */}
-                    <span className={`ov-pill ${o.status === 'DISPATCHED' ? 'ok' : ''}`}>{o.status === 'DISPATCHED' ? (isOnline(o.channel) ? 'Sent' : 'Taken home') : o.status === 'CANCELLED' ? 'Cancelled' : 'To pack'}</span>
+                    <span className={`ov-pill ${o.status === 'DISPATCHED' ? 'ok' : ''}`}>{orderWord(o)}</span>
                   </span>
                   <span className="meta" style={{ justifyContent: 'flex-end' }}>{timeAgo(o.at)}</span>
                 </Link>

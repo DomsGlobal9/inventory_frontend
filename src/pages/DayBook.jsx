@@ -16,6 +16,7 @@ import DateField from '../components/common/DateField';
 import PageHelp from '../components/common/PageHelp';
 import CountUp from '../components/common/CountUp';
 import NightlyDayBook from '../components/daybook/NightlyDayBook';
+import { formatQty, isMeasured } from '../lib/units';
 
 /**
  * One business day, closed off the way a shop owner closes a till.
@@ -32,18 +33,29 @@ const money = (v) => `₹${Number(v || 0).toLocaleString('en-IN', { maximumFract
 const num = (v) => Number(v || 0).toLocaleString('en-IN');
 // Units told apart (20 Nov 2026): a unit is a piece, a centimetre of cloth or a gram, so a fabric shop's "681 units"
 // is shown as "6 pcs · 6.75 m". A shop that sells pieces only sees the plain number, as before.
-const hasLengths = (sp) => !!sp && ((sp.metres || 0) > 0 || (sp.kilograms || 0) > 0);
+const hasLengths = (sp) => !!sp && ((sp.metres || 0) !== 0 || (sp.kilograms || 0) !== 0);
 const qty = (units, sp) => !hasLengths(sp) ? num(units) : [
-  sp.pieces > 0 ? `${num(sp.pieces)} pcs` : null,
-  sp.metres > 0 ? `${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
-  sp.kilograms > 0 ? `${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
+  sp.pieces ? `${num(sp.pieces)} ${Math.abs(sp.pieces) === 1 ? 'pc' : 'pcs'}` : null,
+  sp.metres ? `${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
+  sp.kilograms ? `${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
 ].filter(Boolean).join(' · ');
+const signed = (v) => (Number(v) >= 0 ? '+' : '') + num(v);
+const signedQty = (units, sp) => !hasLengths(sp) ? signed(units) : [
+  sp.pieces ? `${signed(sp.pieces)} ${Math.abs(sp.pieces) === 1 ? 'pc' : 'pcs'}` : null,
+  sp.metres ? `${sp.metres > 0 ? '+' : ''}${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
+  sp.kilograms ? `${sp.kilograms > 0 ? '+' : ''}${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
+].filter(Boolean).join(' · ');
+/** One item's own amount: "2.50 m" for cloth, "3" for pieces. */
+const itemQty = (units, soldBy) => isMeasured(soldBy) ? formatQty(units, soldBy) : num(units);
 // The figures on the cards count up to their value (30 Nov 2026), whole all the way when the end figure is whole,
 // and end on exactly the text money / num / qty give. Cloth in metres stays as it is: it is more than one number.
 const wholeOr = (target, f) => (v) => f(Number.isInteger(Number(target || 0)) ? Math.round(v) : v);
 const countMoney = (v) => <CountUp value={Number(v || 0) || 0} format={wholeOr(v, money)} />;
 const countNum = (v) => <CountUp value={Number(v || 0) || 0} format={wholeOr(v, num)} />;
 const countQty = (units, sp) => (hasLengths(sp) ? qty(units, sp) : countNum(units));
+
+/** "3 units", or "3 pcs · 2.5 m" when there is cloth. */
+const unitWords = (units, sp) => hasLengths(sp) ? qty(units, sp) : `${num(units)} ${Number(units) === 1 ? 'unit' : 'units'}`;
 
 /** Yesterday, as a YYYY-MM-DD key, without dragging in a date library. */
 const shiftKey = (key, days) => {
@@ -155,15 +167,15 @@ export default function DayBook() {
   const summaryText = d ? [
     `*${heading}*`,
     '',
-    `Opening stock: ${num(d.opening?.units)} units`,
+    `Opening stock: ${unitWords(d.opening?.units, d.opening?.split)}`,
     `In: +${qty(d.stockIn.totalUnits, d.stockIn.split)}   Out: -${qty(d.stockOut.totalUnits, d.stockOut.split)}`,
-    `Closing stock: ${num(d.closing?.units)} units (${money(d.closing?.value)})`,
+    `Closing stock: ${unitWords(d.closing?.units, d.closing?.split)} (${money(d.closing?.value)})`,
     '',
     d.sales.dispatchCount
-      ? `Sales: ${d.sales.dispatchCount} dispatch(es), ${hasLengths(d.sales.dispatchedSplit) ? qty(0, d.sales.dispatchedSplit) : `${num(d.sales.unitsDispatched)} units`}, ${money(d.sales.revenue)}`
+      ? `Sales: ${d.sales.dispatchCount} ${d.sales.dispatchCount === 1 ? 'dispatch' : 'dispatches'}, ${unitWords(d.sales.unitsDispatched, d.sales.dispatchedSplit)}, ${money(d.sales.revenue)}`
       : 'No sales dispatched.',
     d.sales.gstCollected > 0 ? `GST in it: ${money(d.sales.gstCollected)}` : '',
-    d.sales.returns?.value > 0 ? `Returned: ${num(d.sales.returns.units)} units, ${money(d.sales.returns.value)}` : '',
+    d.sales.returns?.value > 0 ? `Returned: ${unitWords(d.sales.returns.units, d.sales.returns.split)}, ${money(d.sales.returns.value)}` : '',
     (d.sales.dispatchCount || d.sales.returns?.count) ? `Profit: ${money(d.sales.grossProfit)}` : '',
     '',
     user?.name || ''
@@ -332,15 +344,14 @@ export default function DayBook() {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
           className="glass-panel" style={{ padding: '24px', marginBottom: '24px' }}>
           <div className="db-eq" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '20px' }}>
-            <Figure label="Opening stock" units={d.opening.units} value={d.opening.value}
+            <Figure label="Opening stock" units={d.opening.units} split={d.opening.split} value={d.opening.value}
               note={d.opening.source === 'derived' ? 'worked back from today' : null} />
             <Operator symbol="+" />
             <Figure label="Came in" units={d.stockIn.totalUnits} split={d.stockIn.split} value={d.stockIn.totalValue} tone="in" />
             <Operator symbol="−" />
             <Figure label="Went out" units={d.stockOut.totalUnits} split={d.stockOut.split} value={d.stockOut.totalValue} tone="out" />
             <Operator symbol="=" />
-            <Figure label="Closing stock" units={d.closing.units} value={d.closing.value} strong
-              note={hasLengths(d.stockIn.split) || hasLengths(d.stockOut.split) ? 'pieces and cm of cloth together' : null} />
+            <Figure label="Closing stock" units={d.closing.units} split={d.closing.split} value={d.closing.value} strong />
           </div>
 
           {/* Three states, not two. `balanced` is null when there is no independent record to
@@ -391,7 +402,7 @@ export default function DayBook() {
             {/* Shown only where they exist: a shop that charges no GST and had nothing come back
                 sees the same three figures it always did. */}
             {d.sales.gstCollected > 0 && <Stat label="GST in it" value={countMoney(d.sales.gstCollected)} />}
-            {d.sales.returns?.value > 0 && <Stat label={`Returned (${num(d.sales.returns.units)})`} value={<>−{countMoney(d.sales.returns.value)}</>} />}
+            {d.sales.returns?.value > 0 && <Stat label={`Returned (${qty(d.sales.returns.units, d.sales.returns.split)})`} value={<>−{countMoney(d.sales.returns.value)}</>} />}
             {(d.sales.gstCollected > 0 || d.sales.returns?.value > 0) && <Stat label="Sales you keep" value={countMoney(d.sales.netSales)} />}
             <Stat label="What it cost you" value={countMoney(d.sales.netCost ?? d.sales.costOfGoods)} />
             <Stat label="Profit" value={countMoney(d.sales.grossProfit)}
@@ -414,8 +425,8 @@ export default function DayBook() {
               background: 'var(--bg-input)', border: '1px solid var(--border-light)',
               fontSize: '13px', color: 'var(--text-secondary)'
             }}>
-              This profit is higher than the real one. {num(d.sales.unitsSoldWithoutCost)} of the
-              units sold had no cost recorded, so their full selling price is counted as profit.
+              This profit is higher than the real one. {hasLengths(d.sales.withoutCostSplit) ? qty(0, d.sales.withoutCostSplit) : num(d.sales.unitsSoldWithoutCost)} of
+              what was sold had no cost recorded, so the full selling price is counted as profit.
               Add a cost price to those items to see the true figure.
             </div>
           )}
@@ -424,7 +435,7 @@ export default function DayBook() {
             <SimpleTable
               head={['Dispatch', 'Order', 'Customer', 'Units', 'Value']}
               rows={d.sales.orders.map(o => [
-                o.dispatchNumber, o.orderNumber, o.customer || '—', num(o.units), money(o.value)
+                o.dispatchNumber, o.orderNumber, o.customer || '—', qty(o.units, o.split), money(o.value)
               ])}
             />
           )}
@@ -486,8 +497,8 @@ export default function DayBook() {
                 style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'var(--text-primary)', font: 'inherit', textDecoration: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}>
                 {weekDay(r.date)}
               </button>,
-              r.unitsIn ? `+${num(r.unitsIn)}` : '—', r.unitsOut ? `-${num(r.unitsOut)}` : '—',
-              r.closingUnits === null ? '—' : num(r.closingUnits),
+              r.unitsIn ? `+${qty(r.unitsIn, r.splitIn)}` : '—', r.unitsOut ? `-${qty(r.unitsOut, r.splitOut)}` : '—',
+              r.closingUnits === null ? '—' : qty(r.closingUnits, r.splitClosing),
               r.dispatchCount ? num(r.dispatchCount) : '—', r.dispatchCount ? money(r.revenue) : '—', r.dispatchCount ? money(r.grossProfit) : '—'
             ])}
           />
@@ -508,7 +519,7 @@ export default function DayBook() {
           subtitle="Your total stock does not change — it just sits somewhere else.">
           <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '15px', color: 'var(--text-primary)' }}>
             <ArrowLeftRight size={16} color="var(--accent-gold)" />
-            {hasLengths(d.transfers.split) ? `${qty(0, d.transfers.split)} moved` : `${num(d.transfers.unitsMoved)} units moved`}
+            {unitWords(d.transfers.unitsMoved, d.transfers.split)} moved
           </div>
         </Panel>
       )}
@@ -520,11 +531,11 @@ export default function DayBook() {
             head={['Location', 'In', 'Out', 'Net change', 'Transferred in', 'Transferred out']}
             rows={d.byLocation.map(l => [
               `${l.name} (${l.code})`,
-              `+${num(l.unitsIn)}`,
-              `-${num(l.unitsOut)}`,
-              (l.netChange >= 0 ? '+' : '') + num(l.netChange),
-              l.transferIn ? `+${num(l.transferIn)}` : '—',
-              l.transferOut ? `-${num(l.transferOut)}` : '—'
+              `+${qty(l.unitsIn, l.splitIn)}`,
+              `-${qty(l.unitsOut, l.splitOut)}`,
+              signedQty(l.netChange, l.splitNet),
+              l.transferIn ? `+${qty(l.transferIn, l.splitTransferIn)}` : '—',
+              l.transferOut ? `-${qty(l.transferOut, l.splitTransferOut)}` : '—'
             ])}
           />
         </Panel>
@@ -535,7 +546,7 @@ export default function DayBook() {
         <Panel title="Busiest items">
           <SimpleTable
             head={['Item', 'SKU', 'In', 'Out']}
-            rows={d.topMovers.map(m => [m.title || '—', m.sku || '—', `+${num(m.unitsIn)}`, `-${num(m.unitsOut)}`])}
+            rows={d.topMovers.map(m => [m.title || '—', m.sku || '—', `+${itemQty(m.unitsIn, m.soldBy)}`, `-${itemQty(m.unitsOut, m.soldBy)}`])}
           />
         </Panel>
       )}
@@ -548,7 +559,7 @@ export default function DayBook() {
             head={['Item', 'Change', 'Reason', 'By']}
             rows={d.adjustments.map(a => [
               `${a.title || ''} ${a.sku || ''}`.trim() || '—',
-              (a.units >= 0 ? '+' : '') + num(a.units),
+              (a.units >= 0 ? '+' : '') + itemQty(a.units, a.soldBy),
               a.reason,
               a.by || '—'
             ])}

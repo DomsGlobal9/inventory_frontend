@@ -8,6 +8,7 @@ import { useMyServices, useMyTryOnUsage } from '../hooks/useTeam';
 import CatalogUsageTiles from './tryon/CatalogUsageTiles';
 import PageHelp from './common/PageHelp';
 import { FEATURES } from '../lib/features';
+import { dateShown } from '../lib/dates.js';
 
 /**
  * Settings -> APIs & Services, as a merchant sees it.
@@ -238,7 +239,7 @@ export default function ServicesPanel() {
                         counts what the shop actually did, whichever key carried it. */}
                     <div>
                       {svc.lastUsedAt
-                        ? new Date(svc.lastUsedAt).toLocaleDateString()
+                        ? dateShown(svc.lastUsedAt)
                         : usageFor[svc.id]?.generations > 0 ? 'Used this month' : 'Not used yet'}
                     </div>
                   </div>

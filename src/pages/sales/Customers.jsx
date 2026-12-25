@@ -15,6 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import CustomerFilters, { ActiveCustomerFilters } from '../../components/sales/CustomerFilters';
 import PageHelp from '../../components/common/PageHelp';
+import { dateShown } from '../../lib/dates.js';
 
 const PAGE = 10;
 const FILTER_KEYS = ['group', 'bought', 'source', 'phone', 'offers', 'added', 'sort'];
@@ -79,7 +80,7 @@ export default function Customers() {
   const pager = meta && meta.total > 0 && (
     <nav aria-label="Customer pages" className="list-pager" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '14px 16px' }}>
       <span aria-live="polite" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
-        {(meta.page - 1) * meta.limit + 1}–{Math.min(meta.page * meta.limit, meta.total)} of {meta.total.toLocaleString('en-IN')} customers
+        {(meta.page - 1) * meta.limit + 1}–{Math.min(meta.page * meta.limit, meta.total)} of {meta.total.toLocaleString('en-IN')} {meta.total === 1 ? 'customer' : 'customers'}
       </span>
       {meta.totalPages > 1 && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -205,7 +206,7 @@ export default function Customers() {
                     <td style={{ padding: '16px 24px' }}>
                       <div style={{ fontWeight: '500' }}>{customer.name}</div>
                       {/* The day of a load is not the day they became a customer. */}
-                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{customer.importSource ? "From the shop's earlier records" : `Created ${new Date(customer.createdAt).toLocaleDateString()}`}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{customer.importSource ? "From the shop's earlier records" : `Created ${dateShown(customer.createdAt)}`}</div>
                     </td>
                     <td style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>
                       <div style={{ whiteSpace: 'nowrap' }}>

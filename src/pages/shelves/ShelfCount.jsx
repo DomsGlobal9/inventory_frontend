@@ -11,6 +11,7 @@ import { api } from '../../lib/api';
 import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, itemDetail } from '../../components/shelves/ShelfBits';
 import SpotPicker, { holdingSpots } from '../../components/shelves/SpotPicker';
 import ConfirmModal from '../../components/ConfirmModal';
+import { dateShown } from '../../lib/dates.js';
 
 /**
  * Count one shelf. Scan its label, then scan every piece on it (or type the numbers). What is recorded
@@ -128,7 +129,7 @@ function TodayCounts({ locationId, onOpen }) {
         <div className="sh-row" style={{ flexWrap: 'wrap', gap: 6 }}>
           <span className="sh-muted">Count next:</span>
           {due.slice(0, Math.max(3, left)).map(s => (
-            <button key={s.id} type="button" className="btn-secondary" onClick={() => onOpen(s.id)} title={s.lastCountedAt ? `Last counted ${new Date(s.lastCountedAt).toLocaleDateString()}` : 'Never counted'}
+            <button key={s.id} type="button" className="btn-secondary" onClick={() => onOpen(s.id)} title={s.lastCountedAt ? `Last counted ${dateShown(s.lastCountedAt)}` : 'Never counted'}
               style={{ display: 'flex', gap: 6, alignItems: 'center', maxWidth: '100%', minWidth: 0 }}>
               <span className="sh-addr" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.address}</span>{!s.lastCountedAt && <span className="sh-tag muted">new</span>}
             </button>

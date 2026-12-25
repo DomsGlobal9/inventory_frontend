@@ -11,6 +11,7 @@ import { useAuth } from '../../context/AuthContext';
 import { holdsEverything } from '../../lib/authority';
 import UpiSetup from './UpiSetup';
 import PageHelp from '../common/PageHelp';
+import { dateTimeShown } from '../../lib/dates.js';
 
 /**
  * Settings -> Online shop -> Payments: the shop connects its OWN Razorpay account
@@ -71,7 +72,7 @@ function StatusLine({ account }) {
         {account.checkMessage && <div style={{ color: 'var(--text-secondary)', marginTop: '2px' }}>{account.checkMessage}</div>}
         {account.checkedAt && (
           <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '4px' }}>
-            Checked {new Date(account.checkedAt).toLocaleString()}
+            Checked {dateTimeShown(account.checkedAt)}
           </div>
         )}
       </div>

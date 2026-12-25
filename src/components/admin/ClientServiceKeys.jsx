@@ -117,7 +117,7 @@ function UsageAndLimit({ clientId, service }) {
       <div className="cx-line" style={{ padding: 0 }}>
         <div>
           <b>{u.generations}{limited ? ` of ${u.monthlyLimit}` : ''} {unit}</b> in {monthLabel(u.month)}
-          <span className="cx-s cx-wrap">{u.viewsGenerated} photos made{u.cancelled > 0 ? `, ${u.cancelled} cancelled` : ''}
+          <span className="cx-s cx-wrap">{u.viewsGenerated} {u.viewsGenerated === 1 ? 'photo' : 'photos'} made{u.cancelled > 0 ? `, ${u.cancelled} cancelled` : ''}
             {u.failed > 0 && <>, <Link className="cx-link" to={`/platformconsole/errors?tab=tryon&shop=${encodeURIComponent(clientId)}&service=${service}&days=30`}>{u.failed} failed, see why</Link></>}</span>
         </div>
         {!editing && <button type="button" className="btn-secondary" onClick={() => { setEditing(true); setValue(limited ? String(u.monthlyLimit) : ''); }}>{limited ? 'Change limit' : 'Set a limit'}</button>}

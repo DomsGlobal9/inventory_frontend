@@ -11,15 +11,14 @@ import { usePermission } from '../../hooks/usePermission';
 import {
   useSpotTree, useCreateSpot, useUpdateSpot, useRemoveSpot, useSpotHistory, useSpot, SPOT_KINDS, kindLabel
 } from '../../hooks/useShelves';
-import { ShelvesLayout, SpotChip, EmptyState, ItemThumb, itemDetail, pieces } from '../../components/shelves/ShelfBits';
+import { ShelvesLayout, SpotChip, EmptyState, ItemThumb, itemDetail, pieces, amount } from '../../components/shelves/ShelfBits';
 
-/** Pieces and fabric are never added together: "3 pieces · 18.50 m" (cm is fabric's stored unit). */
-const amount = (pcs = 0, cm = 0) => [pcs || !cm ? pieces(pcs) : null, cm ? formatQty(cm, 'METRE') : null].filter(Boolean).join(' · ');
 import QuickCreate from '../../components/shelves/QuickCreate';
 import DescribeShop from '../../components/shelves/DescribeShop';
 import Select from '../../components/common/Select';
 import ConfirmModal from '../../components/ConfirmModal';
 import TickWarning from '../../components/common/TickWarning';
+import { dateTimeShown } from '../../lib/dates.js';
 
 const COLOURS = ['#dc2626', '#ea580c', '#ca8a04', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#78716c', '#111827'];
 
@@ -340,11 +339,11 @@ function SpotEditor({ spot, locationId, siblings, onQuick, onAdded, onRemoved })
         {showHistory && (history.isLoading ? <span className="sh-muted">Loading…</span> : (
           <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
             {(history.data?.addresses ?? []).map(a => (
-              <div key={a.id} className="sh-muted">{new Date(a.changedAt).toLocaleString()} · address <span className="sh-addr">{a.oldAddress}</span> → <span className="sh-addr">{a.newAddress}</span></div>
+              <div key={a.id} className="sh-muted">{dateTimeShown(a.changedAt)} · address <span className="sh-addr">{a.oldAddress}</span> → <span className="sh-addr">{a.newAddress}</span></div>
             ))}
             {(history.data?.movements ?? []).map((m, i) => (
               <div key={i} className="sh-row" style={{ justifyContent: 'space-between', gap: 8 }}>
-                <span className="sh-muted" style={{ minWidth: 0 }}>{new Date(m.at).toLocaleString()} · {m.title ?? m.sku}{[m.colour, m.size && m.size !== 'Free' ? m.size : null].filter(Boolean).length ? ` (${[m.colour, m.size && m.size !== 'Free' ? m.size : null].filter(Boolean).join(", ")})` : ''} · {labelFor(m)}</span>
+                <span className="sh-muted" style={{ minWidth: 0 }}>{dateTimeShown(m.at)} · {m.title ?? m.sku}{[m.colour, m.size && m.size !== 'Free' ? m.size : null].filter(Boolean).length ? ` (${[m.colour, m.size && m.size !== 'Free' ? m.size : null].filter(Boolean).join(", ")})` : ''} · {labelFor(m)}</span>
                 <strong style={{ color: m.quantity > 0 ? 'var(--accent-success)' : 'var(--text-primary)' }}>{m.quantity > 0 ? `+${m.quantity}` : m.quantity}</strong>
               </div>
             ))}

@@ -12,9 +12,9 @@ import { api } from '../../lib/api';
 import { invalidateDerivedViews } from '../../lib/invalidate';
 import PackOrders from '../../components/logistics/PackOrders';
 import { useLogistics } from '../../hooks/useShippingDesk';
-import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, itemDetail, pieces } from '../../components/shelves/ShelfBits';
+import { ShelvesLayout, ScanInput, SpotChip, ItemThumb, EmptyState, itemDetail, pieces, amount } from '../../components/shelves/ShelfBits';
 
-const when = (iso) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const when = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const channelName = (o) => o.source === 'SHOPIFY' ? 'Shopify' : o.channel === 'ONLINE' ? 'Online' : o.handover === 'KEEP_FOR_CUSTOMER' ? 'Kept for customer' : o.channel === 'POS' ? 'Counter' : o.channel.toLowerCase();
 
 /**
@@ -77,8 +77,8 @@ export default function PickList() {
                       <span className="sh-muted" style={{ display: 'block' }}>{when(o.createdAt)} · {o.lines} {o.lines === 1 ? 'line' : 'lines'}{o.status === 'PARTIALLY_DISPATCHED' ? ' · partly sent' : ''}</span>
                     </span>
                     <span style={{ textAlign: 'right' }}>
-                      <span className="sh-big-qty" style={{ fontSize: 18, display: 'block' }}>{o.pieces}</span>
-                      <span className="sh-muted" style={{ fontSize: 12 }}>{o.pieces === 1 ? 'piece' : 'pieces'} to pick</span>
+                      <span className="sh-big-qty" style={{ fontSize: 18, display: 'block' }}>{o.words ?? o.pieces}</span>
+                      <span className="sh-muted" style={{ fontSize: 12 }}>to pick</span>
                     </span>
                   </button>
                 ))}
@@ -150,6 +150,12 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
   };
 
   // What was picked for one order, as a dispatch takes it: each line once, with the shelves it came from.
+  // What was picked for one order, said apart: "2 pieces · 3.50 m" (cloth is counted in centimetres).
+  const pickedWords = (orderId) => {
+    const t = { pcs: 0, cm: 0 };
+    for (const task of tasks) if (task.orderId === orderId) t[task.item?.soldBy === 'METRE' ? 'cm' : 'pcs'] += Math.max(0, (picked[task.key] ?? 0) - (picked[`${task.key}|missing`] ?? 0));
+    return amount(t.pcs, t.cm);
+  };
   const linesOf = (orderId) => {
     const lines = new Map();
     for (const t of tasks.filter(t => t.orderId === orderId)) {
@@ -255,7 +261,7 @@ function PickWalk({ locationId, orderIds, onBack, onDone, canDispatch, backLabel
       )}
 
       {canDispatch && readyPieces > 0 && onLogistics && (
-        <PackOrders orders={data.orders} linesOf={linesOf} boxes={logistics.data?.boxes ?? []} onAllDone={onDone} onPacking={(on) => setHeld(h => (on ? h ?? data : null))} />
+        <PackOrders orders={data.orders} linesOf={linesOf} pickedWords={pickedWords} boxes={logistics.data?.boxes ?? []} onAllDone={onDone} onPacking={(on) => setHeld(h => (on ? h ?? data : null))} />
       )}
 
 

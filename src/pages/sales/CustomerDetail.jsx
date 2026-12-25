@@ -24,6 +24,9 @@ import { useCrm } from '../../hooks/useCrm';
 import DeleteCustomer from '../../components/sales/DeleteCustomer';
 import NotHere from '../../components/common/NotHere';
 import PageHelp from '../../components/common/PageHelp';
+import { isMeasured, qtyShown } from '../../lib/units';
+import { amountText } from '../analytics/shared';
+import { dateShown } from '../../lib/dates.js';
 
 export default function CustomerDetail() {
   const { id } = useParams();
@@ -278,7 +281,7 @@ export default function CustomerDetail() {
                         {...rowLink(() => navigate(`/orders/${order.id}`), { label: `Open ${order.orderNumber}` })}
                       >
                         <td style={{ padding: '16px 24px', fontWeight: '500', whiteSpace: 'nowrap' }}>{order.orderNumber}</td>
-                        <td data-label="DATE" style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>{new Date(order.createdAt).toLocaleDateString()}</td>
+                        <td data-label="DATE" style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>{dateShown(order.createdAt)}</td>
                         <td data-label="STATUS" style={{ padding: '16px 24px' }}>
                           {shownStatusOf(order) ? <StatusPill map={SHOWN_STATUS} value={shownStatusOf(order)} /> : <StatusPill map={ORDER_STATUS} value={order.status} />}
                         </td>
@@ -339,7 +342,7 @@ export default function CustomerDetail() {
                         <tr key={dispatch.id} style={{ borderBottom: '1px solid var(--border-light)' }}>
                           <td style={{ padding: '16px 24px', fontWeight: '500' }}>{dispatch.dispatchNumber}</td>
                           <td data-label="ORDER #" style={{ padding: '16px 24px' }}>{dispatch.orderNumber}</td>
-                          <td data-label="DATE" style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>{new Date(dispatch.createdAt).toLocaleDateString()}</td>
+                          <td data-label="DATE" style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>{dateShown(dispatch.createdAt)}</td>
                           <td data-label="STATUS" style={{ padding: '16px 24px' }}>
                             <StatusPill map={DISPATCH_STATUS} value={dispatch.status} />
                           </td>
@@ -432,8 +435,12 @@ export default function CustomerDetail() {
             <div style={{ padding: '24px', overflowY: 'auto' }}>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '24px' }}>
               {(() => {
-                const chosen = selectedDispatch.items.reduce((n, i) => n + Math.min(Number(returnQty[i.id] || 0), lineReturnable(i)), 0);
-                return `${chosen} ${chosen === 1 ? 'piece' : 'pieces'} from ${selectedDispatch.dispatchNumber} will be booked in as coming back. Nothing returns to stock until you inspect it.`;
+                const chosen = { pieces: 0, fabricCm: 0, weightG: 0 };
+                for (const i of selectedDispatch.items) {
+                  const by = i.salesOrderItem?.variant?.product?.soldBy;
+                  chosen[by === 'METRE' ? 'fabricCm' : by === 'KILOGRAM' ? 'weightG' : 'pieces'] += Math.min(Number(returnQty[i.id] || 0), lineReturnable(i));
+                }
+                return `${amountText(chosen)} from ${selectedDispatch.dispatchNumber} will be booked in as coming back. Nothing returns to stock until you inspect it.`;
               })()}
             </p>
 
@@ -448,20 +455,23 @@ export default function CustomerDetail() {
               {selectedDispatch.items.map((item, index) => {
                 const max = lineReturnable(item);
                 const value = Number(returnQty[item.id] || 0);
+                // Cloth is kept in centimetres: it is shown in metres and comes back by its smallest cut, as at the counter.
+                const product = item.salesOrderItem?.variant?.product, cloth = isMeasured(product?.soldBy);
+                const step = cloth ? (product.minCut || 25) : 1, q = (n) => qtyShown(n, product?.soldBy);
                 return (
                   <div key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', border: '1px solid var(--border-light)', borderRadius: '8px', opacity: max === 0 ? 0.55 : 1 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '14px', overflowWrap: 'anywhere' }}>{lineLabel(item, index)}</div>
                       <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-                        {max === 0 ? 'Nothing left to return' : `${max} of ${item.quantity} can come back`}
-                        {item.openReturnQty > 0 ? ` · ${item.openReturnQty} already on an open return` : ''}
+                        {max === 0 ? 'Nothing left to return' : `${q(max)} of ${q(item.quantity)} can come back`}
+                        {item.openReturnQty > 0 ? ` · ${q(item.openReturnQty)} already on an open return` : ''}
                       </div>
                     </div>
-                    <button type="button" className="btn-icon" aria-label={`One less of ${lineLabel(item, index)}`} disabled={value <= 0}
-                      onClick={() => setReturnQty(q => ({ ...q, [item.id]: Math.max(0, value - 1) }))}>−</button>
-                    <span aria-label="Quantity coming back" style={{ minWidth: '24px', textAlign: 'center', fontWeight: 600 }}>{value}</span>
-                    <button type="button" className="btn-icon" aria-label={`One more of ${lineLabel(item, index)}`} disabled={value >= max}
-                      onClick={() => setReturnQty(q => ({ ...q, [item.id]: Math.min(max, value + 1) }))}>+</button>
+                    <button type="button" className="btn-icon" aria-label={`${cloth ? `${q(step)} less` : 'One less'} of ${lineLabel(item, index)}`} disabled={value <= 0}
+                      onClick={() => setReturnQty(q => ({ ...q, [item.id]: Math.max(0, value - step) }))}>−</button>
+                    <span aria-label="Quantity coming back" style={{ minWidth: '24px', textAlign: 'center', fontWeight: 600, whiteSpace: 'nowrap' }}>{q(value)}</span>
+                    <button type="button" className="btn-icon" aria-label={`${cloth ? `${q(step)} more` : 'One more'} of ${lineLabel(item, index)}`} disabled={value >= max}
+                      onClick={() => setReturnQty(q => ({ ...q, [item.id]: Math.min(max, value + step) }))}>+</button>
                   </div>
                 );
               })}

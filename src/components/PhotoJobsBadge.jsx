@@ -50,7 +50,7 @@ export default function PhotoJobsBadge() {
         + `${failed.length} did not finish`;
     }
     return bad
-      ? `${failed.length} sets of photographs did not finish`
+      ? `${failed.length} ${failed.length === 1 ? 'set' : 'sets'} of photographs did not finish`
       : `Photographs are ready for ${done.length} colours`;
   })();
 

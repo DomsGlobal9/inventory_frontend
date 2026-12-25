@@ -173,7 +173,7 @@ export const useSaveShelfFill = () => {
       if (data?.saved === false) return; // The screen marks the lines; no red message.
       refresh(queryClient);
       if (data?.repeat) return;
-      toast.success(`${data.address} done: ${pieces(data.pieces)}.`);
+      toast.success(`${data.address} done: ${data.words ?? pieces(data.pieces)}.`);
       if (data?.capacityWarning) toast(data.capacityWarning, { icon: '⚠️' });
       if (data?.firstFillFinished) toast.success('Every shelf is done. The first fill is finished.');
     },
@@ -233,7 +233,7 @@ export const useMoveStock = mutation(
 
 export const useMoveAll = mutation(
   async (body) => (await api.post('/shelves/move-all', body)).data,
-  { success: (r) => `${r.pieces} ${r.pieces === 1 ? 'piece' : 'pieces'} moved from ${r.from} to ${r.to}.${r.failed?.length ? ` ${r.failed.length} could not be moved.` : ''}`, fail: 'Could not move everything.' }
+  { success: (r) => `${r.words ?? pieces(r.pieces)} moved from ${r.from} to ${r.to}.${r.failed?.length ? ` ${r.failed.length} could not be moved.` : ''}`, fail: 'Could not move everything.' }
 );
 
 export const useResolveIssue = mutation(

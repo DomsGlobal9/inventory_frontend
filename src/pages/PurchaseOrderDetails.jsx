@@ -26,6 +26,7 @@ import { usePermission } from '../hooks/usePermission';
 import { PutAwayNotice } from '../components/shelves/ShelfLinks';
 import { useGoBack } from '../hooks/useGoBack';
 import PageHelp from '../components/common/PageHelp';
+import { dateShown, dateTimeShown } from '../lib/dates.js';
 
 /** Money to the paisa, grouped the Indian way: ₹1,23,456.50. A purchase order is a bill. */
 const rupees = (v) => `₹${(Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -264,11 +265,10 @@ export default function PurchaseOrderDetails() {
         }))
       });
 
-      const initialRec = {};
-      po.items.forEach(item => {
-        initialRec[item.id] = 0;
-      });
-      setReceivingQuantities(initialRec);
+      // Keep what is being typed (25 Dec 2026). The page refetches by itself when anything on the order changes -- it does
+      // right after "Mark as Sent", and when someone else opens the order -- and starting again from 0 here wiped a half-
+      // entered delivery: Confirm Receipt then said "No quantities to receive", or booked only what was typed after it.
+      setReceivingQuantities(was => Object.fromEntries(po.items.map(item => [item.id, was[item.id] ?? 0])));
     }
   }, [po, isNew]);
 
@@ -364,7 +364,7 @@ This actually sends it. Once it goes, the order is marked as Sent and you can st
       // and until now there was no way to send a PO from the app at all. With a real send
       // button beside it, the difference has to be stated rather than left for the user to
       // discover when the supplier says they never received anything.
-      message: 'This only records that the order has been sent -- it does not deliver anything to the supplier.\n\nUse this when you have already sent the order some other way, by phone or in person. To actually send it from here, use "Email to supplier" or "Send on WhatsApp".\n\nOnce marked as sent, you can start receiving stock against this order.',
+      message: 'This only records that the order has been sent. It does not deliver anything to the supplier.\n\nUse this when you have already sent the order some other way, by phone or in person. To actually send it from here, use "Email to supplier" or "Send on WhatsApp".\n\nOnce marked as sent, you can start receiving stock against this order.',
       confirmText: 'Confirm',
       onConfirm: async () => {
         await updateStatus.mutateAsync({ id, status: 'SENT' });
@@ -525,11 +525,11 @@ The stock will go into ${chosen?.name || 'that store'}. ${orderedFor.name} stays
   const getMarginWarning = (item) => {
     if (!item.sellingPrice) return null; // nothing to compare against yet
     const margin = ((item.sellingPrice - item.unitPrice) / item.sellingPrice) * 100;
-    if (margin < 0) return { text: `This costs more than the ₹${item.sellingPrice} selling price -- you would lose money on every piece`, color: 'var(--accent-danger)' };
+    if (margin < 0) return { text: `This costs more than the ₹${Number(item.sellingPrice).toLocaleString('en-IN')} selling price: you would lose money on every piece`, color: 'var(--accent-danger)' };
     // Under 1% reads as "0% margin" once rounded, which looks like a display glitch rather
     // than a warning. Said in rupees instead, because ₹666 on a ₹45,666 saree is the sentence
     // that lands -- this is a real order on this platform.
-    if (margin < 1) return { text: `Only ₹${(item.sellingPrice - item.unitPrice).toFixed(0)} per piece at this cost`, color: 'var(--accent-danger)' };
+    if (margin < 1) return { text: `Only ₹${Math.round(item.sellingPrice - item.unitPrice).toLocaleString('en-IN')} per piece at this cost`, color: 'var(--accent-danger)' };
     if (margin < 15) return { text: `Only ~${margin.toFixed(0)}% margin at this cost`, color: 'var(--accent-danger)' };
     if (margin < 30) return { text: `~${margin.toFixed(0)}% margin at this cost`, color: 'var(--accent-warning, #f59e0b)' };
     return null; // healthy margin, no need to call it out
@@ -635,7 +635,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
             </div>
             {!isNew && (
               <div style={{ marginTop: '8px', fontSize: '14px', color: 'var(--text-secondary)' }}>
-                Created on {new Date(po.createdAt).toLocaleDateString()}
+                Created on {dateShown(po.createdAt)}
               </div>
             )}
           </div>
@@ -1063,7 +1063,7 @@ Change it to ${chosen.name}? The order will say ${chosen.name} from now on, but 
                           <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}> · {pieces} piece{pieces === 1 ? '' : 's'} into {receipt.location?.name || '—'}</span>
                         </div>
                         <div style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginTop: '2px', overflowWrap: 'anywhere' }}>
-                          {new Date(receipt.receivedAt).toLocaleString()}
+                          {dateTimeShown(receipt.receivedAt)}
                           {receipt.receivedByName ? ` · received by ${receipt.receivedByName}` : ''}
                           {receipt.supplierReference ? ` · invoice ${receipt.supplierReference}` : ''}
                         </div>

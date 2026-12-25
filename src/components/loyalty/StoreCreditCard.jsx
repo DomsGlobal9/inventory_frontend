@@ -11,7 +11,7 @@ import { formatINRExact, countINRExact } from '../../utils/formatUtils';
  * A customer's store credit: what returns and exchanges left them to spend, every change, and --
  * for a manager -- paying it out in money when the shop agrees to.
  */
-const dateOf = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const dateOf = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function StoreCreditCard({ customerId }) {
   const { can } = usePermission();

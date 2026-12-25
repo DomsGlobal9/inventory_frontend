@@ -29,7 +29,7 @@ const ONLINE = { key: 'ONLINE', label: 'Online', icon: Globe };
 
 const IN_WORDS = { CASH: 'cash', UPI: 'UPI', CARD: 'card', CREDIT: 'store credit' };
 const card = { background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 14, padding: 16, display: 'grid', gap: 12 };
-const dateOf = (d) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const dateOf = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 const lineName = (l) => [l.title, l.colorName, l.size].filter(Boolean).join(', ');
 
 function BillPicker({ onPick }) {
@@ -144,8 +144,8 @@ export default function CounterReturn() {
         <CheckCircle2 size={56} style={{ color: 'var(--accent-success)', margin: '0 auto' }} />
         <h1 style={{ fontSize: 26, margin: 0 }}>Return {done.returnNumber} done</h1>
         <div style={{ color: 'var(--text-secondary)' }}>
-          {done.pieces} piece{done.pieces === 1 ? '' : 's'} back from {done.orderNumber}
-          {done.backOnSale < done.pieces ? ` (${done.pieces - done.backOnSale} damaged, not back on sale)` : ''}
+          {done.cameBackWords} back from {done.orderNumber}
+          {done.backOnSale < done.pieces ? (done.cloth ? ` (${done.backOnSaleWords} back on sale)` : ` (${done.pieces - done.backOnSale} damaged, not back on sale)`) : ''}
         </div>
         {done.exchange ? (
           <div style={{ fontSize: 20, fontWeight: 700 }}>{formatINRExact(done.money)} is now {done.customer?.name?.split(' ')[0]}'s store credit</div>
@@ -200,7 +200,7 @@ export default function CounterReturn() {
             </div>
             {s.window?.over && (
               <div role="note" style={{ display: 'flex', gap: 8, fontSize: 13, color: 'var(--accent-warning)' }}>
-                <AlertTriangle size={16} style={{ flexShrink: 0 }} /> Bought {s.daysAgo} days ago. Your shop takes returns within {s.window.days} days.
+                <AlertTriangle size={16} style={{ flexShrink: 0 }} /> Bought {s.daysAgo} {s.daysAgo === 1 ? 'day' : 'days'} ago. Your shop takes returns within {s.window.days} {s.window.days === 1 ? 'day' : 'days'}.
               </div>
             )}
             <div style={{ display: 'grid', gap: 8 }}>

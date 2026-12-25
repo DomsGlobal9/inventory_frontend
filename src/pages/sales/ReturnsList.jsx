@@ -11,6 +11,7 @@ import PageLoader from '../../components/PageLoader';
 import OrdersTabs from '../../components/sales/OrdersTabs';
 import { rowLink } from '../../components/common/rowLink';
 import PageHelp from '../../components/common/PageHelp';
+import { dateShown } from '../../lib/dates.js';
 
 export default function ReturnsList() {
   const { can } = usePermission();
@@ -66,7 +67,7 @@ export default function ReturnsList() {
                 <StatusPill map={RETURN_STATUS} value={ret.status} />
               </div>
               <div style={{ fontSize: 13, color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>
-                {[ret.salesOrder?.orderNumber && `Order ${ret.salesOrder.orderNumber}`, ret.salesOrder?.customer?.name, new Date(ret.createdAt).toLocaleDateString()].filter(Boolean).join(' · ')}
+                {[ret.salesOrder?.orderNumber && `Order ${ret.salesOrder.orderNumber}`, ret.salesOrder?.customer?.name, dateShown(ret.createdAt)].filter(Boolean).join(' · ')}
               </div>
               <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{returnReasonLabel(ret.reason)}</div>
             </button>
@@ -109,7 +110,7 @@ export default function ReturnsList() {
                   <td style={{ padding: '16px 24px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{ret.salesOrder?.orderNumber}</td>
                   <td style={{ padding: '16px 24px' }}>{ret.salesOrder?.customer?.name}</td>
                   <td style={{ padding: '16px 24px', color: 'var(--text-secondary)' }}>
-                    {new Date(ret.createdAt).toLocaleDateString()}
+                    {dateShown(ret.createdAt)}
                   </td>
                   <td style={{ padding: '16px 24px' }}>
                     <StatusPill map={RETURN_STATUS} value={ret.status} />

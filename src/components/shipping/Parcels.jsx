@@ -81,7 +81,7 @@ export default function Parcels({ order }) {
           <div key={p.id} data-parcel={p.dispatchNumber} style={{ padding: '12px 0', borderTop: i ? '1px solid var(--border-light)' : 'none', display: 'grid', gap: 8, fontSize: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
               <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
-                {p.dispatchNumber} · {p.pieces} {p.pieces === 1 ? 'piece' : 'pieces'} · sent {day(p.sentAt)}
+                {p.dispatchNumber} · {p.contents ?? `${p.pieces} ${p.pieces === 1 ? 'piece' : 'pieces'}`} · sent {day(p.sentAt)}
                 {l ? ` · ${l.box ?? 'own box'}, ${l.weightKg} kg` : ''}
               </span>
               {(p.courierName || l) && (

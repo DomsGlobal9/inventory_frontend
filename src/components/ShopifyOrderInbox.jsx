@@ -6,6 +6,7 @@ import {
 } from '../hooks/useShopify';
 import { sectionStyle, headerButton, hint } from './ShopifyLocationPairing';
 import { formatINRExact } from '../utils/formatUtils';
+import { dateTimeShown } from '../lib/dates.js';
 
 /**
  * Shopify orders that could not be placed, and why.
@@ -126,7 +127,7 @@ export default function ShopifyOrderInbox() {
                       </p>
                     )}
                     <p style={{ margin: 0, fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-                      Waiting since {new Date(entry.firstParkedAt).toLocaleString()} · tried {entry.attempts} time{entry.attempts === 1 ? '' : 's'}
+                      Waiting since {dateTimeShown(entry.firstParkedAt)} · tried {entry.attempts} time{entry.attempts === 1 ? '' : 's'}
                     </p>
 
                     {dismissing === entry.id ? (
@@ -166,7 +167,7 @@ export default function ShopifyOrderInbox() {
                     {entry.orderNumber
                       ? <>Placed as <Link to={`/orders/${entry.salesOrderId}`}>{entry.orderNumber}</Link></>
                       : entry.detail}
-                    {entry.resolvedAt && ` · ${new Date(entry.resolvedAt).toLocaleString()}`}
+                    {entry.resolvedAt && ` · ${dateTimeShown(entry.resolvedAt)}`}
                   </p>
                 )}
               </article>

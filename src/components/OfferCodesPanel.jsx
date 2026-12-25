@@ -181,7 +181,7 @@ export default function OfferCodesPanel({ offer, canEdit }) {
                   {c.usedAt && (
                     <span style={{ fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'right' }}>
                       {c.orderId ? <Link to={`/orders/${c.orderId}`} style={{ color: 'var(--text-primary)' }}>{c.orderNumber ?? 'Order'}</Link> : 'Used'}
-                      {' · '}{new Date(c.usedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                      {' · '}{new Date(c.usedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </span>
                   )}
                 </li>

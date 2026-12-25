@@ -7,7 +7,7 @@ import './chat.css';
 /** Where a conversation takes the whole screen. */
 export const PHONE = '(max-width: 900px)';
 
-const clock = (at) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const clock = (at) => new Date(at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 const day = (at) => {
   const d = new Date(at), today = new Date(), yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   if (d.toDateString() === today.toDateString()) return 'Today';

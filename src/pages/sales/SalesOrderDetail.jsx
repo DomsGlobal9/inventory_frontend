@@ -42,6 +42,7 @@ import { useGoBack } from '../../hooks/useGoBack';
 import NotHere from '../../components/common/NotHere';
 import UpiCheck from '../../components/sales/UpiCheck';
 import PageHelp from '../../components/common/PageHelp';
+import { dateShown } from '../../lib/dates.js';
 
 export default function SalesOrderDetail() {
   const { id } = useParams();
@@ -383,7 +384,7 @@ export default function SalesOrderDetail() {
                 customer has no page to open, so their name stays plain text. */}
             Customer: {order.customerId && !order.customer?.deletedAt && can('customer:view')
               ? <Link to={`/customers/${order.customerId}`} style={{ color: 'var(--brand-ink)', textDecoration: 'none', fontWeight: 600 }}>{order.customer?.name}</Link>
-              : order.customer?.name} | Created: {new Date(order.createdAt).toLocaleDateString()}
+              : order.customer?.name} | Created: {dateShown(order.createdAt)}
             {order.atCounter && ' | Sold at the counter'}
             {order.location?.name && ` | ${order.location.name}`}
             {order.createdBy?.name && ` | By ${order.createdBy.name}`}

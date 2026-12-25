@@ -10,6 +10,7 @@ import { filesFromDrop } from './BulkPhotosModal';
 import { FolderOpen, Image as ImageIcon } from 'lucide-react';
 import HowItWorks from './common/HowItWorks';
 import { useLocationContext } from '../contexts/LocationContext';
+import { todayInIndia } from '../lib/dates.js';
 
 const SHEET = /\.(csv|xlsx|xls|xlsm)$/i;
 const PHOTO = /\.(jpe?g|png|webp)$/i;
@@ -134,7 +135,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
       const d = res.data;
       if (!d?.rows?.length) { toast('There are no products to download yet.'); return; }
       const cols = ['ProductCode', 'ProductKey', 'Title', 'Category', 'DressType', 'Fabric', 'Craft', 'Brand', 'BasePrice', 'SKU', 'Size', 'Color', 'CostPrice', 'SellingPrice', 'ReorderLevel', 'Photos'];
-      save(toCsv(cols, d.rows), `my-products-${new Date().toISOString().slice(0, 10)}.csv`);
+      save(toCsv(cols, d.rows), `my-products-${todayInIndia()}.csv`);
       toast.success(d.leftOut ? `Downloaded ${d.rows.length} rows. ${d.leftOut} more did not fit: a file takes up to ${d.rows.length}.` : `Downloaded ${d.rows.length} rows. Edit them and import the file back.`);
     } catch (err) {
       toast.error(err?.message || 'Your products could not be downloaded just now.');
@@ -169,7 +170,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
     try {
       const res = await api.post('/products/import/apply', { rows, fingerprint: plan.fingerprint, locationId: currentLocation?.id || undefined });
       const d = res.data;
-      toast.success(`Imported ${d.createdProducts} products and ${d.createdVariants + d.updatedVariants} variants`);
+      toast.success(`Imported ${d.createdProducts} ${d.createdProducts === 1 ? 'product' : 'products'} and ${d.createdVariants + d.updatedVariants} ${d.createdVariants + d.updatedVariants === 1 ? 'variant' : 'variants'}`);
       // Stock, values and alerts all moved: the bell and Stock alerts are re-checked on the
       // server, and every screen that shows them asks again.
       invalidateDerivedViews(queryClient);

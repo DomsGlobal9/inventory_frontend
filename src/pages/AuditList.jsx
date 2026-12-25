@@ -15,6 +15,7 @@ import BottomSheet from '../components/common/BottomSheet';
 import Dropdown from '../components/Dropdown';
 import { useLocationContext } from '../contexts/LocationContext';
 import { api } from '../lib/api';
+import { dateShown } from '../lib/dates.js';
 
 export default function AuditList() {
   const navigate = useNavigate();
@@ -137,7 +138,7 @@ export default function AuditList() {
                   </td>
                   <td>
                     <span style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
-                      {new Date(audit.createdAt).toLocaleDateString()}
+                      {dateShown(audit.createdAt)}
                     </span>
                   </td>
                   <td>

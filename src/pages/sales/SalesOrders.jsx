@@ -19,6 +19,7 @@ import OrdersBulkBar from '../../components/sales/OrdersBulkBar';
 import { useLogistics } from '../../hooks/useShippingDesk';
 import PageHelp from '../../components/common/PageHelp';
 import { useExportWarning } from '../../hooks/useExportWarning';
+import { todayInIndia } from '../../lib/dates.js';
 
 const PAYMENT = {
   PAID: { label: 'Paid', color: '16, 185, 129' },
@@ -157,6 +158,8 @@ export default function SalesOrders() {
     try {
       const [{ rows }, XLSX] = await Promise.all([fetchOrdersForExport(asked), import('xlsx')]);
       const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+      // Cloth and weight have their own column, only in a shop that sold some: 3.5 m is not 350 pieces.
+      const cloth = rows.some(r => r.metres), weight = rows.some(r => r.kilograms);
       const sheet = XLSX.utils.json_to_sheet(rows.map(r => ({
         'Order': r.orderNumber,
         'Bill no.': r.billNumber ?? '',
@@ -168,6 +171,8 @@ export default function SalesOrders() {
         'Phone': r.phone ?? '',
         'Status': SHOWN_STATUS[r.shownStatus]?.label ?? STATUS[r.status]?.label ?? r.status,
         'Pieces': r.pieces,
+        ...(cloth ? { 'Metres': r.metres } : {}),
+        ...(weight ? { 'Kilograms': r.kilograms } : {}),
         'Total (₹)': r.total,
         'Paid (₹)': r.paid,
         'Refunded (₹)': r.refunded,
@@ -181,11 +186,11 @@ export default function SalesOrders() {
         'Tracking number': r.trackingNumber ?? '',
         'Delivered': day(r.deliveredAt)
       })));
-      sheet['!cols'] = [12, 18, 13, 8, 16, 14, 24, 15, 12, 7, 11, 11, 12, 14, 10, 11, 22, 13, 13, 16, 22, 13].map(wch => ({ wch }));
+      sheet['!cols'] = [12, 18, 13, 8, 16, 14, 24, 15, 12, 7, ...(cloth ? [9] : []), ...(weight ? [10] : []), 11, 11, 12, 14, 10, 11, 22, 13, 13, 16, 22, 13].map(wch => ({ wch }));
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, 'Orders');
       const when = dateLabel(filters.from, filters.to);
-      XLSX.writeFile(book, `orders${when ? `-${when.replace(/[^\w]+/g, '-').toLowerCase()}` : ''}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(book, `orders${when ? `-${when.replace(/[^\w]+/g, '-').toLowerCase()}` : ''}-${todayInIndia()}.xlsx`);
       toast.success(`${rows.length} ${rows.length === 1 ? 'order' : 'orders'} downloaded`);
     } catch (e) {
       toast.error('The orders could not be downloaded. Try again in a moment.');

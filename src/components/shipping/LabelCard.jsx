@@ -49,7 +49,7 @@ export default function LabelCard({ data, short = false }) {
         <div>
           <div className="k">Order</div>
           <div className="big">{data.orderNumber}</div>
-          <div className="small">{p.pieces} {p.pieces === 1 ? 'piece' : 'pieces'} · {sent}</div>
+          <div className="small">{p.contents ?? `${p.pieces} ${p.pieces === 1 ? 'piece' : 'pieces'}`} · {sent}</div>
         </div>
         {ours ? (
           <div className="cod" style={{ minWidth: '38mm' }}>

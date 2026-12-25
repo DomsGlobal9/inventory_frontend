@@ -1,5 +1,6 @@
 import React from 'react';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { formatQty, isMeasured } from '../lib/units';
 
 /**
  * The day book as a printable sheet -- the thing you file, email to an accountant, or hand
@@ -18,13 +19,20 @@ import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 const money = (v) => `Rs. ${Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const num = (v) => Number(v || 0).toLocaleString('en-IN');
 // Pieces and lengths told apart, as on the Day Book screen (20 Nov 2026).
-const hasLengths = (sp) => !!sp && ((sp.metres || 0) > 0 || (sp.kilograms || 0) > 0);
+const hasLengths = (sp) => !!sp && ((sp.metres || 0) !== 0 || (sp.kilograms || 0) !== 0);
 const qty = (units, sp) => !hasLengths(sp) ? num(units) : [
-  sp.pieces > 0 ? `${num(sp.pieces)} pcs` : null,
-  sp.metres > 0 ? `${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
-  sp.kilograms > 0 ? `${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
+  sp.pieces ? `${num(sp.pieces)} ${Math.abs(sp.pieces) === 1 ? 'pc' : 'pcs'}` : null,
+  sp.metres ? `${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
+  sp.kilograms ? `${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
 ].filter(Boolean).join(' · ');
 const signed = (v) => (Number(v) >= 0 ? '+' : '') + num(v);
+const signedQty = (units, sp) => !hasLengths(sp) ? signed(units) : [
+  sp.pieces ? `${signed(sp.pieces)} ${Math.abs(sp.pieces) === 1 ? 'pc' : 'pcs'}` : null,
+  sp.metres ? `${sp.metres > 0 ? '+' : ''}${Number(sp.metres).toLocaleString('en-IN', { maximumFractionDigits: 2 })} m` : null,
+  sp.kilograms ? `${sp.kilograms > 0 ? '+' : ''}${Number(sp.kilograms).toLocaleString('en-IN', { maximumFractionDigits: 3 })} kg` : null
+].filter(Boolean).join(' · ');
+/** One item's own amount: "2.50 m" for cloth, "3" for pieces. */
+const itemQty = (units, soldBy) => isMeasured(soldBy) ? formatQty(units, soldBy) : num(units);
 
 const styles = StyleSheet.create({
   page: { padding: 36, fontFamily: 'Helvetica', fontSize: 9, color: '#333' },
@@ -161,7 +169,7 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
           <View style={styles.balanceBox}>
             <View style={styles.balanceRow}>
               <Figure
-                label="Opening stock" units={d.opening.units} value={d.opening.value}
+                label="Opening stock" units={d.opening.units} split={d.opening.split} value={d.opening.value}
                 note={d.opening.source === 'derived' ? 'worked back from today' : null}
               />
               <Text style={styles.operator}>+</Text>
@@ -169,7 +177,7 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
               <Text style={styles.operator}>-</Text>
               <Figure label="Went out" units={d.stockOut?.totalUnits} split={d.stockOut?.split} value={d.stockOut?.totalValue} />
               <Text style={styles.operator}>=</Text>
-              <Figure label="Closing stock" units={d.closing.units} value={d.closing.value} bold />
+              <Figure label="Closing stock" units={d.closing.units} split={d.closing.split} value={d.closing.value} bold />
             </View>
             <Text style={[styles.verdict, d.balanced === false ? styles.bad : styles.ok]}>
               {d.balanced === true && `The books balance for ${span}.`}
@@ -204,7 +212,7 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
                 widths={['20%', '20%', '30%', '12%', '18%']}
                 align={['left', 'left', 'left', 'right', 'right']}
                 rows={(d.sales.orders || []).map(o => [
-                  o.dispatchNumber, o.orderNumber, o.customer || '-', num(o.units), money(o.value)
+                  o.dispatchNumber, o.orderNumber, o.customer || '-', qty(o.units, o.split), money(o.value)
                 ])}
               />
             )}
@@ -220,8 +228,8 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
               widths={['22%', '10%', '10%', '13%', '13%', '16%', '16%']}
               align={['left', 'right', 'right', 'right', 'right', 'right', 'right']}
               rows={d.days.map(r => [
-                shortDate(r.date), r.unitsIn ? `+${num(r.unitsIn)}` : '-', r.unitsOut ? `-${num(r.unitsOut)}` : '-',
-                r.closingUnits === null ? '-' : num(r.closingUnits),
+                shortDate(r.date), r.unitsIn ? `+${qty(r.unitsIn, r.splitIn)}` : '-', r.unitsOut ? `-${qty(r.unitsOut, r.splitOut)}` : '-',
+                r.closingUnits === null ? '-' : qty(r.closingUnits, r.splitClosing),
                 r.dispatchCount ? num(r.dispatchCount) : '-', r.dispatchCount ? money(r.revenue) : '-', r.dispatchCount ? money(r.grossProfit) : '-'
               ])}
             />
@@ -249,7 +257,7 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
         {d.transfers?.unitsMoved > 0 ? (
           <Section title="Moved between your own locations"
             subtitle="Your total stock does not change - it just sits somewhere else.">
-            <Text style={{ fontSize: 9 }}>{num(d.transfers.unitsMoved)} units moved</Text>
+            <Text style={{ fontSize: 9 }}>{hasLengths(d.transfers.split) ? qty(0, d.transfers.split) : `${num(d.transfers.unitsMoved)} ${Number(d.transfers.unitsMoved) === 1 ? 'unit' : 'units'}`} moved</Text>
           </Section>
         ) : null}
 
@@ -261,11 +269,11 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
               align={['left', 'right', 'right', 'right', 'right', 'right']}
               rows={d.byLocation.map(l => [
                 `${l.name} (${l.code})`,
-                `+${num(l.unitsIn)}`,
-                `-${num(l.unitsOut)}`,
-                signed(l.netChange),
-                l.transferIn ? `+${num(l.transferIn)}` : '-',
-                l.transferOut ? `-${num(l.transferOut)}` : '-'
+                `+${qty(l.unitsIn, l.splitIn)}`,
+                `-${qty(l.unitsOut, l.splitOut)}`,
+                signedQty(l.netChange, l.splitNet),
+                l.transferIn ? `+${qty(l.transferIn, l.splitTransferIn)}` : '-',
+                l.transferOut ? `-${qty(l.transferOut, l.splitTransferOut)}` : '-'
               ])}
             />
           </Section>
@@ -277,7 +285,7 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
               head={['Item', 'SKU', 'In', 'Out']}
               widths={['48%', '26%', '13%', '13%']}
               align={['left', 'left', 'right', 'right']}
-              rows={d.topMovers.map(m => [m.title || '-', m.sku || '-', `+${num(m.unitsIn)}`, `-${num(m.unitsOut)}`])}
+              rows={d.topMovers.map(m => [m.title || '-', m.sku || '-', `+${itemQty(m.unitsIn, m.soldBy)}`, `-${itemQty(m.unitsOut, m.soldBy)}`])}
             />
           </Section>
         ) : null}
@@ -291,7 +299,7 @@ export default function DayBookPDF({ day, heading, businessName, locationName, g
               align={['left', 'right', 'left', 'left']}
               rows={d.adjustments.slice(0, 40).map(a => [
                 `${a.title || ''} ${a.sku || ''}`.trim() || '-',
-                signed(a.units),
+                `${a.units >= 0 ? '+' : ''}${itemQty(a.units, a.soldBy)}`,
                 a.reason,
                 a.by || '-'
               ])}

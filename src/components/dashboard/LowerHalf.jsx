@@ -9,6 +9,7 @@ import { useRecentTransactions } from '../../hooks/useRecentTransactions';
 import { useDeadStock } from '../../hooks/useDeadStock';
 import { useOverview } from './Overview';
 import { qtyShown } from '../../lib/units';
+import { amountText } from '../../pages/analytics/shared';
 
 /**
  * THE DASHBOARD'S LOWER HALF, in the same cards as the top (23 Oct, replacing six old tiles and two tabs).
@@ -71,7 +72,7 @@ function DeadList() {
     <div className="lh-rows">
       {rows.map(r => (
         <Link key={r.id} to={`/products/${r.productId}`} className="lh-row">
-          <div className="lh-what"><div>{r.productTitle}</div><div className="ov-muted">{r.sku} · {qtyShown(r.quantity, r.soldBy)}{r.soldBy && r.soldBy !== 'PIECE' ? '' : ' pieces'} · {r.daysSinceLastMovement} days still</div></div>
+          <div className="lh-what"><div>{r.productTitle}</div><div className="ov-muted">{r.sku} · {qtyShown(r.quantity, r.soldBy)}{r.soldBy && r.soldBy !== 'PIECE' ? '' : (Number(r.quantity) === 1 ? ' piece' : ' pieces')} · {r.daysSinceLastMovement} {r.daysSinceLastMovement === 1 ? 'day' : 'days'} still</div></div>
           <b>{rupees(r.inventoryValue)}</b>
         </Link>
       ))}
@@ -97,8 +98,8 @@ function TiedUp({ t, place }) {
         <div className="lh-fig">
           <span className="ov-muted">Not sold or moved in 90 days</span>
           <b>{rupees(t.dead)}</b>
-          <span className="ov-muted">{t.deadPieces ? `${t.deadPieces.toLocaleString('en-IN')} pieces in ${t.deadColours} colour${t.deadColours === 1 ? '' : 's'}` : 'Nothing standing still'}</span>
-          {t.deadPieces > 0 && (
+          <span className="ov-muted">{t.deadColours ? `${amountText({ pieces: t.deadPieces, fabricCm: t.deadFabricCm, weightG: t.deadWeightG })} in ${t.deadColours} colour${t.deadColours === 1 ? '' : 's'}` : 'Nothing standing still'}</span>
+          {t.deadColours > 0 && (
             <button type="button" className="lh-link" aria-expanded={showDead} onClick={() => setShowDead(!showDead)}>
               {showDead ? 'Hide the list' : 'See the list'}
             </button>
@@ -153,7 +154,7 @@ function Restock({ stock, canOrder }) {
               {l.soldOut ? <span className="lh-out">Sold out</span> : (
                 <span className="lh-level">
                   <span className="lh-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (l.left / Math.max(1, l.level)) * 100)}%` }} /></span>
-                  <span><b>{l.left}</b> of {l.level}</span>
+                  <span><b>{qtyShown(l.left, l.soldBy)}</b> of {qtyShown(l.level, l.soldBy)}</span>
                 </span>
               )}
             </Link>

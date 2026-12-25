@@ -362,5 +362,7 @@ export function EmptyState({ icon: Icon, title, text, action }) {
   );
 }
 
+/** Pieces and cloth together but never added: "3 pieces · 18.50 m" (cm is cloth's stored unit). */
+export const amount = (pcs = 0, cm = 0) => [pcs || !cm ? pieces(pcs) : null, cm ? formatQty(cm, 'METRE') : null].filter(Boolean).join(' · ');
 /** "3 pieces"; with soldBy = METRE, "2.50 m" (n is in the stored unit). */
 export const pieces = (n, soldBy) => (isMeasured(soldBy) ? formatQty(n, soldBy) : `${n} ${n === 1 ? 'piece' : 'pieces'}`);

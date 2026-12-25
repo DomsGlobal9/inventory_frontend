@@ -176,7 +176,7 @@ export default function ReceiveOnCredit({ open, onClose, initialSupplierId = nul
                 <label className="input-label">Due date</label>
                 <DateField aria-label="Due date" value={dueDate} min={todayKey()} clearable={false}
                   onChange={(v) => { setDueDate(v); setDueTouched(true); }} />
-                {supplier && <div className="cr-sub">Their usual credit period is {supplier.creditDays} days.</div>}
+                {supplier && <div className="cr-sub">Their usual credit period is {supplier.creditDays} {supplier.creditDays === 1 ? 'day' : 'days'}.</div>}
               </div>
               {stores.length > 1 && (
                 <div>

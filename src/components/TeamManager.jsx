@@ -57,7 +57,7 @@ function RecentActivity({ onClose }) {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '14px', fontWeight: 500, color: isSession ? 'var(--accent-gold)' : 'var(--text-primary)', marginBottom: '2px' }}>{event.title}</div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        {new Date(event.timestamp).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        {new Date(event.timestamp).toLocaleString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
                   </div>
@@ -421,6 +421,8 @@ function storesLabel(ids, places) {
   if (!(ids || []).length) return 'All stores';
   const chosen = ids.map(id => places.find(p => p.id === id)).filter(Boolean);
   if (chosen.length === 1) return chosen[0].name;
+  // Every chosen store has since been closed: "0 stores" read as if they could work nowhere on purpose.
+  if (!chosen.length) return 'No open store';
   return `${chosen.length} stores`;
 }
 
@@ -739,7 +741,7 @@ export default function TeamManager() {
                     <td className="team-seen" style={{ padding: '10px 16px', color: 'var(--text-secondary)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Clock size={12} />
-                        {(m.lastActiveAt || m.lastLoginAt) ? new Date(m.lastActiveAt || m.lastLoginAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Never'}
+                        {(m.lastActiveAt || m.lastLoginAt) ? new Date(m.lastActiveAt || m.lastLoginAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) : 'Never'}
                       </div>
                     </td>
                     <td className="team-password" style={{ padding: '10px 16px', textAlign: 'right' }}>

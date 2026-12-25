@@ -39,6 +39,7 @@ import { useGoBack } from '../hooks/useGoBack';
 import NotHere from '../components/common/NotHere';
 import PageHelp from '../components/common/PageHelp';
 import CountUp from '../components/common/CountUp';
+import { dateShown } from '../lib/dates.js';
 
 /** A count shown as the plain number it always was (no grouping), whole while it counts up. */
 const whole = (v) => String(Math.round(v));
@@ -454,7 +455,7 @@ export default function SupplierDetails() {
                 <Calendar size={14} style={{ color: 'var(--text-muted)' }} /> Last Order Date
               </div>
               <div style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px' }}>
-                {metrics.lastOrderDate ? new Date(metrics.lastOrderDate).toLocaleDateString() : 'Never'}
+                {metrics.lastOrderDate ? dateShown(metrics.lastOrderDate) : 'Never'}
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                 {metrics.lastOrderDate ? 'Latest order' : 'No previous orders'}
@@ -579,7 +580,7 @@ export default function SupplierDetails() {
                     <td data-label="Date Created" style={{ padding: '14px 16px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--text-secondary)', fontSize: '13px' }}>
                         <Clock size={13} style={{ color: 'var(--text-muted)' }} />
-                        {new Date(po.createdAt).toLocaleDateString()}
+                        {dateShown(po.createdAt)}
                       </div>
                     </td>
                     <td data-label="Total Amount" style={{ padding: '14px 16px', textAlign: 'right' }}>

@@ -29,6 +29,7 @@ import { useProductShopify } from '../hooks/useShopify';
 import PageLoader from './PageLoader';
 import Select from './common/Select';
 import { useExportWarning } from '../hooks/useExportWarning';
+import { formatINR, formatINRExact } from '../utils/formatUtils';
 
 /**
  * Sub-text under a money box, holding its line whether or not there is anything to say.
@@ -1172,7 +1173,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                               </> : <span style={{ fontSize: '13px' }}>{shownCost || '—'}</span>}
                             </div>
                             <CellNote>
-                              {cost.value > 0 ? `based on ₹${shownMoney(cost.value).toFixed(2)}${measured ? ' per metre' : ''} — ${cost.source}` : ''}
+                              {cost.value > 0 ? `based on ${formatINRExact(shownMoney(cost.value))}${measured ? ' per metre' : ''} — ${cost.source}` : ''}
                             </CellNote>
                           </div>
                         );
@@ -1287,7 +1288,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                         }
                         if (override !== null) {
                           return <CellNote color="var(--brand-ink)">
-                            {currentLocation?.name || 'This location'} sells at ₹{shownMoney(override).toFixed(2)}{measured ? ' per metre' : ''}
+                            {currentLocation?.name || 'This location'} sells at {formatINRExact(shownMoney(override))}{measured ? ' per metre' : ''}
                           </CellNote>;
                         }
                         return <CellNote />;
@@ -1305,7 +1306,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                           ? (cost.value > 0
                               ? 'No price to compare against what you paid yet.'
                               : 'Tell us what you paid for this one.')
-                          : `You sell at ₹${shownMoney(price).toFixed(2)}${measured ? ' per metre' : ''} and you paid ₹${shownMoney(cost.value).toFixed(2)}${measured ? ' per metre' : ''} (${cost.source}).`;
+                          : `You sell at ${formatINRExact(shownMoney(price))}${measured ? ' per metre' : ''} and you paid ${formatINRExact(shownMoney(cost.value))}${measured ? ' per metre' : ''} (${cost.source}).`;
                         const keptEach = margin.pct === null ? null : Number(price) - cost.value;
                         return (
                           <span title={explain} style={{ display: 'inline-block', cursor: 'help' }}>
@@ -1314,7 +1315,7 @@ export default function VariantTable({ productId, productName, productCode, prod
                             </span>
                             {keptEach !== null && (
                               <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px', lineHeight: 1.35 }}>
-                                {`₹${shownMoney(keptEach).toFixed(0)} of every ₹${shownMoney(price).toFixed(0)} you sell${measured ? ' per metre' : ''}`}
+                                {`${formatINR(shownMoney(keptEach))} of every ${formatINR(shownMoney(price))} you sell${measured ? ' per metre' : ''}`}
                               </span>
                             )}
                           </span>

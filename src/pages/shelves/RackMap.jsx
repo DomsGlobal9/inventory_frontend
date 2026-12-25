@@ -4,8 +4,9 @@ import { Map as MapIcon, Loader2, Search } from 'lucide-react';
 import { useLocationContext } from '../../contexts/LocationContext';
 import { useDebounced } from '../../hooks/useCounterSale';
 import { useSpotTree, useShelfFind, useSpot, kindLabel } from '../../hooks/useShelves';
-import { ShelvesLayout, ScanInput, EmptyState } from '../../components/shelves/ShelfBits';
+import { ShelvesLayout, ScanInput, EmptyState, amount } from '../../components/shelves/ShelfBits';
 import SpotContents from '../../components/shelves/SpotContents';
+import { qtyShown } from '../../lib/units';
 
 /**
  * The shop at a glance: each area, its racks and cupboards side by side in walking order, and their
@@ -21,15 +22,19 @@ export default function RackMap() {
   const [openSpot, setOpenSpot] = useState(null);
   const spot = useSpot(openSpot);
 
-  // spotId -> pieces of the searched items there
+  // spotId -> what is there of the searched items: pieces, and cloth in centimetres, never added together
   const lit = useMemo(() => {
     const m = new Map();
     for (const item of find.data?.items ?? []) {
-      for (const place of item.places ?? []) for (const s of place.shelves) m.set(s.spotId, (m.get(s.spotId) ?? 0) + s.quantity);
+      for (const place of item.places ?? []) for (const s of place.shelves) {
+        const at = m.get(s.spotId) ?? { pieces: 0, cm: 0 };
+        at[item.soldBy === 'METRE' ? 'cm' : 'pieces'] += s.quantity;
+        m.set(s.spotId, at);
+      }
     }
     return q ? m : new Map();
   }, [find.data, q]);
-  const max = Math.max(1, ...[...(tree.data?.spots ?? [])].flatMap(function all(n) { return [n.pieces ?? 0, ...(n.children ?? []).flatMap(all)]; }));
+  const max = Math.max(1, ...[...(tree.data?.spots ?? [])].flatMap(function all(n) { return [(n.pieces ?? 0) + (n.cm ?? 0) / 100, ...(n.children ?? []).flatMap(all)]; }));
 
   return (
     <ShelvesLayout title="Rack map" icon={MapIcon} subtitle="Every area, rack and shelf in walking order, with how many pieces each holds. Search for an item to light up the shelves that have it.">
@@ -52,7 +57,7 @@ export default function RackMap() {
                     {area.name && <span className="sh-muted">{area.name}</span>}
                     <span className={`sh-tag ${area.isShopFloor ? 'floor' : 'back'}`}>{area.isShopFloor ? 'Shop floor' : 'Back room'}</span>
                   </span>
-                  <span className="sh-muted">{area.branchPieces} pieces</span>
+                  <span className="sh-muted">{amount(area.branchPieces, area.branchCm)}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 6 }}>
                   {(area.children?.length ? area.children : [area]).map(unit => (
@@ -98,10 +103,12 @@ function Unit({ unit, lit, max, onOpen }) {
 
 function Cell({ cell, lit, max, onOpen, label }) {
   const here = lit.get(cell.id);
-  const holds = cell.branchPieces ?? cell.pieces ?? 0;
-  const fill = Math.min(1, holds / max);
+  const pcs = cell.branchPieces ?? cell.pieces ?? 0, cm = cell.branchCm ?? cell.cm ?? 0;
+  const holds = pcs > 0 || cm > 0;
+  const short = (p, c) => [p ? `${p} ${p === 1 ? 'pc' : 'pcs'}` : null, c ? qtyShown(c, 'METRE') : null].filter(Boolean).join(' · ');
+  const fill = Math.min(1, (pcs + cm / 100) / max);
   return (
-    <button type="button" onClick={() => onOpen(cell.children?.length ? null : cell.id)} title={`${cell.address}${cell.name ? ` — ${cell.name}` : ''}: ${holds} pieces`}
+    <button type="button" onClick={() => onOpen(cell.children?.length ? null : cell.id)} title={`${cell.address}${cell.name ? ` — ${cell.name}` : ''}: ${amount(pcs, cm)}`}
       style={{
         flex: 1, minWidth: 44, minHeight: 44, borderRadius: 8, cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 4,
         border: here ? '2px solid var(--accent-success)' : '1px solid var(--border-light)',
@@ -111,7 +118,7 @@ function Cell({ cell, lit, max, onOpen, label }) {
       <span className="sh-addr" style={{ fontSize: 11 }}>{label}</span>
       {/* "Shelf 2" over "23 pcs", or "empty": a lone number under a lone number, and a dot for empty, said nothing (26 Oct). */}
       <span style={{ fontSize: here ? 15 : 11, fontWeight: here ? 800 : 500, color: here ? 'var(--accent-success)' : 'var(--text-secondary)' }}>
-        {here != null ? `${here} here` : holds ? `${holds} pcs` : 'empty'}
+        {here != null ? `${here.cm ? short(here.pieces, here.cm) : here.pieces} here` : holds ? short(pcs, cm) : 'empty'}
       </span>
     </button>
   );

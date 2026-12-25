@@ -13,6 +13,7 @@ import { usePermission } from '../hooks/usePermission';
 import { rowLink } from '../components/common/rowLink';
 import PageHelp from '../components/common/PageHelp';
 import SendPoPrompt from '../components/whatsapp/SendPoPrompt';
+import { dateShown } from '../lib/dates.js';
 
 export default function PurchaseOrders() {
   const location = useLocation();
@@ -280,7 +281,7 @@ function PurchaseOrdersList() {
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', fontSize: '13px' }}>
                     <Calendar size={16} style={{ color: 'var(--text-muted)' }} />
-                    {new Date(po.createdAt).toLocaleDateString()}
+                    {dateShown(po.createdAt)}
                   </div>
                 </td>
                 <td className="card-open" style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>

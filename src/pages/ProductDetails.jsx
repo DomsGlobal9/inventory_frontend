@@ -38,6 +38,7 @@ import NotHere from '../components/common/NotHere';
 import PageHelp from '../components/common/PageHelp';
 import GoogleBox from '../components/products/GoogleBox';
 import { useCatalogData } from '../hooks/useCatalogConfig';
+import { dateShown } from '../lib/dates.js';
 
 /** A count shown as the plain number it always was (no grouping), whole while it counts up. */
 const whole = (v) => String(Math.round(v));
@@ -586,7 +587,7 @@ export default function ProductDetails() {
                       </div>
                       <div>
                         <p style={{ fontSize: '12px', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Created At</p>
-                        <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{new Date(product.createdAt).toLocaleDateString()}</p>
+                        <p style={{ fontWeight: '500', margin: '4px 0 0' }}>{dateShown(product.createdAt)}</p>
                       </div>
                     </div>
                     </>}

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Check } from 'lucide-react';
 import { useSpotTree, kindLabel } from '../../hooks/useShelves';
-import { SpotChip } from './ShelfBits';
+import { SpotChip, amount } from './ShelfBits';
 
 /** Every spot of a tree that can hold stock (nothing inside it, switched on), in walking order. */
 export function holdingSpots(tree) {
@@ -62,7 +62,7 @@ export default function SpotPicker({ locationId, value, onChange, exclude = [], 
             <span style={{ flex: 1, minWidth: 0 }}>
               <SpotChip address={s.address} name={s.name} colour={s.colour} isShopFloor={s.isShopFloor} />
               <span className="sh-muted" style={{ display: 'block', fontSize: 12 }}>
-                {kindLabel(s.kind)} · {s.pieces} {s.pieces === 1 ? 'piece' : 'pieces'}{s.capacity ? ` of ~${s.capacity}` : ''}
+                {kindLabel(s.kind)} · {amount(s.pieces, s.cm)}{s.capacity ? ` of ~${s.capacity}` : ''}
                 {byCount && <span style={{ color: !s.lastCountedAt || Date.now() - new Date(s.lastCountedAt).getTime() > 30 * 86_400_000 ? 'var(--accent-warning)' : undefined }}> · {countedAgo(s.lastCountedAt)}</span>}
               </span>
             </span>

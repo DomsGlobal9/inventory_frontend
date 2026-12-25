@@ -61,7 +61,7 @@ function DeskLine({ parcel }) {
   );
 }
 
-function PackCard({ order, lines, boxes, onPacked, onPacking }) {
+function PackCard({ order, lines, words, boxes, onPacked, onPacking }) {
   const [box, setBox] = useState(boxes.find(b => b.name === 'Medium')?.name ?? boxes[0]?.name ?? '');
   const [weight, setWeight] = useState('');
   const [busy, setBusy] = useState(false);
@@ -89,7 +89,7 @@ function PackCard({ order, lines, boxes, onPacked, onPacking }) {
     <div style={{ border: '1px solid var(--border-light)', borderRadius: 12, padding: 12, display: 'grid', gap: 10 }}>
       <div className="sh-row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
         <strong>{order.orderNumber}</strong>
-        <span className="sh-muted" style={{ fontSize: 13 }}>{order.customer ?? ''}{order.customer ? ' · ' : ''}{pieces} {pieces === 1 ? 'piece' : 'pieces'} picked</span>
+        <span className="sh-muted" style={{ fontSize: 13 }}>{order.customer ?? ''}{order.customer ? ' · ' : ''}{words} picked</span>
       </div>
       <div role="radiogroup" aria-label={`Box for ${order.orderNumber}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 6 }}>
         {boxes.map(b => (
@@ -125,10 +125,11 @@ function PackCard({ order, lines, boxes, onPacked, onPacking }) {
 
 /**
  * `orders`: the walk's orders; `linesOf(orderId)`: what was picked for it, as a dispatch takes it.
+ * `pickedWords(orderId)`: the same in words, cloth in metres.
  * `onPacking(true)`: a parcel is being packed, so the walk must not be asked for again (false: it failed, nothing is packed).
  * `onAllDone`: leave the walk once every order with picked pieces is packed.
  */
-export default function PackOrders({ orders, linesOf, boxes, onAllDone, onPacking }) {
+export default function PackOrders({ orders, linesOf, pickedWords, boxes, onAllDone, onPacking }) {
   const desk = useLogistics().data?.screens === true;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -180,7 +181,7 @@ export default function PackOrders({ orders, linesOf, boxes, onAllDone, onPackin
           {(parcels.data ?? []).filter(p => p.salesOrderId === o.id).map(p => (desk ? <DeskLine key={p.id} parcel={p} /> : <ParcelLine key={p.id} parcel={p} />))}
         </div>
       ) : (
-        <PackCard key={o.id} order={o} lines={linesOf(o.id)} boxes={boxes} onPacked={onPacked} onPacking={(on) => { if (on || packed.length === 0) onPacking(on); }} />
+        <PackCard key={o.id} order={o} lines={linesOf(o.id)} words={pickedWords(o.id)} boxes={boxes} onPacked={onPacked} onPacking={(on) => { if (on || packed.length === 0) onPacking(on); }} />
       ))}
       {packed.length > 0 && left.length === 0 && (
         <button type="button" className={desk ? 'btn-primary' : 'btn-secondary'} style={{ minHeight: 48 }} onClick={leave}>{desk ? 'Open Logistics' : 'Back to orders'}</button>

@@ -38,6 +38,11 @@ const COST_NOTE = {
 };
 const costNote = (v) => COST_NOTE[v.costBasis] ?? '';
 
+/* A product in the Trash keeps its pieces, so its row stays here, but its stock cannot be changed until it is restored
+   (26 Dec 2026): the Trash pop-up promises that, while this page called it "Archived" and left the buttons on. */
+const inTrash = (v) => v.status === 'TRASHED';
+const TRASH_NOTE = 'In the Trash. Restore the product to change its stock.';
+
 export default function InventoryOverview() {
   const phone = usePhone();
   const navigate = useNavigate();
@@ -96,6 +101,7 @@ export default function InventoryOverview() {
       case 'LOW_STOCK': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#F59E0B' }}>Low Stock</span>;
       case 'OUT_OF_STOCK': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--accent-danger)' }}>Out of Stock</span>;
       case 'ARCHIVED': return <span style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'var(--bg-input)', color: 'var(--text-secondary)' }}>Archived</span>;
+      case 'TRASHED': return <span title={TRASH_NOTE} style={{ display: 'inline-block', whiteSpace: 'nowrap', padding: '4px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--accent-danger)' }}>In the Trash</span>;
       default: return null;
     }
   };
@@ -213,7 +219,7 @@ export default function InventoryOverview() {
                     </div>
                   </td>
                   <td>{categoryWord(variant.category)}</td>
-                  <td className="card-state" data-label="Status">{getStatusBadge(variant.inventoryStatus)}</td>
+                  <td className="card-state" data-label="Status">{getStatusBadge(inTrash(variant) ? 'TRASHED' : variant.inventoryStatus)}</td>
                   <td data-label="Stock" style={{ textAlign: 'right', fontWeight: '600', color: variant.quantity <= 0 ? 'var(--accent-danger)' : 'inherit' }}>
                     {isMeasured(variant.soldBy) ? formatQty(variant.quantity, variant.soldBy) : variant.quantity}
                   </td>
@@ -246,12 +252,12 @@ export default function InventoryOverview() {
                       {can('inventory:receive') && (
                         // Named for their row, like Move (17 Dec 2026, the whole-app walk): a screen reader said "Receive Stock"
                         // on every row with nothing to say which piece it was.
-                        <button type="button" title="Receive Stock" aria-label={`Receive stock of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'IN', variant })}>
+                        <button type="button" disabled={inTrash(variant)} title="Receive Stock" aria-label={`Receive stock of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'IN', variant })}>
                           <Plus size={16} />
                         </button>
                       )}
                       {can('inventory:adjust') && (
-                        <button type="button" title="Issue Stock" aria-label={`Take stock out of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'OUT', variant })}>
+                        <button type="button" disabled={inTrash(variant)} title="Issue Stock" aria-label={`Take stock out of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'OUT', variant })}>
                           <Minus size={16} />
                         </button>
                       )}
@@ -259,18 +265,18 @@ export default function InventoryOverview() {
                           one "More" (9 Dec). On a computer: the same five icons as before. */}
                       {phone ? (
                         <MoreActions title={variant.productTitle ?? variant.sku ?? 'This item'} forName={variant.sku} items={[
-                          can('inventory:adjust') && { key: 'adjust', label: 'Adjust Stock', icon: Settings2, onClick: () => setModalState({ type: 'ADJUST', variant }), hint: 'Set it to what you counted' },
-                          can('inventory:transfer') && { key: 'move', label: 'Move to another location', icon: ArrowLeftRight, onClick: () => setModalState({ type: 'MOVE', variant }), hint: 'To another store or the godown' },
-                          { key: 'ledger', label: 'View Ledger', icon: History, onClick: () => navigate(`/inventory/ledger?variantId=${variant.variantId}`), hint: 'Every piece in and out' }
+                          can('inventory:adjust') && !inTrash(variant) && { key: 'adjust', label: 'Adjust Stock', icon: Settings2, onClick: () => setModalState({ type: 'ADJUST', variant }), hint: 'Set it to what you counted' },
+                          can('inventory:transfer') && !inTrash(variant) && { key: 'move', label: 'Move to another location', icon: ArrowLeftRight, onClick: () => setModalState({ type: 'MOVE', variant }), hint: 'To another store or the godown' },
+                          { key: 'ledger', label: inTrash(variant) ? 'Ledger' : 'View Ledger', icon: History, onClick: () => navigate(`/inventory/ledger?variantId=${variant.variantId}`), hint: 'Every piece in and out' }
                         ]} />
                       ) : (<>
                       {can('inventory:adjust') && (
-                        <button type="button" title="Adjust Stock" aria-label={`Adjust the stock of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'ADJUST', variant })}>
+                        <button type="button" disabled={inTrash(variant)} title="Adjust Stock" aria-label={`Adjust the stock of ${variant.sku}`} className="btn-icon" onClick={() => setModalState({ type: 'ADJUST', variant })}>
                           <Settings2 size={16} />
                         </button>
                       )}
                       {can('inventory:transfer') && (
-                        <button type="button" title="Move to another location" aria-label={`Move ${variant.sku} to another location`} className="btn-icon" onClick={() => setModalState({ type: 'MOVE', variant })}>
+                        <button type="button" disabled={inTrash(variant)} title="Move to another location" aria-label={`Move ${variant.sku} to another location`} className="btn-icon" onClick={() => setModalState({ type: 'MOVE', variant })}>
                           <ArrowLeftRight size={16} />
                         </button>
                       )}

@@ -31,6 +31,7 @@ The numbers are for **one store**. If a number looks wrong, first check the stor
 - **Status** tells you at a glance: **Healthy**, **Low Stock** (at or under its reorder level) or **Out of Stock**.
 - **Stock Qty** is the number of pieces in this store.
 - **Avg Cost** and **Total Value** show what the stock cost you. Only people allowed to see costs (owners, admins and managers) see these two columns.
+- **In the Trash** means the product was moved to the Trash. Its pieces are still counted, but the stock buttons are off until you [restore it](/help/products/publish-archive-delete).
 
 ## 4. The buttons at the end of each line
 

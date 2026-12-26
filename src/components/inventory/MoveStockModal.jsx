@@ -52,11 +52,11 @@ export default function MoveStockModal({ onClose, startWith = null, startFrom = 
   // inside; the cursor goes back to the button that opened it. It used to stay on the page behind.
   const box = useDialog(true, { onClose, canClose: !saving, initialFocus: 'input[placeholder^="Scan or type"]' });
 
-  /** The From store's stock matching the words typed (code, barcode or name), only what is there. */
+  /** The From store's stock matching the words typed (code, barcode or name), only what is there; nothing from the Trash. */
   const search = async (text, limit = 8) => {
     if (!from || !text.trim()) return [];
     const res = await api.get('/inventory/variants', { params: { locationId: from, search: text.trim(), limit } });
-    return (res?.data?.items ?? res?.items ?? []).filter(v => v.quantity > 0);
+    return (res?.data?.items ?? res?.items ?? []).filter(v => v.quantity > 0 && v.status !== 'TRASHED');
   };
 
   // Typing searches after a short pause; a scanner's whole code arrives at once.

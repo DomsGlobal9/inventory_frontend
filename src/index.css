@@ -288,6 +288,14 @@ button {
   color: var(--text-primary);
 }
 
+/* Stock buttons of a product in the Trash (26 Dec 2026). */
+.inv-row-actions .btn-icon:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
 /* Forms */
 .input-field, .input {
   width: 100%;

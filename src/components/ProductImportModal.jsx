@@ -394,7 +394,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
 
               {/* The two ways in, one line each: the details are in "How it works, with photos". */}
               <div className="pim-ways">
-                <p><b>A sheet</b> adds new products or changes the ones you have. A sheet from your old software works too. Your old SKUs are kept, so your old stickers still scan in Inventory.</p>
+                <p><b>A sheet</b> adds new products or changes the ones you have. A sheet from your old software works too. Your old SKUs are kept, so your old stickers still scan, here and at the POS till.</p>
                 <p><b>Photos alone</b> go on the products you already have. Name each photo by the SKU or product code, like <b>KS-104-1.jpg</b> or <b>KS-104-red-2.jpg</b>.</p>
               </div>
             </>

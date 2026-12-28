@@ -46,9 +46,9 @@ export default function ChooseApp() {
             <img src="/scaleezy-logo-dark.png" alt="Scaleezy" className="logo-on-dark" />
           </span>
         </ShopBrand>
-        <div className="pka-head-links">
-          {noInventory && <Link className="pka-quiet" to="/settings?section=USERS"><Users size={18} aria-hidden="true" /><span>Team members</span></Link>}
-          <button type="button" className="pka-quiet" onClick={signOut}><LogOut size={18} aria-hidden="true" /><span>Sign out</span></button>
+        <div className={`pka-head-links${noInventory ? ' pka-two' : ''}`}>
+          {noInventory && <Link className="pka-quiet" to="/settings?section=USERS" title="Team members"><Users size={18} aria-hidden="true" /><span>Team members</span></Link>}
+          <button type="button" className="pka-quiet" onClick={signOut} title="Sign out"><LogOut size={18} aria-hidden="true" /><span>Sign out</span></button>
         </div>
       </header>
       <main className="pka-main">

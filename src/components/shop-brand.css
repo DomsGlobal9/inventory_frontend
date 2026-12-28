@@ -1,43 +1,37 @@
-/* Our logo and the shop's, taking turns every 3 seconds (components/ShopBrand.jsx). Both lie in the same grid cell, so
-   nothing around them moves. One has left upwards before the other comes up from below, so the two are
-   never on top of each other: only opacity and transform. */
-.shop-brand { --turn: 6s; --box: 46px; display: grid; align-items: center; min-width: 0; height: var(--box); overflow: hidden; }
+/* Our logo and the shop's, taking turns every 3 seconds (components/ShopBrand.jsx turns them). Both lie in the same grid
+   cell, so nothing around them moves. One has left upwards before the other comes up from below, so the two are never on
+   top of each other. The one that is away is hidden from a screen reader too. */
+.shop-brand { --box: 46px; --leave: 175ms; display: grid; align-items: center; min-width: 0; height: var(--box); overflow: hidden; overflow: clip; overflow-clip-margin: 4px; }
 .shop-brand > * { grid-area: 1 / 1; min-width: 0; }
 .shop-brand-shop { display: flex; align-items: center; gap: 10px; min-width: 0; height: 100%; color: var(--text-primary); }
 .shop-brand-shop img { display: block; flex-shrink: 0; width: var(--box); height: var(--box); object-fit: contain; border-radius: 10px; }
 .shop-brand-shop.wide img { width: auto; max-width: 100%; border-radius: 6px; }
-.shop-brand-shop b { min-width: 0; font-family: Fraunces, "Nirmala UI", "Noto Serif Telugu", "Noto Serif Devanagari", Georgia, serif; font-size: 16px; font-weight: 600; line-height: 1.12; letter-spacing: -0.005em; color: var(--brand-deep); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  /* Telugu, Hindi, Tamil and Kannada letters reach left of and below the line: room for them inside the cut. */
-  padding: 4px 2px 5px 4px; margin-left: -4px; }
-/* No logo: the name itself is the sign. */
-.shop-brand-shop.sign b { font-size: 17px; line-height: 1.08; }
-.shop-brand-shop.sign b.middle { font-size: 22px; }
-.shop-brand-shop.sign b.short { font-size: 31px; letter-spacing: 0.01em; }
+/* A line is exactly half as tall as the box, or as tall as the box when there is one: no letter of any script is cut above or
+   below. Nothing is added below the text: the tops of a hidden third line showed there. The room at both ends is for
+   Telugu, Hindi, Tamil and Kannada letters, which reach out of the line. */
+.shop-brand-shop b {
+  min-width: 0; box-sizing: border-box; padding: 0 4px; margin-left: -4px; color: var(--brand-deep);
+  font-family: Fraunces, "Nirmala UI", Georgia, serif; font-size: 16px; font-weight: 600; line-height: calc(var(--box) / 2); letter-spacing: 0;
+  overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.shop-brand-shop b.indian { font-size: 15px; }
+/* Known to fit: nothing is cut, so a tail may hang a little out of its line. */
+.shop-brand-shop b.one, .shop-brand-shop b.two { display: block; overflow: visible; }
+.shop-brand-shop b.one { line-height: var(--box); white-space: nowrap; }
 [data-theme="dark"] .shop-brand-shop b { color: var(--text-primary); }
 /* Shops draw their logos for white paper: on the dark theme it keeps a white card behind it. */
 [data-theme="dark"] .shop-brand-shop img { background: #fff; padding: 4px; box-sizing: border-box; }
 
-.shop-brand.turns .shop-brand-ours { animation: shop-brand-first var(--turn) ease-out infinite; }
-.shop-brand.turns .shop-brand-shop { animation: shop-brand-second var(--turn) ease-out infinite; }
-@keyframes shop-brand-first {
-  0%, 45% { opacity: 1; transform: none; }
-  47.5% { opacity: 0; transform: translateY(-8px); }
-  47.51%, 97.5% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes shop-brand-second {
-  0%, 47.5% { opacity: 0; transform: translateY(8px); }
-  50%, 95% { opacity: 1; transform: none; }
-  97.5%, 100% { opacity: 0; transform: translateY(-8px); }
-}
+/* Coming: waits until the other has left. Leaving: at once. */
+.shop-brand.turns > * { transition: opacity var(--leave) ease-out var(--leave), transform var(--leave) ease-out var(--leave), visibility 0s linear var(--leave); }
+.shop-brand.turns.theirs .shop-brand-ours, .shop-brand.turns:not(.theirs) .shop-brand-shop { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, var(--leave); }
+.shop-brand.turns.theirs .shop-brand-ours { transform: translateY(-8px); }
+.shop-brand.turns:not(.theirs) .shop-brand-shop { transform: translateY(8px); }
 
-/* Where it stands: the side menu is as wide as our logo; the chooser has a whole row. */
-.shop-brand.in-sidebar { width: 168px; }
-.shop-brand.in-chooser { --box: 44px; flex: 1; max-width: 300px; }
+/* The side menu: beside it on a phone or tablet is the button that closes the menu. The room at the left is for the letters. */
+.shop-brand.in-sidebar { box-sizing: border-box; width: 172px; max-width: calc(100% + 4px); margin-left: -4px; padding-left: 4px; }
+/* "Choose your app": it has the row, up to the links at its end. */
+.shop-brand.in-chooser { --box: 44px; box-sizing: border-box; flex: 1; max-width: 304px; margin-left: -4px; padding-left: 4px; }
 @media (min-width: 1025px) { .shop-brand.in-chooser { --box: 52px; } }
 
-/* Less motion asked for: the shop's own logo, standing still. */
-@media (prefers-reduced-motion: reduce) {
-  .shop-brand.turns .shop-brand-ours, .shop-brand.turns .shop-brand-shop { animation: none; }
-  .shop-brand.turns .shop-brand-ours { visibility: hidden; }
-}
+@media (prefers-reduced-motion: reduce) { .shop-brand.turns > * { transition: none !important; } }

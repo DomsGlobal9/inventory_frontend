@@ -40,8 +40,10 @@ export function throughOwnAddress(apiUrl: string, pageHost: string, vendor: stri
   return /^Apple/i.test(vendor) && siteOf(new URL(apiUrl).hostname) !== siteOf(pageHost);
 }
 
-const direct = configuredApiUrl || 'http://localhost:4006/api/v1';
+/** The server's own address. For calls that need no login and are limited per visitor's address (signing up): through the
+ *  app's address, everybody on Safari would share one allowance. */
+export const DIRECT_API_URL = configuredApiUrl || 'http://localhost:4006/api/v1';
 export const API_BASE_URL =
-  import.meta.env.PROD && typeof window !== 'undefined' && throughOwnAddress(direct, window.location.hostname, navigator.vendor || '')
+  import.meta.env.PROD && typeof window !== 'undefined' && throughOwnAddress(DIRECT_API_URL, window.location.hostname, navigator.vendor || '')
     ? '/api/v1'
-    : direct;
+    : DIRECT_API_URL;

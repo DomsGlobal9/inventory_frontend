@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ArrowRight, Check, CheckCircle2, AlertCircle } from 'lucide-react';
-import { API_BASE_URL } from '../lib/config';
+import { DIRECT_API_URL } from '../lib/config';
 import { APPS, SELLS, toggleApp } from '../lib/apps';
 import AuthShell, { authField, authLabel, authPrimary } from '../components/AuthShell';
 
@@ -211,7 +211,7 @@ export default function Signup() {
     }
     setProof(p => ({ ...p, busy: true, said: '' }));
     try {
-      const res = await fetch(`${API_BASE_URL}/leads/verify/send`, {
+      const res = await fetch(`${DIRECT_API_URL}/leads/verify/send`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone })
       });
@@ -233,7 +233,7 @@ export default function Signup() {
   const confirmCode = async () => {
     setProof(p => ({ ...p, busy: true, said: '' }));
     try {
-      const res = await fetch(`${API_BASE_URL}/leads/verify/check`, {
+      const res = await fetch(`${DIRECT_API_URL}/leads/verify/check`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone: form.phone.trim(), code: proof.code })
       });
@@ -255,7 +255,7 @@ export default function Signup() {
 
     setIsSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/leads`, {
+      const res = await fetch(`${DIRECT_API_URL}/leads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

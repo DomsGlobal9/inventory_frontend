@@ -25,4 +25,23 @@ if (!configuredApiUrl && import.meta.env.PROD) {
   throw new Error(message);
 }
 
-export const API_BASE_URL = configuredApiUrl || 'http://localhost:4006/api/v1';
+/**
+ * Safari, and every browser on an iPhone or iPad, refuses cookies set by another site (28 Dec 2026: "in Safari, after
+ * logging in it gets logged out"). The app is on scaleezy.com and the API on domsglobal.co, so the sign-in was accepted,
+ * its cookie dropped, and the next call sent the person back to Log in.
+ *
+ * Those browsers call the API through the app's own address instead: vercel.json passes /api/v1 on to the API, and the
+ * cookie then belongs to scaleezy.com. Everyone else keeps the direct, shorter way. Once the API has a scaleezy.com name
+ * of its own, the two are one site, this is false for everybody, and it can go.
+ */
+const siteOf = (host: string) => host.split('.').slice(-2).join('.');
+export function throughOwnAddress(apiUrl: string, pageHost: string, vendor: string): boolean {
+  if (!/^https?:/i.test(apiUrl)) return false; // already the app's own address
+  return /^Apple/i.test(vendor) && siteOf(new URL(apiUrl).hostname) !== siteOf(pageHost);
+}
+
+const direct = configuredApiUrl || 'http://localhost:4006/api/v1';
+export const API_BASE_URL =
+  import.meta.env.PROD && typeof window !== 'undefined' && throughOwnAddress(direct, window.location.hostname, navigator.vendor || '')
+    ? '/api/v1'
+    : direct;

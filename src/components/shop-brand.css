@@ -1,0 +1,36 @@
+/* Our logo and the shop's, taking turns every 3 seconds (components/ShopBrand.jsx). Both lie in the same grid cell, so
+   nothing around them moves. One leaves upwards as the other comes up from below: only opacity and transform. */
+.shop-brand { --turn: 6s; --box: 46px; display: grid; align-items: center; min-width: 0; height: var(--box); overflow: hidden; }
+.shop-brand > * { grid-area: 1 / 1; min-width: 0; }
+.shop-brand-shop { display: flex; align-items: center; gap: 10px; min-width: 0; height: 100%; color: var(--text-primary); }
+.shop-brand-shop img { display: block; flex-shrink: 0; width: var(--box); height: var(--box); object-fit: contain; border-radius: 10px; }
+.shop-brand-shop.wide img { width: auto; max-width: 100%; border-radius: 6px; }
+.shop-brand-shop b { min-width: 0; font-size: 15px; font-weight: 650; line-height: 1.2; letter-spacing: -0.01em; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.shop-brand-letters { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--brand-deep); color: #fff; font-size: 15px; font-weight: 700; }
+/* Shops draw their logos for white paper: on the dark theme it keeps a white card behind it. */
+[data-theme="dark"] .shop-brand-shop img { background: #fff; padding: 4px; box-sizing: border-box; }
+
+.shop-brand.turns .shop-brand-ours { animation: shop-brand-first var(--turn) ease-out infinite; }
+.shop-brand.turns .shop-brand-shop { animation: shop-brand-second var(--turn) ease-out infinite; }
+@media (hover: hover) { .shop-brand:hover > * { animation-play-state: paused !important; } }
+@keyframes shop-brand-first {
+  0%, 46% { opacity: 1; transform: none; }
+  50% { opacity: 0; transform: translateY(-8px); }
+  50.01%, 96% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes shop-brand-second {
+  0%, 46% { opacity: 0; transform: translateY(8px); }
+  50%, 96% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+/* Where it stands: the side menu is as wide as our logo; the chooser has a whole row. */
+.shop-brand.in-sidebar { width: 168px; }
+.shop-brand.in-chooser { --box: 44px; flex: 1; max-width: 300px; }
+@media (min-width: 1025px) { .shop-brand.in-chooser { --box: 52px; } }
+
+/* Less motion asked for: the shop's own logo, standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .shop-brand.turns .shop-brand-ours, .shop-brand.turns .shop-brand-shop { animation: none; }
+  .shop-brand.turns .shop-brand-ours { visibility: hidden; }
+}

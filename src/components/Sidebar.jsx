@@ -8,6 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import AppSwitcher from './apps/AppSwitcher';
 import { useAppSwitch } from './apps/useAppSwitch';
 import BrandLockup from './BrandLockup';
+import ShopBrand from './ShopBrand';
 
 // permission: null/undefined means "visible to any authenticated user". Every entry
 // below is now gated by the same permission key the matching backend route enforces.
@@ -115,9 +116,9 @@ export default function Sidebar({ isOpen }) {
     <aside className={`sidebar ${isOpen ? 'open' : ''} ${closed ? 'closed' : ''}`} data-sidebar-closed={closed ? 'true' : 'false'}>
       {/* Brand, and the button that closes / opens the menu on a computer */}
       <div className="sidebar-head">
-        {/* The real logo, as on the landing page. */}
+        {/* Our logo and the shop's own, taking turns. */}
         <Link to="/dashboard" aria-label="Scaleezy Inventory, go to dashboard" className="sidebar-brand" style={{ textDecoration: 'none', display: 'block', transition: 'opacity 0.2s' }} onMouseOver={(e) => e.currentTarget.style.opacity = '0.85'} onMouseOut={(e) => e.currentTarget.style.opacity = '1'}>
-          <BrandLockup width={168} />
+          <ShopBrand className="in-sidebar"><BrandLockup width={168} /></ShopBrand>
         </Link>
         {/* Open: "close the menu". Closed: the same icon turned round, "open the menu" (no badge, owner 1 Dec). */}
         <button type="button" className="sidebar-toggle" onClick={toggle} aria-expanded={!closed}

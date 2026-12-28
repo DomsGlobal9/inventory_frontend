@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { APP_INFO, appsOf, isPhone, lastApp } from '../lib/switchApp';
 import AppScene from '../components/apps/AppScene';
 import Arrived from '../components/apps/Arrived';
+import ShopBrand from '../components/ShopBrand';
 import { useAppSwitch } from '../components/apps/useAppSwitch';
 
 /**
@@ -39,10 +40,12 @@ export default function ChooseApp() {
     <div className="pka-page" data-testid={noInventory ? 'no-inventory-home' : 'choose-app'}>
       <Arrived />
       <header className="pka-head">
-        <span className="auth-logo pka-logo">
-          <img src="/scaleezy-logo.png" alt="Scaleezy" className="logo-on-light" />
-          <img src="/scaleezy-logo-dark.png" alt="Scaleezy" className="logo-on-dark" />
-        </span>
+        <ShopBrand className="in-chooser">
+          <span className="auth-logo pka-logo">
+            <img src="/scaleezy-logo.png" alt="Scaleezy" className="logo-on-light" />
+            <img src="/scaleezy-logo-dark.png" alt="Scaleezy" className="logo-on-dark" />
+          </span>
+        </ShopBrand>
         <div className="pka-head-links">
           {noInventory && <Link className="pka-quiet" to="/settings?section=USERS"><Users size={18} aria-hidden="true" /><span>Team members</span></Link>}
           <button type="button" className="pka-quiet" onClick={signOut}><LogOut size={18} aria-hidden="true" /><span>Sign out</span></button>

@@ -31,19 +31,29 @@ if (!configuredApiUrl && import.meta.env.PROD) {
  * its cookie dropped, and the next call sent the person back to Log in.
  *
  * Those browsers call the API through the app's own address instead: vercel.json passes /api/v1 on to the API, and the
- * cookie then belongs to scaleezy.com. Everyone else keeps the direct, shorter way. Once the API has a scaleezy.com name
- * of its own, the two are one site, this is false for everybody, and it can go.
+ * cookie then belongs to scaleezy.com. Everyone else keeps the direct, shorter way. Brave is known by name too; a private
+ * window is found out just before signing in (lib/road.ts) and remembered. Once the API has a scaleezy.com name of its
+ * own, the two are one site, this is false for everybody, and it can go.
  */
 const siteOf = (host: string) => host.split('.').slice(-2).join('.');
-export function throughOwnAddress(apiUrl: string, pageHost: string, vendor: string): boolean {
-  if (!/^https?:/i.test(apiUrl)) return false; // already the app's own address
-  return /^Apple/i.test(vendor) && siteOf(new URL(apiUrl).hostname) !== siteOf(pageHost);
+const anotherSite = (apiUrl: string, pageHost: string) => /^https?:/i.test(apiUrl) && siteOf(new URL(apiUrl).hostname) !== siteOf(pageHost);
+export function throughOwnAddress(apiUrl: string, pageHost: string, vendor: string, brave = false): boolean {
+  return (brave || /^Apple/i.test(vendor)) && anotherSite(apiUrl, pageHost);
 }
 
 /** The server's own address. For calls that need no login and are limited per visitor's address (signing up): through the
  *  app's address, everybody on Safari would share one allowance. */
 export const DIRECT_API_URL = configuredApiUrl || 'http://localhost:4006/api/v1';
-export const API_BASE_URL =
-  import.meta.env.PROD && typeof window !== 'undefined' && throughOwnAddress(DIRECT_API_URL, window.location.hostname, navigator.vendor || '')
-    ? '/api/v1'
-    : DIRECT_API_URL;
+const OWN = '/api/v1', KEPT = 'scaleezy:own-address';
+const built = import.meta.env.PROD && typeof window !== 'undefined';
+const wasFoundOut = () => { try { return localStorage.getItem(KEPT) === '1'; } catch { return false; } };
+/** Whether the way can still be in doubt: a built app whose API is another site. */
+export const mayNeedOwnAddress = built && anotherSite(DIRECT_API_URL, window.location.hostname);
+let base = mayNeedOwnAddress && (wasFoundOut() || throughOwnAddress(DIRECT_API_URL, window.location.hostname, navigator.vendor || '', 'brave' in navigator)) ? OWN : DIRECT_API_URL;
+
+/** Where the API is called now. Ask each time: signing in can change it. */
+export const apiBase = () => base;
+export function takeOwnAddress() {
+  base = OWN;
+  try { localStorage.setItem(KEPT, '1'); } catch { /* found out again next time */ }
+}

@@ -1,10 +1,8 @@
 // Deliberately raw fetch, not the `api` axios instance: this must still work when axios
 // itself, React, or the rest of the app is the thing that's broken. Never throws, never
 // awaited by callers -- a failed error report must not become a second error.
-import { API_BASE_URL } from './config';
+import { apiBase } from './config';
 import { isStaleFileError } from './updateReload.js';
-
-const ENDPOINT = `${API_BASE_URL}/client-errors`;
 
 // A crash loop (e.g. a render error that retriggers on every re-render attempt) must not
 // turn into a flood of identical reports -- cap it per page load.
@@ -19,7 +17,7 @@ export function reportClientError({ message, stack }) {
   reportCount++;
 
   try {
-    return fetch(ENDPOINT, {
+    return fetch(`${apiBase()}/client-errors`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

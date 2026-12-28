@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
 import axios from 'axios';
-import { API_BASE_URL } from './config';
+import { apiBase } from './config';
+import { settleRoad } from './road';
 import { callBegan, callEnded } from './splash';
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: apiBase(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -44,9 +45,14 @@ export function getStoredLocationId(): string | null {
   return localStorage.getItem(LOCATION_STORAGE_KEY);
 }
 
+/** The calls that sign somebody in: the way to the server is settled before them (lib/road.ts). */
+const SIGNS_IN = ['/auth/login', '/auth/open', '/auth/admin/login'];
+
 api.interceptors.request.use(
-  (config) => {
+  async (config) => {
     callBegan();
+    if (config.url && SIGNS_IN.includes(config.url)) await settleRoad();
+    config.baseURL = apiBase();
     const locationId = getStoredLocationId();
     if (locationId) {
       config.headers['x-location-id'] = locationId;

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { API_BASE_URL } from '../lib/config';
+import { apiBase } from '../lib/config';
 import { CONSOLE_TICKETS, SHOP_TICKETS, lineIs, takeTicketNews } from '../lib/supportChat';
 
 /**
@@ -67,7 +67,7 @@ export function useLiveUpdates() {
 
     const connect = () => {
       if (closed) return;
-      source = new window.EventSource(`${API_BASE_URL}/live`, { withCredentials: true });
+      source = new window.EventSource(`${apiBase()}/live`, { withCredentials: true });
       source.addEventListener('ready', (event) => {
         // The server is up but not hearing the database yet: refresh on the minute until it is.
         let listening = true;
@@ -113,7 +113,7 @@ export function useConsoleLive() {
     let source = null;
     let again = null;
     const connect = () => {
-      source = new window.EventSource(`${API_BASE_URL}/admin/live`, { withCredentials: true });
+      source = new window.EventSource(`${apiBase()}/admin/live`, { withCredentials: true });
       source.addEventListener('ready', (event) => {
         try { lineIs(CONSOLE_TICKETS, JSON.parse(event.data)?.support === true); } catch { /* keep asking */ }
         // What was written before the line opened, or while it was down, was not heard.

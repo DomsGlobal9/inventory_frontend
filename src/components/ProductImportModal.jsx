@@ -497,7 +497,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
               {/* Nothing to change, only photos named: say that, not "Import 0 variants" (2 Dec 2026, seen live). */}
               {plan.errors?.length > 0 ? 'Fix your sheet first' : s.newVariants + s.updatedVariants > 0
                 ? `Import ${s.newVariants + s.updatedVariants} ${s.newVariants + s.updatedVariants === 1 ? 'variant' : 'variants'}`
-                : namedSet.length > 0 || linked > 0 ? 'Add the photos' : 'Nothing to change'}
+                : s.updatedProducts > 0 ? 'Save the changes' : namedSet.length > 0 || linked > 0 ? 'Add the photos' : 'Nothing to change'}
             </button>
           )}
           </>}

@@ -1449,6 +1449,20 @@ a.lh-row:hover .lh-what div:first-child { color: var(--brand-ink); }
 /* Import products & photos: the three ways to choose, and the two ways in (2 Dec 2026). */
 .pim-choose { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
 .pim-choose > button { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 7px 12px; white-space: nowrap; }
+.pim-drive { margin-top: 12px; display: grid; gap: 6px; }
+.pim-drive > label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.pim-drive > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.pim-drive .input-field { flex: 1 1 220px; min-width: 0; }
+.pim-drive button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.pim-drive > p, .pim-unread { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; }
+.pim-unread { margin-top: 12px; }
+@media (max-width: 640px) { .pim-drive button { flex: 1 1 100%; } }
+.pim-placed { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pim-placed p { margin: 0; } .pim-placed p + p { margin-top: 4px; } .pim-placed b { color: var(--text-primary); }
+.pim-who h3 { margin: 0; font-size: 16px; color: var(--text-primary); }
+.pim-who p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pim-who > div { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.pim-who > div > button { justify-content: center; }
 .pim-ways { margin-top: 14px; display: grid; gap: 8px; }
 .pim-ways p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--text-secondary); padding-left: 12px; border-left: 2px solid var(--border-light); }
 .pp-title { flex: 1 1 240px; min-width: 0; }

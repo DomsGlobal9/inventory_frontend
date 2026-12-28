@@ -8,6 +8,7 @@ import { invalidateDerivedViews } from '../lib/invalidate';
 import { putImageBytes, registerImage, NOT_A_PHOTO, HEIC_WORDS } from '../services/image.service';
 import { startPhotoJobs } from '../services/photoJobs.service';
 import { resolveTryOnCategory } from '../lib/photoSets';
+import { localPhotos, matchToProducts } from '../utils/importPhotos';
 import { usePermission } from '../hooks/usePermission';
 
 /**
@@ -130,11 +131,28 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
   const [autoGo, setAutoGo] = useState(false);
   const uploadRef = useRef(null);
 
+  /** The links at these places in the list, two at a time. A big folder is hundreds: told to slow down, it waits and goes on. */
+  const runLinks = (jobs, which) => pool(which, 2, async (i) => {
+    const job = jobs[i];
+    setLinks(l => l.map((j, k) => k === i ? { ...j, status: 'working', error: null } : j));
+    for (let go = 0; ; go++) {
+      try {
+        const { data: d } = await api.post('/product-photos/from-link', { productId: job.productId, colour: job.colour, url: job.url, position: job.position });
+        setLinks(l => l.map((j, k) => k === i ? { ...j, status: d.already ? 'already' : 'done', productTitle: d.productTitle, productStatus: d.productStatus } : j));
+        return;
+      } catch (e) {
+        if (e?.statusCode === 429 && go < 8) { await new Promise(r => setTimeout(r, 15_000)); continue; }
+        setLinks(l => l.map((j, k) => k === i ? { ...j, status: 'failed', error: e?.message || 'That photo could not be added.' } : j));
+        return;
+      }
+    }
+  });
+
   // The sheet's links start at once: the person already chose them, in the sheet.
   useEffect(() => {
     if (!isOpen || ran.current || !photoLinks.length) return;
     ran.current = true;
-    const jobs = photoLinks.flatMap(s => (s.urls || []).map((url, i) => ({ productId: s.productId, colour: s.colour, url, position: i + 1, status: 'waiting' })));
+    const jobs = photoLinks.flatMap(s => (s.urls || []).map((url, i) => ({ productId: s.productId, productTitle: s.productTitle, colour: s.colour, url, position: i + 1, status: 'waiting' })));
     setLinks(jobs);
     // The photos named in the sheet by file name, matched to the files dropped in with it: already placed (the sheet
     // said which product and colour), so they go straight up -- one stored file on every size of the colour.
@@ -158,18 +176,7 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
     }
     if (missing.length || leftOut) setSheetNote({ missing, leftOut });
     if (fileRows.length) { setRows(fileRows); setBatch(b => b + 1); setPhase('review'); setAutoGo(true); }
-    (async () => {
-      await pool(jobs, 2, async (job, i) => {
-        setLinks(l => l.map((j, k) => k === i ? { ...j, status: 'working' } : j));
-        try {
-          const r = await api.post('/product-photos/from-link', { productId: job.productId, colour: job.colour, url: job.url, position: job.position });
-          const d = r.data;
-          setLinks(l => l.map((j, k) => k === i ? { ...j, status: d.already ? 'already' : 'done', productTitle: d.productTitle, productStatus: d.productStatus } : j));
-        } catch (e) {
-          setLinks(l => l.map((j, k) => k === i ? { ...j, status: 'failed', error: e?.message || 'That photo could not be added.' } : j));
-        }
-      });
-    })();
+    runLinks(jobs, jobs.map((_, i) => i));
   }, [isOpen, photoLinks, sheetFiles]);
   // Photos dropped on Import with no sheet (2 Dec 2026): read at once, as if chosen here.
   const acceptRef = useRef(null), tookStart = useRef(false);
@@ -258,9 +265,12 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
     if (files.length > MAX_FILES) { toast.error(`That is ${files.length} files. Add up to ${MAX_FILES} at a time.`); return; }
     setPhase('reading');
     try {
-      const r = await api.post('/product-photos/match', { names: files.map(f => f.name) });
-      const { files: matched, withoutPhotos } = r.data;
-      setRows(files.map((file, i) => {
+      // A folder named by SKU places its photos too, and "1.jpg" in two folders is two photos (28 Dec 2026).
+      const local = new Map(localPhotos(files).map((f, i) => [i, f]));
+      const pics = files.filter(f => /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+      const named = files.map(f => { const k = pics.indexOf(f); return k < 0 ? { name: f.name, folder: '', file: f } : local.get(k); });
+      const { files: matched, withoutPhotos } = await matchToProducts(named, async names => (await api.post('/product-photos/match', { names })).data);
+      setRows(named.map(({ file }, i) => {
         const m = matched[i];
         const tooBig = file.size > MAX_BYTES;
         return {
@@ -406,8 +416,9 @@ export default function BulkPhotosModal({ isOpen, onClose, onDone, photoLinks = 
             </div>
             <div className="bp-bar"><i style={{ transform: `scaleX(${(links.length - counts.linksLeft) / links.length})` }} /></div>
             {links.filter(j => j.status === 'failed').slice(0, 20).map((j, k) => (
-              <div key={k} className="bp-linkfail"><span title={j.url}>{j.url.replace(/^https?:\/\//, '').slice(0, 48)}</span>{j.error}</div>
+              <div key={k} className="bp-linkfail"><span title={j.url}>{[j.productTitle, j.colour].filter(Boolean).join(', ') || j.url.replace(/^https?:\/\//, '').slice(0, 48)}</span>{j.error}</div>
             ))}
+            {counts.linksFailed > 0 && !counts.linksLeft && <button className="btn-secondary bp-small" onClick={() => runLinks(links, links.map((_, i) => i).filter(i => links[i].status === 'failed'))}><RotateCcw size={13} /> Try the {counts.linksFailed} again</button>}
           </section>
         )}
 

@@ -5,9 +5,10 @@ import { invalidateDerivedViews } from '../lib/invalidate';
 import { X, Upload, Download, Loader2, AlertTriangle, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { api } from '../lib/api';
-import { parseImportFile, buildTemplateCsv, isPhotoFile, toCsv } from '../utils/importParse';
+import { readImportFile, buildTemplateCsv, isPhotoFile, toCsv, rowsToCsv, withoutCategory } from '../utils/importParse';
+import { photosOntoRows, localPhotos, matchToProducts, isDriveFolder } from '../utils/importPhotos';
 import { filesFromDrop } from './BulkPhotosModal';
-import { FolderOpen, Image as ImageIcon } from 'lucide-react';
+import { FolderOpen, Image as ImageIcon, Link2 } from 'lucide-react';
 import HowItWorks from './common/HowItWorks';
 import { useLocationContext } from '../contexts/LocationContext';
 import { todayInIndia } from '../lib/dates.js';
@@ -61,6 +62,23 @@ const IssueList = ({ items, tone, icon: Icon, title, limit = 8 }) => {
   );
 };
 
+const WHO = [['WOMEN', 'Women'], ['MEN', 'Men'], ['KIDS', 'Kids'], ['UNISEX', 'Everyone']];
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** A Google Drive folder of photos: paste its link, and each photo goes on the row (or the product) it is named for. */
+function DriveBox({ busy, onRead, hint, link, setLink }) {
+  return (
+    <form className="pim-drive" onSubmit={(e) => { e.preventDefault(); if (!busy) onRead(link.trim()); }}>
+      <label htmlFor="pim-drive-link">Photos in Google Drive</label>
+      <div>
+        <input id="pim-drive-link" className="input-field" type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="Paste the folder link" autoComplete="off" />
+        <button type="submit" className="btn-secondary" disabled={busy || !link.trim()}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />} Get the photos</button>
+      </div>
+      <p>{hint}</p>
+    </form>
+  );
+}
+
 const isHeicName = (n) => /\.(heic|heif)$/i.test(n || '');
 
 export default function ProductImportModal({ isOpen, onClose, onImported, onAddPhotos, onPhotosOnly, onAddMany }) {
@@ -86,21 +104,103 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
   const startFolderRef = useRef(null), startPhotosRef = useRef(null);   // before a sheet: a folder or photos
   // With the other hooks, above `if (!isOpen) return null` -- a hook below it crashed the window on opening.
   const [downloading, setDownloading] = useState(false);
+  /** What the sheet said that the person should know: { unread, barcode, barcodeDiffers }. */
+  const [about, setAbout] = useState(null);
+  const [whoFor, setWhoFor] = useState(0);          // new products that do not say who they are for
+  const [notes, setNotes] = useState([]);           // found here, shown with the server's warnings
+  const [driveBusy, setDriveBusy] = useState(false);
+  const [driveLink, setDriveLink] = useState('');   // kept when a sheet is chosen after it was pasted
+  const [placed, setPlaced] = useState(null);       // { used, left: [names], tooMany, from }
+  const [driveOnly, setDriveOnly] = useState(null); // Drive photos with no sheet: { links, photos, products, left }
 
   if (!isOpen) return null;
 
-  const reset = () => { setFile(null); setRows(null); setPlan(null); setAcceptWarnings(false); setDone(null); setPhotoFiles(new Map()); };
-  const addPhotos = (list) => setPhotoFiles(m => {
-    const next = new Map(m);
-    for (const f of list) if (PHOTO.test(f.name)) next.set(f.name.toLowerCase(), f);
-    return next;
-  });
+  const reset = () => { setFile(null); setRows(null); setPlan(null); setAcceptWarnings(false); setDone(null); setPhotoFiles(new Map()); setAbout(null); setWhoFor(0); setNotes([]); setPlaced(null); setDriveOnly(null); };
+  /** Asks the server what these rows would do. Every change to the rows (photos found, who they are for) asks again. */
+  const checkRows = async (next) => {
+    setRows(next); setAcceptWarnings(false);
+    const missing = withoutCategory(next);
+    setWhoFor(new Set(missing.map(r => r.productKey)).size);
+    if (missing.length) { setPlan(null); return; }
+    const res = await api.post('/products/import/validate', { rows: next, locationId: currentLocation?.id || undefined });
+    setPlan(res.data);
+  };
+  /** Photos onto the rows they are named for: by the sheet's Photos column, by SKU, or by the folder they are in. */
+  const place = async (current, found, from) => {
+    const r = photosOntoRows(current, found);
+    setPlaced({ used: r.used, left: r.left.map(f => (f.folder ? `${f.folder}/${f.name}` : f.name)), tooMany: r.tooMany, from });
+    await checkRows(r.rows);
+  };
+  const addPhotos = async (list, current = rows) => {
+    const found = localPhotos(list.filter(f => PHOTO.test(f.name)));
+    if (!found.length) return;
+    setPhotoFiles(m => new Map([...m, ...found.map(f => [f.use.toLowerCase(), f.file])]));
+    if (!current) return;
+    setBusy(true);
+    try { await place(current, found, 'here'); } catch (err) { toast.error(err?.message || 'The photos could not be checked. Try again.'); } finally { setBusy(false); }
+  };
+  const chooseWho = async (who) => {
+    setBusy(true);
+    const need = new Set(withoutCategory(rows));
+    try { await checkRows(rows.map(r => (need.has(r) ? { ...r, category: who } : r))); } catch (err) { toast.error(err?.message || 'The sheet could not be checked. Try again.'); } finally { setBusy(false); }
+  };
+  const readDrive = async (link) => {
+    toast.dismiss();   // an earlier "that folder is private" no longer applies
+    setDriveBusy(true);
+    try {
+      const { data: d } = await api.post('/product-photos/drive-folder', { url: link });
+      if (!d.files.length) { toast.error(d.notPhotos ? 'There are no photos in that folder, only other files.' : 'That folder is empty.'); return; }
+      if (d.tooMany) toast('That folder is very big: the first 1,000 photos were read. Do the rest from a second folder.', { duration: 8000 });
+      if (rows) { await place(rows, d.files.map(f => ({ ...f, use: f.url })), 'drive'); return; }
+      // No sheet: photos for products already here, by SKU or product code. Shown first, added only on the button.
+      const names = d.files.map(f => ({ ...f, name: f.name.replace(/\.(heic|heif)$/i, '.jpg') }));   // Google hands an iPhone photo over as a JPEG
+      const { files: hit } = await matchToProducts(names, async n => (await api.post('/product-photos/match', { names: n })).data);
+      const sets = new Map(); const left = [];
+      hit.forEach((m, i) => {
+        if (m?.status !== 'MATCHED') { left.push(d.files[i].folder ? `${d.files[i].folder}/${d.files[i].name}` : d.files[i].name); return; }
+        const k = `${m.productId}|${m.colour ?? ''}`;
+        const s = sets.get(k) ?? { productId: m.productId, colour: m.colour, list: [], files: [], variantIds: m.variantIds, already: [], productTitle: m.productTitle, productStatus: m.productStatus, hasPhotos: m.hasPhotos, dressType: m.dressType, leftOut: 0 };
+        s.list.push({ url: d.files[i].url, name: d.files[i].name, at: m.position ?? 0 });
+        sets.set(k, s);
+      });
+      const links = [...sets.values()].map(({ list, ...s }) => {
+        const urls = list.sort((a, b) => a.at - b.at || a.name.localeCompare(b.name, undefined, { numeric: true })).map(x => x.url);
+        return { ...s, urls: urls.slice(0, 20), leftOut: Math.max(0, urls.length - 20) };
+      });
+      setDriveOnly({ links, photos: links.reduce((n, s) => n + s.urls.length, 0), products: new Set(links.map(s => s.productId)).size, left });
+    } catch (err) {
+      toast.error(err?.message || 'That folder could not be read just now. Try again.', { duration: 9000 });
+    } finally { setDriveBusy(false); }
+  };
+  /** Cells holding a whole Drive folder ("one folder for each saree"): the photos inside take its place. */
+  const openFolders = async (list) => {
+    const links = [...new Set(list.flatMap(r => (r.photos || []).filter(isDriveFolder)))];
+    if (!links.length) return { list, said: [] };
+    const got = new Map();
+    for (let i = 0; i < links.length; i += 25) {
+      const { data } = await api.post('/product-photos/drive-folder', { urls: links.slice(i, i + 25) });
+      for (const f of data.folders) got.set(f.url, f);
+    }
+    const said = [];
+    const next = list.map(r => {
+      if (!r.photos?.some(isDriveFolder)) return r;
+      const photos = r.photos.flatMap(p => {
+        const f = isDriveFolder(p) ? got.get(p) : null;
+        if (!f) return [p];
+        if (f.error || !f.files.length) { said.push({ rowNumber: r.rowNumber, message: f.error || 'The Google Drive folder on this row has no photos in it.' }); return []; }
+        return [...f.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map(x => x.url);
+      });
+      if (photos.length > 10) said.push({ rowNumber: r.rowNumber, message: `${photos.length} photos for this row. The first 10 are used.` });
+      return { ...r, photos: photos.slice(0, 10) };
+    });
+    return { list: next, said };
+  };
   /** Whatever was dropped or chosen: a sheet is read, photos are kept for after the import. */
   const take = (list) => {
     const all = [...(list || [])];
     const photos = all.filter(f => PHOTO.test(f.name));
     const sheet = all.find(f => SHEET.test(f.name));
-    if (sheet) accept(sheet).then(() => addPhotos(photos));
+    if (sheet) accept(sheet, photos);
     // Photos with no sheet, before any sheet was read: photos for products you already have (the old "Add photos"
     // button, now part of this one -- 2 Dec 2026). They are matched by SKU or product code in the photo step.
     else if (photos.length && !rows && onPhotosOnly) { const keep = all.filter(f => !/\.(txt|csv|xlsx?|xlsm)$/i.test(f.name)); reset(); onPhotosOnly(keep); }
@@ -113,7 +213,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
   const namedSet = [...new Set(named.map(n => n.toLowerCase()))];
   const missing = namedSet.filter(n => !photoFiles.has(n));
 
-  const close = () => { reset(); onClose(); };
+  const close = () => { reset(); setDriveLink(''); onClose(); };
 
   const save = (text, name) => {
     const blob = new Blob([text], { type: 'text/csv;charset=utf-8;' });
@@ -146,17 +246,19 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
 
   // Read, then immediately ask the server what it would do. Two steps for the code, one
   // action for the person: they drop a file and see the answer.
-  const accept = async (f) => {
+  const accept = async (f, photos = []) => {
     if (!f) return;
     reset();
     setFile(f);
     setBusy(true);
     try {
-      const parsed = await parseImportFile(f);
-      if (!parsed.length) { toast.error('That file has no rows in it.'); setBusy(false); return; }
-      setRows(parsed);
-      const res = await api.post('/products/import/validate', { rows: parsed, locationId: currentLocation?.id || undefined });
-      setPlan(res.data);
+      const read = await readImportFile(f);
+      if (!read.rows.length) { toast.error('That file has no rows in it.'); setFile(null); return; }
+      setAbout(read);
+      const { list, said } = await openFolders(read.rows);
+      if (read.barcodeDiffers) said.push({ rowNumber: 0, message: `Your sheet has a "${read.barcode}" column that is different from the SKU on ${count(read.barcodeDiffers, 'row')}. It is not brought in: ScaleEzy makes its own barcode, and reads your old stickers by the SKU. If your old stickers carry the ${read.barcode} number, copy that column into the SKU column first, then choose the file again.` });
+      setNotes(said);
+      if (photos.length) await addPhotos(photos, list); else await checkRows(list);
     } catch (err) {
       toast.error(err?.message || 'Could not read that file.');
       setFile(null);
@@ -188,7 +290,9 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
   };
 
   const s = plan?.summary;
-  const hasWarnings = plan?.warnings?.length > 0;
+  const warnings = [...notes, ...(plan?.warnings ?? [])];
+  const hasWarnings = warnings.length > 0;
+  const linked = (rows || []).reduce((n, r) => n + (r.photos || []).filter(p => /^https?:/i.test(p)).length, 0);
   const blockedByWarnings = hasWarnings && !acceptWarnings;
 
   return (
@@ -216,7 +320,23 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
         </div>
 
         <div style={{ padding: '24px' }}>
-          {!plan && (
+          {!plan && whoFor > 0 && (
+            <div className="pim-who" role="group" aria-labelledby="pim-who-q">
+              <h3 id="pim-who-q">Who {whoFor === 1 ? 'is this product' : `are these ${whoFor} products`} for?</h3>
+              <p>Your sheet does not say. Choose one for all of them; you can change any product later.</p>
+              <div>{WHO.map(([key, label]) => <button key={key} type="button" className="btn-secondary" disabled={busy} onClick={() => chooseWho(key)}>{label}</button>)}</div>
+            </div>
+          )}
+
+          {!plan && driveOnly && (
+            <div className="pim-who">
+              <h3>{driveOnly.photos ? `${count(driveOnly.photos, 'photo')} for ${count(driveOnly.products, 'product')}` : 'No photo matched a product'}</h3>
+              <p>{driveOnly.photos ? 'Each photo goes on the product and colour it is named for. Photos already added are skipped.' : 'Name each photo by the SKU or product code, like KS-104-1.jpg, or put a piece\'s photos in a folder named by its SKU. Adding new products? Choose your sheet first, then paste this link again.'}</p>
+              {driveOnly.left.length > 0 && driveOnly.photos > 0 && <p>{count(driveOnly.left.length, 'photo')} matched no product: {driveOnly.left.slice(0, 6).join(', ')}{driveOnly.left.length > 6 ? `, and ${driveOnly.left.length - 6} more` : ''}.</p>}
+            </div>
+          )}
+
+          {!plan && !whoFor && !driveOnly && (
             <>
               <div className="pim-downs" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 <button className="btn-secondary" onClick={downloadTemplate} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -262,6 +382,8 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                   onChange={(e) => { take([...(e.target.files || [])]); e.target.value = ''; }} />
               </div>
 
+              <DriveBox link={driveLink} setLink={setDriveLink} busy={driveBusy} onRead={readDrive} hint="For products you already have. Adding new products? Choose your sheet first; this box is on the next screen too." />
+
               {/* No sheet: the quick table (Add many), reached from the same place (2 Dec 2026). */}
               {onAddMany && (
                 <div className="pim-many">
@@ -272,7 +394,7 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
 
               {/* The two ways in, one line each: the details are in "How it works, with photos". */}
               <div className="pim-ways">
-                <p><b>A sheet</b> adds new products or changes the ones you have. Type each row's photo names in its <b>Photos</b> column, and drop the photo folder with it.</p>
+                <p><b>A sheet</b> adds new products or changes the ones you have. A sheet from your old software works too. Your old SKUs are kept, so your old stickers still scan in Inventory.</p>
                 <p><b>Photos alone</b> go on the products you already have. Name each photo by the SKU or product code, like <b>KS-104-1.jpg</b> or <b>KS-104-red-2.jpg</b>.</p>
               </div>
             </>
@@ -301,6 +423,16 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
                 <Stat label="Unchanged" products={null} variants={s.unchangedVariants} />
               </div>
 
+              <DriveBox link={driveLink} setLink={setDriveLink} busy={driveBusy || busy} onRead={readDrive} hint={<>Photos named by SKU (<b>KS-104-1.jpg</b>), or in a folder named by SKU, go on their rows. Share the folder as "Anyone with the link".</>} />
+              {(placed || linked > 0) && (
+                <div className="pim-placed" role="status">
+                  {placed && <p><b>{placed.used ? `${count(placed.used, 'photo')} found a row.` : 'No photo found its row.'}</b>
+                    {placed.left.length > 0 && <> {count(placed.left.length, 'photo')} matched no row: {placed.left.slice(0, 5).join(', ')}{placed.left.length > 5 ? `, and ${placed.left.length - 5} more` : ''}. Name {placed.left.length === 1 ? 'it by its' : 'them by their'} SKU to place {placed.left.length === 1 ? 'it' : 'them'}.</>}
+                    {placed.tooMany > 0 && <> {count(placed.tooMany, 'photo')} left out: a row takes 10.</>}</p>}
+                  {linked > 0 && <p>{count(linked, 'photo link')} in this sheet. They are fetched straight after the import. <button type="button" className="bp-link" onClick={() => save(rowsToCsv(rows), `${(file?.name || 'products').replace(/\.[^.]+$/, '')}-with-photos.csv`)}>Download the sheet with the links</button></p>}
+                </div>
+              )}
+
               {namedSet.length > 0 && (
                 <div style={{ marginTop: '16px', padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--border-light)', background: 'var(--bg-input)', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -321,7 +453,8 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
               )}
 
               <IssueList items={plan.errors} tone="var(--accent-danger)" icon={AlertTriangle} title="Must be fixed" />
-              <IssueList items={plan.warnings} tone="var(--accent-warning)" icon={AlertTriangle} title="Worth checking" />
+              <IssueList items={warnings} tone="var(--accent-warning)" icon={AlertTriangle} title="Worth checking" />
+              {about?.unread?.length > 0 && <p className="pim-unread">Not used from your sheet: {about.unread.slice(0, 12).join(', ')}{about.unread.length > 12 ? `, and ${about.unread.length - 12} more` : ''}.</p>}
               {plan.stockTo?.length ? <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--text-secondary)' }} data-stock-to>New stock goes to <b>{plan.stockTo.join(', ')}</b>.</p> : null}
 
               {plan.canApply && hasWarnings && (
@@ -347,9 +480,12 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
               Add their photos now
             </button>
           </> : <>
-          <button className="btn-secondary" onClick={plan ? reset : close} disabled={busy}>
-            {plan ? 'Choose another file' : 'Cancel'}
+          <button className="btn-secondary" onClick={plan || whoFor || driveOnly ? reset : close} disabled={busy}>
+            {plan || whoFor ? 'Choose another file' : driveOnly ? 'Back' : 'Cancel'}
           </button>
+          {!plan && driveOnly?.photos > 0 && onAddPhotos && (
+            <button className="btn-primary" onClick={() => { const l = driveOnly.links; reset(); onAddPhotos(l); }}>Add {count(driveOnly.photos, 'photo')}</button>
+          )}
           {plan && (
             <button
               className="btn-primary"
@@ -359,9 +495,9 @@ export default function ProductImportModal({ isOpen, onClose, onImported, onAddP
             >
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
               {/* Nothing to change, only photos named: say that, not "Import 0 variants" (2 Dec 2026, seen live). */}
-              {s.newVariants + s.updatedVariants > 0
+              {plan.errors?.length > 0 ? 'Fix your sheet first' : s.newVariants + s.updatedVariants > 0
                 ? `Import ${s.newVariants + s.updatedVariants} ${s.newVariants + s.updatedVariants === 1 ? 'variant' : 'variants'}`
-                : namedSet.length > 0 ? 'Add the photos' : 'Nothing to change'}
+                : namedSet.length > 0 || linked > 0 ? 'Add the photos' : 'Nothing to change'}
             </button>
           )}
           </>}

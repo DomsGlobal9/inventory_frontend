@@ -1,3 +1,4 @@
+import './lib/storageFallback.js'; // first: everything after it may read storage
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider, QueryCache } from '@tanstack/react-query';

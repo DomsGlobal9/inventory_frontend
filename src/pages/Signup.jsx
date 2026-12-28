@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useOnce } from '../hooks/useOnce';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, ArrowRight, Check, CheckCircle2, AlertCircle } from 'lucide-react';
 import { DIRECT_API_URL } from '../lib/config';
@@ -203,7 +204,7 @@ export default function Signup() {
   /* Verify stays disabled until there is a number to send to, rather than failing on a press. */
   const enoughDigits = (form.phone.match(/\d/g) || []).length >= 7;
 
-  const askForCode = async () => {
+  const askForCode = useOnce(async () => {
     const phone = form.phone.trim();
     if ((phone.match(/\d/g) || []).length < 7) {
       setErrors(e => ({ ...e, phone: 'A number we can reach you on.' }));
@@ -228,9 +229,9 @@ export default function Signup() {
     } catch {
       setProof(p => ({ ...p, busy: false, said: 'Could not reach the server. Check your connection.' }));
     }
-  };
+  });
 
-  const confirmCode = async () => {
+  const confirmCode = useOnce(async () => {
     setProof(p => ({ ...p, busy: true, said: '' }));
     try {
       const res = await fetch(`${DIRECT_API_URL}/leads/verify/check`, {
@@ -246,10 +247,9 @@ export default function Signup() {
     } catch {
       setProof(p => ({ ...p, busy: false, said: 'Could not reach the server. Check your connection.' }));
     }
-  };
+  });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = useOnce(async () => {
     setSubmitError('');
     if (!validate()) return;
 
@@ -304,7 +304,7 @@ export default function Signup() {
     } finally {
       setIsSubmitting(false);
     }
-  };
+  });
 
   const field = (key, label, props = {}, full = false) => (
     <div style={{ gridColumn: full ? '1 / -1' : undefined, minWidth: 0 }}>

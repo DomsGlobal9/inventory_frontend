@@ -9,6 +9,8 @@ import { firstPage } from '../components/apps/useAppSwitch';
 import AppOpening from '../components/apps/AppOpening';
 import Arrived from '../components/apps/Arrived';
 import { appsOf, openCrm } from '../lib/switchApp';
+import { cookiesBlocked } from '../lib/storageFallback';
+import { useOnce } from '../hooks/useOnce';
 
 export default function Login() {
   const { login } = useAuth();
@@ -35,8 +37,13 @@ export default function Login() {
     ? '/dashboard'
     : requested;
 
-  const attemptLogin = async (clientId) => {
+  const attemptLogin = useOnce(async (clientId) => {
     setError('');
+    // The password would be right and the next page would still ask to sign in: say why instead.
+    if (cookiesBlocked()) {
+      setError(`This browser blocks cookies, so it cannot keep you signed in. Allow cookies for ${window.location.host} in the browser's settings, then sign in again.`);
+      return;
+    }
     setIsSubmitting(true);
     try {
       const result = await login(email, password, clientId);
@@ -61,7 +68,7 @@ export default function Login() {
     } finally {
       setIsSubmitting(false);
     }
-  };
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();

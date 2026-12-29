@@ -1,6 +1,6 @@
 # Inventory web app.
 #
-#   docker build --build-arg VITE_API_URL=https://inventory-backend-1-ym8d.onrender.com/api/v1 -t scaleezy-inventory-frontend .
+#   docker build --build-arg VITE_API_URL=https://inventory-api.domsglobal.co/api/v1 -t scaleezy-inventory-frontend .
 #   docker run -p 8080:8080 scaleezy-inventory-frontend
 #
 # Built once with Vite, then served as static files by nginx. The API address is a BUILD argument,

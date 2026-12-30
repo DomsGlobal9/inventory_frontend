@@ -125,7 +125,8 @@ function UsageAndLimit({ clientId, service }) {
       {limited && <div className="cx-meter" aria-hidden="true"><i className={u.overLimit ? 'full' : u.approachingLimit ? 'near' : ''} style={{ width: `${fraction * 100}%` }} /></div>}
       {/* Since 10 Dec 2026 the allowance counts what the Gateway bills: the runs that finished. */}
       {limited && catalog && <p data-testid="usage-allowance">{u.generations} of {u.monthlyLimit} used. Failed tries are not counted.</p>}
-      {u.overLimit && <p style={{ color: 'var(--cx-red)' }}>Over the limit, so their {unit} are refused.</p>}
+      {u.switchedOff && <p style={{ color: 'var(--cx-red)' }}>Switched off, so nothing is made. The limit is kept.</p>}
+      {u.overLimit && !u.switchedOff && <p style={{ color: 'var(--cx-red)' }}>Over the limit, so their {unit} are refused.</p>}
       {!limited && !editing && <p>No limit: they can make as many as they like.</p>}
       {catalog && <div style={{ marginTop: 12 }}><CatalogUsageTiles usage={u} /></div>}
       {catalog && u.productPhotos > 0 && <p>Product photos only: {u.productPhotos}, not counted.</p>}

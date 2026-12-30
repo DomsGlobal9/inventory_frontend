@@ -5,7 +5,7 @@
  * page for a ticket that only works with that secret. The addresses are settings of this build, never read from a link.
  */
 const clean = (v) => String(v ?? '').trim().replace(/\/+$/, '');
-export const CRM_APP = clean(import.meta.env.VITE_CRM_APP_URL || 'https://scaleezy-crm-frontend.vercel.app');
+export const CRM_APP = clean(import.meta.env.VITE_CRM_APP_URL || 'https://crm.scaleezy.com');
 export const POS_APP = clean(import.meta.env.VITE_POS_APP_URL || 'https://pos.scaleezy.com');
 
 export const APP_INFO = {

@@ -80,7 +80,7 @@ function UsageBar({ usage, unit = UNIT_FOR.CATALOG_TRYON }) {
 
       {usage.overLimit && (
         <p style={{ margin: '10px 0 0', fontSize: '12.5px', color: 'var(--accent-danger,#ef4444)' }}>
-          You have used this month's allowance. Ask ScaleEzy to raise it to make more.
+          {usage.switchedOff ? 'Switched off for your shop. Please contact ScaleEzy.' : "You have used this month's allowance. Ask ScaleEzy to raise it to make more."}
         </p>
       )}
       {usage.approachingLimit && (

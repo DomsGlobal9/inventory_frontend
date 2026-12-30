@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { HeroWindow, HeroPhone, StockWindow, Phone, StoreScreen } from './landing/pictures';
 import PhoneStory from './landing/PhoneStory';
 import SiteNav from './landing/SiteNav';
+import { LOG_IN_URL, REQUEST_ACCESS_URL } from './landing/websiteLinks';
 import './landing/landing.css';
 
 /**
@@ -157,7 +158,7 @@ export default function LandingPage() {
               <Arrive className="lx-in-up" style={{ '--d': '180ms' }}>
                 <p className="lx-lead">Stock, the billing counter, your own online store and WhatsApp, in one app made for saree stores and clothing boutiques.</p>
                 <div className="lx-acts">
-                  <Link to="/signup" className="lx-btn">Start free <ArrowRight size={17} aria-hidden="true" /></Link>
+                  <a href={REQUEST_ACCESS_URL} className="lx-btn">Request access <ArrowRight size={17} aria-hidden="true" /></a>
                   <button type="button" className="lx-link" onClick={() => goTo('how')}>See how it works</button>
                 </div>
               </Arrive>
@@ -275,14 +276,14 @@ export default function LandingPage() {
                   Add your products, enter what is on the shelves, and the rest follows. No card,
                   and nothing to install.
                 </p>
-                <Link to="/signup" style={{
+                <a href={REQUEST_ACCESS_URL} style={{
                   display: 'inline-flex', alignItems: 'center', gap: '9px', marginTop: '34px',
                   padding: '15px 34px', borderRadius: '999px', fontSize: '16px', fontWeight: 700,
                   background: 'var(--brand-solid)', color: 'var(--brand-on-solid)', textDecoration: 'none',
                   boxShadow: '0 14px 30px -10px color-mix(in srgb, var(--brand-solid) 60%, transparent)'
                 }}>
-                  Get started <ArrowRight size={17} />
-                </Link>
+                  Request access <ArrowRight size={17} aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
@@ -296,7 +297,7 @@ export default function LandingPage() {
             <div>
               <p className="lx-foot-mark">scale<span>ezy</span></p>
               <p className="lx-foot-say">Stock, the billing counter, your own online store and WhatsApp, for saree stores and clothing boutiques.</p>
-              <Link to="/signup" className="lx-btn">Start free <ArrowRight size={16} aria-hidden="true" /></Link>
+              <a href={REQUEST_ACCESS_URL} className="lx-btn">Request access <ArrowRight size={16} aria-hidden="true" /></a>
             </div>
             <div>
               <h3>Products</h3>
@@ -305,8 +306,8 @@ export default function LandingPage() {
             <div>
               <h3>Get going</h3>
               <ul>
-                <li><Link to="/signup">Create your store</Link></li>
-                <li><Link to="/login">Log in</Link></li>
+                <li><a href={REQUEST_ACCESS_URL}>Request access</a></li>
+                <li><a href={LOG_IN_URL}>Log in</a></li>
                 <li><Link to="/help">Help, in 5 languages</Link></li>
               </ul>
             </div>

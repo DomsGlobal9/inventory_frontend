@@ -2,14 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import BrandLockup from '../../components/BrandLockup';
+import { LOG_IN_URL, REQUEST_ACCESS_URL } from './websiteLinks';
 
 /**
  * The landing page's navigation (redesigned 7 Dec 2026, owner: "if you can redesign the nav bar, do").
  *
  * Full width, Apple-style: clear over the top of the page, frosted glass once the page has scrolled. Logo on the left,
- * the three things to look at in the middle, Log in and Start free on the right. "Products" opens our own menu (never
+ * the three things to look at in the middle, Log in and Request access on the right. "Products" opens our own menu (never
  * a browser dropdown) with the five ScaleEzy products, each taking you to its part of the page. On a phone: the logo,
- * Start free and a menu button that opens a sheet. It steps aside on the way down and comes back on the way up.
+ * Request access and a menu button that opens a sheet. It steps aside on the way down and comes back on the way up.
  */
 const PRODUCTS = [
   ['ScaleEzy Inventory', 'Every piece counted, on its rack', 'lx-stock'],
@@ -61,8 +62,8 @@ export default function SiteNav({ hidden, scrolled, goTo }) {
         </div>
 
         <div className="lx-nav-end">
-          <Link to="/login" className="lx-nav-a lx-nav-login">Log in</Link>
-          <Link to="/signup" className="lx-btn sm">Start free</Link>
+          <a href={LOG_IN_URL} className="lx-nav-a lx-nav-login">Log in</a>
+          <a href={REQUEST_ACCESS_URL} className="lx-btn sm">Request access</a>
           <button type="button" className="lx-nav-burger" aria-label={sheet ? 'Close menu' : 'Open menu'} aria-expanded={sheet} aria-controls="lx-nav-sheet" onClick={() => setSheet((v) => !v)}>
             {sheet ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
@@ -78,7 +79,7 @@ export default function SiteNav({ hidden, scrolled, goTo }) {
           <div className="lx-sheet-more">
             <button type="button" className="lx-nav-a" onClick={() => go('how')}>How it works</button>
             <button type="button" className="lx-nav-a" onClick={() => go('faq')}>Questions</button>
-            <Link to="/login" className="lx-nav-a">Log in</Link>
+            <a href={LOG_IN_URL} className="lx-nav-a">Log in</a>
           </div>
         </div>
       )}

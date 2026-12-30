@@ -75,6 +75,7 @@ const Login = lazy(() => import('./pages/Login'));
 const ChooseApp = lazy(() => import('./pages/ChooseApp'));
 // Not lazy: a page nobody stops at must not wait for a second download.
 import { Connect, Open as OpenInventory } from './pages/AppDoor';
+import SupportVisit from './pages/SupportVisit';
 const Unauthorized = lazy(() => import('./pages/Unauthorized'));
 import ProtectedRoute from './components/ProtectedRoute';
 import Guard from './components/Guard';
@@ -119,6 +120,7 @@ function App() {
           <Route path="/apps" element={<ChooseApp />} />
           <Route path="/connect" element={<Connect />} />
           <Route path="/open" element={<OpenInventory />} />
+          <Route path="/support-visit" element={<SupportVisit />} />
           {/* Public. Records a signup enquiry as a lead -- it creates no account and no
               workspace, so it sits outside every auth boundary by design. */}
           <Route path="/signup" element={<Signup />} />

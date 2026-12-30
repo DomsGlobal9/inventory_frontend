@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { ShieldAlert, X } from 'lucide-react';
 import { api } from '../lib/api';
-
-const IMPERSONATION_KEY = 'scaleezy_platform_admin_impersonation';
+import { SUPER_ADMIN_APP, VISIT_KEY as IMPERSONATION_KEY } from '../lib/supportVisit';
 
 export default function ImpersonationBanner() {
   const [impersonation] = useState(() => {
@@ -16,15 +15,19 @@ export default function ImpersonationBanner() {
 
   if (!impersonation) return null;
 
+  // Opened from Super Admin, or from this app's own console.
+  const fromSuperAdmin = impersonation.from === 'superadmin';
+
   const handleExit = async () => {
     try {
-      await api.post(`/admin/sessions/${impersonation.sessionId}/end`);
+      if (fromSuperAdmin) await api.post('/auth/visit/leave');
+      else await api.post(`/admin/sessions/${impersonation.sessionId}/end`);
     } catch (error) {
       // Even if ending the audit record fails, the admin must still be able to leave --
       // clear local state and route back to the console regardless.
     }
     localStorage.removeItem(IMPERSONATION_KEY);
-    window.location.href = '/platformconsole/clients';
+    window.location.href = fromSuperAdmin ? `${SUPER_ADMIN_APP}/shops/${encodeURIComponent(impersonation.clientId)}` : '/platformconsole/clients';
   };
 
   return (
@@ -40,7 +43,7 @@ export default function ImpersonationBanner() {
         onClick={handleExit}
         style={{ marginLeft: '12px', display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(255,255,255,0.15)', border: 'none', borderRadius: '6px', padding: '4px 10px', color: '#fff', cursor: 'pointer', fontSize: '12px' }}
       >
-        <X size={12} /> Exit to Console
+        <X size={12} /> {fromSuperAdmin ? 'Leave this shop' : 'Exit to Console'}
       </button>
     </div>
   );

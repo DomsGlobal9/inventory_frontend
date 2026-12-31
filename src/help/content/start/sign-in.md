@@ -10,19 +10,23 @@ keywords: switch app choose app crm login log in password forgot reset email acc
 
 ## 1. Open ScaleEzy
 
-Go to **inventory.scaleezy.com** in any browser: Chrome, Edge or Safari, on a computer, tablet or phone.
+Go to **inventory.scaleezy.com** in any browser: Chrome, Edge or Safari, on a computer, tablet or phone. If you are not signed in, the **ScaleEzy log in page** opens at www.scaleezy.com. It is one log in for Inventory and CRM, and it brings you back to the page you wanted.
 
 :::tip Save it
-Add it to your bookmarks, or on a phone use **Add to Home screen**, so it opens like an app.
+Add **inventory.scaleezy.com** to your bookmarks, or on a phone use **Add to Home screen**, so it opens like an app.
 :::
 
 ## 2. Type your email and password
 
 1. [[1]] Type the **email address** your shop owner gave you.
-2. [[2]] Type your **password**. Tap the eye to see what you typed.
-3. Press [[3]] **Sign in**.
+2. [[2]] Type your **password**. Press **Show** to see what you typed.
+3. Press [[3]] **Log in**.
 
-![The Sign in screen. The email box is marked 1, the password box 2 and the Sign in button 3.](1-sign-in.webp "You stay signed in on this device until you sign out.")
+![The ScaleEzy log in page. The email box is marked 1, the password box 2 and the Log in button 3.](1-sign-in.webp "You stay signed in on this device until you sign out.")
+
+:::note A sign in page that looks different
+Sometimes ScaleEzy shows its own **Sign in** page instead, for example when you open it from your phone's home screen. Use the same email and password there.
+:::
 
 ## 3. If your email is used in more than one shop
 
@@ -45,12 +49,15 @@ Have only one app? It opens straight away.
 
 ## Forgot your password?
 
-ScaleEzy does not send reset emails. Your **shop owner or manager** sets a new password for you in **Settings → Team members**. It takes them a few seconds.
+You can get a link by email and choose a new password yourself.
 
-1. Press [[1]] **Forgot your password?** under the Sign in button to see this on the screen too.
-2. Ask your owner or manager for a new password.
+1. Press **Forgot password?** on the log in page.
+2. Type your email in [[1]] and press [[2]] **Send me a link**.
+3. Open the email and press the link. Choose a new password. The link works once, for 30 minutes.
 
-![Forgot your password? opened under the Sign in button, marked 1.](2-forgot-password.webp)
+![The Forgot password page. The email box is marked 1 and the Send me a link button 2.](2-forgot-password.webp)
+
+No email after a few minutes? Look in your spam folder. Or ask your **shop owner or manager**: they can set a new password for you in **Settings → Team members**. This password is for Inventory and CRM. **POS** has its own.
 
 :::note Owners
 To reset someone's password, see [Change a role, reset a password, switch someone off](/help/settings/manage-team).
@@ -58,7 +65,7 @@ To reset someone's password, see [Change a role, reset a password, switch someon
 
 ## New shop? Request access
 
-**Request access**, under the Sign in button, is for a shop that does not use ScaleEzy yet. You fill in **Shop name**, **Your name**, **Phone**, **Email** and, if you like, a message, then press **Send request**. Under **What do you need?** you can tick the apps you want: stock and products, billing counter, customers or courier delivery. If you tick stock, it also asks **What do you sell?** Not sure? Leave it blank and we help you choose.
+**Request access**, under the Log in button, is for a shop that does not use ScaleEzy yet. You tell us about your store, how we can reach you and which apps you would like, then press **Request access**. Not sure which apps? Tick what you know and we help you choose.
 
 This only sends an enquiry to the ScaleEzy team. It does **not** make an account, and you cannot sign in with it. We get in touch and set your shop up with you. If your shop already uses ScaleEzy, ask your shop owner for a login instead.
 

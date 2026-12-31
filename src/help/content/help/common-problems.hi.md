@@ -17,7 +17,7 @@ keywords: समस्या दिक्कत गड़बड़ एरर न
 ## साइन इन
 
 :::faq मैं अपना पासवर्ड भूल गया
-ScaleEzy पासवर्ड रीसेट का ईमेल नहीं भेजता। आपकी दुकान के मालिक या मैनेजर **Settings → Team members** में आपके लिए नया पासवर्ड सेट करते हैं। [पूरा जवाब](/help/start/sign-in#forgot-your-password)
+लॉग इन पेज पर **Forgot password?** दबाएँ। हम नया पासवर्ड चुनने के लिए लिंक भेजते हैं। या अपनी दुकान के मालिक या मैनेजर से **Settings → Team members** में नया पासवर्ड सेट करने को कहें। [पूरा जवाब](/help/start/sign-in#forgot-your-password)
 :::
 
 :::faq "The email or password is not right" लिखा आ रहा है

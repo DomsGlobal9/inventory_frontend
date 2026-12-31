@@ -1,21 +1,46 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { usePixelPals } from '../components/landing/usePixelPals';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Loader2, ArrowRight, Building2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import AuthShell, { authField, authLabel, authPrimary } from '../components/AuthShell';
 import AuthScene from '../components/auth/AuthScene';
-import { firstPage } from '../components/apps/useAppSwitch';
+import { startOf } from '../components/apps/useAppSwitch';
 import AppOpening from '../components/apps/AppOpening';
 import Arrived from '../components/apps/Arrived';
-import { appsOf, openCrm } from '../lib/switchApp';
+import { openCrm, ownPath } from '../lib/switchApp';
+import { FORGOT_PAGE, LOGIN_PAGE, goToLoginPage, startsAfresh } from '../lib/loginPage';
+import PageLoader from '../components/PageLoader';
 import { cookiesBlocked } from '../lib/storageFallback';
 import { useOnce } from '../hooks/useOnce';
 
+/**
+ * /login: on to the one login page on the website, or our own form where that cannot be (lib/loginPage). Every "please sign
+ * in" of the app ends here, so this is the one place that decides it.
+ */
 export default function Login() {
+  const location = useLocation();
+  const asked = new URLSearchParams(location.search);
+  const fromWebsite = asked.get('from') === 'website';
+  const wanted = startsAfresh() ? null : location.state?.from ?? ownPath(asked.get('next'));
+  // CRM asking who is signed in (/connect) waits in this tab for its answer: signed in right here, without a trip.
+  const [here, setHere] = useState(() => !LOGIN_PAGE || fromWebsite || String(wanted).startsWith('/connect'));
+
+  useEffect(() => {
+    if (here) return undefined;
+    let live = true;
+    const ours = () => { if (live) setHere(true); };
+    goToLoginPage(wanted).then(gone => { if (!gone) ours(); });
+    const late = setTimeout(ours, 10_000); // the website answered, and then its page did not come
+    return () => { live = false; clearTimeout(late); };
+  }, [here, wanted]);
+
+  return here ? <LoginForm requested={wanted} fromWebsite={fromWebsite} /> : <PageLoader fullScreen text="Opening the login page" />;
+}
+
+function LoginForm({ requested, fromWebsite }) {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -32,7 +57,6 @@ export default function Login() {
   // user there looked exactly like a failed login: correct password, and you land back on
   // the page that invites you to sign up. `from` is also ignored when it points at "/" or
   // the login page itself, so a bounce through either does not send you straight back.
-  const requested = location.state?.from;
   const redirectTo = !requested || requested === '/' || requested.startsWith('/login')
     ? '/dashboard'
     : requested;
@@ -55,14 +79,13 @@ export default function Login() {
       // page their role can actually open: hard-coding /dashboard meant a role without
       // dashboard:view hit a wall on its very first screen, before doing anything at all.
       // Two or more ScaleEzy apps: "Choose your app" first. Only CRM: straight there, already signed in.
-      const apps = appsOf(result);
-      if (redirectTo === '/dashboard' && apps.length === 1 && apps[0] === 'crm') {
+      const start = startOf(result, redirectTo);
+      if (!start) {
         setOpening(true);
         openCrm(result, { replace: true });
         return;
       }
-      const landing = redirectTo !== '/dashboard' ? redirectTo : apps.length > 1 ? '/apps' : firstPage(result);
-      navigate(landing, { replace: true });
+      navigate(start, { replace: true });
     } catch (err) {
       setError(err?.message || 'Invalid email or password.');
     } finally {
@@ -109,7 +132,7 @@ export default function Login() {
       scene={<AuthScene />}
       eyebrow="Welcome back"
       title="Sign in to your shop"
-      subtitle="Your stock, your costs and your margins, exactly where you left them."
+      subtitle={fromWebsite ? 'We could not finish signing you in. Please sign in once more here.' : 'Your stock, your costs and your margins, exactly where you left them.'}
       points={[
         'Every movement still on the ledger, none of it overwritten',
         'What each piece cost, and what it leaves you',
@@ -241,7 +264,8 @@ export default function Login() {
           <details style={{ fontSize: '13.5px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
             <summary style={{ cursor: 'pointer', textAlign: 'center', listStyle: 'none', fontWeight: 500 }}>Forgot your password?</summary>
             <p style={{ margin: '8px 0 0', textAlign: 'center' }}>
-              Ask your shop owner or manager. They can set a new one for you in <strong>Settings → Team members</strong>.
+              <a href={FORGOT_PAGE} style={{ color: 'var(--brand-ink)', fontWeight: 600, textDecoration: 'none' }}>Get a link by email</a> to choose a new one, or ask
+              your shop owner or manager to set one in <strong>Settings → Team members</strong>.
               {' '}<Link to="/help/start/sign-in" style={{ color: 'var(--brand-ink)', fontWeight: 600, textDecoration: 'none' }}>Help with signing in</Link>
             </p>
           </details>

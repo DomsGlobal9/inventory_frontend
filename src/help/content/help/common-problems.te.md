@@ -17,7 +17,7 @@ keywords: సమస్య ప్రాబ్లమ్ ఎర్రర్ పన�
 ## సైన్ ఇన్
 
 :::faq నేను నా పాస్‌వర్డ్ మర్చిపోయాను
-ScaleEzy పాస్‌వర్డ్ రీసెట్ ఈమెయిల్ పంపదు. మీ షాప్ యజమాని లేదా మేనేజర్ **Settings → Team members** లో మీకు కొత్త పాస్‌వర్డ్ పెడతారు. [పూర్తి జవాబు](/help/start/sign-in#forgot-your-password)
+లాగిన్ పేజీలో **Forgot password?** నొక్కండి. కొత్తది పెట్టుకోవడానికి మేము ఒక లింక్ పంపుతాము. లేదా **Settings → Team members** లో కొత్తది పెట్టమని మీ షాప్ యజమానిని లేదా మేనేజర్‌ను అడగండి. [పూర్తి జవాబు](/help/start/sign-in#forgot-your-password)
 :::
 
 :::faq "The email or password is not right" అని వస్తోంది

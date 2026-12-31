@@ -19,7 +19,7 @@ export default function ProtectedRoute({ requiredRole, requiredPermission }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
 
   // A client without the Inventory module (26 Nov 2026): its apps instead of Inventory's screens; Team members stays.

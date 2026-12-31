@@ -1,4 +1,4 @@
-import { DIRECT_API_URL, apiBase, mayNeedOwnAddress, takeOwnAddress } from './config';
+import { DIRECT_API_URL, apiBase, mayNeedOwnAddress, takeDirectAddress, takeOwnAddress } from './config';
 
 /**
  * Will this browser keep the sign-in cookie? (28 Dec 2026: private windows and Brave signed people out at once, like
@@ -21,4 +21,20 @@ export function settleRoad(): Promise<void> {
     if ((await kept(DIRECT_API_URL)) === false && (await kept('/api/v1')) === true) takeOwnAddress();
   })().finally(() => { asking = null; });
   return asking;
+}
+
+/**
+ * Signed in on the website, and nobody is known at the address asked first: the sign-in may be kept at the other one. The
+ * website finds the way for itself each time, and a private window takes our own address there while this page still asks
+ * the direct one (or the other way round, when this browser was told long ago to use our own). True: found, and used from now on.
+ */
+export async function foundAtOtherAddress(): Promise<boolean> {
+  if (!mayNeedOwnAddress) return false;
+  const isDirect = apiBase() === DIRECT_API_URL;
+  try {
+    const res = await fetch(`${isDirect ? '/api/v1' : DIRECT_API_URL}/auth/session`, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    if (!res.ok || ((await res.json()) as { authenticated?: boolean }).authenticated !== true) return false;
+  } catch { return false; }
+  if (isDirect) takeOwnAddress(); else takeDirectAddress();
+  return true;
 }

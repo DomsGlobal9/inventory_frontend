@@ -17,7 +17,7 @@ Most problems are one of these:
 ## Signing in
 
 :::faq I forgot my password
-ScaleEzy doesn't send reset emails. Your shop owner or manager sets a new password for you in **Settings → Team members**. [Full answer](/help/start/sign-in#forgot-your-password)
+Press **Forgot password?** on the log in page and we send you a link to choose a new one. Or ask your shop owner or manager to set one in **Settings → Team members**. [Full answer](/help/start/sign-in#forgot-your-password)
 :::
 
 :::faq "The email or password is not right"

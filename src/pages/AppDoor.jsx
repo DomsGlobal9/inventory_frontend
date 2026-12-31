@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
-import { CRM_APP, appsOf, askForInventory, joinedByTicket, joinedCrm, keptSecret, noteApp, ownPath, whoIs } from '../lib/switchApp';
+import { CRM_APP, appsOf, askForInventory, forgetCrm, joinedByTicket, joinedCrm, keptSecret, noteApp, openCrm, ownPath, whoIs } from '../lib/switchApp';
 import { keepSplash } from '../lib/splash';
 import AppOpening from '../components/apps/AppOpening';
 import ConfirmModal from '../components/ConfirmModal';
+import ChooseApp from './ChooseApp';
+import { startOf } from '../components/apps/useAppSwitch';
 
 const COULD_NOT = 'This could not be opened just now. Please check your connection and try again.';
 
@@ -97,3 +99,37 @@ export function Open() {
   );
 }
 
+/** /apps: "Choose your app", or somebody who just signed in on the website (from=website) and is taken to where they start. */
+export function Apps() {
+  const { search } = useLocation();
+  return new URLSearchParams(search).get('from') === 'website' ? <FromWebsite /> : <ChooseApp />;
+}
+
+/**
+ * Signed in on www.scaleezy.com (lib/loginPage). One still screen until the session is known, then the page they wanted, the
+ * chooser, CRM, or their first page. from=website leaves the address with it, so signing out later goes to the website again.
+ * Nobody signed in after all: our own sign-in page, which says why, and never back to the website.
+ */
+function FromWebsite() {
+  const { isLoading, isAuthenticated, user } = useAuth();
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const [toCrm, setToCrm] = useState(false);
+  const done = useRef(false);
+
+  useEffect(() => {
+    if (isLoading || done.current) return;
+    done.current = true;
+    const next = ownPath(new URLSearchParams(search).get('next'));
+    if (!isAuthenticated) {
+      navigate(`/login?${new URLSearchParams({ from: 'website', ...(next && { next }) })}`, { replace: true });
+      return;
+    }
+    forgetCrm(); // CRM may still have the person before: it asks again
+    const start = startOf(user, next);
+    if (start) navigate(start, { replace: true });
+    else { setToCrm(true); openCrm(user, { replace: true }); }
+  }, [isLoading, isAuthenticated, user, search, navigate]);
+
+  return toCrm ? <AppOpening app="crm" /> : null;
+}

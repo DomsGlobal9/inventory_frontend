@@ -3,6 +3,7 @@ import axios from 'axios';
 import { apiBase } from './config';
 import { settleRoad } from './road';
 import { callBegan, callEnded } from './splash';
+import { askAhead, cameFromWebsite, goToLoginPage } from './loginPage';
 
 const api = axios.create({
   baseURL: apiBase(),
@@ -36,10 +37,18 @@ const api = axios.create({
  * works with nobody logged in.
  */
 // /whats-new was removed (25 Nov 2026) and now forwards to the home page; kept here so an old link is not sent to Log in.
-const PUBLIC_PATHS = ['/', '/login', '/signup', '/whats-new', '/open', '/connect'];
+// /support-visit: ScaleEzy support on the way in from Super Admin, with nobody signed in yet. It was missing (found 31 Dec 2026),
+// so the session check could send them to Log in before the shop had opened.
+const PUBLIC_PATHS = ['/', '/login', '/signup', '/whats-new', '/open', '/connect', '/support-visit'];
 
 const STORAGE_KEY = 'scaleezy_auth_user';
 export const LOCATION_STORAGE_KEY = 'scaleezy_location_id';
+
+{
+  // On its way to the login page already, most likely: a page of the app, opened where nobody is known.
+  const at = window.location.pathname;
+  if (at === '/login' || !(PUBLIC_PATHS.includes(at) || /^\/(help|platformconsole)(\/|$)/.test(at))) askAhead(!localStorage.getItem(STORAGE_KEY));
+}
 
 export function getStoredLocationId(): string | null {
   return localStorage.getItem(LOCATION_STORAGE_KEY);
@@ -95,17 +104,20 @@ api.interceptors.response.use(
       // signed in, which those pages are built to handle themselves.
       // The Help Center is a whole public tree, /help and everything under it.
       const path = window.location.pathname;
-      if (PUBLIC_PATHS.some(p => path === p) || path === '/help' || path.startsWith('/help/')) {
+      // So is arriving from the website's login page: pages/AppDoor says what happens when nobody is signed in after all.
+      if (PUBLIC_PATHS.some(p => path === p) || path === '/help' || path.startsWith('/help/') || cameFromWebsite()) {
         // With its status: without it the session check took this plain "nobody is signed in" for a server it could not
         // reach, and went on showing the person from last time (23 Dec 2026).
         const said = error.response.data;
         return Promise.reject(said && typeof said === 'object' ? Object.assign(said, { statusCode: 401 }) : error);
       }
 
-      // Session was rejected/expired — send the user back to login.
+      // Session was rejected/expired — send the user back to login, and afterwards to this very page. The page stays as it
+      // is until then: no loader in between.
+      const page = path + window.location.search;
       localStorage.removeItem(STORAGE_KEY);
-      if (!window.location.pathname.startsWith('/login')) {
-        window.location.href = '/login';
+      if (!path.startsWith('/login')) {
+        goToLoginPage(page).then(gone => { if (!gone) window.location.href = '/login'; });
       }
     }
     // A timeout has no error.response, so it would otherwise reject with a raw axios error

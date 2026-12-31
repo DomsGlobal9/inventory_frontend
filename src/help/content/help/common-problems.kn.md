@@ -17,7 +17,7 @@ keywords: ಸಮಸ್ಯೆ ತೊಂದರೆ ಎರರ್ ಕೆಲಸ ಮಾ
 ## ಸೈನ್ ಇನ್
 
 :::faq ನನ್ನ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿದ್ದೇನೆ
-ScaleEzy ಪಾಸ್‌ವರ್ಡ್ ರೀಸೆಟ್ ಇಮೇಲ್ ಕಳುಹಿಸುವುದಿಲ್ಲ. ನಿಮ್ಮ ಅಂಗಡಿಯ ಮಾಲೀಕರು ಅಥವಾ ಮ್ಯಾನೇಜರ್ **Settings → Team members** ನಲ್ಲಿ ನಿಮಗೆ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಇಡುತ್ತಾರೆ. [ಪೂರ್ತಿ ಉತ್ತರ](/help/start/sign-in#forgot-your-password)
+ಲಾಗಿನ್ ಪುಟದಲ್ಲಿ **Forgot password?** ಒತ್ತಿರಿ. ಹೊಸದನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನಾವು ಲಿಂಕ್ ಕಳುಹಿಸುತ್ತೇವೆ. ಅಥವಾ **Settings → Team members** ನಲ್ಲಿ ಹೊಸದನ್ನು ಇಡಲು ನಿಮ್ಮ ಅಂಗಡಿಯ ಮಾಲೀಕರು ಅಥವಾ ಮ್ಯಾನೇಜರ್ ಅನ್ನು ಕೇಳಿ. [ಪೂರ್ತಿ ಉತ್ತರ](/help/start/sign-in#forgot-your-password)
 :::
 
 :::faq "The email or password is not right" ಎಂದು ಬರುತ್ತಿದೆ

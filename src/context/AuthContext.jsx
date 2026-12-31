@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import { api } from '../lib/api';
 import { holdsEverything } from '../lib/authority';
 import { forgetCrm, settleJoined } from '../lib/switchApp';
+import { cameFromWebsite, signedInAgain, startAfresh } from '../lib/loginPage';
+import { foundAtOtherAddress } from '../lib/road';
 
 const STORAGE_KEY = 'scaleezy_auth_user';
 
@@ -22,8 +24,26 @@ function readStoredUser() {
   }
 }
 
+const pause = (ms) => new Promise(done => setTimeout(done, ms));
+/** Who is signed in. Straight from the website's login page the answer decides everything, so it is looked for harder. */
+async function askSession() {
+  if (!cameFromWebsite()) return api.get('/auth/session');
+  for (let tries = 1; ; tries += 1) {
+    try { return await api.get('/auth/session'); } catch (e) {
+      if (e?.statusCode === 401) {
+        if (await foundAtOtherAddress()) return api.get('/auth/session');
+        throw e;
+      }
+      // A dropped connection or a busy server is not "nobody is signed in". A plain refusal (switched off) is not asked again.
+      if (tries === 3 || (e?.statusCode >= 400 && e.statusCode < 500)) throw e;
+      await pause(700 * tries);
+    }
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readStoredUser);
+  // Just signed in on the website: on a shared counter the person kept here may be the one before. Nobody, until it is known.
+  const [user, setUser] = useState(() => (cameFromWebsite() ? null : readStoredUser()));
   const [isLoading, setIsLoading] = useState(true);
 
   // Who this tab is showing, for the checks below that run outside a render.
@@ -34,7 +54,7 @@ export function AuthProvider({ children }) {
   const unanswered = React.useRef(0);
   const checkSession = useCallback(async () => {
     try {
-      const res = await api.get('/auth/session');
+      const res = await askSession();
       if (res.authenticated && res.user) {
         // /auth/session returns the tenant separately as client.id; it used to be thrown
         // away, leaving the app with no idea which tenant it was acting for. Fold it into
@@ -111,7 +131,7 @@ export function AuthProvider({ children }) {
         if (now && window.location.pathname === '/login' && !document.getElementById('password')?.value) window.location.replace(window.history.state?.usr?.from || '/dashboard');
         return;
       }
-      if (!now) setUser(null);
+      if (!now) { startAfresh(); setUser(null); }
       else if (now.id !== current.current.id) window.location.reload();
     };
     window.addEventListener('storage', onOtherTab);
@@ -139,6 +159,7 @@ export function AuthProvider({ children }) {
 
     const userData = response.data.user;
     forgetCrm();
+    signedInAgain();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
     setUser(userData);
     // The rest of the session (which customer fields CRM looks after). Quietly, after: a failure just leaves it to the next session refresh.
@@ -155,6 +176,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
+    startAfresh();
     try {
       await api.post('/auth/logout');
     } catch (e) {

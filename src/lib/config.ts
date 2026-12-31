@@ -57,3 +57,8 @@ export function takeOwnAddress() {
   base = OWN;
   try { localStorage.setItem(KEPT, '1'); } catch { /* found out again next time */ }
 }
+/** Back to the direct way: this browser took the sign-in cookie there after all. */
+export function takeDirectAddress() {
+  base = DIRECT_API_URL;
+  try { localStorage.removeItem(KEPT); } catch { /* nothing was kept */ }
+}

@@ -10,6 +10,14 @@ import ConfirmModal from '../ConfirmModal';
 /** The first page of Inventory this person may open. */
 export const firstPage = (user) => firstLandingPath(p => !p || holdsEverything(user) || (user?.permissions ?? []).includes(p));
 
+/** Where somebody who just signed in starts: the page they wanted, "Choose your app", or their first page. Null: only CRM, open that. */
+export function startOf(user, wanted) {
+  if (wanted && wanted !== '/dashboard') return wanted;
+  const apps = appsOf(user);
+  if (apps.length === 1 && apps[0] === 'crm') return null;
+  return apps.length > 1 ? '/apps' : firstPage(user);
+}
+
 /**
  * Opening an app and signing out, the same from the choose page and from "Switch app". Put `dialogs` on the page once.
  *   Inventory  goes to the first page this person may open

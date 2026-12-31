@@ -77,7 +77,7 @@ The second and third boxes are different. Click the eye button to see them, and 
 :::
 
 :::faq I forgot my password and cannot sign in
-ScaleEzy does not send password reset emails. Staff: ask your owner or admin to set a new one. Owner: if another person in your shop is **Owner**, they can set a new one for you in **Team members**. If not, contact ScaleEzy. See [Sign in](/help/start/sign-in).
+Press **Forgot password?** on the log in page. We send you a link to choose a new password. It works once, for 30 minutes. No email? Staff: ask your owner or admin to set a new one in **Team members**. Owner: contact ScaleEzy. See [Sign in](/help/start/sign-in).
 :::
 
 :::faq "Enter your name."
